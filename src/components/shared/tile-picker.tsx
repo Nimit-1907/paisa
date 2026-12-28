@@ -11,11 +11,11 @@ export type TileOption = {
 };
 
 /**
- * The four-column grid of tinted tiles: categories, accounts, icons, tints.
+ * The grid of icon tiles: categories, accounts, icons, tints.
  *
  * One pattern for all four because they are the same question, "which of
  * these?", and the reference answers it the same way every time: a tile, a
- * name under it, and an ink border with the small hard shadow on the one
+ * name under it, and the soft accent with an accent border on the one
  * that is chosen.
  *
  * The whole cell is the target, not the tile inside it, so the tap area is

@@ -33,7 +33,7 @@ export default function MarketingLayout({
             className=" flex min-h-11 items-center gap-2 rounded-control "
           >
             <BrandMark />
-            <span className="font-semibold tracking-tight">{SITE.name}</span>
+            <span className="text-xl font-extrabold tracking-tight">{SITE.name}</span>
           </Link>
 
           <nav aria-label="Main" className="ml-auto">
@@ -51,7 +51,7 @@ export default function MarketingLayout({
               <li>
                 <Link
                   href="/login"
-                  className="bg-accent text-on-accent hoverable:bg-accent/90 pressable ml-1 flex min-h-11 items-center rounded-control px-4 text-sm font-semibold"
+                  className="bg-accent text-on-accent hoverable:bg-accent/90 pressable ml-1 flex min-h-11 items-center whitespace-nowrap rounded-control px-4 text-sm font-semibold"
                 >
                   Log in
                 </Link>

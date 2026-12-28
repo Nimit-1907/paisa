@@ -5,24 +5,20 @@ import { cn } from "cn";
 import { Slot } from "radix-ui";
 
 /*
- * Buttons, in the Phase 14 language.
+ * Buttons.
  *
- * Press is `translate(2px, 2px)` over 80ms, the element moves into its own
- * hard shadow. That only reads as a press because the shadow has no blur: a
- * soft one would smear rather than meet it. Variants without a shadow still
- * take the move, so pressing feels the same everywhere.
- *
- * Focus is handled globally in globals.css as a 2px ink outline at 2px
- * offset, so nothing here restates it, the Phase 10 audit found three
- * controls that had quietly lost their own copy of it.
+ * One filled button to a screen, for its one main action; everything else
+ * is the soft fill or nothing at all. All of them take the `control`
+ * radius: pills are for choices, not for actions. A press gives slightly.
+ * Focus is handled globally in globals.css, a 2px accent outline.
  */
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center text-sm font-semibold whitespace-nowrap select-none transition-[transform,background-color,border-color,color,box-shadow] duration-[80ms] ease-out motion-reduce:transition-none active:not-aria-[haspopup]:translate-x-[2px] active:not-aria-[haspopup]:translate-y-[2px] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center text-sm font-semibold whitespace-nowrap select-none transition-[transform,background-color,border-color,color,box-shadow] duration-[80ms] ease-out motion-reduce:transition-none active:not-aria-[haspopup]:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         /*
-         * The primary action: an ink fill that names its result.
+         * The primary action: the accent, and a label that names its result.
          *
          * Same shape as every other button. It used to be a full pill, on
          * the theory that one round thing among square ones is

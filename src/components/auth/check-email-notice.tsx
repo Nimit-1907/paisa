@@ -115,7 +115,7 @@ export function CheckEmailNotice({
           {left > 0 ? (
             // Polite: a countdown that interrupts a screen reader every
             // second would be unbearable, and nothing here needs acting on.
-            <p className="text-text-secondary mt-2 text-xs" aria-live="polite">
+            <p className="text-text-secondary mt-2 text-sm" aria-live="polite">
               You can ask for another in {left} second{left === 1 ? "" : "s"}.
             </p>
           ) : null}
@@ -123,7 +123,7 @@ export function CheckEmailNotice({
       ) : null}
 
       {process.env.NODE_ENV === "development" ? (
-        <p className="text-text-secondary mt-4 text-xs">
+        <p className="text-text-secondary mt-4 text-sm">
           Developing locally? The mail is waiting in Mailpit at{" "}
           <a
             className="underline underline-offset-2"

@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og";
 
+import { MarkSvg } from "@/components/shared/brand-mark";
+import { BRAND } from "@/lib/brand";
 import { SITE } from "@/lib/site";
 
 export const alt = `${SITE.name}: ${SITE.tagline}`;
@@ -25,47 +27,13 @@ export default function OpengraphImage() {
         padding: "80px",
         // The dark theme's own page and text. Hexes because this is
         // rendered at the edge, where no stylesheet exists.
-        background: "#16131f",
-        color: "#f2f2f2",
+        background: "#0e0c15",
+        color: "#f2f0f7",
         fontFamily: "sans-serif",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-        <div
-          style={{
-            width: 72,
-            height: 72,
-            borderRadius: 16,
-            background: "#6548f0",
-            color: "#141414",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          {/*
-              The rupee as a drawing rather than a character: the renderer
-              only has the fonts it is given, and the one glyph the brand
-              depends on is the one it would have had to fetch at build time.
-              This is the same mark lucide draws in the app.
-            */}
-          <svg
-            width="40"
-            height="40"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#141414"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M6 3h12" />
-            <path d="M6 8h12" />
-            <path d="m6 13 8.5 8" />
-            <path d="M6 13h3" />
-            <path d="M9 13c6.667 0 6.667-10 0-10" />
-          </svg>
-        </div>
+        <MarkSvg size={72} fill={BRAND.fill} on={BRAND.on} />
         <div style={{ fontSize: 40, fontWeight: 600, letterSpacing: -1 }}>
           {SITE.name}
         </div>
@@ -87,7 +55,7 @@ export default function OpengraphImage() {
         style={{
           marginTop: 28,
           fontSize: 32,
-          color: "#a3a3a3",
+          color: "#a9a3ba",
           maxWidth: 900,
           lineHeight: 1.3,
         }}

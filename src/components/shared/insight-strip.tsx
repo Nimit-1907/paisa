@@ -5,10 +5,8 @@ import { cn } from "@/lib/utils";
 /**
  * One sentence about what the numbers mean.
  *
- * Periwinkle, which is one of the five places that colour is allowed. It
- * earns it by being the only thing on the screen that is neither a figure
- * nor a control, the tint is what says "this is a remark, not data", so
- * nobody reads it as another total.
+ * On the soft accent, which says "this is a remark, not data", so nobody
+ * reads it as another total.
  *
  * Deliberately one line and no action. An insight that opens something is a
  * recommendation, and a recommendation about somebody's spending is a

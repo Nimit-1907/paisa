@@ -1,21 +1,14 @@
 import { cn } from "@/lib/utils";
 
 /**
- * The Phase 14 surfaces, in one file.
+ * The surfaces, in one file.
  *
- * The whole style rests on one rule: everything is flat with a hairline,
- * and exactly one thing per screen is bold. Putting the flat card and the
- * bold card next to each other here is the cheapest way to keep that rule
- * visible to whoever writes the next screen.
+ * A panel is a soft fill with no border; a list is rows on the page with a
+ * hairline between them; nothing here casts a shadow, because nothing here
+ * floats. A box has to earn its place: it says "these belong together".
  */
 
-/**
- * A flat card. The default for everything that is not the hero.
- *
- * No shadow, by design. In this language depth is not a gradient of
- * elevation, it is binary, and a card that is "slightly raised" muddies
- * the one card that is raised on purpose.
- */
+/** A panel: a soft fill, no border. */
 export function Card({
   as: Tag = "div",
   className,
@@ -33,12 +26,7 @@ export function Card({
   );
 }
 
-/**
- * A list card: hairline border outside, hairline dividers between rows.
- *
- * `overflow-hidden` so the first and last rows take the card's corners,
- * without it a row's background squares off the radius it sits inside.
- */
+/** A list on the page: hairlines between the rows, and no box around them. */
 export function ListCard({
   as: Tag = "ul",
   className,
@@ -55,21 +43,10 @@ export function ListCard({
 }
 
 /**
- * The one bold card per screen.
+ * What a screen leads with.
  *
- * 1.5px ink border and a `4px 4px 0` shadow with no blur. The lack of blur
- * is the point: the shadow is a second shape offset behind the first, which
- * is what makes a flat interface look deliberate rather than unfinished.
- *
- * The right margin is not decoration: the shadow is drawn outside the
- * element's box, and without room for it the hard edge gets clipped by the
- * page gutter at 360px.
- *
- * There is deliberately no bottom margin. Tailwind v4 emits `space-y-*` at
- * zero specificity, so a `mb-1` here silently beat the `space-y-4` of every
- * stack this card sits in and the gap under the one bold card on the screen
- * collapsed from 16px to 4px. The shadow instead sits inside the stack's own
- * gap, which leaves 12px clear under it.
+ * On the page itself, no box: the figure's size is what makes it the lead.
+ * `flat` puts it on a panel, for a place that has one of these already.
  */
 export function HeroCard({
   as: Tag = "section",

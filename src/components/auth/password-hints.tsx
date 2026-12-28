@@ -30,7 +30,7 @@ export function PasswordHints({ value }: { value: string }) {
 
       {started ? (
         <>
-          <p className="text-text-secondary mt-2 text-xs font-semibold">
+          <p className="text-text-secondary mt-2 text-sm font-semibold">
             Stronger if it also:
           </p>
           <ul className="mt-1 space-y-1">
@@ -50,7 +50,7 @@ function Hint({ hint }: { hint: { label: string; met: boolean } }) {
   return (
     <p
       className={cn(
-        "flex items-center gap-2 text-xs",
+        "flex items-center gap-2 text-sm",
         hint.met ? "text-text" : "text-text-secondary",
       )}
     >

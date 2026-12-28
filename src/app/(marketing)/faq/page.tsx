@@ -46,7 +46,7 @@ export default function FaqPage() {
         {JSON.stringify(structuredData)}
       </script>
 
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+      <h1 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">
         Questions
       </h1>
       <p className="text-text-secondary mt-3 max-w-[56ch]">

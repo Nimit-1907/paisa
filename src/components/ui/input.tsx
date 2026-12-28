@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "cn";
 
 /**
- * A text field, in the Phase 14 language.
+ * A text field, in the app's language.
  *
  * Surface fill, hairline border, 12px radius; on focus the border becomes
  * ink, on top of the app-wide 2px focus outline from globals.css. Errors are

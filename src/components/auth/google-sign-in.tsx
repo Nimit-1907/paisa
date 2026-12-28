@@ -26,7 +26,7 @@ export function GoogleSignIn({ next }: { next?: string }) {
   return (
     // The card stacks nothing for its children, so the gap is set here.
     <div className="mt-5 space-y-4">
-      <p className="text-text-secondary flex items-center gap-3 text-xs before:h-px before:flex-1 before:bg-hairline after:h-px after:flex-1 after:bg-hairline">
+      <p className="text-text-secondary flex items-center gap-3 text-sm before:h-px before:flex-1 before:bg-hairline after:h-px after:flex-1 after:bg-hairline">
         or
       </p>
       <Button

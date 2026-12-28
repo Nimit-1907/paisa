@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og";
 
+import { MarkSvg } from "@/components/shared/brand-mark";
+import { BRAND } from "@/lib/brand";
 import { isKnownSplash } from "@/lib/splash";
 
 /**
@@ -38,42 +40,14 @@ export async function GET(request: Request) {
         fontFamily: "sans-serif",
       }}
     >
-      <div
-        style={{
-          width: unit,
-          height: unit,
-          borderRadius: unit / 3.5,
-          background: "#141414",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        {/* The rupee as a path: the renderer has no font with that glyph. */}
-        <svg
-          width={unit * 0.55}
-          height={unit * 0.55}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#ffffff"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M6 3h12" />
-          <path d="M6 8h12" />
-          <path d="m6 13 8.5 8" />
-          <path d="M6 13h3" />
-          <path d="M9 13c6.667 0 6.667-10 0-10" />
-        </svg>
-      </div>
+      <MarkSvg size={unit} fill={BRAND.fill} on={BRAND.on} />
 
       <div
         style={{
           fontSize: unit / 3,
           fontWeight: 600,
           letterSpacing: -1,
-          color: "#1e293b",
+          color: "#16131f",
         }}
       >
         Paisa

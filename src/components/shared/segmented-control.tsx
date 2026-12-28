@@ -3,18 +3,11 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Expense | Income | Transfer, and every other two-or-three-way choice.
+ * Expense | Income | Transfer, and every other two-to-four-way choice.
  *
- * A muted track with one raised item in it. The selected item is the only
- * thing here allowed to be bold: surface fill, 1.5px ink border, and the
- * small hard shadow. The others are plain text on the track.
- *
- * The indicator is the selected item itself rather than a separate sliding
- * pill. A pill that slides *behind* three labels has to be measured against
- * them, and at 360px with "Transfer" in it that measurement is wrong often
- * enough to matter; moving the border with the selection cannot drift.
- * The 220ms the brief asks for is on the colour and shadow, which is what
- * is visible on a track this narrow.
+ * Separate pills, the chosen one filled with the accent. They size to their
+ * own words and scroll sideways if a set ever outgrows the row, so no label
+ * is squeezed into an equal share.
  */
 export function SegmentedControl<T extends string>({
   value,

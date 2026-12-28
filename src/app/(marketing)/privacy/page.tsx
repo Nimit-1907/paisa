@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <div className="max-w-[68ch]">
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+      <h1 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">
         Privacy
       </h1>
       <p className="text-text-secondary mt-3">

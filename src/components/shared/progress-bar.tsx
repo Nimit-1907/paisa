@@ -6,17 +6,15 @@ import { cn } from "@/lib/utils";
 /**
  * How much of a budget has gone.
  *
- * Three states, and the thresholds carry more than colour: under 80% the
- * fill is plain ink, 80–100% it becomes butter *with an ink border*, and
- * over 100% rose *with an ink border*. The border is what makes the warning
- * legible without colour vision, the two tints are pale by design, so on
- * their own they would be two slightly different light greys.
+ * Violet while there is room, amber from 80%, red over the limit. The
+ * colour is never alone: every place that draws one of these says in words
+ * beside it what is left, or by how much it is over.
  *
- * With `pace` (a budget, in a month that has begun) the warning is about
- * speed rather than size: green while spending is behind the month, butter
- * once it is ahead of it, rose over the limit, and a tick on the track
- * where the month has got to. 74% of Groceries on the 18th is ahead of a
- * month that is 60% gone, and that is worth saying before 80%.
+ * With `pace` (a budget, in a month that has begun) amber is about speed
+ * rather than size: it comes on once spending is ahead of the month, and a
+ * tick on the track marks where the month has got to. 74% of Groceries on
+ * the 18th is ahead of a month that is 60% gone, and that is worth saying
+ * before 80%.
  *
  * Fills once on first view, 500ms, and only on the way in: a bar that
  * re-ran its fill on every render would redraw itself whenever something

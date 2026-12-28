@@ -65,21 +65,18 @@ export function TrackCrop() {
             name: "Groceries",
             account: "Paytm Wallet",
             amount: "400",
-            tint: "bg-tint-peach",
             icon: "ShoppingBasket",
           },
           {
             name: "Transport",
             account: "Metro card",
             amount: "60",
-            tint: "bg-tint-sky",
             icon: "Bus",
           },
           {
             name: "Food",
             account: "ICICI Credit",
             amount: "484",
-            tint: "bg-tint-rose",
             icon: "UtensilsCrossed",
           },
         ].map((row) => (
@@ -93,7 +90,7 @@ export function TrackCrop() {
             <span
               className={cn(
                 "text-text flex size-5 shrink-0 items-center justify-center rounded-[6px]",
-                row.tint,
+                "bg-surface-muted",
               )}
             >
               <DynamicIcon name={row.icon} className="size-3" />
@@ -106,7 +103,7 @@ export function TrackCrop() {
                 {row.account}
               </span>
             </span>
-            <span className="amount text-expense text-[11px] font-semibold">
+            <span className="amount text-text text-[11px] font-semibold">
               −<Rupee />
               {row.amount}
             </span>

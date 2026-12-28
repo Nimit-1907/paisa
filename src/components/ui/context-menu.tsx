@@ -100,7 +100,7 @@ function ContextMenuLabel({
     <ContextMenuPrimitive.Label
       data-slot="context-menu-label"
       className={cn(
-        "text-text-secondary text-xs truncate px-3 pt-2 pb-1 font-semibold ",
+        "text-text-secondary text-sm truncate px-3 pt-2 pb-1 font-semibold ",
         className,
       )}
       {...props}

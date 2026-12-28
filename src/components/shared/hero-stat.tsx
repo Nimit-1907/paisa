@@ -6,17 +6,11 @@ import { HeroCard } from "@/components/shared/surface";
 import { cn } from "@/lib/utils";
 
 /**
- * The one figure a screen is built around, in the Phase 14 anatomy.
+ * The one figure a screen is built around, read as a sentence.
  *
- * Reading down the reference: a small label, an optional trend pill on the
- * same line, the number in the display face, a helper line, then anything
- * the screen adds, bars, a progress track, and finally an optional split
- * row divided by hairlines.
- *
- * The number is `font-extrabold` at 42px, which is the one place besides the
- * page title that Bricolage appears. A screen with two of these has two
- * focal points and therefore none, so `HeroCard` carries the accent and
- * every screen uses exactly one.
+ * The number first, the words that say what it is straight after it:
+ * "₹5,496 left to spend". Then a helper line, whatever the screen adds, and
+ * a panel of two supporting figures. Every screen uses exactly one.
  */
 export function HeroStat({
   label,

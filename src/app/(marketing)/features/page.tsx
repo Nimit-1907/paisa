@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export default function FeaturesPage() {
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+      <h1 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">
         Features
       </h1>
       <p className="text-text-secondary mt-3 max-w-[56ch]">
@@ -41,7 +41,7 @@ export default function FeaturesPage() {
               <span
                 className={cn(
                   "rounded-control text-text mb-3 flex size-10 items-center justify-center",
-                  feature.tint,
+                  "bg-surface-muted",
                 )}
               >
                 <Icon className="size-5" aria-hidden="true" />

@@ -116,7 +116,7 @@ function CommandGroup({
       data-slot="command-group"
       className={cn(
         "text-text overflow-hidden",
-        "[&_[cmdk-group-heading]]:text-text-secondary [&_[cmdk-group-heading]]:text-label [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:uppercase",
+        "[&_[cmdk-group-heading]]:text-text-secondary [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:uppercase",
         className,
       )}
       {...props}
@@ -148,7 +148,7 @@ function CommandShortcut({ className, ...props }: React.ComponentProps<"kbd">) {
   return (
     <kbd
       className={cn(
-        "bg-surface-muted text-text-secondary ml-auto rounded px-1.5 py-0.5 font-sans text-xs font-semibold",
+        "bg-surface-muted text-text-secondary ml-auto rounded px-1.5 py-0.5 font-sans text-sm font-semibold",
         className,
       )}
       {...props}

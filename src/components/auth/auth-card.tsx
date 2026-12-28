@@ -35,7 +35,7 @@ export function AuthCard({
         that failed to load. The card is the app's own surface at the
         dialog radius, the same shape every sheet opens as.
       */}
-      <div className="bg-surface rounded-dialog border p-6">
+      <div className="p-2 sm:p-6">
         <div className="mb-6 flex flex-col items-center text-center">
           <Link href="/" aria-label="Paisa" className="mb-4 inline-flex">
             <BrandMark className="size-12" />
@@ -53,7 +53,7 @@ export function AuthCard({
         {children}
 
         {reassurance ? (
-          <p className="text-text-secondary mt-6 flex items-center justify-center gap-1.5 text-xs">
+          <p className="text-text-secondary mt-6 flex items-center justify-center gap-1.5 text-sm">
             <Lock className="size-3 shrink-0" aria-hidden="true" />
             Your records stay yours. No ads, no trackers.
           </p>

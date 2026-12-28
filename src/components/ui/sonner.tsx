@@ -11,7 +11,7 @@ import {
 } from "@/components/icons";
 
 /**
- * Toasts, in the Phase 14 language.
+ * Toasts, in the app's own tokens.
  *
  * The variables sonner reads were pointed at `--popover` and `--radius`,
  * neither of which this app defines, `--color-popover` is the Tailwind
@@ -19,9 +19,8 @@ import {
  * sonner's own colours and sitting outside the design language entirely.
  * They are the raw tokens now, with the 14px toast radius.
  *
- * A hairline border rather than the ink edge: the hard-shadowed border is
- * reserved for the three places a selection lives (the segmented control,
- * a chosen tile, the dock's Add button), and a toast is not a selection.
+ * A hairline border and no fill of its own: a toast reports, it does not
+ * ask to be chosen.
  */
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme();
@@ -31,7 +30,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
       icons={{
-        // A mint tile with an ink tick, the same square the rest of the
+        // A soft green tile with a tick, the same square the rest of the
         // app puts an icon on. The toast is the only confirmation a save
         // gets, so its one piece of colour is worth drawing properly.
         success: (
@@ -57,7 +56,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           toast: "cn-toast text-sm",
           description: "text-text-secondary",
           // The undo in a toast is the only safety net behind a delete, so
-          // it is an ink pill rather than a link, the same shape as the
+          // it is a filled pill rather than a link, the same shape as the
           // primary button everywhere else.
           actionButton:
             "bg-accent! text-on-accent! rounded-control! h-8! px-3! text-xs! font-semibold!",

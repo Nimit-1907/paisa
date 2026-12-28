@@ -121,9 +121,9 @@ const clamp = (day: string, min: string, max: string) =>
  * a month and year view, which is how somebody gets to March last year
  * without fourteen taps on an arrow.
  *
- * The chosen day is ink. With a `range`, the days between its two ends take
- * the muted surface and the ends are ink, so a From picker shows what it is
- * the start of. Today wears an ink outline, and says so in its accessible
+ * The chosen day is the accent. With a `range`, the days between its two ends take
+ * the muted surface and the ends are the accent, so a From picker shows what it is
+ * the start of. Today wears an accent outline, and says so in its accessible
  * name too.
  *
  * Keyboard: the arrows move a day or a week, Page Up and Page Down a month

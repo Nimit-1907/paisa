@@ -137,7 +137,7 @@ export default function LandingPage() {
               key={step}
               className="bg-background rounded-control flex items-center gap-2.5 border p-3"
             >
-              <span className="bg-tint-peri text-text flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums">
+              <span className="bg-accent-soft text-accent flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums">
                 {index + 1}
               </span>
               <span className="text-sm font-semibold">{step}</span>
@@ -153,7 +153,7 @@ export default function LandingPage() {
           {BLOCKS.map(({ feature, crop: Crop, label }) => (
             <li key={label} className="bg-surface rounded-card p-4">
               <Crop />
-              <p className="text-text-secondary text-xs font-semibold ">
+              <p className="text-text-secondary text-sm font-semibold ">
                 {label}
               </p>
               <h3 className="mt-0.5 text-sm font-semibold">{feature.title}</h3>

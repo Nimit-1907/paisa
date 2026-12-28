@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Tags as chips that press on and off: on a record, and in the filters.
- * A chosen one carries `accent-sm` and an ×, which is what *selected*
+ * A chosen one carries the accent fill and an ×, which is what *selected*
  * means everywhere in Paisa.
  */
 export function TagChips({
