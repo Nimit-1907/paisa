@@ -250,3 +250,40 @@ export async function getBalanceAccounts() {
   if (error) throw new Error(error.message);
   return data;
 }
+
+/** One tag's totals over a period. */
+export type TagTotal = {
+  id: string;
+  name: string;
+  /** Minor units as text: it crosses to a client component. */
+  income: string;
+  expense: string;
+  /** How many of each, so a row counts what its amount adds up. */
+  incomeRecords: number;
+  expenseRecords: number;
+};
+
+/** What each tag came to over a span of local days. */
+export async function getTagTotals(
+  from: string,
+  to: string,
+): Promise<TagTotal[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("tag_totals", {
+    p_from: from,
+    p_to: to,
+  });
+  if (error) {
+    // A card, not the screen: Analysis still shows without it.
+    console.error("[analysis]", error.message);
+    return [];
+  }
+  return data.map((row) => ({
+    id: row.tag_id,
+    name: row.name,
+    income: fromDb(row.income).toString(),
+    expense: fromDb(row.expense).toString(),
+    incomeRecords: row.income_records,
+    expenseRecords: row.expense_records,
+  }));
+}

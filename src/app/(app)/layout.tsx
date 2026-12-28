@@ -20,6 +20,8 @@ import {
   getActiveAccounts,
   getEntryDefaults,
   getNoteSuggestions,
+  getPayeeSuggestions,
+  getTagNames,
   getQuickAdds,
 } from "@/lib/queries/accounts";
 import { getActiveCategories } from "@/lib/queries/categories";
@@ -64,17 +66,31 @@ export default async function AppLayout({
     getEntryDefaults(),
     getQuickAdds(),
     getNoteSuggestions(),
+    getPayeeSuggestions(),
+    getTagNames(),
   ])
-    .then(([accountData, categories, entryDefaults, quickAdds, noteHints]) => ({
-      // With balances: this is the list the transfer sheet picks From
-      // from, and it warns when an account cannot cover the amount.
-      accounts: toAccountOptions(accountData.rows, { withBalances: true }),
-      balancesKnown: accountData.balancesKnown,
-      categories: toCategoryOptions(categories),
-      entryDefaults,
-      quickAdds,
-      noteHints,
-    }))
+    .then(
+      ([
+        accountData,
+        categories,
+        entryDefaults,
+        quickAdds,
+        noteHints,
+        payeeHints,
+        tagNames,
+      ]) => ({
+        // With balances: this is the list the transfer sheet picks From
+        // from, and it warns when an account cannot cover the amount.
+        accounts: toAccountOptions(accountData.rows, { withBalances: true }),
+        balancesKnown: accountData.balancesKnown,
+        categories: toCategoryOptions(categories),
+        entryDefaults,
+        quickAdds,
+        noteHints,
+        payeeHints,
+        tagNames,
+      }),
+    )
     .catch((thrown: unknown) => {
       console.error("[layout]", thrown);
       return { ...EMPTY_SHEET_DATA, failed: true };

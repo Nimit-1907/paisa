@@ -21,6 +21,10 @@ export type SheetData = {
   quickAdds: QuickAdd[];
   /** Notes written before, offered as you type. */
   noteHints: string[];
+  /** Payees used before, most used first. */
+  payeeHints: string[];
+  /** Every tag used before. */
+  tagNames: string[];
   /** False when the balance lookup failed, so the sheet can say so. */
   balancesKnown: boolean;
   /** True when none of it could be loaded: Add says so and offers a retry. */
@@ -38,5 +42,7 @@ export const EMPTY_SHEET_DATA: SheetData = {
   },
   quickAdds: [],
   noteHints: [],
+  payeeHints: [],
+  tagNames: [],
   balancesKnown: false,
 };

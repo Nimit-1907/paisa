@@ -22,6 +22,8 @@ export function draftOf(
     toAccountId: record.toAccountId,
     categoryId: record.categoryId,
     note: record.note,
+    payee: record.payee,
+    tags: record.tags,
     occurredAtLocal: instantToLocal(record.occurredAt, timeZone),
     recurringRuleId: record.recurringRuleId,
   };

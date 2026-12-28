@@ -52,6 +52,10 @@ import { formatWith } from "@/lib/money";
 import { PRESSABLE, useShake } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { Tile } from "@/components/shared/tile";
+import {
+  PayeeTagsRow,
+  PayeeTagsSheet,
+} from "@/components/records/payee-tags-sheet";
 
 export type { AccountOption, CategoryOption };
 
@@ -82,6 +86,10 @@ export type RecordDraft = {
   toAccountId: string | null;
   categoryId: string | null;
   note: string | null;
+  /** Who was paid, or who paid. */
+  payee?: string | null;
+  /** Tag names. */
+  tags?: string[];
   /** Local `yyyy-mm-ddThh:mm`. */
   occurredAtLocal: string;
   /** Set when a recurring rule created this record. */
@@ -96,6 +104,8 @@ export type RecordSubmit = (
     toAccountId: string | null;
     categoryId: string | null;
     note: string | null;
+    payee: string | null;
+    tags: string[];
     occurredAt: string;
   },
   context: { editingId: string | null },
@@ -123,6 +133,8 @@ export function RecordSheet({
   entryDefaults,
   quickAdds = [],
   noteHints = [],
+  payeeHints = [],
+  tagNames = [],
   balancesKnown = true,
 }: {
   open: boolean;
@@ -144,6 +156,10 @@ export function RecordSheet({
   quickAdds?: QuickAdd[];
   /** Notes written before, offered as you type. */
   noteHints?: string[];
+  /** Payees used before, most used first. */
+  payeeHints?: string[];
+  /** Every tag used before. */
+  tagNames?: string[];
   /** False when the balance lookup failed, so the overdraw check cannot run. */
   balancesKnown?: boolean;
 }) {
@@ -156,6 +172,9 @@ export function RecordSheet({
   const [toAccountId, setToAccountId] = React.useState("");
   const [categoryId, setCategoryId] = React.useState("");
   const [note, setNote] = React.useState("");
+  const [payee, setPayee] = React.useState("");
+  const [tags, setTags] = React.useState<string[]>([]);
+  const [payeeTagsOpen, setPayeeTagsOpen] = React.useState(false);
   const [occurredAt, setOccurredAt] = React.useState("");
   const [saving, setSaving] = React.useState(false);
   // State lags a render behind, so two Enter presses in one frame both read
@@ -254,6 +273,9 @@ export function RecordSheet({
     setAccountChosen(Boolean(source?.accountId));
     setCategoryId(source?.categoryId ?? "");
     setNote(editing?.note ?? "");
+    setPayee(editing?.payee ?? "");
+    setTags(editing?.tags ?? []);
+    setPayeeTagsOpen(false);
     setOccurredAt(editing?.occurredAtLocal ?? nowLocal(timeZone));
     setError(null);
     setErrorField(null);
@@ -276,6 +298,8 @@ export function RecordSheet({
       toAccountId: start.toAccountId,
       categoryId: source?.categoryId ?? "",
       note: editing?.note ?? "",
+      payee: editing?.payee ?? "",
+      tags: editing?.tags ?? [],
       occurredAt: editing?.occurredAtLocal ?? nowLocal(timeZone),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -291,6 +315,8 @@ export function RecordSheet({
         toAccountId,
         categoryId,
         note,
+        payee,
+        tags,
         occurredAt,
       });
 
@@ -574,6 +600,8 @@ export function RecordSheet({
           toAccountId: type === "transfer" ? toAccountId || null : null,
           categoryId: type === "transfer" ? null : categoryId || null,
           note: note.trim() ? note.trim() : null,
+          payee: payee.trim() ? payee.trim() : null,
+          tags,
           occurredAt,
         },
         { editingId },
@@ -593,6 +621,9 @@ export function RecordSheet({
         // the cleared amount says the sheet is ready for the next.
         setAmount("");
         setNote("");
+        // The payee was this receipt's; the tags usually belong to the
+        // whole run (a trip), so they stay.
+        setPayee("");
         setError(null);
         setJustSaved(true);
         return;
@@ -639,6 +670,8 @@ export function RecordSheet({
           toAccountId: null,
           categoryId: quick.categoryId,
           note: null,
+          payee: null,
+          tags: [],
           occurredAt: nowLocal(timeZone),
         },
         { editingId: null },
@@ -972,6 +1005,11 @@ export function RecordSheet({
                 ))}
               </div>
             ) : null}
+            <PayeeTagsRow
+              payee={payee}
+              tags={tags}
+              onOpen={() => setPayeeTagsOpen(true)}
+            />
           </div>
         </div>
 
@@ -1020,6 +1058,19 @@ export function RecordSheet({
           ) : null}
         </div>
       </div>
+
+      <PayeeTagsSheet
+        open={payeeTagsOpen}
+        onOpenChange={setPayeeTagsOpen}
+        payee={payee}
+        tags={tags}
+        payeeHints={payeeHints}
+        tagNames={tagNames}
+        onDone={(next) => {
+          setPayee(next.payee);
+          setTags(next.tags);
+        }}
+      />
 
       <ConfirmDialog
         open={discardOpen}
@@ -1077,6 +1128,8 @@ function snapshot(values: {
   toAccountId: string;
   categoryId: string;
   note: string;
+  payee: string;
+  tags: string[];
   occurredAt: string;
 }): string {
   return [
@@ -1086,6 +1139,8 @@ function snapshot(values: {
     values.toAccountId,
     values.categoryId,
     values.note.trim(),
+    values.payee.trim(),
+    [...values.tags].sort().join(","),
     values.occurredAt,
   ].join("\u0000");
 }

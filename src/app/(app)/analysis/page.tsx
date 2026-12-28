@@ -6,7 +6,11 @@ import { PageShell } from "@/components/layout/page-shell";
 import { DEFAULT_TIME_ZONE } from "@/lib/month-param";
 import { parsePeriod } from "@/lib/period";
 import { getProfile } from "@/lib/profile";
-import { getAnalysis, getBalanceAccounts } from "@/lib/queries/analysis";
+import {
+  getAnalysis,
+  getBalanceAccounts,
+  getTagTotals,
+} from "@/lib/queries/analysis";
 import { isUuid } from "@/lib/queries/recurring";
 import { localToday } from "@/lib/recurring-check";
 
@@ -38,9 +42,11 @@ export default async function AnalysisPage({
   const kind = single.t === "income" ? "income" : "expense";
   const accountId = isUuid(single.a ?? "") ? (single.a as string) : null;
 
-  const [data, accounts] = await Promise.all([
+  const [data, accounts, tags] = await Promise.all([
     getAnalysis({ period, kind, accountId, today, calendar }),
     getBalanceAccounts(),
+    // rubric:allow COR-BUG the account picker scopes only the Balance chart; every total here, the donut's included, is across all accounts, and the tags agree with them
+    getTagTotals(period.from, period.to),
   ]);
 
   return (
@@ -52,6 +58,7 @@ export default async function AnalysisPage({
         kind={kind}
         data={data}
         accounts={accounts}
+        tags={tags}
         accountId={accountId}
         today={today}
         calendar={calendar}

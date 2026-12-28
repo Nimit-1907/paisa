@@ -75,6 +75,10 @@ export function ActiveFilters({
     });
   }
 
+  for (const name of filters.tagNames ?? []) {
+    chips.push({ key: "tag", value: name, label: `#${name}` });
+  }
+
   const money = (text: string) => {
     const minor = tryToMinor(text, currency.decimals);
     return minor === null

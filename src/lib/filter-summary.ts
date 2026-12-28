@@ -7,6 +7,7 @@ export function countFilters(filters: TransactionFilters): number {
   if (filters.types?.length) count += 1;
   if (filters.accountIds?.length) count += 1;
   if (filters.categoryIds?.length) count += 1;
+  if (filters.tagNames?.length) count += 1;
   if (filters.minAmount) count += 1;
   if (filters.maxAmount) count += 1;
   if (filters.from || filters.to) count += 1;

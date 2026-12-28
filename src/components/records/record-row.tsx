@@ -73,10 +73,12 @@ export function RecordRow({
 }) {
   const amount = BigInt(record.amount);
   const transfer = record.type === "transfer";
+  // What names the record: its note, or who was paid when it has none.
+  const label = record.note ?? record.payee;
 
   // On the ledger, a spend or income with a note moves its account under
   // the amount; everywhere else it follows the note on the second line.
-  const accountUnderAmount = dense && !transfer && Boolean(record.note);
+  const accountUnderAmount = dense && !transfer && Boolean(label);
   // A ledger transfer splits its two accounts the same way: From on the
   // second line, To under the amount, so neither is cut to "HDFC S…".
   const splitTransfer = dense && transfer;
@@ -109,9 +111,9 @@ export function RecordRow({
        */
       title={
         transfer ? (
-          record.note ? (
+          label ? (
             <>
-              {record.note}
+              {label}
               <span className="sr-only"> · Transfer</span>
             </>
           ) : (
@@ -145,7 +147,7 @@ export function RecordRow({
         accountUnderAmount ? (
           // The ledger's row is narrower: the note has the line to itself
           // and the account sits under the amount.
-          <span className="min-w-0 truncate">{record.note}</span>
+          <span className="min-w-0 truncate">{label}</span>
         ) : splitTransfer ? (
           <span className="min-w-0 truncate">
             <span className="sr-only">From </span>
@@ -153,7 +155,7 @@ export function RecordRow({
           </span>
         ) : (
           <>
-            {record.note && !transfer ? (
+            {label && !transfer ? (
               <>
                 {/*
                 The note shrinks last. Two truncating siblings share a
@@ -166,7 +168,7 @@ export function RecordRow({
                 does the note shrink. (A 70% cap on the note did the
                 opposite at 360px: both were cut.)
               */}
-                <span className="min-w-0 truncate">{record.note}</span>
+                <span className="min-w-0 truncate">{label}</span>
                 <span aria-hidden="true">·</span>
               </>
             ) : null}
@@ -178,10 +180,7 @@ export function RecordRow({
               </span>
             ) : (
               <span
-                className={cn(
-                  "truncate",
-                  record.note && "min-w-[6ch] shrink-[100]",
-                )}
+                className={cn("truncate", label && "min-w-[6ch] shrink-[100]")}
               >
                 {record.accountName}
               </span>

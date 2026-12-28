@@ -18,6 +18,7 @@ export function parseFilters(params: Record<string, string | undefined>) {
     types: types?.length ? types : undefined,
     accountIds: list(params.account),
     categoryIds: list(params.category),
+    tagNames: list(params.tag)?.slice(0, 20),
     minAmount: params.min?.trim() || undefined,
     maxAmount: params.max?.trim() || undefined,
     from: /^\d{4}-\d{2}-\d{2}$/.test(params.from ?? "")

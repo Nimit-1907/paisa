@@ -34,6 +34,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      tags: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      transaction_tags: {
+        Row: {
+          tag_id: string
+          transaction_id: string
+          user_id: string
+        }
+        Insert: {
+          tag_id: string
+          transaction_id: string
+          user_id: string
+        }
+        Update: {
+          tag_id?: string
+          transaction_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transaction_tags_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: false
+            referencedRelation: "tags"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transaction_tags_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       accounts: {
         Row: {
           archived: boolean
@@ -689,6 +743,7 @@ export type Database = {
           created_at: string
           id: string
           note: string | null
+          payee: string | null
           occurred_at: string
           recurring_rule_id: string | null
           to_account_id: string | null
@@ -704,6 +759,7 @@ export type Database = {
           created_at?: string
           id?: string
           note?: string | null
+          payee?: string | null
           occurred_at?: string
           recurring_rule_id?: string | null
           to_account_id?: string | null
@@ -719,6 +775,7 @@ export type Database = {
           created_at?: string
           id?: string
           note?: string | null
+          payee?: string | null
           occurred_at?: string
           recurring_rule_id?: string | null
           to_account_id?: string | null
@@ -907,6 +964,28 @@ export type Database = {
       }
     }
     Functions: {
+      tag_totals: {
+        Args: { p_to: string; p_from: string }
+        Returns: {
+          name: string
+          tag_id: string
+          expense_records: number
+          income_records: number
+          expense: number
+          income: number
+        }[]
+      }
+      payee_suggestions: {
+        Args: { p_limit?: number }
+        Returns: {
+          used: number
+          payee: string
+        }[]
+      }
+      set_transaction_tags: {
+        Args: { p_transaction_id: string; p_names: string[] }
+        Returns: number
+      }
       account_month_flow: {
         Args: { p_account_id: string; p_month: string }
         Returns: {
@@ -1138,6 +1217,7 @@ export type Database = {
           p_worth?: boolean
           p_min?: number
           p_max?: number
+          p_tag_ids?: string[]
         }
         Returns: {
           income: number

@@ -1,12 +1,13 @@
 import { tryToMinor } from "@/lib/money";
 
 /** Why a record came back from a search: what it was found by. */
-export type SearchReason = "amount" | "note" | "category" | "account";
+export type SearchReason = "amount" | "note" | "payee" | "category" | "account";
 
 /** The words the search screen uses for each reason. */
 export const REASON_LABEL: Record<SearchReason, string> = {
   amount: "Amount",
   note: "Note",
+  payee: "Payee",
   category: "Category",
   account: "Account",
 };
@@ -15,6 +16,7 @@ export function isSearchReason(value: unknown): value is SearchReason {
   return (
     value === "amount" ||
     value === "note" ||
+    value === "payee" ||
     value === "category" ||
     value === "account"
   );

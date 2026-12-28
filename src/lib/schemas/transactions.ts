@@ -43,6 +43,26 @@ const transactionFields = {
     .max(500, "That note is a bit long.")
     .nullable()
     .optional(),
+  /** Who was paid, or who paid. */
+  payee: z
+    .string()
+    .trim()
+    .max(80, "That name is a bit long.")
+    .nullable()
+    .optional(),
+  /** Tag names; new ones are made as the record is saved. */
+  tags: z
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1)
+        .max(30, "A tag is at most 30 characters.")
+        // A filter link lists tags with commas between them.
+        .refine((name) => !name.includes(","), "A tag cannot have a comma."),
+    )
+    .max(10, "At most ten tags on a record.")
+    .optional(),
   /** ISO instant. */
   occurredAt: z.string().min(1, "Pick a date."),
 };
@@ -143,6 +163,8 @@ export const transactionFiltersSchema = z.object({
   types: z.array(z.enum(TRANSACTION_TYPES)).optional(),
   accountIds: z.array(uuid).max(50).optional(),
   categoryIds: z.array(uuid).max(100).optional(),
+  /** Records carrying any of these tags, by name. */
+  tagNames: z.array(z.string().trim().min(1).max(30)).max(20).optional(),
   /** Decimal text, parsed with the user's decimal places. */
   minAmount: z.string().trim().max(20).optional(),
   maxAmount: z.string().trim().max(20).optional(),
@@ -166,6 +188,7 @@ export const FILTER_PARAM_KEYS = [
   "type",
   "account",
   "category",
+  "tag",
   "min",
   "max",
   "from",

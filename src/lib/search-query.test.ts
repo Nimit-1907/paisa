@@ -37,10 +37,11 @@ describe("searchAmount", () => {
 });
 
 describe("isSearchReason", () => {
-  it("knows the four reasons and nothing else", () => {
+  it("knows the five reasons and nothing else", () => {
     expect(isSearchReason("amount")).toBe(true);
     expect(isSearchReason("account")).toBe(true);
-    expect(isSearchReason("payee")).toBe(false);
+    expect(isSearchReason("payee")).toBe(true);
+    expect(isSearchReason("tag")).toBe(false);
     expect(isSearchReason(null)).toBe(false);
   });
 });

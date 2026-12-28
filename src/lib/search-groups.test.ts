@@ -11,6 +11,8 @@ function row(
     type: "expense",
     amount: "10000",
     note: null,
+    payee: null,
+    tags: [],
     accountId: "a",
     accountName: "Cash",
     toAccountId: null,

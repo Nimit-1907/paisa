@@ -16,6 +16,7 @@ import {
 
 import { Amount } from "@/components/shared/amount";
 import { EmptyState } from "@/components/shared/empty-state";
+import { Pill } from "@/components/shared/pill";
 import { FieldCard } from "@/components/shared/field-card";
 import { HeroStat } from "@/components/shared/hero-stat";
 import { Tile } from "@/components/shared/tile";
@@ -235,6 +236,28 @@ function RecordFacts({
               // line is how the detail screen fails at its only job.
               <span className="block break-words whitespace-normal">
                 {record.note}
+              </span>
+            }
+          />
+        ) : null}
+
+        {record.payee ? (
+          <FieldCard
+            label={record.type === "income" ? "From" : "Paid to"}
+            className="col-span-2"
+            value={record.payee}
+          />
+        ) : null}
+
+        {record.tags.length > 0 ? (
+          <FieldCard
+            label="Tags"
+            className="col-span-2"
+            value={
+              <span className="flex flex-wrap gap-1.5 whitespace-normal">
+                {record.tags.map((tag) => (
+                  <Pill key={tag}>#{tag}</Pill>
+                ))}
               </span>
             }
           />

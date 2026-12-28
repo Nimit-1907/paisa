@@ -1109,6 +1109,8 @@ function toOptimisticRow(
     toAccountId: string | null;
     categoryId: string | null;
     note: string | null;
+    payee: string | null;
+    tags: string[];
     occurredAt: string;
   },
   editingId: string | null,
@@ -1135,6 +1137,8 @@ function toOptimisticRow(
     type: values.type,
     amount: calculated.minor.toString(),
     note: values.note,
+    payee: values.payee,
+    tags: [...values.tags].sort((a, b) => a.localeCompare(b)),
     occurredAt: occurred.toISOString(),
     accountId: values.accountId,
     accountName: account?.name ?? "",

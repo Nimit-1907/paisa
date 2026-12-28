@@ -142,12 +142,32 @@ export async function createTransaction(
       to_account_id: parsed.data.toAccountId ?? null,
       category_id: parsed.data.categoryId ?? null,
       note: parsed.data.note ?? null,
+      payee: parsed.data.payee || null,
       occurred_at: prepared.value.occurredAt,
     })
     .select("id")
     .single();
 
   if (error) return failFromDb(error, "Could not save the record.");
+
+  if (parsed.data.tags?.length) {
+    const tagged = await setTags(supabase, data.id, parsed.data.tags);
+    if (!tagged.ok) {
+      // A record saved without the tags asked for is not what was saved:
+      // take it back out, and say so.
+      const undone = await supabase
+        .from("transactions")
+        .delete()
+        .eq("id", data.id);
+      if (undone.error) {
+        // It stayed: say so, or a retry would save it twice.
+        console.error("[records]", undone.error.message);
+        revalidateRecords();
+        return fail(`Saved, but ${tagged.error.toLowerCase()}`, "tags");
+      }
+      return tagged;
+    }
+  }
 
   const budgetAlert =
     parsed.data.type === "expense" && parsed.data.categoryId
@@ -162,6 +182,30 @@ export async function createTransaction(
 
   revalidateRecords();
   return ok({ id: data.id, budgetAlert });
+}
+
+/** Sets a record's tags to exactly these names, making new tags as needed. */
+async function setTags(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  transactionId: string,
+  names: string[],
+): Promise<{ ok: true } | { ok: false; error: string; field?: string }> {
+  const { error } = await supabase.rpc("set_transaction_tags", {
+    p_transaction_id: transactionId,
+    p_names: names,
+  });
+  if (error) {
+    if (error.code === "22023") {
+      return {
+        ok: false,
+        error: "At most ten tags on a record.",
+        field: "tags",
+      };
+    }
+    console.error("[records]", error.message);
+    return { ok: false, error: "Could not save the tags.", field: "tags" };
+  }
+  return { ok: true };
 }
 
 /**
@@ -244,6 +288,7 @@ export async function updateTransaction(
       to_account_id: parsed.data.toAccountId ?? null,
       category_id: parsed.data.categoryId ?? null,
       note: parsed.data.note ?? null,
+      payee: parsed.data.payee || null,
       occurred_at: prepared.value.occurredAt,
     })
     .eq("id", parsed.data.id)
@@ -263,6 +308,15 @@ export async function updateTransaction(
   }
   if (error) return failFromDb(error, "Could not save the record.");
   if (!data) return fail("That record no longer exists.");
+
+  // Sent by the sheet every time, so removing the last tag is a change too.
+  if (parsed.data.tags) {
+    const tagged = await setTags(supabase, data.id, parsed.data.tags);
+    if (!tagged.ok) {
+      revalidateRecords();
+      return fail(`Saved, but ${tagged.error.toLowerCase()}`, "tags");
+    }
+  }
 
   revalidateRecords();
   return ok({ id: data.id });

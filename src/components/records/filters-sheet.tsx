@@ -9,7 +9,9 @@ import { RotateCcw, Search } from "lucide-react";
 import { useCurrency } from "@/components/profile-provider";
 import { DateRangeField } from "@/components/shared/date-picker";
 import { SegmentedControl } from "@/components/shared/segmented-control";
+import { TagChips } from "@/components/shared/tag-chips";
 import { TilePicker } from "@/components/shared/tile-picker";
+import { useRecordSheet } from "@/components/records/record-sheet-provider";
 import type {
   AccountOption,
   CategoryOption,
@@ -71,6 +73,9 @@ export function FiltersSheet({
   const [types, setTypes] = React.useState<TransactionType[]>([]);
   const [accountIds, setAccountIds] = React.useState<string[]>([]);
   const [categoryIds, setCategoryIds] = React.useState<string[]>([]);
+  const [tagNames, setTagNames] = React.useState<string[]>([]);
+  // Every tag used, as the Add Record sheet already loads them.
+  const allTags = useRecordSheet().sheetData?.tagNames ?? [];
   const [minAmount, setMinAmount] = React.useState("");
   const [maxAmount, setMaxAmount] = React.useState("");
   const [from, setFrom] = React.useState("");
@@ -88,6 +93,7 @@ export function FiltersSheet({
     setTypes((filters.types ?? []).slice(0, 1));
     setAccountIds(filters.accountIds ?? []);
     setCategoryIds(filters.categoryIds ?? []);
+    setTagNames(filters.tagNames ?? []);
     setMinAmount(filters.minAmount ?? "");
     setMaxAmount(filters.maxAmount ?? "");
     setFrom(filters.from ?? "");
@@ -130,6 +136,7 @@ export function FiltersSheet({
     set("type", types);
     set("account", accountIds);
     set("category", categoryIds);
+    set("tag", tagNames);
     set("min", minAmount.trim());
     set("max", maxAmount.trim());
     set("from", from);
@@ -274,6 +281,23 @@ export function FiltersSheet({
             />
           </div>
         ))}
+
+        {allTags.length > 0 ? (
+          <div className="space-y-1.5">
+            <Label>Tags</Label>
+            <TagChips
+              label="Tags"
+              // A tag in the link that is not in the list (made since the
+              // sheet loaded) is still shown, so it can be taken off.
+              names={[
+                ...allTags,
+                ...tagNames.filter((name) => !allTags.includes(name)),
+              ]}
+              isOn={(name) => tagNames.includes(name)}
+              onToggle={(name) => setTagNames(toggle(tagNames, name))}
+            />
+          </div>
+        ) : null}
 
         <div className="grid grid-cols-2 gap-2">
           <FormRow id="filter-min" label={`Min (${currency.symbol})`}>

@@ -30,7 +30,7 @@ function env(name: string): string | undefined {
 
 export async function deleteDemoRowsNamed(
   prefix: string,
-  tables: ("investments" | "investment_goals")[],
+  tables: ("investments" | "investment_goals" | "tags" | "transactions")[],
 ) {
   const url = env("NEXT_PUBLIC_SUPABASE_URL");
   const key = env("NEXT_PUBLIC_SUPABASE_ANON_KEY");
@@ -50,10 +50,12 @@ export async function deleteDemoRowsNamed(
   if (error) throw new Error(`cleanup: demo sign-in failed: ${error.message}`);
 
   for (const table of tables) {
+    // A record has no name: the tests mark theirs by payee.
+    const column = table === "transactions" ? "payee" : "name";
     const result = await supabase
       .from(table)
       .delete()
-      .like("name", `${prefix}%`);
+      .like(column, `${prefix}%`);
     if (result.error) {
       throw new Error(
         `cleanup: deleting from ${table} failed: ${result.error.message}`,

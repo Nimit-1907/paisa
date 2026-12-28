@@ -456,6 +456,34 @@ export async function getNoteSuggestions(): Promise<string[]> {
   return (data ?? []).map((row) => row.note);
 }
 
+/** Payees used in the last year, most used first: Add Record's hints. */
+export async function getPayeeSuggestions(): Promise<string[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("payee_suggestions", {
+    p_limit: 50,
+  });
+  if (error) {
+    console.error("[records]", error.message);
+    return [];
+  }
+  return (data ?? []).map((row) => row.payee);
+}
+
+/** Every tag this person has, by name: picked from in Add Record. */
+export async function getTagNames(): Promise<string[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("tags")
+    .select("name")
+    .order("name")
+    .limit(200);
+  if (error) {
+    console.error("[records]", error.message);
+    return [];
+  }
+  return data.map((row) => row.name);
+}
+
 /** Money that moved through an account without a record: lending, investing. */
 export type AccountOtherMovement = {
   id: string;

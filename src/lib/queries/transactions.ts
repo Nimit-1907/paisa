@@ -19,6 +19,10 @@ export type TransactionRow = {
   /** Always positive; the sign belongs to the type. Minor units as text. */
   amount: string;
   note: string | null;
+  /** Who was paid, or who paid. */
+  payee: string | null;
+  /** Tag names, sorted. */
+  tags: string[];
   occurredAt: string;
   accountId: string;
   accountName: string;
@@ -49,11 +53,33 @@ export type TransactionPage = {
 
 export const PAGE_SIZE = 40;
 
+/** A uuid no record carries: "these tags" with none existing matches nothing. */
+const NO_TAG = "00000000-0000-4000-8000-000000000000";
+
+/**
+ * The ids of the tags named in a filter, or null when there is no tag
+ * filter. Names that match no tag still filter: to nothing, rather than
+ * the filter quietly falling away.
+ */
+async function resolveTagIds(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  names: string[] | undefined,
+): Promise<string[] | null> {
+  if (!names?.length) return null;
+  const { data, error } = await supabase
+    .from("tags")
+    .select("id")
+    .in("name", names);
+  if (error) throw new Error(error.message);
+  return data.length ? data.map((row) => row.id) : [NO_TAG];
+}
+
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const SELECT = `
-  id, type, amount, note, occurred_at, recurring_rule_id, worth_it,
+  id, type, amount, note, payee, occurred_at, recurring_rule_id, worth_it,
+  tag_links:transaction_tags(tag:tags(name)),
   account_id, to_account_id, category_id,
   category:categories(name, icon, tint),
   rule:recurring_rules(frequency),
@@ -66,6 +92,8 @@ type JoinedRow = {
   type: Database["public"]["Enums"]["transaction_type"];
   amount: number;
   note: string | null;
+  payee: string | null;
+  tag_links: { tag: { name: string } | null }[] | null;
   occurred_at: string;
   recurring_rule_id: string | null;
   worth_it: boolean | null;
@@ -90,6 +118,11 @@ function toRow(row: JoinedRow): TransactionRow {
     type: row.type,
     amount: fromDb(row.amount).toString(),
     note: row.note,
+    payee: row.payee,
+    tags: (row.tag_links ?? [])
+      .map((link) => link.tag?.name)
+      .filter((name): name is string => Boolean(name))
+      .sort((a, b) => a.localeCompare(b)),
     occurredAt: row.occurred_at,
     accountId: row.account_id,
     accountName: row.account?.name ?? "Account",
@@ -147,7 +180,13 @@ export async function getMonthTransactions({
     startDay,
   });
 
-  let query = supabase.from("transactions").select(SELECT);
+  let query = supabase
+    .from("transactions")
+    .select(
+      filters?.tagNames?.length
+        ? `${SELECT}, tag_filter:transaction_tags!inner(tag_id)`
+        : SELECT,
+    );
   if (window.startsAt) query = query.gte("occurred_at", window.startsAt);
   if (window.endsAt) query = query.lt("occurred_at", window.endsAt);
 
@@ -168,6 +207,13 @@ export async function getMonthTransactions({
 
   if (prepared.categoryIds) {
     query = query.in("category_id", prepared.categoryIds);
+  }
+
+  const tagIds = await resolveTagIds(supabase, filters?.tagNames);
+  if (tagIds) {
+    // An inner embed filters the rows without repeating them: an embed is
+    // one JSON value per record, however many of its tags match.
+    query = query.in("tag_filter.tag_id", tagIds);
   }
 
   if (prepared.worth !== null) query = query.eq("worth_it", prepared.worth);
@@ -240,6 +286,7 @@ export async function getRecordTotals({
     p_types: prepared.types ?? undefined,
     p_account_ids: prepared.accountIds.length ? prepared.accountIds : undefined,
     p_category_ids: prepared.categoryIds ?? undefined,
+    p_tag_ids: (await resolveTagIds(supabase, filters?.tagNames)) ?? undefined,
     p_worth: prepared.worth ?? undefined,
     p_min: prepared.min !== null ? toDb(prepared.min) : undefined,
     p_max: prepared.max !== null ? toDb(prepared.max) : undefined,

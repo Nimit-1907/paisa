@@ -134,6 +134,8 @@ export function QuickEntry({ timeZone }: { timeZone: string }) {
           toAccountId: null,
           categoryId: parsed.categoryId,
           note: parsed.note,
+          payee: null,
+          tags: [],
           occurredAt: nowLocal(timeZone),
         },
         { editingId: null },

@@ -19,7 +19,8 @@ import { SegmentedControl } from "@/components/shared/segmented-control";
 import { AddRecordButton } from "@/components/records/add-record-button";
 import { describeInsight } from "@/lib/insight";
 import { type CalendarPrefs, type Period, periodLabel } from "@/lib/period";
-import type { AnalysisData } from "@/lib/queries/analysis";
+import type { AnalysisData, TagTotal } from "@/lib/queries/analysis";
+import { TagTotals } from "@/components/analysis/tag-totals";
 
 /**
  * The Analysis tab.
@@ -33,6 +34,7 @@ export function AnalysisScreen({
   kind,
   data,
   accounts,
+  tags,
   accountId,
   today,
   calendar,
@@ -41,6 +43,8 @@ export function AnalysisScreen({
   kind: "income" | "expense";
   data: AnalysisData;
   accounts: BalanceAccount[];
+  /** Each tag's totals over the period. */
+  tags: TagTotal[];
   accountId: string | null;
   today: string;
   /** Week and month starts, as the user counts them. */
@@ -67,6 +71,19 @@ export function AnalysisScreen({
     const search = new URLSearchParams({
       m: period.from.slice(0, 7),
       category: categoryId,
+      type: kind,
+      from: period.from,
+      to: period.to,
+    });
+
+    return `/records?${search.toString()}`;
+  }
+
+  /** Records carrying one tag, over the same dates. */
+  function tagRecordsHref(tag: string) {
+    const search = new URLSearchParams({
+      m: period.from.slice(0, 7),
+      tag,
       type: kind,
       from: period.from,
       to: period.to,
@@ -194,6 +211,13 @@ export function AnalysisScreen({
                 accounts={accounts}
                 accountId={accountId}
                 className="col-span-2 lg:col-span-6"
+              />
+
+              <TagTotals
+                tags={tags}
+                kind={kind}
+                recordsHref={tagRecordsHref}
+                className="col-span-2 lg:col-span-12"
               />
             </div>
           </div>
