@@ -1,7 +1,8 @@
 import "server-only";
 
-import { localToInstant, monthRange } from "@/lib/dates";
-import { fromDb, toDb, tryToMinor } from "@/lib/money";
+import { fromDb, toDb } from "@/lib/money";
+import { prepareFilters } from "@/lib/prepare-filters";
+import { recordsWindow } from "@/lib/records-window";
 import type { TransactionFilters } from "@/lib/schemas/transactions";
 import {
   type SearchReason,
@@ -103,21 +104,9 @@ function toRow(row: JoinedRow): TransactionRow {
   };
 }
 
-/** The `yyyy-mm-dd` after this one, on the calendar rather than the clock. */
-function nextCalendarDay(day: string): string {
-  const [year, month, date] = day.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, date + 1))
-    .toISOString()
-    .slice(0, 10);
-}
-
-/** Local midnight at the start of a `yyyy-mm-dd`, as an instant. */
-function dayStart(day: string, timeZone: string): string | null {
-  return localToInstant(`${day}T00:00`, timeZone)?.toISOString() ?? null;
-}
-
 /**
- * One page of a month's records, newest first.
+ * One page of records, newest first: the month on screen, or the range
+ * the filters' dates set (see recordsWindow).
  *
  * Offset paging rather than a keyset cursor: a month is a bounded set, a few
  * hundred rows at most, and a cursor built from a timestamp would have to be
@@ -145,67 +134,40 @@ export async function getMonthTransactions({
   limit?: number;
 }): Promise<TransactionPage> {
   const supabase = await createClient();
-  const range = monthRange(year, month, timeZone);
+  const window = recordsWindow({
+    year,
+    month,
+    timeZone,
+    from: filters?.from,
+    to: filters?.to,
+  });
 
-  let query = supabase
-    .from("transactions")
-    .select(SELECT)
-    .gte("occurred_at", range.startsAt)
-    .lt("occurred_at", range.endsAt);
+  let query = supabase.from("transactions").select(SELECT);
+  if (window.startsAt) query = query.gte("occurred_at", window.startsAt);
+  if (window.endsAt) query = query.lt("occurred_at", window.endsAt);
 
-  if (filters?.search) {
-    // Escape the wildcards a user can type, so they search literally. The
-    // pg_trgm GIN index on note is what keeps this fast.
-    const pattern = filters.search.replace(/[%_\\]/g, (match) => `\\${match}`);
-    query = query.ilike("note", `%${pattern}%`);
+  const prepared = prepareFilters(filters, decimals);
+
+  if (prepared.notePattern) {
+    // The pg_trgm GIN index on note is what keeps this fast.
+    query = query.ilike("note", `%${prepared.notePattern}%`);
   }
 
-  if (filters?.types?.length) {
-    query = query.in("type", filters.types);
+  if (prepared.types) query = query.in("type", prepared.types);
+
+  if (prepared.accountIds.length) {
+    const ids = prepared.accountIds.join(",");
+    // Either leg, an account's history includes transfers into it.
+    query = query.or(`account_id.in.(${ids}),to_account_id.in.(${ids})`);
   }
 
-  if (filters?.accountIds?.length) {
-    // Checked again here, not only in the schema: these are interpolated into
-    // a PostgREST filter string, which a non-uuid could rewrite.
-    const ids = filters.accountIds.filter((id) => UUID.test(id));
-    if (ids.length) {
-      // Either leg, an account's history includes transfers into it.
-      query = query.or(
-        `account_id.in.(${ids.join(",")}),to_account_id.in.(${ids.join(",")})`,
-      );
-    }
+  if (prepared.categoryIds) {
+    query = query.in("category_id", prepared.categoryIds);
   }
 
-  if (filters?.categoryIds?.length) {
-    query = query.in("category_id", filters.categoryIds);
-  }
-
-  if (filters?.worth) {
-    query = query.eq("worth_it", filters.worth === "worth");
-  }
-
-  const min = filters?.minAmount
-    ? tryToMinor(filters.minAmount, decimals)
-    : null;
-  if (min !== null) query = query.gte("amount", toDb(min));
-
-  const max = filters?.maxAmount
-    ? tryToMinor(filters.maxAmount, decimals)
-    : null;
-  if (max !== null) query = query.lte("amount", toDb(max));
-
-  if (filters?.from) {
-    const from = dayStart(filters.from, timeZone);
-    if (from) query = query.gte("occurred_at", from);
-  }
-
-  if (filters?.to) {
-    // Inclusive of the chosen day: everything before the *next day's* local
-    // midnight. Adding 24 hours to an instant instead would land an hour out
-    // on a daylight-saving day, which is 23 or 25 hours long.
-    const next = dayStart(nextCalendarDay(filters.to), timeZone);
-    if (next) query = query.lt("occurred_at", next);
-  }
+  if (prepared.worth !== null) query = query.eq("worth_it", prepared.worth);
+  if (prepared.min !== null) query = query.gte("amount", toDb(prepared.min));
+  if (prepared.max !== null) query = query.lte("amount", toDb(prepared.max));
 
   const { data, error } = await query
     .order("occurred_at", { ascending: false })
@@ -221,6 +183,66 @@ export async function getMonthTransactions({
     rows: rows.slice(0, limit).map(toRow),
     hasMore,
     nextOffset: offset + limit,
+  };
+}
+
+export type RecordTotals = {
+  /** Over every record the list would show, not only the loaded page. */
+  income: bigint;
+  expense: bigint;
+  records: number;
+};
+
+/**
+ * What the list adds up to, with its filters applied.
+ *
+ * The same window and filters as {@link getMonthTransactions}, computed in
+ * the database over every match, so the hero over a filtered list and the
+ * list's count are right however much of the list has loaded.
+ */
+export async function getRecordTotals({
+  year,
+  month,
+  timeZone,
+  decimals,
+  filters,
+}: {
+  year: number;
+  month: number;
+  timeZone: string;
+  decimals: number;
+  filters?: TransactionFilters;
+}): Promise<RecordTotals> {
+  const supabase = await createClient();
+  const window = recordsWindow({
+    year,
+    month,
+    timeZone,
+    from: filters?.from,
+    to: filters?.to,
+  });
+
+  const prepared = prepareFilters(filters, decimals);
+
+  const { data, error } = await supabase.rpc("record_totals", {
+    p_starts_at: window.startsAt ?? undefined,
+    p_ends_at: window.endsAt ?? undefined,
+    p_search: prepared.notePattern ?? undefined,
+    p_types: prepared.types ?? undefined,
+    p_account_ids: prepared.accountIds.length ? prepared.accountIds : undefined,
+    p_category_ids: prepared.categoryIds ?? undefined,
+    p_worth: prepared.worth ?? undefined,
+    p_min: prepared.min !== null ? toDb(prepared.min) : undefined,
+    p_max: prepared.max !== null ? toDb(prepared.max) : undefined,
+  });
+
+  if (error) throw new Error(error.message);
+
+  const row = data[0];
+  return {
+    income: fromDb(row?.income ?? 0),
+    expense: fromDb(row?.expense ?? 0),
+    records: row?.records ?? 0,
   };
 }
 

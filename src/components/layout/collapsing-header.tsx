@@ -26,6 +26,7 @@ export function CollapsingHeader({
   actions,
   onSearch,
   monthNav,
+  subNav,
   back,
   compact,
   children,
@@ -35,6 +36,7 @@ export function CollapsingHeader({
   actions?: React.ReactNode;
   onSearch?: () => void;
   monthNav?: React.ComponentProps<typeof PageHeader>["monthNav"];
+  subNav?: React.ReactNode;
   back?: { href: string; label: string };
   /** The one-line version, shown once the hero is gone. */
   compact: React.ReactNode;
@@ -72,6 +74,7 @@ export function CollapsingHeader({
         actions={actions}
         onSearch={onSearch}
         monthNav={monthNav}
+        subNav={subNav}
         back={back}
         compact={compact}
         compactShown={collapsed}

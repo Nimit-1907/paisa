@@ -25,8 +25,9 @@ test("records read as a ledger: dates in a rail, records beside them, no day tot
   await expect(list.getByText("Day total")).toHaveCount(0);
   await expect(list.getByText(/ left$/)).toHaveCount(0);
 
+  // The rail opens that day alone, as a one-day range.
   await rail.click();
   await expect(
-    page.getByRole("button", { name: /^Remove filter: on / }),
+    page.getByRole("button", { name: /and show the month$/ }),
   ).toBeVisible();
 });

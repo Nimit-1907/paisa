@@ -7,7 +7,6 @@ import type {
   AccountOption,
   CategoryOption,
 } from "@/components/records/record-sheet";
-import { dateChip } from "@/lib/filter-summary";
 import { formatWith, tryToMinor } from "@/lib/money";
 import type { TransactionFilters } from "@/lib/schemas/transactions";
 
@@ -45,8 +44,7 @@ export function ActiveFilters({
 }) {
   const currency = useCurrency();
 
-  const chips: { key: string | string[]; value?: string; label: string }[] =
-    [];
+  const chips: { key: string | string[]; value?: string; label: string }[] = [];
 
   if (filters.search) {
     chips.push({ key: "q", label: `“${filters.search}”` });
@@ -97,8 +95,8 @@ export function ActiveFilters({
     });
   }
 
-  const dates = dateChip(filters.from, filters.to);
-  if (dates) chips.push({ key: dates.keys, label: dates.label });
+  // No chip for dates: they show a range, and the range chip in the header
+  // (where the month switcher was) is what says so and clears it.
 
   if (chips.length === 0) return null;
 

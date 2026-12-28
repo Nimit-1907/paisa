@@ -22,6 +22,8 @@ import { FiltersSheet } from "@/components/records/filters-sheet";
 import { CollapsingHeader } from "@/components/layout/collapsing-header";
 import { ListCard } from "@/components/shared/surface";
 import { MonthStrip } from "@/components/records/month-strip";
+import { FilteredHero } from "@/components/records/filtered-hero";
+import { RangeChip } from "@/components/records/range-chip";
 import { type DaySpend, MonthStar } from "@/components/records/month-star";
 import { SectionHeader } from "@/components/shared/section-header";
 import { PullToRefresh } from "@/components/records/pull-to-refresh";
@@ -91,6 +93,10 @@ export type RecordsScreenProps = {
     maxYear: number;
     maxMonth: number;
   };
+  /** Set while the filters' dates show a range instead of the month. */
+  range: { label: string } | null;
+  /** What the filtered list adds up to, over every match. */
+  totals: { income: string; expense: string; records: number };
 };
 
 /**
@@ -117,6 +123,8 @@ export function RecordsScreen({
   activeFilterCount,
   today,
   monthNav,
+  range,
+  totals,
 }: RecordsScreenProps) {
   const router = useRouter();
   const currency = useCurrency();
@@ -475,6 +483,13 @@ export function RecordsScreen({
     [visible, timeZone, today],
   );
 
+  // Once everything has loaded, the rows on screen are the count, and they
+  // move the moment a record is added or deleted. Until then the server's
+  // count of every match is the honest one.
+  const shownCount = more
+    ? Math.max(totals.records, visible.length)
+    : visible.length;
+
   /*
    * Held by id rather than by value.
    *
@@ -631,8 +646,30 @@ export function RecordsScreen({
           <CollapsingHeader
             title="Records"
             description="Income, expenses, transfers"
-            monthNav={monthNav}
-            compact={<MonthStrip summary={summary} />}
+            monthNav={range ? undefined : monthNav}
+            subNav={
+              range ? (
+                <RangeChip
+                  label={range.label}
+                  onClear={() => removeFilter(["from", "to"])}
+                />
+              ) : undefined
+            }
+            compact={
+              <MonthStrip
+                summary={
+                  activeFilterCount > 0
+                    ? {
+                        income: totals.income,
+                        expense: totals.expense,
+                        net: (
+                          BigInt(totals.income) - BigInt(totals.expense)
+                        ).toString(),
+                      }
+                    : summary
+                }
+              />
+            }
             onSearch={() => setSearchOpen(true)}
           >
             <div className="space-y-4">
@@ -640,16 +677,23 @@ export function RecordsScreen({
               a sentence about this one used to sit around it; both were
               commentary on a screen whose job is the records themselves.
               The sentence still lives on Analysis, where it belongs. */}
-              <MonthStar
-                summary={summary}
-                days={monthDays}
-                today={today}
-                daysLeft={daysLeft}
-                trend={trend}
-                pastMonth={daysLeft > 0 ? null : monthName}
-                regret={regret}
-                regretHref={`/records?m=${monthKey}&worth=regret`}
-              />
+              {activeFilterCount > 0 ? (
+                <FilteredHero
+                  scope={range ? range.label : monthHeading(`${monthKey}-01`)}
+                  totals={totals}
+                />
+              ) : (
+                <MonthStar
+                  summary={summary}
+                  days={monthDays}
+                  today={today}
+                  daysLeft={daysLeft}
+                  trend={trend}
+                  pastMonth={daysLeft > 0 ? null : monthName}
+                  regret={regret}
+                  regretHref={`/records?m=${monthKey}&worth=regret`}
+                />
+              )}
             </div>
           </CollapsingHeader>
 
@@ -661,9 +705,10 @@ export function RecordsScreen({
 
             <SectionHeader
               className="px-1"
-              title={`${visible.length}${more ? "+" : ""} ${
-                visible.length === 1 ? "record" : "records"
-              }`}
+              // The server's count of every match, not the rows loaded so far,
+              // so it agrees with the hero; the larger of the two while a
+              // record saved a moment ago is still on its way.
+              title={`${shownCount} ${shownCount === 1 ? "record" : "records"}`}
               trailing={
                 <Button
                   variant={activeFilterCount > 0 ? "default" : "ghost"}
@@ -728,69 +773,85 @@ export function RecordsScreen({
               day spent more height on headings than on records.
             */}
                 <ListCard as="div">
-                  {days.map((day) => {
+                  {days.map((day, index) => {
                     const rail = railDate(day.key);
+                    // A range runs across months, and "28 Mon" alone does
+                    // not say which one: each new month gets a heading.
+                    const newMonth =
+                      range &&
+                      (index === 0 ||
+                        days[index - 1]!.key.slice(0, 7) !==
+                          day.key.slice(0, 7));
                     return (
-                      <section
-                        key={day.key}
-                        aria-label={day.label}
-                        className="flex"
-                      >
-                        {/* The date is the way into a single day, a 48px
+                      <React.Fragment key={day.key}>
+                        {newMonth ? (
+                          <h2 className="bg-surface-muted text-text-secondary border-hairline border-b px-3 py-1.5 text-xs font-semibold">
+                            {monthHeading(day.key)}
+                          </h2>
+                        ) : null}
+                        <section aria-label={day.label} className="flex">
+                          {/* The date is the way into a single day, a 48px
                         target rather than the card's calendar alone. */}
-                        <h2 className="border-hairline w-12 shrink-0 border-r">
-                          <Link
-                            href={`/records?m=${monthKey}&from=${day.key}&to=${day.key}`}
-                            className="hoverable:bg-surface-muted flex h-full min-h-14 w-full flex-col items-center pt-3"
-                          >
-                            <span className="text-text text-lg leading-none font-bold tabular-nums">
-                              {rail.date}
-                            </span>
-                            {/* Heard as "17 Tue", not "17Tue". */}{" "}
-                            {/* The weekday on every day, today included:
+                          <h2 className="border-hairline w-12 shrink-0 border-r">
+                            <Link
+                              href={`/records?m=${monthKey}&from=${day.key}&to=${day.key}`}
+                              className="hoverable:bg-surface-muted flex h-full min-h-14 w-full flex-col items-center pt-3"
+                            >
+                              <span className="text-text text-lg leading-none font-bold tabular-nums">
+                                {rail.date}
+                              </span>
+                              {/* Heard as "17 Tue", not "17Tue". */}{" "}
+                              {/* The weekday on every day, today included:
                                 the section's own label already says Today. */}
-                            <span className="text-text-secondary mt-1 text-xs">
-                              {rail.weekday}
-                            </span>
-                            {/* The name starts with what is on screen, "17
+                              <span className="text-text-secondary mt-1 text-xs">
+                                {rail.weekday}
+                              </span>
+                              {/* The name starts with what is on screen, "17
                             Tue", as WCAG 2.5.3 asks; the section around it
                             carries the full date. */}
-                            <span className="sr-only">
-                              , show this day only
-                            </span>
-                          </Link>
-                        </h2>
+                              <span className="sr-only">
+                                , show this day only
+                              </span>
+                            </Link>
+                          </h2>
 
-                        <div className="min-w-0 flex-1">
-                          <ul className="divide-hairline divide-y">
-                            {day.rows.map((record) => (
-                              <li key={record.id}>
-                                <RecordRow
-                                  dense
-                                  record={record}
-                                  pending={record.id.startsWith("optimistic-")}
-                                  highlight={record.id === sheet.lastSavedId}
-                                  selected={isDesktop && record.id === detailId}
-                                  // Tapping opens the detail; the menu's Edit is
-                                  // the fast path for people who know it is there.
-                                  onOpen={() => setDetailId(record.id)}
-                                  onEdit={() => sheet.openEdit(draftOf(record))}
-                                  onLogAgain={() =>
-                                    sheet.openLogAgain(
-                                      logAgainDraft(
-                                        record,
-                                        timeZone,
-                                        new Date(),
-                                      ),
-                                    )
-                                  }
-                                  onDelete={() => remove(record)}
-                                />
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      </section>
+                          <div className="min-w-0 flex-1">
+                            <ul className="divide-hairline divide-y">
+                              {day.rows.map((record) => (
+                                <li key={record.id}>
+                                  <RecordRow
+                                    dense
+                                    record={record}
+                                    pending={record.id.startsWith(
+                                      "optimistic-",
+                                    )}
+                                    highlight={record.id === sheet.lastSavedId}
+                                    selected={
+                                      isDesktop && record.id === detailId
+                                    }
+                                    // Tapping opens the detail; the menu's Edit is
+                                    // the fast path for people who know it is there.
+                                    onOpen={() => setDetailId(record.id)}
+                                    onEdit={() =>
+                                      sheet.openEdit(draftOf(record))
+                                    }
+                                    onLogAgain={() =>
+                                      sheet.openLogAgain(
+                                        logAgainDraft(
+                                          record,
+                                          timeZone,
+                                          new Date(),
+                                        ),
+                                      )
+                                    }
+                                    onDelete={() => remove(record)}
+                                  />
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </section>
+                      </React.Fragment>
                     );
                   })}
                 </ListCard>
@@ -838,7 +899,6 @@ export function RecordsScreen({
               accounts={accounts}
               categories={categories}
               filters={filters}
-              monthKey={monthKey}
               today={today}
             />
           </div>
@@ -915,6 +975,17 @@ function LoadMore({
       <span className="sr-only">Loading more records</span>
     </div>
   );
+}
+
+const MONTH_HEADING = dateFormat({
+  timeZone: "UTC",
+  month: "long",
+  year: "numeric",
+});
+
+/** "November 2026" from a `yyyy-mm-dd`. */
+function monthHeading(day: string): string {
+  return MONTH_HEADING.format(new Date(`${day.slice(0, 7)}-01T00:00:00Z`));
 }
 
 const byNewest = (a: TransactionRow, b: TransactionRow) =>

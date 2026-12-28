@@ -949,6 +949,24 @@ export type Database = {
         Args: { p_ids: string[] }
         Returns: number
       }
+      record_totals: {
+        Args: {
+          p_starts_at?: string
+          p_ends_at?: string
+          p_search?: string
+          p_types?: Database["public"]["Enums"]["transaction_type"][]
+          p_account_ids?: string[]
+          p_category_ids?: string[]
+          p_worth?: boolean
+          p_min?: number
+          p_max?: number
+        }
+        Returns: {
+          income: number
+          expense: number
+          records: number
+        }[]
+      }
       search_matches: {
         Args: { p_pattern: string; p_amount?: number; p_limit?: number }
         Returns: {

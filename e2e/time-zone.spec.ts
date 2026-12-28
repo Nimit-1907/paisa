@@ -7,7 +7,11 @@ import { signIn } from "./sign-in";
  * zone on Records; Keep is remembered on that device, and Use switches the
  * profile. The last test puts the profile back from an Indian phone, so the
  * file ends where it began.
+ *
+ * Serial: the tests change the demo profile in turn, and the last one puts
+ * back what the second changed.
  */
+test.describe.configure({ mode: "serial" });
 
 test.describe("on a phone in Dubai", () => {
   test.use({ timezoneId: "Asia/Dubai" });

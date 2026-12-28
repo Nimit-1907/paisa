@@ -13,7 +13,9 @@ import {
   getMonthRegret,
   getMonthSummary,
   getMonthTransactions,
+  getRecordTotals,
 } from "@/lib/queries/transactions";
+import { rangeLabel } from "@/lib/records-window";
 import { expenseThrough } from "@/lib/month-trend";
 import { localToday } from "@/lib/recurring-check";
 import { transactionFiltersSchema } from "@/lib/schemas/transactions";
@@ -62,26 +64,49 @@ export default async function RecordsPage({
     month: month.month === 1 ? 12 : month.month - 1,
   };
 
-  const [page, summary, previousDays, regret, monthDays, accounts, categories] =
-    await Promise.all([
-      getMonthTransactions({
-        year: month.year,
-        month: month.month,
-        timeZone,
-        decimals: currency.decimals,
-        filters,
-      }),
-      getMonthSummary(month.year, month.month),
-      // Last month day by day, for the trend pill on the month card. Already
-      // in the same Promise.all, so it costs no extra round trip.
-      getMonthDays(previousMonth.year, previousMonth.month),
-      // What was marked "not worth it", for the line on the month card.
-      getMonthRegret(month.year, month.month),
-      // The shape of the month, for the bars on the card.
-      getMonthDays(month.year, month.month),
-      getActiveAccounts().then((result) => result.rows),
-      getActiveCategories(),
-    ]);
+  // A From or To date shows that range instead of the month on screen.
+  const range =
+    filters.from || filters.to
+      ? { label: rangeLabel(filters.from, filters.to, today) }
+      : null;
+
+  const [
+    page,
+    summary,
+    previousDays,
+    regret,
+    monthDays,
+    accounts,
+    categories,
+    totals,
+  ] = await Promise.all([
+    getMonthTransactions({
+      year: month.year,
+      month: month.month,
+      timeZone,
+      decimals: currency.decimals,
+      filters,
+    }),
+    getMonthSummary(month.year, month.month),
+    // Last month day by day, for the trend pill on the month card. Already
+    // in the same Promise.all, so it costs no extra round trip.
+    getMonthDays(previousMonth.year, previousMonth.month),
+    // What was marked "not worth it", for the line on the month card.
+    getMonthRegret(month.year, month.month),
+    // The shape of the month, for the bars on the card.
+    getMonthDays(month.year, month.month),
+    getActiveAccounts().then((result) => result.rows),
+    getActiveCategories(),
+    // What the list adds up to with its filters, by day and in all: the
+    // hero over a filtered list and every day's total read from this.
+    getRecordTotals({
+      year: month.year,
+      month: month.month,
+      timeZone,
+      decimals: currency.decimals,
+      filters,
+    }),
+  ]);
 
   // On the month you are in, last month counts only up to today's date:
   // the 1st to the 17th against the 1st to the 17th, not against all 31.
@@ -117,6 +142,12 @@ export default async function RecordsPage({
         activeFilterCount={activeFilterCount}
         today={today}
         monthNav={month}
+        range={range}
+        totals={{
+          income: totals.income.toString(),
+          expense: totals.expense.toString(),
+          records: totals.records,
+        }}
       />
     </PageShell>
   );

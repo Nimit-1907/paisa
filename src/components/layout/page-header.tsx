@@ -30,6 +30,11 @@ type PageHeaderProps = {
     maxYear: number;
     maxMonth: number;
   };
+  /**
+   * In place of the month stepper: Records shows its date range here while
+   * the filters set one.
+   */
+  subNav?: React.ReactNode;
   /** Back link, for a detail screen. Replaces the greeting. */
   back?: { href: string; label: string };
   /** The one-line summary shown once the hero has scrolled away. */
@@ -57,6 +62,7 @@ export function PageHeader({
   actions,
   onSearch,
   monthNav,
+  subNav,
   back,
   compact,
   compactShown = false,
@@ -108,7 +114,7 @@ export function PageHeader({
         </div>
       </div>
 
-      {monthNav ? <MonthSwitcher {...monthNav} /> : null}
+      {monthNav ? <MonthSwitcher {...monthNav} /> : subNav}
 
       {compact ? (
         <div

@@ -25,7 +25,7 @@ import { Input } from "@/components/ui/input";
 import { AmountInput } from "@/components/shared/amount-input";
 import { Label } from "@/components/ui/label";
 import { useClearFilters } from "@/components/records/use-clear-filters";
-import { monthBounds, monthPresets } from "@/lib/filter-dates";
+import { rangePresets } from "@/lib/filter-dates";
 import {
   TRANSACTION_TYPES,
   type TransactionFilters,
@@ -51,7 +51,6 @@ export function FiltersSheet({
   accounts,
   categories,
   filters,
-  monthKey,
   today,
 }: {
   open: boolean;
@@ -59,8 +58,6 @@ export function FiltersSheet({
   accounts: AccountOption[];
   categories: CategoryOption[];
   filters: TransactionFilters;
-  /** The month on screen, `yyyy-mm`: dates are chosen inside it. */
-  monthKey: string;
   /** Today where the user is, `yyyy-mm-dd`. */
   today: string;
 }) {
@@ -97,8 +94,6 @@ export function FiltersSheet({
     setTo(filters.to ?? "");
     setWorth(filters.worth ?? "");
   }, [open, filters]);
-
-  const bounds = monthBounds(monthKey, today);
 
   const type = types[0];
   const categoryGroups = (
@@ -155,7 +150,7 @@ export function FiltersSheet({
       open={open}
       onOpenChange={onOpenChange}
       title="Filter"
-      description="Narrows this month's records."
+      description="Dates show that range instead of the month."
     >
       <SheetBody>
         <FormRow id="filter-search" label="Note contains">
@@ -317,9 +312,8 @@ export function FiltersSheet({
             aria-labelledby="filter-dates-label"
             from={from}
             to={to}
-            presets={monthPresets(monthKey, today)}
-            min={bounds.min}
-            max={bounds.max}
+            presets={rangePresets(today)}
+            max={today}
             clearable
             placeholder="Any"
             onChange={(next) => {

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { signIn } from "./sign-in";
 
-test("the filter only offers what the month and the type can have", async ({
+test("the filter offers what the type can have, and dates show a range", async ({
   page,
 }) => {
   await signIn(page);
@@ -18,16 +18,19 @@ test("the filter only offers what the month and the type can have", async ({
   await expect(sheet.getByRole("checkbox", { name: "Food" })).toBeVisible();
   await expect(sheet.getByRole("checkbox", { name: "Salary" })).toHaveCount(0);
 
-  // Dates stay inside the month on screen.
-  await expect(sheet.getByRole("button", { name: "Last month" })).toHaveCount(
-    0,
-  );
-  await sheet.getByRole("button", { name: "Last 7 days" }).click();
+  // Dates show a range instead of the month: the switcher becomes a chip,
+  // and the hero and the count cover the whole range.
+  await sheet.getByRole("button", { name: "Last 3 months" }).click();
   await sheet.getByRole("button", { name: "Show results" }).click();
 
-  await expect(page.getByText(/^\d+\+? records?$/)).not.toHaveText(
-    /^0 records$/,
-  );
+  const chip = page.getByRole("button", { name: /and show the month$/ });
+  await expect(chip).toBeVisible();
+  await expect(page.getByText(/^\d+ records?$/)).not.toHaveText(/^0 records$/);
+
+  // × goes back to the month.
+  await chip.click();
+  await expect(chip).toHaveCount(0);
+  await expect(page).not.toHaveURL(/from=/);
 });
 
 test("search is search only; filtering is the Filter button's", async ({
