@@ -43,6 +43,11 @@ type ListRowProps = {
   onClick?: () => void;
   /** Highlighted as the row the right-hand pane is showing. */
   selected?: boolean;
+  /**
+   * Picked in a selection: said as `aria-pressed`, so the row reads as a
+   * toggle rather than a link to its detail.
+   */
+  pressed?: boolean;
   /** Still saving: dimmed and inert. */
   pending?: boolean;
   /** Briefly tinted, the row that just arrived. */
@@ -89,6 +94,7 @@ export function ListRow({
   href,
   onClick,
   selected = false,
+  pressed,
   pending = false,
   highlight = false,
   swipeLeft,
@@ -246,6 +252,7 @@ export function ListRow({
         disabled={pending}
         // Said, not only shaded: the row whose detail is on show.
         aria-current={selected ? "true" : undefined}
+        aria-pressed={pressed}
         onClick={() => {
           // A parked row has a button showing; the first tap puts it away
           // rather than opening whatever is underneath.

@@ -134,6 +134,30 @@ export const updateTransactionSchema = z
 
 export const transactionIdSchema = z.object({ id: uuid });
 
+/** The most records one Delete or Move takes: the database's limit too. */
+export const PICK_LIMIT = 500;
+
+const pickedIds = z
+  .array(uuid)
+  .min(1)
+  .max(PICK_LIMIT, `At most ${PICK_LIMIT} records at a time.`);
+
+/** Several records at once: delete, or move to an account. */
+export const transactionIdsSchema = z.object({ ids: pickedIds });
+
+export const moveTransactionsSchema = z.object({
+  ids: pickedIds,
+  accountId: uuid,
+});
+
+/** Undo of a move: each record back to the account it came from. */
+export const returnTransactionsSchema = z.object({
+  moves: z
+    .array(z.object({ id: uuid, accountId: uuid }))
+    .min(1)
+    .max(PICK_LIMIT),
+});
+
 /** "Worth it?" on a spend: true, false (a regret), or null to take it off. */
 export const worthItSchema = z.object({
   id: uuid,

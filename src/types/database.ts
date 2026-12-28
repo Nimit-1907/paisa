@@ -982,6 +982,13 @@ export type Database = {
       }
     }
     Functions: {
+      delete_transactions: { Args: { p_ids: string[] }; Returns: Json }
+      move_transactions: {
+        Args: { p_account_id: string; p_ids: string[] }
+        Returns: Json
+      }
+      return_transactions: { Args: { p_moves: Json }; Returns: number }
+      restore_transactions: { Args: { p_rows: Json }; Returns: number }
       backup_data: { Args: never; Returns: Json }
       restore_backup: { Args: { p_backup: Json }; Returns: Json }
       recurring_candidates: {

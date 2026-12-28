@@ -6,14 +6,24 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import Link from "next/link";
 
-import { Plus, Receipt, SlidersHorizontal } from "lucide-react";
+import {
+  ArrowLeftRight,
+  CheckSquare,
+  Plus,
+  Receipt,
+  SlidersHorizontal,
+  Trash2,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import {
   createTransaction,
-  deleteTransaction,
+  deleteTransactions,
+  moveTransactions,
+  returnTransactions,
   loadMoreTransactions,
-  restoreTransaction,
+  restoreTransactions,
   updateTransaction,
 } from "@/actions/transactions";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -38,11 +48,12 @@ import { useRecordSheet } from "@/components/records/record-sheet-provider";
 import { QuickEntry } from "@/components/records/quick-entry";
 import { TimeZoneBanner } from "@/components/records/time-zone-banner";
 import { RecordRow } from "@/components/records/record-row";
+import { MoveRecordsSheet } from "@/components/records/move-records-sheet";
+import { StickyActionBar } from "@/components/shared/sticky-action-bar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { parseAmount } from "@/lib/amount";
-import { instantToLocal, localToInstant } from "@/lib/dates";
-import { fromMinor } from "@/lib/money";
+import { localToInstant } from "@/lib/dates";
 import { comparedWith } from "@/lib/month-trend";
 import { railDate } from "@/lib/ledger";
 import { dayDifference } from "@/lib/recurrence";
@@ -59,7 +70,10 @@ import {
 } from "@/components/records/record-detail";
 import { useIsDesktop } from "@/hooks/use-media-query";
 import { SearchOverlay } from "@/components/records/search-overlay";
-import type { TransactionFilters } from "@/lib/schemas/transactions";
+import {
+  PICK_LIMIT,
+  type TransactionFilters,
+} from "@/lib/schemas/transactions";
 import { type DateFormat, dateFormat } from "@/lib/date-format";
 
 type OptimisticAction =
@@ -348,28 +362,39 @@ export function RecordsScreen({
 
   React.useEffect(() => sheet.setSubmitHandler(submit), [sheet, submit]);
 
-  const remove = React.useCallback(
-    (record: TransactionRow) => {
+  /**
+   * Deletes records, one or many, with one Undo.
+   *
+   * The server hands the rows back whole (payee and tags included), and
+   * Undo sends exactly that back: rebuilding a record from what the list
+   * had loaded used to drop whatever the list does not carry.
+   */
+  const removeMany = React.useCallback(
+    (records: TransactionRow[]) => {
+      if (records.length === 0) return;
       startTransition(async () => {
-        deleted.current.add(record.id);
-        applyOptimistic({ kind: "delete", id: record.id });
+        const ids = new Set(records.map((record) => record.id));
+        for (const record of records) {
+          deleted.current.add(record.id);
+          applyOptimistic({ kind: "delete", id: record.id });
+        }
         // Taken out of the loaded list too: a row from a later page would
         // otherwise come straight back when the optimistic state settles,
         // because the first page, and so the content key, never changed.
-        setLoaded((current) => current.filter((row) => row.id !== record.id));
+        setLoaded((current) => current.filter((row) => !ids.has(row.id)));
 
-        // Puts the row back where it was. Without this a refused delete
-        // leaves the record on the server but missing from the list, which
-        // is the one outcome worse than not deleting it.
+        // Puts the rows back where they were. Without this a refused delete
+        // leaves the records on the server but missing from the list, which
+        // is the one outcome worse than not deleting them.
         const putBack = () => {
-          deleted.current.delete(record.id);
-          setLoaded((current) => mergeRows([record], current, deleted.current));
+          for (const record of records) deleted.current.delete(record.id);
+          setLoaded((current) => mergeRows(records, current, deleted.current));
           router.refresh();
         };
 
         let result;
         try {
-          result = await deleteTransaction({ id: record.id });
+          result = await deleteTransactions({ ids: [...ids] });
         } catch (thrown) {
           console.error("[records]", thrown);
           toast.error("Could not delete that. Check your connection.");
@@ -384,34 +409,24 @@ export function RecordsScreen({
         }
 
         router.refresh();
+        const { deleted: count, undo } = result.data;
 
-        toast("Record deleted", {
+        toast(count === 1 ? "Record deleted" : `${count} records deleted`, {
           duration: 5000,
           action: {
             label: "Undo",
             onClick: () => {
               startTransition(async () => {
-                deleted.current.delete(record.id);
-                applyOptimistic({ kind: "add", row: record });
+                for (const record of records) {
+                  deleted.current.delete(record.id);
+                  applyOptimistic({ kind: "add", row: record });
+                }
                 setLoaded((current) =>
-                  mergeRows([record], current, deleted.current),
+                  mergeRows(records, current, deleted.current),
                 );
 
                 try {
-                  const undone = await restoreTransaction({
-                    id: record.id,
-                    type: record.type,
-                    // Back to decimal text, which is what the action parses.
-                    amount: fromMinor(BigInt(record.amount), currency.decimals),
-                    accountId: record.accountId,
-                    toAccountId: record.toAccountId,
-                    categoryId: record.categoryId,
-                    note: record.note,
-                    occurredAt: instantToLocal(record.occurredAt, timeZone),
-                    recurringRuleId: record.recurringRuleId,
-                    worthIt: record.worthIt,
-                  });
-
+                  const undone = await restoreTransactions({ undo });
                   if (!undone.ok) toast.error(undone.error);
                 } catch (thrown) {
                   console.error("[records]", thrown);
@@ -425,8 +440,162 @@ export function RecordsScreen({
         });
       });
     },
-    [currency.decimals, timeZone, applyOptimistic, router],
+    [applyOptimistic, router],
   );
+
+  const remove = React.useCallback(
+    (record: TransactionRow) => removeMany([record]),
+    [removeMany],
+  );
+
+  /**
+   * Picking several records: their ids, or null when not picking. Rows that
+   * are no longer on screen (a filter changed) drop out of it as they go.
+   */
+  const [picking, setPicking] = React.useState<Set<string> | null>(null);
+  const [moveOpen, setMoveOpen] = React.useState(false);
+  const [moving, setMoving] = React.useState(false);
+
+  const togglePick = React.useCallback((id: string) => {
+    setPicking((current) => {
+      const next = new Set(current ?? []);
+      if (next.has(id)) next.delete(id);
+      else if (next.size < PICK_LIMIT) next.add(id);
+      else toast(`That is ${PICK_LIMIT} picked, the most at once.`);
+      return next;
+    });
+  }, []);
+
+  /**
+   * Moved records, shown where they now are: a row from a later page is
+   * not refetched, so its account is set here, and a row an account
+   * filter no longer matches leaves the list.
+   */
+  const relocate = React.useCallback(
+    (to: Map<string, string>) => {
+      const filtered = filters.accountIds ?? [];
+      setLoaded((current) =>
+        current.flatMap((row) => {
+          const accountId = to.get(row.id);
+          if (!accountId) return [row];
+          const next = {
+            ...row,
+            accountId,
+            accountName:
+              accounts.find((account) => account.id === accountId)?.name ??
+              row.accountName,
+          };
+          const stillMatches =
+            filtered.length === 0 ||
+            filtered.includes(next.accountId) ||
+            (next.toAccountId !== null && filtered.includes(next.toAccountId));
+          return stillMatches ? [next] : [];
+        }),
+      );
+    },
+    [accounts, filters.accountIds],
+  );
+
+  /** The picked records still on screen, in list order. */
+  const pickedRows = picking
+    ? visible.filter((row) => picking.has(row.id))
+    : [];
+
+  // A row a filter or a refresh took off screen leaves the selection too,
+  // so the count, the cap and what Delete takes all agree with the list.
+  React.useEffect(() => {
+    setPicking((current) => {
+      if (!current) return current;
+      const onScreen = new Set(visible.map((row) => row.id));
+      const kept = [...current].filter((id) => onScreen.has(id));
+      return kept.length === current.size ? current : new Set(kept);
+    });
+  }, [visible]);
+
+  /**
+   * Moves the picked records to one account, with Undo: each goes back to
+   * the account it came from.
+   */
+  async function moveMany(accountId: string) {
+    const records = pickedRows;
+    if (records.length === 0) return;
+    setMoving(true);
+    try {
+      const result = await moveTransactions({
+        ids: records.map((row) => row.id),
+        accountId,
+      });
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      setMoveOpen(false);
+      setPicking(null);
+      relocate(
+        new Map(
+          records
+            .filter((row) => row.toAccountId !== accountId)
+            .map((row) => [row.id, accountId]),
+        ),
+      );
+      router.refresh();
+
+      const name =
+        accounts.find((account) => account.id === accountId)?.name ??
+        "that account";
+      const { moved, stayed } = result.data;
+      const said = `${moved === 1 ? "1 record" : `${moved} records`} moved to ${name}${
+        stayed > 0
+          ? `. ${stayed === 1 ? "1 transfer" : `${stayed} transfers`} into ${name} stayed as ${stayed === 1 ? "it was" : "they were"}`
+          : ""
+      }.`;
+
+      toast(said, {
+        duration: 5000,
+        action:
+          moved > 0
+            ? {
+                label: "Undo",
+                onClick: () => {
+                  void (async () => {
+                    // Back to where each came from, in one call: a half
+                    // undone move is worse than none.
+                    try {
+                      const undone = await returnTransactions({
+                        moves: records.map((row) => ({
+                          id: row.id,
+                          accountId: row.accountId,
+                        })),
+                      });
+                      if (!undone.ok) {
+                        toast.error(undone.error);
+                        return;
+                      }
+                      // The rows as they were: back in place, and back in
+                      // a filtered list they had left.
+                      setLoaded((current) =>
+                        mergeRows(records, current, deleted.current),
+                      );
+                    } catch (thrown) {
+                      console.error("[records]", thrown);
+                      toast.error(
+                        "Could not undo that. Check your connection.",
+                      );
+                    } finally {
+                      router.refresh();
+                    }
+                  })();
+                },
+              }
+            : undefined,
+      });
+    } catch (thrown) {
+      console.error("[records]", thrown);
+      toast.error("Could not move those. Check your connection.");
+    } finally {
+      setMoving(false);
+    }
+  }
 
   const removeById = React.useCallback(
     (id: string) => {
@@ -721,17 +890,30 @@ export function RecordsScreen({
               // record saved a moment ago is still on its way.
               title={`${shownCount} ${shownCount === 1 ? "record" : "records"}`}
               trailing={
-                <Button
-                  variant={activeFilterCount > 0 ? "default" : "ghost"}
-                  size="touch"
-                  className="-my-2 px-3"
-                  onClick={() => setFiltersOpen(true)}
-                >
-                  <SlidersHorizontal className="size-4" aria-hidden="true" />
-                  {activeFilterCount > 0
-                    ? `Filters · ${activeFilterCount}`
-                    : "Filter"}
-                </Button>
+                <div className="-my-2 flex gap-1">
+                  {visible.length > 0 && !picking ? (
+                    <Button
+                      variant="ghost"
+                      size="touch"
+                      className="px-3"
+                      onClick={() => setPicking(new Set())}
+                    >
+                      <CheckSquare className="size-4" aria-hidden="true" />
+                      Select
+                    </Button>
+                  ) : null}
+                  <Button
+                    variant={activeFilterCount > 0 ? "default" : "ghost"}
+                    size="touch"
+                    className="px-3"
+                    onClick={() => setFiltersOpen(true)}
+                  >
+                    <SlidersHorizontal className="size-4" aria-hidden="true" />
+                    {activeFilterCount > 0
+                      ? `Filters · ${activeFilterCount}`
+                      : "Filter"}
+                  </Button>
+                </div>
               }
             />
 
@@ -842,7 +1024,16 @@ export function RecordsScreen({
                                     }
                                     // Tapping opens the detail; the menu's Edit is
                                     // the fast path for people who know it is there.
-                                    onOpen={() => setDetailId(record.id)}
+                                    selecting={picking !== null}
+                                    picked={picking?.has(record.id) ?? false}
+                                    onSelect={() =>
+                                      setPicking(new Set([record.id]))
+                                    }
+                                    onOpen={() =>
+                                      picking
+                                        ? togglePick(record.id)
+                                        : setDetailId(record.id)
+                                    }
                                     onEdit={() =>
                                       sheet.openEdit(draftOf(record))
                                     }
@@ -911,6 +1102,82 @@ export function RecordsScreen({
               categories={categories}
               filters={filters}
               today={today}
+            />
+
+            {picking ? (
+              <StickyActionBar variant="dock" className="items-center">
+                <Button
+                  variant="ghost"
+                  size="icon-touch"
+                  aria-label="Stop selecting"
+                  onClick={() => setPicking(null)}
+                >
+                  <X className="size-5" aria-hidden="true" />
+                </Button>
+                <span
+                  className="min-w-0 flex-1 truncate text-sm font-semibold"
+                  aria-live="polite"
+                >
+                  {pickedRows.length === 0
+                    ? "Tap records to pick them"
+                    : `${pickedRows.length} picked`}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="touch"
+                  className="px-3"
+                  onClick={() => {
+                    const all = Math.min(visible.length, PICK_LIMIT);
+                    if (pickedRows.length === all) {
+                      setPicking(new Set());
+                      return;
+                    }
+                    setPicking(
+                      new Set(visible.slice(0, all).map((row) => row.id)),
+                    );
+                    if (visible.length > PICK_LIMIT) {
+                      toast(
+                        `The first ${PICK_LIMIT} are picked: that is the most at once.`,
+                      );
+                    }
+                  }}
+                >
+                  {pickedRows.length === Math.min(visible.length, PICK_LIMIT) &&
+                  visible.length > 0
+                    ? "None"
+                    : "All"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="icon-touch"
+                  aria-label="Move to an account"
+                  disabled={pickedRows.length === 0}
+                  onClick={() => setMoveOpen(true)}
+                >
+                  <ArrowLeftRight className="size-4" aria-hidden="true" />
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="icon-touch"
+                  aria-label="Delete the picked records"
+                  disabled={pickedRows.length === 0}
+                  onClick={() => {
+                    removeMany(pickedRows);
+                    setPicking(null);
+                  }}
+                >
+                  <Trash2 className="size-4" aria-hidden="true" />
+                </Button>
+              </StickyActionBar>
+            ) : null}
+
+            <MoveRecordsSheet
+              open={moveOpen}
+              onOpenChange={setMoveOpen}
+              count={pickedRows.length}
+              accounts={accounts}
+              pending={moving}
+              onMove={(accountId) => void moveMany(accountId)}
             />
           </div>
         </div>

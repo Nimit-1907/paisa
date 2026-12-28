@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  Check,
+  CheckSquare,
   ArrowRight,
   CopyPlus,
   Pencil,
@@ -49,10 +51,13 @@ export function RecordRow({
   highlight = false,
   selected = false,
   dense = false,
+  selecting = false,
+  picked = false,
   onOpen,
   onEdit,
   onLogAgain,
   onDelete,
+  onSelect,
 }: {
   record: TransactionRow;
   /** True while the row is still being saved. */
@@ -70,6 +75,14 @@ export function RecordRow({
   /** A new record from this one, dated now. */
   onLogAgain: () => void;
   onDelete: () => void;
+  /**
+   * Picking several records. A tap picks or unpicks this one, and the
+   * row's own actions step aside until the selection is done.
+   */
+  selecting?: boolean;
+  picked?: boolean;
+  /** The menu's Select: starts a selection with this record in it. */
+  onSelect?: () => void;
 }) {
   const amount = BigInt(record.amount);
   const transfer = record.type === "transfer";
@@ -92,13 +105,24 @@ export function RecordRow({
       pending={pending}
       highlight={highlight}
       selected={selected}
+      pressed={selecting ? picked : undefined}
       onClick={onOpen}
       leading={
-        <Tile
-          size="md"
-          tint={transfer ? "sky" : record.categoryTint}
-          icon={transfer ? "ArrowLeftRight" : record.categoryIcon}
-        />
+        selecting && picked ? (
+          // The tile's own size and radius, ink with a tick: picked.
+          <span
+            aria-hidden="true"
+            className="accent-sm bg-ink text-on-ink rounded-control flex size-9 shrink-0 items-center justify-center"
+          >
+            <Check className="size-[18px]" />
+          </span>
+        ) : (
+          <Tile
+            size="md"
+            tint={transfer ? "sky" : record.categoryTint}
+            icon={transfer ? "ArrowLeftRight" : record.categoryIcon}
+          />
+        )
       }
       /*
        * A transfer has no category, so its title slot used to hold the
@@ -215,30 +239,45 @@ export function RecordRow({
           <Amount value={amount} signDisplay="never" />
         </span>
       }
-      swipeLeft={{
-        label: "Delete",
-        icon: Trash2,
-        tone: "destructive",
-        onAction: onDelete,
-      }}
+      swipeLeft={
+        selecting
+          ? undefined
+          : {
+              label: "Delete",
+              icon: Trash2,
+              tone: "destructive",
+              onAction: onDelete,
+            }
+      }
       // Three actions, each reachable three ways: swipe, the long-press
       // menu, and the buttons on the record's own sheet. A swipe right
       // uncovers two, Edit and Log again, side by side, so Log again is
       // not left behind a menu alone.
-      swipeRight={[
-        { label: "Edit", icon: Pencil, onAction: onEdit },
-        { label: "Log again", icon: CopyPlus, onAction: onLogAgain },
-      ]}
-      menu={[
-        { label: "Edit", icon: Pencil, onAction: onEdit },
-        { label: "Log again", icon: CopyPlus, onAction: onLogAgain },
-        {
-          label: "Delete",
-          icon: Trash2,
-          tone: "destructive" as const,
-          onAction: onDelete,
-        },
-      ]}
+      swipeRight={
+        selecting
+          ? undefined
+          : [
+              { label: "Edit", icon: Pencil, onAction: onEdit },
+              { label: "Log again", icon: CopyPlus, onAction: onLogAgain },
+            ]
+      }
+      menu={
+        selecting
+          ? undefined
+          : [
+              { label: "Edit", icon: Pencil, onAction: onEdit },
+              { label: "Log again", icon: CopyPlus, onAction: onLogAgain },
+              ...(onSelect
+                ? [{ label: "Select", icon: CheckSquare, onAction: onSelect }]
+                : []),
+              {
+                label: "Delete",
+                icon: Trash2,
+                tone: "destructive" as const,
+                onAction: onDelete,
+              },
+            ]
+      }
     />
   );
 }

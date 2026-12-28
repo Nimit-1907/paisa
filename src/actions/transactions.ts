@@ -32,11 +32,15 @@ import {
   restoreTransactionSchema,
   type TransactionFilters,
   transactionFiltersSchema,
+  moveTransactionsSchema,
+  returnTransactionsSchema,
   transactionIdSchema,
+  transactionIdsSchema,
   worthItSchema,
   updateTransactionSchema,
 } from "@/lib/schemas/transactions";
 import { createClient } from "@/lib/supabase/server";
+import type { Json } from "@/types/database";
 
 const searchSchema = z.object({
   term: z.string().trim().min(1, "Type something to search for.").max(100),
@@ -512,4 +516,104 @@ export async function searchRecords(input: {
     console.error("[records]", thrown);
     return fail("Could not search your records. Check your connection.");
   }
+}
+
+/**
+ * Deletes records, one or many, and hands them back whole (payee and tags
+ * included) for Undo to put back exactly as they were.
+ */
+export async function deleteTransactions(input: {
+  ids: string[];
+}): Promise<ActionResult<{ deleted: number; undo: Json }>> {
+  const parsed = parseInput(transactionIdsSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const user = await requireUser(supabase);
+  if (!user.ok) return user;
+
+  const { data, error } = await supabase.rpc("delete_transactions", {
+    p_ids: parsed.data.ids,
+  });
+  if (error) return failFromDb(error, "Could not delete those records.");
+
+  const deleted = Array.isArray(data) ? data.length : 0;
+  if (deleted === 0) return fail("Those records no longer exist.");
+
+  revalidateRecords();
+  return ok({ deleted, undo: data });
+}
+
+/** Undo for deleteTransactions: the records back, tags and all. */
+export async function restoreTransactions(input: {
+  undo: Json;
+}): Promise<ActionResult<{ restored: number }>> {
+  if (!Array.isArray(input.undo) || input.undo.length > 500) {
+    return fail("Could not undo that.");
+  }
+
+  const supabase = await createClient();
+  const user = await requireUser(supabase);
+  if (!user.ok) return user;
+
+  const { data, error } = await supabase.rpc("restore_transactions", {
+    p_rows: input.undo,
+  });
+  if (error) return failFromDb(error, "Could not undo that.");
+
+  revalidateRecords();
+  return ok({ restored: Number(data ?? 0) });
+}
+
+/**
+ * Moves records to another account. A transfer moves its From side; one
+ * whose To is that account already is left alone, since a transfer cannot
+ * go from an account to itself.
+ */
+export async function moveTransactions(input: {
+  ids: string[];
+  accountId: string;
+}): Promise<ActionResult<{ moved: number; stayed: number }>> {
+  const parsed = parseInput(moveTransactionsSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const user = await requireUser(supabase);
+  if (!user.ok) return user;
+
+  const { data, error } = await supabase.rpc("move_transactions", {
+    p_ids: parsed.data.ids,
+    p_account_id: parsed.data.accountId,
+  });
+  if (error?.code === "P0002") {
+    return fail("That account is not available any more.");
+  }
+  if (error) return failFromDb(error, "Could not move those records.");
+
+  const counts = (data ?? {}) as { moved?: number; stayed?: number };
+  revalidateRecords();
+  return ok({ moved: counts.moved ?? 0, stayed: counts.stayed ?? 0 });
+}
+
+/** Undo of a move: each record back to its own account, in one go. */
+export async function returnTransactions(input: {
+  moves: { id: string; accountId: string }[];
+}): Promise<ActionResult<{ returned: number }>> {
+  const parsed = parseInput(returnTransactionsSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const user = await requireUser(supabase);
+  if (!user.ok) return user;
+
+  const { data, error } = await supabase.rpc("return_transactions", {
+    p_moves: parsed.data.moves.map((move) => ({
+      id: move.id,
+      account_id: move.accountId,
+    })),
+  });
+  if (error) return failFromDb(error, "Could not undo that.");
+
+  revalidateRecords();
+  return ok({ returned: Number(data ?? 0) });
 }
