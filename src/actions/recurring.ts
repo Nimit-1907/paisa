@@ -181,13 +181,21 @@ export async function updateRecurringRule(
 
   if (!data) return fail("That recurring rule no longer exists.");
 
+  // Moved to today or earlier: take it now, as creating a rule does, rather
+  // than waiting for tomorrow's first page load.
+  const today = localToday((await getProfile())?.timezone ?? DEFAULT_TIME_ZONE);
+  if (parsed.data.nextRunOn <= today) await postDueNow(supabase);
+
   revalidateRecurring(parsed.data.id);
   return ok({ id: data.id });
 }
 
-export async function setRecurringRulePaused(
-  input: { id: string; paused: boolean },
-): Promise<ActionResult<{ paused: boolean }>> {
+export async function setRecurringRulePaused(input: {
+  id: string;
+  paused: boolean;
+}): Promise<
+  ActionResult<{ paused: boolean; nextRunOn: string | null; created: number }>
+> {
   const parsed = parseInput(pauseRecurringRuleSchema, input);
   if (!parsed.ok) return parsed;
 
@@ -195,12 +203,15 @@ export async function setRecurringRulePaused(
   const user = await requireUser(supabase);
   if (!user.ok) return user;
 
+  // Resuming moves a past next date up to today in the database
+  // (recurring_rules_resume_from_today), so the payments that fell during the
+  // pause are never posted.
   const { data, error } = await supabase
     .from("recurring_rules")
     .update({ active: !parsed.data.paused })
     .eq("id", parsed.data.id)
     .eq("user_id", user.id)
-    .select("id")
+    .select("id, next_run_on")
     .maybeSingle();
 
   if (error) {
@@ -214,8 +225,68 @@ export async function setRecurringRulePaused(
 
   if (!data) return fail("That recurring rule no longer exists.");
 
+  if (parsed.data.paused) {
+    revalidateRecurring(parsed.data.id);
+    return ok({ paused: true, nextRunOn: data.next_run_on, created: 0 });
+  }
+
+  // A payment due today is taken now, not on tomorrow's first page load.
+  // The generator runs every due rule, so what *this* rule gained is counted
+  // on its own records rather than read off the generator's total.
+  const before = await countRuleRecords(supabase, parsed.data.id);
+  await postDueNow(supabase);
+  const after = await countRuleRecords(supabase, parsed.data.id);
+  const created =
+    before === null || after === null ? 0 : Math.max(0, after - before);
+  const nextRunOn = await readNextRunOn(supabase, parsed.data.id);
+
   revalidateRecurring(parsed.data.id);
-  return ok({ paused: parsed.data.paused });
+  return ok({ paused: false, nextRunOn, created });
+}
+
+type Client = Awaited<ReturnType<typeof createClient>>;
+
+/** Runs the generator now; a failure here is not a failure of the save. */
+async function postDueNow(supabase: Client): Promise<number> {
+  const { data, error } = await supabase.rpc("process_due_recurring");
+  if (error) {
+    console.error("[recurring]", error.message);
+    return 0;
+  }
+  return Number(data ?? 0);
+}
+
+/** Where the rule's cursor sits after a run; null when it could not be read. */
+async function readNextRunOn(
+  supabase: Client,
+  id: string,
+): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("recurring_rules")
+    .select("next_run_on")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) {
+    console.error("[recurring]", error.message);
+    return null;
+  }
+  return data?.next_run_on ?? null;
+}
+
+/** How many records a rule has made; null when they could not be counted. */
+async function countRuleRecords(
+  supabase: Client,
+  id: string,
+): Promise<number | null> {
+  const { count, error } = await supabase
+    .from("transactions")
+    .select("id", { count: "exact", head: true })
+    .eq("recurring_rule_id", id);
+  if (error) {
+    console.error("[recurring]", error.message);
+    return null;
+  }
+  return count ?? 0;
 }
 
 /**
@@ -224,9 +295,10 @@ export async function setRecurringRulePaused(
  * Recorded on the rule rather than nudging `next_run_on`, so a catch-up
  * months later still passes over it instead of deciding it was simply missed.
  */
-export async function skipNextOccurrence(
-  input: { id: string; on: string },
-): Promise<ActionResult<{ nextRunOn: string }>> {
+export async function skipNextOccurrence(input: {
+  id: string;
+  on: string;
+}): Promise<ActionResult<{ nextRunOn: string }>> {
   const parsed = parseInput(skipOccurrenceSchema, input);
   if (!parsed.ok) return parsed;
 
@@ -262,9 +334,10 @@ export async function skipNextOccurrence(
  * 1 December rent paid on 28 November, and dating it today would file it in
  * the wrong month and leave the occurrence free to be created again.
  */
-export async function payOccurrenceNow(
-  input: { id: string; on: string },
-): Promise<ActionResult<{ transactionId: string | null }>> {
+export async function payOccurrenceNow(input: {
+  id: string;
+  on: string;
+}): Promise<ActionResult<{ transactionId: string | null }>> {
   const parsed = parseInput(payOccurrenceSchema, input);
   if (!parsed.ok) return parsed;
 
@@ -293,9 +366,10 @@ export async function payOccurrenceNow(
   return ok({ transactionId: (data as unknown as string | null) ?? null });
 }
 
-export async function deleteRecurringRule(
-  input: { id: string; deleteTransactions?: boolean },
-): Promise<ActionResult<{ deletedTransactions: number }>> {
+export async function deleteRecurringRule(input: {
+  id: string;
+  deleteTransactions?: boolean;
+}): Promise<ActionResult<{ deletedTransactions: number }>> {
   const parsed = parseInput(deleteRecurringRuleSchema, input);
   if (!parsed.ok) return parsed;
 

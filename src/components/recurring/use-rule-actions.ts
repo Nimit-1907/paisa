@@ -72,7 +72,13 @@ export function useRuleActions() {
     (rule: RecurringRule) =>
       run(
         () => setRecurringRulePaused({ id: rule.id, paused: false }),
-        () => "Resumed",
+        (data) => {
+          const first =
+            data.created > 0 ? "Resumed and added today's" : "Resumed";
+          return data.nextRunOn
+            ? `${first}. Next on ${dayLabel(data.nextRunOn)}`
+            : first;
+        },
       ),
     [run],
   );
