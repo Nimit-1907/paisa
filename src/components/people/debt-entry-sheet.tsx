@@ -9,7 +9,7 @@ import { recordDebt } from "@/actions/people";
 import {
   type AccountChoice,
   AccountSelect,
-} from "@/components/people/account-select";
+} from "@/components/shared/account-select";
 import { AmountInput } from "@/components/shared/amount-input";
 import { DatePicker } from "@/components/shared/date-picker";
 import {

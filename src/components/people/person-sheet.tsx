@@ -14,7 +14,7 @@ import {
 import {
   type AccountChoice,
   AccountSelect,
-} from "@/components/people/account-select";
+} from "@/components/shared/account-select";
 import { useCurrency } from "@/components/profile-provider";
 import { Amount } from "@/components/shared/amount";
 import { AmountInput } from "@/components/shared/amount-input";

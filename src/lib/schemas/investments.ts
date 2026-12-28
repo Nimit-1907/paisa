@@ -90,6 +90,8 @@ const investmentFields = {
     .min(1, "Give it a name.")
     .max(80, "That name is a bit long."),
   goalId: uuid.nullable().optional(),
+  /** The account instalments are paid from; none when not tracked. */
+  accountId: uuid.nullable().optional(),
   platform: shortText(60, "Keep the platform under 60 characters."),
   folio: shortText(60, "Keep the folio under 60 characters."),
   note: shortText(500, "That note is a bit long."),

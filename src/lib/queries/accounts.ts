@@ -1,5 +1,6 @@
 import "server-only";
 
+import { localToInstant } from "@/lib/dates";
 import { type LastAccounts, NO_LAST_ACCOUNTS } from "@/lib/entry-account";
 import { fromDb } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
@@ -453,4 +454,104 @@ export async function getNoteSuggestions(): Promise<string[]> {
   }
 
   return (data ?? []).map((row) => row.note);
+}
+
+/** Money that moved through an account without a record: lending, investing. */
+export type AccountOtherMovement = {
+  id: string;
+  label: string;
+  /** Minor units, signed for the account: into it above zero. */
+  signedAmount: bigint;
+  /** An instant, for sorting and the date shown. */
+  at: string;
+  href: string;
+};
+
+/** How many of those an account's screen lists. */
+export const ACCOUNT_OTHER_SHOWN = 20;
+
+const DEBT_LABEL: Record<string, (name: string) => string> = {
+  lent: (name) => `Lent to ${name}`,
+  borrowed: (name) => `Borrowed from ${name}`,
+  got_back: (name) => `${name} paid back`,
+  paid_back: (name) => `Paid ${name} back`,
+};
+
+/**
+ * The newest lending and investing movements through one account. They move
+ * its balance but are not records, so without this the balance could change
+ * with nothing on the account's own screen to say why.
+ */
+export async function getAccountOtherMovements(
+  accountId: string,
+  /** The user's zone: an entry is a day, placed at its local midday. */
+  timeZone: string,
+): Promise<AccountOtherMovement[]> {
+  assertUuid(accountId);
+  const supabase = await createClient();
+
+  const [debts, entries] = await Promise.all([
+    supabase
+      .from("debt_movements")
+      .select("id, kind, amount, occurred_at, person:people(name)")
+      .eq("account_id", accountId)
+      .order("occurred_at", { ascending: false })
+      .limit(ACCOUNT_OTHER_SHOWN),
+    supabase
+      .from("investment_entries")
+      .select("id, type, amount, occurred_on, investment_id, investment:investments(name)")
+      .eq("account_id", accountId)
+      .order("occurred_on", { ascending: false })
+      .limit(ACCOUNT_OTHER_SHOWN),
+  ]);
+
+  if (debts.error) throw new Error(debts.error.message);
+  if (entries.error) throw new Error(entries.error.message);
+
+  const fromDebts = (debts.data as unknown as {
+    id: string;
+    kind: string;
+    amount: number;
+    occurred_at: string;
+    person: { name: string } | null;
+  }[]).map((row) => {
+    const amount = fromDb(row.amount);
+    const into = row.kind === "borrowed" || row.kind === "got_back";
+    return {
+      id: row.id,
+      label: (DEBT_LABEL[row.kind] ?? ((name: string) => name))(
+        row.person?.name ?? "someone",
+      ),
+      signedAmount: into ? amount : -amount,
+      at: row.occurred_at,
+      href: "/lent-borrowed",
+    };
+  });
+
+  const fromEntries = (entries.data as unknown as {
+    id: string;
+    type: string;
+    amount: number;
+    occurred_on: string;
+    investment_id: string;
+    investment: { name: string } | null;
+  }[]).map((row) => {
+    const amount = fromDb(row.amount);
+    const name = row.investment?.name ?? "an investment";
+    return {
+      id: row.id,
+      label: row.type === "redeem" ? `Redeemed from ${name}` : `Into ${name}`,
+      signedAmount: row.type === "redeem" ? amount : -amount,
+      // An entry is a day: its local midday, as the database places it, so
+      // it shows on its own date and sorts among the lending around it.
+      at:
+        localToInstant(`${row.occurred_on}T12:00`, timeZone)?.toISOString() ??
+        `${row.occurred_on}T12:00:00Z`,
+      href: `/investments/${row.investment_id}`,
+    };
+  });
+
+  return [...fromDebts, ...fromEntries]
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, ACCOUNT_OTHER_SHOWN);
 }

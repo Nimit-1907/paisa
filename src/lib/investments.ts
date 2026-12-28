@@ -277,6 +277,8 @@ export type Investment = {
   kind: InvestmentKind;
   name: string;
   goalId: string | null;
+  /** The account its entries are paid from, or null. */
+  accountId: string | null;
   platform: string | null;
   folio: string | null;
   note: string | null;

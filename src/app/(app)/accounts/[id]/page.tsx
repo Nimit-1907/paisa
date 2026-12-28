@@ -22,6 +22,7 @@ import {
   getAccount,
   getAccountBalance,
   getAccountMonthFlow,
+  getAccountOtherMovements,
   getAccountTransactions,
   getAccountUsage,
   isUuid,
@@ -71,11 +72,12 @@ export default async function AccountDetailPage({
   );
   const monthStart = `${running.year}-${String(running.month).padStart(2, "0")}-01`;
 
-  const [balance, flow, transactions, usageCount] = await Promise.all([
+  const [balance, flow, transactions, usageCount, others] = await Promise.all([
     getAccountBalance(id),
     getAccountMonthFlow(id, monthStart),
     getAccountTransactions(id, ACCOUNT_RECORDS_SHOWN),
     getAccountUsage(id),
+    getAccountOtherMovements(id, profile?.timezone ?? "Asia/Kolkata"),
   ]);
 
   // The island below is a client component, so the account crosses the
@@ -261,6 +263,48 @@ export default async function AccountDetailPage({
           ) : null}
         </>
       )}
+      {/* Lending and investing move this account's balance without being
+          records: listed here so a balance never changes with nothing on
+          its own screen to say why. */}
+      {others.length > 0 ? (
+        <section aria-label="Lending and investing" className="mt-6">
+          <SectionHeader
+            className="mb-1.5 px-1"
+            title="Lending and investing"
+            count={others.length}
+          />
+          <ListCard>
+            {others.map((movement) => (
+              <li key={movement.id}>
+                <Link
+                  href={movement.href}
+                  className="hoverable:bg-surface-muted flex min-h-14 items-center gap-3 px-3 py-2"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold">
+                      {movement.label}
+                    </span>
+                    <span className="text-text-secondary block text-xs">
+                      {dateFormatter.format(new Date(movement.at))}
+                    </span>
+                  </span>
+                  <span
+                    className={cn(
+                      "amount shrink-0 text-sm font-semibold",
+                      movement.signedAmount > 0n ? "text-income" : "text-text",
+                    )}
+                  >
+                    <Amount
+                      value={movement.signedAmount}
+                      signDisplay="always"
+                    />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ListCard>
+        </section>
+      ) : null}
     </PageShell>
   );
 }

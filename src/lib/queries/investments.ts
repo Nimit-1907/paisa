@@ -50,6 +50,7 @@ function toInvestment(row: InvestmentRow, summary?: SummaryRow): Investment {
     kind: row.kind,
     name: row.name,
     goalId: row.goal_id,
+    accountId: row.account_id,
     platform: row.platform,
     folio: row.folio,
     note: row.note,

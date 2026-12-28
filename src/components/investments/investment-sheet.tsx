@@ -21,6 +21,8 @@ import { Stepper } from "@/components/shared/stepper";
 import { Tile } from "@/components/shared/tile";
 import { TilePicker } from "@/components/shared/tile-picker";
 import { Button } from "@/components/ui/button";
+import { AccountSelect } from "@/components/shared/account-select";
+import { useRecordSheet } from "@/components/records/record-sheet-provider";
 import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -85,6 +87,10 @@ export function InvestmentSheet({
   const [kind, setKind] = React.useState<InvestmentKind>("sip");
   const [name, setName] = React.useState("");
   const [goalId, setGoalId] = React.useState<string | null>(null);
+  const [accountId, setAccountId] = React.useState("");
+  // The accounts the Add Record sheet already loads, so every place this
+  // sheet opens from has them without passing them down.
+  const accounts = useRecordSheet().sheetData?.accounts ?? [];
   const [platform, setPlatform] = React.useState("");
   const [folio, setFolio] = React.useState("");
   const [note, setNote] = React.useState("");
@@ -125,6 +131,7 @@ export function InvestmentSheet({
       setKind("sip");
       setName("");
       setGoalId(defaultGoalId ?? null);
+      setAccountId("");
       setPlatform("");
       setFolio("");
       setNote("");
@@ -149,6 +156,7 @@ export function InvestmentSheet({
     setKind(investment.kind);
     setName(investment.name);
     setGoalId(investment.goalId);
+    setAccountId(investment.accountId ?? "");
     setPlatform(investment.platform ?? "");
     setFolio(investment.folio ?? "");
     setNote(investment.note ?? "");
@@ -247,6 +255,7 @@ export function InvestmentSheet({
       kind,
       name,
       goalId,
+      accountId: accountId || null,
       platform,
       folio,
       note,
@@ -395,6 +404,18 @@ export function InvestmentSheet({
             </div>
           </div>
         ) : null}
+
+        <AccountSelect
+          id="investment-account"
+          label="Paid from"
+          accounts={accounts.map((account) => ({
+            id: account.id,
+            name: account.name,
+          }))}
+          value={accountId}
+          onChange={setAccountId}
+          none="Not from an account here"
+        />
 
         <div className="grid grid-cols-2 gap-2">
           <FormRow

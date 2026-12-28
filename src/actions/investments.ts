@@ -248,6 +248,7 @@ export async function createInvestment(
       kind: value.kind,
       name: value.name,
       goal_id: value.goalId ?? null,
+      account_id: value.accountId ?? null,
       platform: value.platform,
       folio: value.folio,
       note: value.note,
@@ -347,6 +348,7 @@ export async function updateInvestment(
     .update({
       name: value.name,
       goal_id: value.goalId ?? null,
+      account_id: value.accountId ?? null,
       platform: value.platform,
       folio: value.folio,
       note: value.note,

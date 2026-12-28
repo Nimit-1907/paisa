@@ -253,6 +253,7 @@ export type Database = {
           created_at: string
           id: string
           investment_id: string
+          account_id: string | null
           note: string | null
           occurred_on: string
           price: number | null
@@ -267,6 +268,7 @@ export type Database = {
           created_at?: string
           id?: string
           investment_id: string
+          account_id?: string | null
           note?: string | null
           occurred_on: string
           price?: number | null
@@ -281,6 +283,7 @@ export type Database = {
           created_at?: string
           id?: string
           investment_id?: string
+          account_id?: string | null
           note?: string | null
           occurred_on?: string
           price?: number | null
@@ -357,6 +360,7 @@ export type Database = {
           interest_rate: number | null
           interval_count: number | null
           kind: Database["public"]["Enums"]["investment_kind"]
+          account_id: string | null
           last_run_on: string | null
           maturity_amount: number | null
           maturity_date: string | null
@@ -386,6 +390,7 @@ export type Database = {
           interest_rate?: number | null
           interval_count?: number | null
           kind: Database["public"]["Enums"]["investment_kind"]
+          account_id?: string | null
           last_run_on?: string | null
           maturity_amount?: number | null
           maturity_date?: string | null
@@ -415,6 +420,7 @@ export type Database = {
           interest_rate?: number | null
           interval_count?: number | null
           kind?: Database["public"]["Enums"]["investment_kind"]
+          account_id?: string | null
           last_run_on?: string | null
           maturity_amount?: number | null
           maturity_date?: string | null

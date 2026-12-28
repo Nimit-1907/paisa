@@ -43,6 +43,7 @@ function investment(overrides: Partial<Investment> = {}): Investment {
     kind: "sip",
     name: "Flexi cap",
     goalId: null,
+    accountId: null,
     platform: null,
     folio: null,
     note: null,
