@@ -24,7 +24,12 @@ import {
   periodLabel,
   prefsOf,
 } from "@/lib/period";
-import type { AnalysisData, TagTotal } from "@/lib/queries/analysis";
+import type {
+  AnalysisData,
+  TagTotal,
+  WeeklyRecap,
+} from "@/lib/queries/analysis";
+import { WeeklyRecapCard } from "@/components/analysis/weekly-recap";
 import { TagTotals } from "@/components/analysis/tag-totals";
 import { SpendingCalendar } from "@/components/analysis/spending-calendar";
 
@@ -41,6 +46,7 @@ export function AnalysisScreen({
   data,
   accounts,
   tags,
+  recap,
   accountId,
   today,
   calendar,
@@ -51,6 +57,8 @@ export function AnalysisScreen({
   accounts: BalanceAccount[];
   /** Each tag's totals over the period. */
   tags: TagTotal[];
+  /** Last week against a usual one, or null when there is nothing to say. */
+  recap: WeeklyRecap | null;
   accountId: string | null;
   today: string;
   /** Week and month starts, as the user counts them. */
@@ -120,6 +128,8 @@ export function AnalysisScreen({
 
   return (
     <div className="space-y-4">
+      {recap ? <WeeklyRecapCard recap={recap} /> : null}
+
       <div className="space-y-4 lg:flex lg:items-center lg:gap-4 lg:space-y-0">
         <PeriodSelector period={period} today={today} calendar={calendar} />
 

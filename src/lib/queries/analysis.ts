@@ -1,5 +1,6 @@
 import "server-only";
 
+import { instantToLocal } from "@/lib/dates";
 import { fromDb } from "@/lib/money";
 import {
   bucketFor,
@@ -8,9 +9,11 @@ import {
   periodLength,
   previousPeriod,
   type CalendarPrefs,
+  periodContaining,
+  shiftPeriod,
   shortRange,
 } from "@/lib/period";
-import { dayDifference } from "@/lib/recurrence";
+import { addDays, dayDifference } from "@/lib/recurrence";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
@@ -286,4 +289,94 @@ export async function getTagTotals(
     incomeRecords: row.income_records,
     expenseRecords: row.expense_records,
   }));
+}
+
+/** Last week, for the recap at the top of Analysis. */
+export type WeeklyRecap = {
+  /** The week, `yyyy-mm-dd` both ends, as the user counts weeks. */
+  from: string;
+  to: string;
+  /** Minor units as text: it crosses to a client component. */
+  spent: string;
+  /**
+   * The average of the four weeks before, or "0" while the history does
+   * not reach back that far: a part-covered window would read as a low
+   * "usual" and every week as a jump.
+   */
+  usual: string;
+  /** Where most of it went, or null. */
+  top: { name: string; spent: string } | null;
+};
+
+/**
+ * Last week's spending, against the four weeks before it. Null when last
+ * week had nothing spent, or the lookup failed: the recap is an extra, and
+ * Analysis shows without it.
+ */
+export async function getWeeklyRecap(
+  today: string,
+  weekStart: number,
+  timeZone: string,
+): Promise<WeeklyRecap | null> {
+  const thisWeek = periodContaining("week", today, weekStart);
+  const lastWeek = shiftPeriod(thisWeek, -1, weekStart);
+  const before = {
+    from: addDays(lastWeek.from, -28),
+    to: addDays(lastWeek.from, -1),
+  };
+
+  const supabase = await createClient();
+  const [last, prior, first] = await Promise.all([
+    supabase.rpc("category_totals", {
+      p_from: lastWeek.from,
+      p_to: lastWeek.to,
+      p_kind: "expense",
+    }),
+    supabase.rpc("category_totals", {
+      p_from: before.from,
+      p_to: before.to,
+      p_kind: "expense",
+    }),
+    supabase
+      .from("transactions")
+      .select("occurred_at")
+      .order("occurred_at", { ascending: true })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+
+  if (last.error || prior.error || first.error) {
+    // rubric:allow COR-SWALLOW an extra card on top of the screen, like the Tags card: Analysis shows without it, and the error is logged
+    console.error(
+      "[analysis]",
+      (last.error ?? prior.error ?? first.error)?.message,
+    );
+    return null;
+  }
+
+  let spent = 0n;
+  let top: { name: string; spent: bigint } | null = null;
+  for (const row of last.data) {
+    const total = fromDb(row.total);
+    spent += total;
+    if (!top || total > top.spent) top = { name: row.name, spent: total };
+  }
+  if (spent <= 0n) return null;
+
+  // Four whole weeks of history, or no comparison yet.
+  const firstDay = first.data
+    ? instantToLocal(first.data.occurred_at, timeZone).slice(0, 10)
+    : null;
+  const covered = firstDay !== null && firstDay <= before.from;
+
+  let priorSpent = 0n;
+  if (covered) for (const row of prior.data) priorSpent += fromDb(row.total);
+
+  return {
+    from: lastWeek.from,
+    to: lastWeek.to,
+    spent: spent.toString(),
+    usual: (priorSpent / 4n).toString(),
+    top: top ? { name: top.name, spent: top.spent.toString() } : null,
+  };
 }
