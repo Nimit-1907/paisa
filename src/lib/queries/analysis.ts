@@ -7,6 +7,7 @@ import {
   type Period,
   periodLength,
   previousPeriod,
+  type CalendarPrefs,
   shortRange,
 } from "@/lib/period";
 import { dayDifference } from "@/lib/recurrence";
@@ -89,7 +90,7 @@ export async function getAnalysis({
   kind,
   accountId,
   today,
-  weekStart,
+  calendar,
 }: {
   period: Period;
   kind: AnalysisKind;
@@ -97,12 +98,12 @@ export async function getAnalysis({
   accountId: string | null;
   /** Today where the user is, `yyyy-mm-dd`. */
   today: string;
-  /** 0 = Sunday, 1 = Monday: decides which week came before this one. */
-  weekStart: number;
+  /** Week and month starts: decide which period came before this one. */
+  calendar: CalendarPrefs;
 }): Promise<AnalysisData> {
   const supabase = await createClient();
   const bucket = bucketFor(period);
-  const before = comparablePeriod(period, today, weekStart);
+  const before = comparablePeriod(period, today, calendar);
 
   const [categories, series, balances, previousCategories, previous] =
     await Promise.all([
@@ -211,7 +212,7 @@ export async function getAnalysis({
     total: total.toString(),
     previousTotal: previousTotal.toString(),
     previousLabel: shortRange(before),
-    previousPartial: before.to !== previousPeriod(period, weekStart).to,
+    previousPartial: before.to !== previousPeriod(period, calendar).to,
     incomeTotal: incomeTotal.toString(),
     expenseTotal: expenseTotal.toString(),
     peak: busiest

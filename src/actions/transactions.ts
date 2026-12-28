@@ -15,6 +15,7 @@ import { requireUser } from "@/lib/auth-guard";
 import { instantToLocal, localToInstant } from "@/lib/dates";
 import { parseAmount } from "@/lib/amount";
 import { budgetAlert } from "@/lib/budget-alert";
+import { cycleBounds, cycleDayNumber, cycleOf } from "@/lib/cycle";
 import { fromDb, toDb } from "@/lib/money";
 import { localToday } from "@/lib/recurring-check";
 import { currencyOf, getProfile } from "@/lib/profile";
@@ -188,13 +189,14 @@ async function alertFor(
   }
   if (!data || data.budget === null) return null;
 
-  const currency = currencyOf(await getProfile());
+  const profile = await getProfile();
+  const currency = currencyOf(profile);
   return budgetAlert({
     category: data.name,
     budget: fromDb(data.budget),
     spentAfter: fromDb(data.spent),
     amount,
-    daysLeft: daysLeftIn(occurredAt, timeZone),
+    daysLeft: daysLeftIn(occurredAt, timeZone, profile?.month_start_day ?? 1),
     money: { symbol: currency.symbol, decimals: currency.decimals },
   });
 }
@@ -202,15 +204,22 @@ async function alertFor(
 /**
  * Days left in the month a record falls in, today included, when that month
  * is the one running; null for any other month, where "a day" means nothing.
+ * A month here is the user's, from their start day.
  */
-function daysLeftIn(occurredAt: string, timeZone: string): number | null {
+function daysLeftIn(
+  occurredAt: string,
+  timeZone: string,
+  startDay: number,
+): number | null {
   const today = localToday(timeZone);
   const day = instantToLocal(occurredAt, timeZone).slice(0, 10);
-  if (day.slice(0, 7) !== today.slice(0, 7)) return null;
-
-  const [year, month] = today.split("-").map(Number);
-  const last = new Date(Date.UTC(year!, month!, 0)).getUTCDate();
-  return last - Number(today.slice(8, 10)) + 1;
+  const running = cycleOf(today, startDay);
+  const recorded = cycleOf(day, startDay);
+  if (running.year !== recorded.year || running.month !== recorded.month) {
+    return null;
+  }
+  const { days } = cycleBounds(running.year, running.month, startDay);
+  return days - cycleDayNumber(today, startDay) + 1;
 }
 
 export async function updateTransaction(
@@ -393,6 +402,7 @@ export async function loadMoreTransactions(input: {
       timeZone: profile?.timezone ?? "Asia/Kolkata",
       decimals: currency.decimals,
       filters: parsed.data.filters,
+      startDay: profile?.month_start_day ?? 1,
       offset: parsed.data.offset,
     });
 

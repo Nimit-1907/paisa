@@ -15,6 +15,7 @@ import { DateRangeField } from "@/components/shared/date-picker";
 import { SegmentedControl } from "@/components/shared/segmented-control";
 import { Button } from "@/components/ui/button";
 import {
+  type CalendarPrefs,
   MAX_RANGE_DAYS,
   type Period,
   PERIOD_KINDS,
@@ -24,8 +25,10 @@ import {
   periodContaining,
   periodLabel,
   periodParams,
+  prefsOf,
   shiftPeriod,
 } from "@/lib/period";
+import { cycleBounds } from "@/lib/cycle";
 import { dayDifference } from "@/lib/recurrence";
 
 /**
@@ -38,12 +41,13 @@ import { dayDifference } from "@/lib/recurrence";
 export function PeriodSelector({
   period,
   today,
-  weekStart,
+  calendar,
 }: {
   period: Period;
   /** Today where the user is, `yyyy-mm-dd`. */
   today: string;
-  weekStart: number;
+  /** Week and month starts, as the user counts them. */
+  calendar: CalendarPrefs;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -83,12 +87,22 @@ export function PeriodSelector({
     // Anchored on today when today is inside what is on screen, so
     // Month → Week lands on this week rather than on the first week of the
     // month. Looking at March, it anchors on March.
-    const anchor = periodContains(period, today) ? today : period.from;
-    go(periodContaining(kind, anchor, weekStart));
+    // From a past year, the anchor is inside that year's first month: with a
+    // payday start, 1 January belongs to the December before.
+    const anchor = periodContains(period, today)
+      ? today
+      : period.kind === "year"
+        ? cycleBounds(
+            Number(period.from.slice(0, 4)),
+            1,
+            prefsOf(calendar).startDay,
+          ).startsOn
+        : period.from;
+    go(periodContaining(kind, anchor, calendar));
   }
 
   function step(delta: number) {
-    const next = shiftPeriod(period, delta, weekStart);
+    const next = shiftPeriod(period, delta, calendar);
 
     // Clamped rather than relying on a disabled button: a double tap before
     // the route re-renders would otherwise walk into a period that has not
@@ -97,7 +111,7 @@ export function PeriodSelector({
     go(next);
   }
 
-  const atLatest = shiftPeriod(period, 1, weekStart).from > today;
+  const atLatest = shiftPeriod(period, 1, calendar).from > today;
 
   // Checked here as well as in parsePeriod, so a range is never accepted by
   // the form and then silently replaced with a different one.

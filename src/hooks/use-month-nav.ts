@@ -10,6 +10,8 @@ export type MonthBounds = {
   /** The latest month worth offering, "today" in the user's timezone. */
   maxYear: number;
   maxMonth: number;
+  /** The day a month starts on; 1 (the default) is the calendar month. */
+  startDay?: number;
 };
 
 /**

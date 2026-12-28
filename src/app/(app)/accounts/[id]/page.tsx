@@ -15,7 +15,8 @@ import { ListCard } from "@/components/shared/surface";
 import { AddRecordButton } from "@/components/records/add-record-button";
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
-import { currentMonthRange } from "@/lib/dates";
+import { cycleOf } from "@/lib/cycle";
+import { localToday } from "@/lib/dates";
 import { getProfile } from "@/lib/profile";
 import {
   getAccount,
@@ -62,11 +63,17 @@ export default async function AccountDetailPage({
   // exist, which is exactly what we want to tell the browser.
   if (!account) notFound();
 
-  const range = currentMonthRange(profile?.timezone ?? "Asia/Kolkata");
+  // The month the user is in, as they count it: with a payday start, 5
+  // January is still December's.
+  const running = cycleOf(
+    localToday(profile?.timezone ?? "Asia/Kolkata"),
+    profile?.month_start_day ?? 1,
+  );
+  const monthStart = `${running.year}-${String(running.month).padStart(2, "0")}-01`;
 
   const [balance, flow, transactions, usageCount] = await Promise.all([
     getAccountBalance(id),
-    getAccountMonthFlow(id, range.monthStart),
+    getAccountMonthFlow(id, monthStart),
     getAccountTransactions(id, ACCOUNT_RECORDS_SHOWN),
     getAccountUsage(id),
   ]);

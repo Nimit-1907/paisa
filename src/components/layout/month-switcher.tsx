@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { type MonthBounds, useMonthNav } from "@/hooks/use-month-nav";
 import { isOverlayOpen, isPlainKey, isTypingTarget } from "@/lib/keyboard";
+import { cycleBounds } from "@/lib/cycle";
 import { cn } from "@/lib/utils";
 
 const MONTHS = [
@@ -36,7 +37,13 @@ const MONTHS = [
  * Budgets all read the same one, a refresh keeps it, and the back button
  * steps through months the way a user expects it to.
  */
-export function MonthSwitcher({ year, month, maxYear, maxMonth }: MonthBounds) {
+export function MonthSwitcher({
+  year,
+  month,
+  maxYear,
+  maxMonth,
+  startDay = 1,
+}: MonthBounds) {
   const [pickerOpen, setPickerOpen] = React.useState(false);
   const { go, step, isCurrent } = useMonthNav({
     year,
@@ -167,6 +174,22 @@ export function MonthSwitcher({ year, month, maxYear, maxMonth }: MonthBounds) {
       >
         <ChevronRight className="size-5" aria-hidden="true" />
       </Button>
+
+      {/* A month that starts on payday is not the calendar month, and the
+          name alone would say it was. */}
+      {startDay !== 1 ? (
+        <span className="text-text-secondary ml-1 text-xs tabular-nums">
+          {cycleLabel(year, month, startDay)}
+        </span>
+      ) : null}
     </div>
   );
+}
+
+/** "20 Dec – 19 Jan". */
+function cycleLabel(year: number, month: number, startDay: number): string {
+  const { startsOn, endsOn } = cycleBounds(year, month, startDay);
+  const part = (day: string) =>
+    `${Number(day.slice(8, 10))} ${MONTHS[Number(day.slice(5, 7)) - 1]}`;
+  return `${part(startsOn)} – ${part(endsOn)}`;
 }

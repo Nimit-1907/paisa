@@ -4,6 +4,7 @@ import {
   daysInMonth,
   weekdayOf,
 } from "@/lib/recurrence";
+import { cycleBounds, cycleOf } from "@/lib/cycle";
 
 /**
  * The window Analysis is looking at.
@@ -76,6 +77,23 @@ const lastOfMonth = (year: number, month: number) =>
   ).padStart(2, "0")}`;
 
 /**
+ * How the user's calendar is cut: the day a week starts on (0 = Sunday) and
+ * the day a month starts on (payday; 1 is the calendar month). A bare number
+ * is a week start with calendar months, which is what every caller passed
+ * before months could start on payday.
+ */
+export type CalendarPrefs = number | { weekStart: number; startDay?: number };
+
+export function prefsOf(prefs: CalendarPrefs): {
+  weekStart: number;
+  startDay: number;
+} {
+  return typeof prefs === "number"
+    ? { weekStart: prefs, startDay: 1 }
+    : { weekStart: prefs.weekStart, startDay: prefs.startDay ?? 1 };
+}
+
+/**
  * The period of `kind` containing `anchor`.
  *
  * `weekStart` is 0–6 with 0 = Sunday, the same shape `profiles.week_start`
@@ -85,9 +103,10 @@ const lastOfMonth = (year: number, month: number) =>
 export function periodContaining(
   kind: Exclude<PeriodKind, "custom">,
   anchor: string,
-  weekStart = 1,
+  prefs: CalendarPrefs = 1,
 ): Period {
-  const { year, month } = parts(anchor);
+  const { year } = parts(anchor);
+  const { weekStart, startDay } = prefsOf(prefs);
 
   switch (kind) {
     case "week": {
@@ -95,12 +114,12 @@ export function periodContaining(
       const from = addDays(anchor, -offset);
       return { kind, from, to: addDays(from, 6) };
     }
-    case "month":
-      return {
-        kind,
-        from: firstOfMonth(year, month),
-        to: lastOfMonth(year, month),
-      };
+    case "month": {
+      // The month as the user counts it: from their start day.
+      const named = cycleOf(anchor, startDay);
+      const bounds = cycleBounds(named.year, named.month, startDay);
+      return { kind, from: bounds.startsOn, to: bounds.endsOn };
+    }
     case "year":
       return {
         kind,
@@ -119,29 +138,29 @@ export function periodContaining(
 export function shiftPeriod(
   period: Period,
   delta: number,
-  weekStart = 1,
+  prefs: CalendarPrefs = 1,
 ): Period {
+  const { startDay } = prefsOf(prefs);
   if (delta === 0) return period;
 
   switch (period.kind) {
     case "week":
-      return periodContaining(
-        "week",
-        addDays(period.from, 7 * delta),
-        weekStart,
-      );
+      return periodContaining("week", addDays(period.from, 7 * delta), prefs);
     case "month": {
+      // A month period starts on its own start day, so its from-date names
+      // the month; the one `delta` away starts on that month's start day.
       const { year, month } = parts(period.from);
       const total = year * 12 + (month - 1) + delta;
-      return periodContaining(
-        "month",
-        firstOfMonth(Math.floor(total / 12), (((total % 12) + 12) % 12) + 1),
-        weekStart,
+      const target = cycleBounds(
+        Math.floor(total / 12),
+        (((total % 12) + 12) % 12) + 1,
+        startDay,
       );
+      return periodContaining("month", target.startsOn, prefs);
     }
     case "year": {
       const { year } = parts(period.from);
-      return periodContaining("year", `${year + delta}-01-01`, weekStart);
+      return periodContaining("year", `${year + delta}-01-01`, prefs);
     }
     case "custom": {
       const span = dayDifference(period.from, period.to) + 1;
@@ -161,8 +180,8 @@ export function shiftPeriod(
  * a saving until the 28th, so this is only ever used with the caller knowing
  * what it is comparing.
  */
-export function previousPeriod(period: Period, weekStart: number): Period {
-  return shiftPeriod(period, -1, weekStart);
+export function previousPeriod(period: Period, prefs: CalendarPrefs): Period {
+  return shiftPeriod(period, -1, prefs);
 }
 
 /**
@@ -178,9 +197,9 @@ export function comparablePeriod(
   period: Period,
   today: string,
   /** Required: a week that starts on Sunday has a different week before it. */
-  weekStart: number,
+  prefs: CalendarPrefs,
 ): Period {
-  const before = previousPeriod(period, weekStart);
+  const before = previousPeriod(period, prefs);
   if (!periodContains(period, today)) return before;
 
   const to = addDays(before.from, dayDifference(period.from, today));
@@ -256,7 +275,7 @@ export function parsePeriod(
     to?: string;
   },
   today: string,
-  weekStart = 1,
+  prefs: CalendarPrefs = 1,
 ): Period {
   const kind = (PERIOD_KINDS as readonly string[]).includes(params.p ?? "")
     ? (params.p as PeriodKind)
@@ -270,17 +289,15 @@ export function parsePeriod(
       return { kind: "custom", from, to };
     }
 
-    return periodContaining("month", today, weekStart);
+    return periodContaining("month", today, prefs);
   }
 
   const anchor = isValidDay(params.d) ? params.d : today;
 
   // A period that has not started yet has nothing in it; the arrows clamp to
   // the one containing today for the same reason.
-  const period = periodContaining(kind, anchor, weekStart);
-  return period.from > today
-    ? periodContaining(kind, today, weekStart)
-    : period;
+  const period = periodContaining(kind, anchor, prefs);
+  return period.from > today ? periodContaining(kind, today, prefs) : period;
 }
 
 /** The URL parameters that describe a period. */

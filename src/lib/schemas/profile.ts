@@ -118,6 +118,8 @@ export const updateProfileSchema = z.object({
    */
   weekStart: z.number().int().min(0).max(6),
   theme: z.enum(["light", "dark", "system"]),
+  /** The day a month starts on (payday): 1 to 28, 1 is the calendar month. */
+  monthStartDay: z.number().int().min(1).max(28),
   /** An IANA zone: every day and month boundary is cut in it. */
   timeZone: z
     .string()

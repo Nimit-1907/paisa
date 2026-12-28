@@ -1,7 +1,7 @@
 import "server-only";
 
 import { fromDb } from "@/lib/money";
-import { daysInMonth } from "@/lib/recurrence";
+import { cycleBounds, cycleDayNumber } from "@/lib/cycle";
 import { createClient } from "@/lib/supabase/server";
 
 export type BudgetLine = {
@@ -75,12 +75,15 @@ export async function getBudgetMonth({
   month,
   today,
   isCurrentMonth,
+  startDay = 1,
 }: {
   year: number;
   month: number;
   /** Today where the user is, `yyyy-mm-dd`. */
   today: string;
   isCurrentMonth: boolean;
+  /** The day a month starts on; 1 is the calendar month. */
+  startDay?: number;
 }): Promise<BudgetMonthWithBills> {
   const supabase = await createClient();
   const start = monthStart(year, month);
@@ -174,6 +177,10 @@ export async function getBudgetMonth({
     .sort((a, b) => b.ratio - a.ratio || a.line.name.localeCompare(b.line.name))
     .map((entry) => entry.line);
 
+  // The month as the user counts it: from their start day.
+  const cycle = cycleBounds(year, month, startDay);
+  const dayNumber = cycleDayNumber(today, startDay);
+
   const budgeted = new Set(lines.map((line) => line.categoryId));
   let recurringSpent = 0n;
   for (const row of recurring.data) {
@@ -202,12 +209,10 @@ export async function getBudgetMonth({
     totalBudget: totalBudget.toString(),
     totalSpent: totalSpent.toString(),
     monthExpense: fromDb(summary.data?.total_expense ?? 0).toString(),
-    daysLeft: isCurrentMonth
-      ? daysInMonth(year, month) - Number(today.slice(8, 10)) + 1
-      : 0,
+    daysLeft: isCurrentMonth ? cycle.days - dayNumber + 1 : 0,
     pace: isCurrentMonth
-      ? (Number(today.slice(8, 10)) / daysInMonth(year, month)) * 100
-      : start < today
+      ? (dayNumber / cycle.days) * 100
+      : cycle.startsOn < today
         ? 100
         : null,
   };

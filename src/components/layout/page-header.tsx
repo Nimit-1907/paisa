@@ -29,6 +29,8 @@ type PageHeaderProps = {
     month: number;
     maxYear: number;
     maxMonth: number;
+    /** The day a month starts on; 1 is the calendar month. */
+    startDay?: number;
   };
   /**
    * In place of the month stepper: Records shows its date range here while

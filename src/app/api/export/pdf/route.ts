@@ -8,6 +8,7 @@ import {
   type ReportCategory,
 } from "@/lib/export/report-document";
 import { fromDb } from "@/lib/money";
+import { cycleBounds } from "@/lib/cycle";
 import { DEFAULT_TIME_ZONE } from "@/lib/month-param";
 import { currencyOf, getProfile, getSessionUser } from "@/lib/profile";
 import { getAllExportRows } from "@/lib/queries/export";
@@ -55,13 +56,16 @@ export async function GET(request: Request) {
   const timeZone = profile?.timezone ?? DEFAULT_TIME_ZONE;
   const currency = currencyOf(profile);
 
+  // The key budgets and month_summary use is the 1st of the named month;
+  // the records are the month as the user counts it, from their start day.
   const monthStart = `${month}-01`;
   const [year, monthNumber] = month.split("-").map(Number);
-  const lastDay = new Date(Date.UTC(year, monthNumber, 0))
-    .toISOString()
-    .slice(0, 10);
+  const cycle = cycleBounds(year!, monthNumber!, profile?.month_start_day ?? 1);
 
-  const range = rangeToInstants({ from: monthStart, to: lastDay }, timeZone);
+  const range = rangeToInstants(
+    { from: cycle.startsOn, to: cycle.endsOn },
+    timeZone,
+  );
   if (!range) {
     return NextResponse.json({ error: "Pick a month." }, { status: 400 });
   }

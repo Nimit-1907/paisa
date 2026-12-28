@@ -23,6 +23,14 @@ describe("expenseThrough", () => {
     expect(expenseThrough(sept, 31)).toBe(3000n);
   });
 
+  it("counts from the start of a payday month", () => {
+    const cycle = Array.from({ length: 30 }, (_, i) => ({
+      on: new Date(Date.UTC(2026, 9, 20 + i)).toISOString().slice(0, 10),
+      expense: "100",
+    }));
+    expect(expenseThrough(cycle, 5, "2026-10-20")).toBe(500n);
+  });
+
   it("is zero for an empty month", () => {
     expect(expenseThrough([], 17)).toBe(0n);
   });
@@ -47,6 +55,12 @@ describe("comparedWith", () => {
 
   it("goes back across a new year", () => {
     expect(comparedWith(2027, 1, "2027-01-05")).toBe("1–5 Dec");
+  });
+
+  it("counts the same days of last cycle when months start on payday", () => {
+    // December's cycle (20 Dec–19 Jan), on 5 Jan: day 17, so 20 Nov–6 Dec.
+    expect(comparedWith(2026, 12, "2027-01-05", 20)).toBe("20 Nov–6 Dec");
+    expect(comparedWith(2026, 12, "2026-12-20", 20)).toBe("20 Nov");
   });
 });
 

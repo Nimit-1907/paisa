@@ -36,6 +36,7 @@ export default async function SettingsPage() {
           weekStart: profile?.week_start ?? 1,
           theme,
           timeZone: profile?.timezone ?? DEFAULT_TIME_ZONE,
+          monthStartDay: profile?.month_start_day ?? 1,
         }}
         preferences={
           <PreferencesCard

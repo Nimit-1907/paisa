@@ -36,12 +36,15 @@ export function recordsWindow({
   timeZone,
   from,
   to,
+  startDay = 1,
 }: {
   year: number;
   month: number;
   timeZone: string;
   from?: string;
   to?: string;
+  /** The day a month starts on; 1 is the calendar month. */
+  startDay?: number;
 }): RecordsWindow {
   if (from || to) {
     return {
@@ -54,7 +57,7 @@ export function recordsWindow({
     };
   }
 
-  const range = monthRange(year, month, timeZone);
+  const range = monthRange(year, month, timeZone, startDay);
   return { mode: "month", startsAt: range.startsAt, endsAt: range.endsAt };
 }
 

@@ -392,6 +392,7 @@ export type Database = {
           haptics: boolean
           id: string
           last_recurring_check: string | null
+          month_start_day: number
           password_attempt_window: string | null
           password_attempts: number
           show_paise: boolean
@@ -410,6 +411,7 @@ export type Database = {
           haptics?: boolean
           id: string
           last_recurring_check?: string | null
+          month_start_day?: number
           password_attempt_window?: string | null
           password_attempts?: number
           show_paise?: boolean
@@ -428,6 +430,7 @@ export type Database = {
           haptics?: boolean
           id?: string
           last_recurring_check?: string | null
+          month_start_day?: number
           password_attempt_window?: string | null
           password_attempts?: number
           show_paise?: boolean
@@ -1062,6 +1065,7 @@ export type Database = {
           p_display_name: string
           p_decimals: number
           p_timezone: string
+          p_month_start_day: number
         }
         Returns: number
       }

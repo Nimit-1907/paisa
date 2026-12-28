@@ -16,6 +16,7 @@ import {
   getRecordTotals,
 } from "@/lib/queries/transactions";
 import { rangeLabel } from "@/lib/records-window";
+import { cycleBounds, cycleDayNumber } from "@/lib/cycle";
 import { dueSoon } from "@/lib/due-soon";
 import { getRecurringRules } from "@/lib/queries/recurring";
 import { expenseThrough } from "@/lib/month-trend";
@@ -44,7 +45,9 @@ export default async function RecordsPage({
     ]),
   );
 
-  const { month, timeZone, currency } = await getMonthContext(single.m);
+  const { month, timeZone, currency, startDay } = await getMonthContext(
+    single.m,
+  );
 
   // Parsed through the same schema the actions use, so a hand-edited URL
   // cannot reach the query with something the filters do not allow.
@@ -89,15 +92,16 @@ export default async function RecordsPage({
       timeZone,
       decimals: currency.decimals,
       filters,
+      startDay,
     }),
     getMonthSummary(month.year, month.month),
     // Last month day by day, for the trend pill on the month card. Already
     // in the same Promise.all, so it costs no extra round trip.
-    getMonthDays(previousMonth.year, previousMonth.month),
+    getMonthDays(previousMonth.year, previousMonth.month, startDay),
     // What was marked "not worth it", for the line on the month card.
     getMonthRegret(month.year, month.month),
     // The shape of the month, for the bars on the card.
-    getMonthDays(month.year, month.month),
+    getMonthDays(month.year, month.month, startDay),
     getActiveAccounts().then((result) => result.rows),
     getActiveCategories(),
     // What the list adds up to with its filters, by day and in all: the
@@ -108,6 +112,7 @@ export default async function RecordsPage({
       timeZone,
       decimals: currency.decimals,
       filters,
+      startDay,
     }),
     // What is due in the next few days, for the line under the card. Only
     // on the running month with nothing filtered: anywhere else the line
@@ -117,11 +122,13 @@ export default async function RecordsPage({
       : Promise.resolve(null),
   ]);
 
-  // On the month you are in, last month counts only up to today's date:
-  // the 1st to the 17th against the 1st to the 17th, not against all 31.
+  // On the month you are in, last month counts only as far as this one has
+  // gone: the 1st to the 17th against the 1st to the 17th, not all 31. With
+  // a payday start, the same number of days from the start of each.
   const previousExpense = expenseThrough(
     previousDays,
-    isCurrentMonth ? Number(today.slice(8, 10)) : null,
+    isCurrentMonth ? cycleDayNumber(today, startDay) : null,
+    cycleBounds(previousMonth.year, previousMonth.month, startDay).startsOn,
   );
 
   // The header and the month card are rendered by the screen
@@ -150,7 +157,8 @@ export default async function RecordsPage({
         filters={filters}
         activeFilterCount={activeFilterCount}
         today={today}
-        monthNav={month}
+        monthNav={{ ...month, startDay }}
+        startDay={startDay}
         range={range}
         due={rules ? dueSoon(rules, today) : null}
         totals={{

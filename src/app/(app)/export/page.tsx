@@ -67,7 +67,10 @@ export default async function ExportPage() {
   const profile = await getProfile();
   const timeZone = profile?.timezone ?? DEFAULT_TIME_ZONE;
   const today = localToday(timeZone);
-  const thisMonth = periodContaining("month", today);
+  const thisMonth = periodContaining("month", today, {
+    weekStart: profile?.week_start ?? 1,
+    startDay: profile?.month_start_day ?? 1,
+  });
 
   // One count and two head reads. `null` rather than zeros when it fails:
   // "0 records · Nothing logged yet" shown to somebody with three years of
@@ -85,8 +88,10 @@ export default async function ExportPage() {
       <ExportScreen
         defaultFrom={thisMonth.from}
         defaultTo={today}
-        defaultMonth={today.slice(0, 7)}
-        monthOptions={recentMonths(today)}
+        defaultMonth={thisMonth.from.slice(0, 7)}
+        // From the month the user is in: with a payday start, on 5 January
+        // that is still December, and January has not begun.
+        monthOptions={recentMonths(thisMonth.from)}
         today={today}
         summary={
           span

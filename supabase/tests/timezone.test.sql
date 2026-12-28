@@ -53,7 +53,7 @@ select throws_ok(
 
 select lives_ok(
   $$select public.update_settings(
-      'Tester', 1::smallint, 'system', 'INR', '₹', 2::smallint, 'Europe/London')$$,
+      'Tester', 1::smallint, 'system', 'INR', '₹', 2::smallint, 'Europe/London', 1::smallint)$$,
   'Settings saves a time zone with the rest of the form'
 );
 
@@ -61,7 +61,7 @@ select is(public.user_timezone(), 'Europe/London', '…and it is the one in use'
 
 select throws_ok(
   $$select public.update_settings(
-      'Tester', 1::smallint, 'system', 'INR', '₹', 2::smallint, 'Nowhere')$$,
+      'Tester', 1::smallint, 'system', 'INR', '₹', 2::smallint, 'Nowhere', 1::smallint)$$,
   '22023',
   null,
   'Settings refuses an unknown zone and saves nothing'

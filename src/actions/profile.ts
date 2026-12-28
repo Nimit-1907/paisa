@@ -238,6 +238,7 @@ export async function updateProfile(
     p_symbol: currency.symbol,
     p_decimals: currency.decimals,
     p_timezone: parsed.data.timeZone,
+    p_month_start_day: parsed.data.monthStartDay,
   });
 
   if (error) {

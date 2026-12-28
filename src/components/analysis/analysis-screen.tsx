@@ -18,7 +18,7 @@ import { HeroStat } from "@/components/shared/hero-stat";
 import { SegmentedControl } from "@/components/shared/segmented-control";
 import { AddRecordButton } from "@/components/records/add-record-button";
 import { describeInsight } from "@/lib/insight";
-import { type Period, periodLabel } from "@/lib/period";
+import { type CalendarPrefs, type Period, periodLabel } from "@/lib/period";
 import type { AnalysisData } from "@/lib/queries/analysis";
 
 /**
@@ -35,7 +35,7 @@ export function AnalysisScreen({
   accounts,
   accountId,
   today,
-  weekStart,
+  calendar,
 }: {
   period: Period;
   kind: "income" | "expense";
@@ -43,7 +43,8 @@ export function AnalysisScreen({
   accounts: BalanceAccount[];
   accountId: string | null;
   today: string;
-  weekStart: number;
+  /** Week and month starts, as the user counts them. */
+  calendar: CalendarPrefs;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -97,7 +98,7 @@ export function AnalysisScreen({
   return (
     <div className="space-y-4">
       <div className="space-y-4 lg:flex lg:items-center lg:gap-4 lg:space-y-0">
-        <PeriodSelector period={period} today={today} weekStart={weekStart} />
+        <PeriodSelector period={period} today={today} calendar={calendar} />
 
         {/* The shared control, not a tinted one of its own. A segment that
           changes colour with its own value competes with the figures it is

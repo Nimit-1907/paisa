@@ -94,7 +94,10 @@ export type RecordsScreenProps = {
     month: number;
     maxYear: number;
     maxMonth: number;
+    startDay?: number;
   };
+  /** The day a month starts on; 1 is the calendar month. */
+  startDay: number;
   /** Set while the filters' dates show a range instead of the month. */
   range: { label: string } | null;
   /** Bills due in the next few days; null when none, or not this month. */
@@ -127,6 +130,7 @@ export function RecordsScreen({
   activeFilterCount,
   today,
   monthNav,
+  startDay,
   range,
   due,
   totals,
@@ -515,7 +519,7 @@ export function RecordsScreen({
   }).format(new Date(Date.UTC(year, month - 1, 1)));
 
   /** "1–17 Oct", what the trend pill compares against. */
-  const previousLabel = comparedWith(year, month, today);
+  const previousLabel = comparedWith(year, month, today, startDay);
 
   /*
    * How much of the month is left, counted from the days the card draws.

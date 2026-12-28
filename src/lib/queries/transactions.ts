@@ -2,6 +2,7 @@ import "server-only";
 
 import { fromDb, toDb } from "@/lib/money";
 import { prepareFilters } from "@/lib/prepare-filters";
+import { cycleBounds } from "@/lib/cycle";
 import { recordsWindow } from "@/lib/records-window";
 import type { TransactionFilters } from "@/lib/schemas/transactions";
 import {
@@ -122,6 +123,7 @@ export async function getMonthTransactions({
   timeZone,
   decimals,
   filters,
+  startDay = 1,
   offset = 0,
   limit = PAGE_SIZE,
 }: {
@@ -130,6 +132,8 @@ export async function getMonthTransactions({
   timeZone: string;
   decimals: number;
   filters?: TransactionFilters;
+  /** The day a month starts on; 1 is the calendar month. */
+  startDay?: number;
   offset?: number;
   limit?: number;
 }): Promise<TransactionPage> {
@@ -140,6 +144,7 @@ export async function getMonthTransactions({
     timeZone,
     from: filters?.from,
     to: filters?.to,
+    startDay,
   });
 
   let query = supabase.from("transactions").select(SELECT);
@@ -206,12 +211,15 @@ export async function getRecordTotals({
   timeZone,
   decimals,
   filters,
+  startDay = 1,
 }: {
   year: number;
   month: number;
   timeZone: string;
   decimals: number;
   filters?: TransactionFilters;
+  /** The day a month starts on; 1 is the calendar month. */
+  startDay?: number;
 }): Promise<RecordTotals> {
   const supabase = await createClient();
   const window = recordsWindow({
@@ -220,6 +228,7 @@ export async function getRecordTotals({
     timeZone,
     from: filters?.from,
     to: filters?.to,
+    startDay,
   });
 
   const prepared = prepareFilters(filters, decimals);
@@ -426,12 +435,12 @@ export async function getTransaction(
 export async function getMonthDays(
   year: number,
   month: number,
+  /** The day a month starts on; 1 is the calendar month. */
+  startDay = 1,
 ): Promise<{ on: string; expense: string }[]> {
   const supabase = await createClient();
 
-  const from = `${year}-${String(month).padStart(2, "0")}-01`;
-  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  const to = `${year}-${String(month).padStart(2, "0")}-${String(last).padStart(2, "0")}`;
+  const { startsOn: from, endsOn: to } = cycleBounds(year, month, startDay);
 
   const { data, error } = await supabase.rpc("period_series", {
     p_from: from,

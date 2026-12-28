@@ -54,6 +54,21 @@ const WEEK_DAYS = [
   { value: 5, label: "Friday" },
 ];
 
+/** Every day a month can start on: none past the 28th, or February has none. */
+const START_DAYS = Array.from({ length: 28 }, (_, index) => index + 1);
+
+/** "1st", "20th". */
+function ordinal(day: number): string {
+  const tens = day % 100;
+  if (tens >= 11 && tens <= 13) return `${day}th`;
+  return `${day}${["th", "st", "nd", "rd"][day % 10] ?? "th"}`;
+}
+
+/** "The 1st (the calendar month)", "The 20th". */
+function startDayLabel(day: number): string {
+  return day === 1 ? "The 1st (the calendar month)" : `The ${ordinal(day)}`;
+}
+
 const THEMES = [
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
@@ -70,6 +85,8 @@ export type SettingsProfile = {
   theme: "light" | "dark" | "system";
   /** IANA name; every day and month is cut in it. */
   timeZone: string;
+  /** 1 to 28; 1 is the calendar month. */
+  monthStartDay: number;
 };
 
 /**
@@ -95,6 +112,9 @@ export function SettingsScreen({
   const [weekStart, setWeekStart] = React.useState(profile.weekStart);
   const [theme, setThemeValue] = React.useState(profile.theme);
   const [timeZone, setTimeZone] = React.useState(profile.timeZone);
+  const [monthStartDay, setMonthStartDay] = React.useState(
+    profile.monthStartDay,
+  );
   const [pickerOpen, setPickerOpen] = React.useState(false);
   const [zonePickerOpen, setZonePickerOpen] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
@@ -124,7 +144,8 @@ export function SettingsScreen({
     currencyCode !== profile.currencyCode ||
     weekStart !== profile.weekStart ||
     theme !== profile.theme ||
-    timeZone !== profile.timeZone;
+    timeZone !== profile.timeZone ||
+    monthStartDay !== profile.monthStartDay;
 
   async function save() {
     setSaving(true);
@@ -138,6 +159,7 @@ export function SettingsScreen({
         weekStart,
         theme,
         timeZone,
+        monthStartDay,
       });
 
       if (!result.ok) {
@@ -286,6 +308,30 @@ export function SettingsScreen({
                 ))}
               </SelectContent>
             </Select>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="month-start">Month starts on</Label>
+            <Select
+              value={String(monthStartDay)}
+              onValueChange={(next) => setMonthStartDay(Number(next))}
+            >
+              <SelectTrigger id="month-start">
+                {startDayLabel(monthStartDay)}
+              </SelectTrigger>
+              <SelectContent>
+                {START_DAYS.map((day) => (
+                  <SelectItem key={day} value={String(day)}>
+                    {startDayLabel(day)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-text-secondary text-xs">
+              {monthStartDay === 1
+                ? "Months run from the 1st, like the calendar."
+                : `December runs ${monthStartDay} Dec to ${monthStartDay - 1} Jan. Budgets and totals follow it.`}
+            </p>
           </div>
 
           <div className="space-y-1.5">

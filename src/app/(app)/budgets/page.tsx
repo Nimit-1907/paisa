@@ -12,7 +12,7 @@ import {
 import { localToday } from "@/lib/recurring-check";
 import { billsStillDue, projectMonth, safePerDay } from "@/lib/budget-pace";
 import { getRecurringRules } from "@/lib/queries/recurring";
-import { daysInMonth } from "@/lib/recurrence";
+import { cycleBounds, cycleDayNumber } from "@/lib/cycle";
 import type { BudgetOutlook } from "@/components/budgets/budgets-screen";
 
 export const metadata: Metadata = { title: "Budgets" };
@@ -29,7 +29,7 @@ export default async function BudgetsPage({
   searchParams: Promise<{ m?: string }>;
 }) {
   const { m } = await searchParams;
-  const { month, timeZone } = await getMonthContext(m);
+  const { month, timeZone, startDay } = await getMonthContext(m);
 
   // Days left and anything scheduled only mean something for the month the
   // user is actually living in.
@@ -52,6 +52,7 @@ export default async function BudgetsPage({
       month: month.month,
       today,
       isCurrentMonth,
+      startDay,
     }),
     getBudgetableCategories(),
     getBudgetHints(month.year, month.month),
@@ -69,8 +70,11 @@ export default async function BudgetsPage({
   // budgeted categories otherwise.
   let outlook: BudgetOutlook | null = null;
   if (rules) {
-    const days = daysInMonth(month.year, month.month);
-    const monthEnd = `${key}-${String(days).padStart(2, "0")}`;
+    const { days, endsOn: monthEnd } = cycleBounds(
+      month.year,
+      month.month,
+      startDay,
+    );
     const budget = BigInt(data.scope.budget);
     const spent = BigInt(data.scope.spent);
     const billsDue = billsStillDue(
@@ -89,7 +93,7 @@ export default async function BudgetsPage({
       spent,
       recurringSpent: BigInt(recurringSpent),
       billsDue,
-      daysElapsed: Number(today.slice(8, 10)),
+      daysElapsed: cycleDayNumber(today, startDay),
       daysInMonth: days,
     });
     outlook = {
@@ -104,7 +108,7 @@ export default async function BudgetsPage({
       <PageHeader
         title="Budgets"
         description="Monthly spending limits"
-        monthNav={month}
+        monthNav={{ ...month, startDay }}
       />
 
       <BudgetsScreen

@@ -164,9 +164,12 @@ export function monthRange(
   year: number,
   month: number,
   timeZone: string,
+  /** The day a month starts on (payday); 1 is the calendar month. */
+  startDay = 1,
 ): MonthRange {
-  const start = fromWallClock(year, month - 1, 1, timeZone);
-  const end = fromWallClock(year, month, 1, timeZone);
+  // Date.UTC inside fromWallClock carries month 12 into the next year.
+  const start = fromWallClock(year, month - 1, startDay, timeZone);
+  const end = fromWallClock(year, month, startDay, timeZone);
 
   return {
     startsAt: start.toISOString(),

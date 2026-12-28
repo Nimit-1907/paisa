@@ -267,7 +267,17 @@ describe("updateProfileSchema", () => {
     weekStart: 1,
     theme: "system" as const,
     timeZone: "Asia/Dubai",
+    monthStartDay: 1,
   };
+
+  it("keeps a month's start day where every month has it", () => {
+    expect(
+      updateProfileSchema.safeParse({ ...profile, monthStartDay: 20 }).success,
+    ).toBe(true);
+    expect(
+      updateProfileSchema.safeParse({ ...profile, monthStartDay: 29 }).success,
+    ).toBe(false);
+  });
 
   it("takes a real time zone and saves its current name", () => {
     expect(updateProfileSchema.parse(profile).timeZone).toBe("Asia/Dubai");

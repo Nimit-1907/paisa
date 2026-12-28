@@ -1,6 +1,7 @@
-import { currentMonth } from "@/lib/dates";
+import { cycleOf, DEFAULT_START_DAY } from "@/lib/cycle";
 import { type CurrencySettings } from "@/lib/money";
 import { currencyOf, getProfile } from "@/lib/profile";
+import { localToday } from "@/lib/dates";
 
 /** Where a profile has no timezone of its own (CLAUDE.md: India first). */
 export const DEFAULT_TIME_ZONE = "Asia/Kolkata";
@@ -22,8 +23,10 @@ export type SelectedMonth = {
 export function selectedMonth(
   value: string | undefined,
   timeZone: string,
+  /** With a payday start, the month you are in can be last calendar month. */
+  startDay: number = DEFAULT_START_DAY,
 ): SelectedMonth {
-  const now = currentMonth(timeZone);
+  const now = cycleOf(localToday(timeZone), startDay);
   const fallback = {
     year: now.year,
     month: now.month,
@@ -55,13 +58,18 @@ export async function getMonthContext(m: string | undefined): Promise<{
   month: SelectedMonth;
   timeZone: string;
   currency: CurrencySettings;
+  /** The day a month starts on; 1 is the calendar month. */
+  startDay: number;
 }> {
   const profile = await getProfile();
   const timeZone = profile?.timezone ?? DEFAULT_TIME_ZONE;
 
+  const startDay = profile?.month_start_day ?? DEFAULT_START_DAY;
+
   return {
-    month: selectedMonth(m, timeZone),
+    month: selectedMonth(m, timeZone, startDay),
     timeZone,
     currency: currencyOf(profile),
+    startDay,
   };
 }
