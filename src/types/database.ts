@@ -169,6 +169,84 @@ export type Database = {
         }
         Relationships: []
       }
+      debt_movements: {
+        Row: {
+          account_id: string
+          amount: number
+          created_at: string
+          due_on: string | null
+          id: string
+          kind: Database["public"]["Enums"]["debt_kind"]
+          note: string | null
+          occurred_at: string
+          person_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_id: string
+          amount: number
+          created_at?: string
+          due_on?: string | null
+          id?: string
+          kind: Database["public"]["Enums"]["debt_kind"]
+          note?: string | null
+          occurred_at?: string
+          person_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_id?: string
+          amount?: number
+          created_at?: string
+          due_on?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["debt_kind"]
+          note?: string | null
+          occurred_at?: string
+          person_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "debt_movements_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "account_balances"
+            referencedColumns: ["account_id"]
+          },
+          {
+            foreignKeyName: "debt_movements_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "account_usage"
+            referencedColumns: ["account_id"]
+          },
+          {
+            foreignKeyName: "debt_movements_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "debt_movements_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "debt_movements_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people_balances"
+            referencedColumns: ["person_id"]
+          },
+        ]
+      }
       investment_entries: {
         Row: {
           amount: number
@@ -382,6 +460,30 @@ export type Database = {
           created_at?: string
           id?: string
           month?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      people: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
           updated_at?: string
           user_id?: string
         }
@@ -691,6 +793,18 @@ export type Database = {
       }
     }
     Views: {
+      people_balances: {
+        Row: {
+          due_amount: number | null
+          due_on: string | null
+          last_at: string | null
+          name: string | null
+          owed: number | null
+          person_id: string | null
+          user_id: string | null
+        }
+        Relationships: []
+      }
       account_balances: {
         Row: {
           account_id: string | null
@@ -1026,6 +1140,23 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      record_debt: {
+        Args: {
+          p_person_id: string | null
+          p_person_name: string | null
+          p_kind: Database["public"]["Enums"]["debt_kind"]
+          p_amount: number
+          p_account_id: string
+          p_occurred_at: string
+          p_due_on: string | null
+          p_note: string | null
+        }
+        Returns: string
+      }
+      settle_debt: {
+        Args: { p_person_id: string; p_amount: number; p_account_id: string }
+        Returns: number
+      }
       search_matches: {
         Args: { p_pattern: string; p_amount?: number; p_limit?: number }
         Returns: {
@@ -1094,6 +1225,7 @@ export type Database = {
         | "other"
         | "loan"
       category_kind: "income" | "expense"
+      debt_kind: "lent" | "borrowed" | "got_back" | "paid_back"
       investment_entry_type: "invest" | "redeem"
       investment_kind:
         | "sip"
@@ -1229,6 +1361,7 @@ export const Constants = {
     Enums: {
       account_type: ["cash", "bank", "card", "savings", "wallet", "other", "loan"],
       category_kind: ["income", "expense"],
+      debt_kind: ["lent", "borrowed", "got_back", "paid_back"],
       investment_entry_type: ["invest", "redeem"],
       investment_kind: [
         "sip",
