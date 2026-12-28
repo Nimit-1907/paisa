@@ -37,7 +37,7 @@ export function SectionHeader({
         <h2 className="text-text flex items-baseline gap-1.5 text-base font-semibold">
           {title}
           {count !== undefined ? (
-            <span className="text-text-secondary text-xs font-medium">
+            <span className="text-text-secondary text-sm font-medium">
               {count}
             </span>
           ) : null}

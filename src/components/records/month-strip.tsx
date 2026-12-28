@@ -47,14 +47,14 @@ export function MonthStrip({
 
   return (
     <div aria-hidden="true" className="flex items-baseline gap-3 pb-1">
-      <p className="text-text-secondary shrink-0 text-xs">
+      <p className="text-text-secondary shrink-0 text-sm">
         {net < 0n ? "Over by" : "Left"}
       </p>
       <p className="font-extrabold text-xl leading-none">
         <Amount value={net < 0n ? -net : net} whole compact={compact} />
       </p>
 
-      <p className="text-text-secondary ml-auto flex shrink-0 items-baseline gap-2 text-xs">
+      <p className="text-text-secondary ml-auto flex shrink-0 items-baseline gap-2 text-sm">
         <span className="text-income font-semibold">
           <Amount value={income} whole compact={compact} />
         </span>

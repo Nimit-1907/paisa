@@ -107,7 +107,7 @@ export function AmountDisplay({
         ? "text-transfer"
         : tone === "neutral"
           ? "text-text-secondary"
-          : "text-expense";
+          : "text-text";
 
   const message = error ?? (result && !result.ok ? result.error : null);
   const messageId = "amount-field-message";
@@ -162,7 +162,7 @@ export function AmountDisplay({
       className={cn(
         "font-extrabold text-text truncate leading-none tracking-[-0.03em] tabular-nums",
         layout === "hero"
-          ? "text-[48px]"
+          ? "text-[56px] [@media(max-height:700px)]:text-[44px]"
           : "text-[40px] [@media(max-height:700px)]:text-[32px]",
         // A caret, because this is a text field with no box around it and
         // nothing else would say so. Steady rather than blinking.
@@ -192,7 +192,7 @@ export function AmountDisplay({
       id={messageId}
       aria-live="polite"
       className={cn(
-        "text-expense h-4 text-xs",
+        "text-expense h-4 text-sm",
         layout === "hero" ? "mt-1 text-center" : "mt-1 px-1",
       )}
     >

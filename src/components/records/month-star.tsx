@@ -114,7 +114,7 @@ export function MonthStar({
       split={
         <>
           <HeroSplit
-            tint="bg-income-soft"
+            tint="bg-surface-muted"
             icon={<ArrowDownLeft className="size-3.5" />}
             label="Income"
             value={
@@ -130,11 +130,11 @@ export function MonthStar({
             }
           />
           <HeroSplit
-            tint="bg-expense-soft"
+            tint="bg-surface-muted"
             icon={<ArrowUpRight className="size-3.5" />}
             label="Spent"
             value={
-              <span className="text-expense">
+              <span>
                 {BigInt(summary.expense) > 0n ? "−" : null}
                 <Amount
                   value={BigInt(summary.expense)}
@@ -168,9 +168,7 @@ export function MonthStar({
               key={day.on}
               className={cn(
                 "flex-1 rounded-[2px]",
-                day.on === today
-                  ? "bg-accent-soft border-accent border-2"
-                  : "bg-bar-muted",
+                day.on === today ? "bg-accent" : "bg-bar-muted",
               )}
               style={{
                 height: `${barHeight(Number(BigInt(day.expense)), scale)}%`,

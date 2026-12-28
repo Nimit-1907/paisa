@@ -67,7 +67,7 @@ export function AmountKeypad({
       <div
         role="group"
         aria-label="Keypad"
-        className={cn("grid grid-cols-3 gap-1.5", className)}
+        className={cn("grid grid-cols-3 gap-x-1.5 gap-y-0.5", className)}
       >
         {(["7", "8", "9", "4", "5", "6", "1", "2", "3"] as const).map(
           (digit) => (
@@ -166,12 +166,12 @@ export function AmountKeypad({
 
 const KEY = cn(
   PRESSABLE,
-  "rounded-control flex items-center justify-center border select-none",
-  "font-extrabold text-2xl tabular-nums tracking-[-0.03em]",
+  "rounded-control flex items-center justify-center select-none",
+  "text-2xl font-medium tabular-nums",
   // Tall enough for a thumb at 44px, and taller when the screen has room:
   // a 4×4 pad at 56px is the whole bottom third of an 844px phone.
   "h-[clamp(44px,6.6dvh,56px)]",
-  "hoverable:bg-surface-muted focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]",
+  "active:bg-surface hoverable:bg-surface focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]",
 );
 
 function Key({
@@ -197,7 +197,7 @@ function Key({
       onClick={onPress}
       className={cn(
         KEY,
-        muted ? "bg-surface-muted text-text" : "bg-surface text-text",
+        muted ? "bg-surface-muted text-text" : "text-text",
         className,
       )}
     >
@@ -233,9 +233,9 @@ function BackspaceKey({
         if (hold.wasHeld()) return;
         onPress();
       }}
-      className={cn(KEY, "bg-surface-muted text-text")}
+      className={cn(KEY, "text-text")}
     >
-      <Delete className="size-5" aria-hidden="true" />
+      <Delete className="size-[26px]" aria-hidden="true" />
     </button>
   );
 }

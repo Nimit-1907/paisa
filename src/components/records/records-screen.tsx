@@ -188,7 +188,11 @@ export function RecordsScreen({
     (next: boolean) => {
       const query = new URLSearchParams(params.toString());
       if (next) query.set("search", "1");
-      else query.delete("search");
+      else {
+        query.delete("search");
+        // Where the search began (a payee's name), not a filter to keep.
+        query.delete("term");
+      }
 
       const text = query.toString();
       router.replace(text ? `${pathname}?${text}` : pathname, {
@@ -890,7 +894,7 @@ export function RecordsScreen({
             {daysLeft > 0 ? <QuickEntry timeZone={timeZone} /> : null}
 
             <SectionHeader
-              className="px-1"
+              className=""
               // The server's count of every match, not the rows loaded so far,
               // so it agrees with the hero; the larger of the two while a
               // record saved a moment ago is still on its way.
@@ -984,7 +988,7 @@ export function RecordsScreen({
                     return (
                       <React.Fragment key={day.key}>
                         {newMonth ? (
-                          <h2 className="bg-surface-muted text-text-secondary border-hairline border-b px-3 py-1.5 text-xs font-semibold">
+                          <h2 className="bg-surface-muted text-text-secondary border-hairline border-b px-3 py-1.5 text-sm font-semibold">
                             {monthHeading(day.key)}
                           </h2>
                         ) : null}
@@ -1002,7 +1006,7 @@ export function RecordsScreen({
                               {/* Heard as "17 Tue", not "17Tue". */}{" "}
                               {/* The weekday on every day, today included:
                                 the section's own label already says Today. */}
-                              <span className="text-text-secondary mt-1 text-xs">
+                              <span className="text-text-secondary mt-1 text-sm">
                                 {rail.weekday}
                               </span>
                               {/* The name starts with what is on screen, "17
@@ -1096,7 +1100,7 @@ export function RecordsScreen({
 
             <SearchOverlay
               open={searchOpen}
-              initialQuery={filters.search ?? ""}
+              initialQuery={params.get("term") ?? filters.search ?? ""}
               timeZone={timeZone}
               onClose={() => setSearchOpen(false)}
             />

@@ -26,7 +26,7 @@ export function InsightStrip({
   return (
     <p
       className={cn(
-        "bg-accent-soft text-accent flex items-start gap-2 rounded-[14px] px-3 py-2.5 text-[13px] font-medium",
+        "bg-accent-soft text-accent flex items-start gap-2 rounded-[14px] px-3 py-2.5 text-sm font-medium",
         className,
       )}
     >

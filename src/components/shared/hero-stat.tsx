@@ -69,17 +69,15 @@ export function HeroStat({
       className={cn("p-0", className)}
     >
       <div className={flat ? "p-4" : undefined}>
-        <div className="flex items-start justify-between gap-3">
-          <p className="min-w-0">
-            <span className="mr-2 text-[40px] leading-[1.15] font-semibold tracking-[-0.025em]">
-              {value}
-            </span>
-            <span id={labelId} className="text-text-secondary text-lg">
-              {words}
-            </span>
-          </p>
-          {trend}
-        </div>
+        <p className="min-w-0">
+          <span className="mr-2 text-[40px] leading-[1.15] font-semibold tracking-[-0.025em]">
+            {value}
+          </span>
+          <span id={labelId} className="text-text-secondary text-lg">
+            {words}
+          </span>
+        </p>
+        {trend ? <div className="mt-1">{trend}</div> : null}
         {helper ? (
           <p className="text-text-secondary mt-1 text-sm">{helper}</p>
         ) : null}

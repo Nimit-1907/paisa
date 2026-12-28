@@ -45,7 +45,7 @@ export function FilteredHero({
         income > 0n && expense > 0n ? (
           <>
             <HeroSplit
-              tint="bg-income-soft"
+              tint="bg-surface-muted"
               icon={<ArrowDownLeft className="size-3.5" />}
               label="Income"
               value={
@@ -55,11 +55,11 @@ export function FilteredHero({
               }
             />
             <HeroSplit
-              tint="bg-expense-soft"
+              tint="bg-surface-muted"
               icon={<ArrowUpRight className="size-3.5" />}
               label="Spent"
               value={
-                <span className="text-expense">
+                <span>
                   −<Amount value={expense} signDisplay="never" whole />
                 </span>
               }

@@ -399,7 +399,7 @@ export function SearchOverlay({
                           forgetSearches();
                           setRecent([]);
                         }}
-                        className="text-text-secondary hoverable:text-text rounded-control -my-2 px-1 py-2 text-xs font-semibold"
+                        className="text-text-secondary hoverable:text-text rounded-control -my-2 px-1 py-2 text-sm font-semibold"
                       >
                         Clear
                       </button>
@@ -494,7 +494,7 @@ function SearchResults({
             <>
               <HeroSplit
                 label="Income"
-                tint="bg-income-soft"
+                tint="bg-surface-muted"
                 icon={<ArrowDownLeft className="size-3.5" />}
                 value={
                   <span className="text-income">
@@ -504,7 +504,7 @@ function SearchResults({
               />
               <HeroSplit
                 label="Spent"
-                tint="bg-expense-soft"
+                tint="bg-surface-muted"
                 icon={<ArrowUpRight className="size-3.5" />}
                 value={
                   <span className="text-expense">
@@ -527,7 +527,7 @@ function SearchResults({
             title={group.label}
             className="mb-1.5 px-1"
             trailing={
-              <span className="text-text-secondary text-xs font-semibold">
+              <span className="text-text-secondary text-sm font-semibold">
                 <Amount value={group.net} signDisplay="always" />
               </span>
             }

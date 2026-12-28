@@ -181,7 +181,7 @@ export function QuickEntry({ timeZone }: { timeZone: string }) {
         <p
           id={hintId}
           aria-live="polite"
-          className="text-text-secondary flex items-start gap-1.5 px-1 text-xs"
+          className="text-text-secondary flex items-start gap-1.5 px-1 text-sm"
         >
           <CornerDownLeft
             className="mt-px size-3.5 shrink-0"

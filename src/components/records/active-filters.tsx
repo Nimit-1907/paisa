@@ -112,7 +112,7 @@ export function ActiveFilters({
           type="button"
           onClick={() => onRemove(chip.key, chip.value)}
           aria-label={`Remove filter: ${chip.label}`}
-          className="bg-accent-soft text-text hoverable:bg-accent-soft/80 pressable flex h-11 items-center gap-1.5 rounded-full pr-2.5 pl-3.5 text-xs font-semibold"
+          className="bg-accent-soft text-text hoverable:bg-accent-soft/80 pressable flex h-11 items-center gap-1.5 rounded-full pr-2.5 pl-3.5 text-sm font-semibold"
         >
           <span className="max-w-[16ch] truncate">{chip.label}</span>
           <X className="size-3.5 shrink-0" aria-hidden="true" />
@@ -123,7 +123,7 @@ export function ActiveFilters({
         <button
           type="button"
           onClick={onClearAll}
-          className="text-text-secondary hoverable:text-text rounded-full h-11 px-3 text-xs font-semibold"
+          className="text-text-secondary hoverable:text-text rounded-full h-11 px-3 text-sm font-semibold"
         >
           Clear all
         </button>

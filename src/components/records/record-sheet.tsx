@@ -5,7 +5,6 @@ import * as React from "react";
 import {
   ArrowLeftRight,
   Check,
-  ListPlus,
   Loader2,
   Trash2,
   TriangleAlert,
@@ -22,15 +21,13 @@ import type {
 } from "@/lib/queries/accounts";
 import { useCurrency } from "@/components/profile-provider";
 import { AmountDisplay } from "@/components/records/amount-field";
+import { CategoryStrip } from "@/components/records/category-strip";
 import { Amount } from "@/components/shared/amount";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { AmountKeypad } from "@/components/shared/amount-keypad";
 import { DateTimeRow } from "@/components/shared/date-picker";
 import { FullScreenSheet } from "@/components/shared/full-screen-sheet";
-import {
-  AccountPicker,
-  CategoryPicker,
-} from "@/components/shared/picker-button";
+import { AccountPicker } from "@/components/shared/picker-button";
 import {
   type AccountOption,
   type CategoryOption,
@@ -690,6 +687,16 @@ export function RecordSheet({
     }
   }
 
+  // One line that grows with what is in it. Measured rather than left to
+  // `field-sizing: content`, which iOS before 26 does not have: there a
+  // long note would sit in a one-line box with most of it out of sight.
+  const noteNode = React.useRef<HTMLTextAreaElement | null>(null);
+  const fitNote = React.useCallback((node: HTMLTextAreaElement | null) => {
+    noteNode.current = node;
+    growToFit(node);
+  }, []);
+  React.useLayoutEffect(() => growToFit(noteNode.current), [note]);
+
   const pickerError =
     error && errorField !== null && PICKER_FIELDS.includes(errorField)
       ? error
@@ -704,98 +711,29 @@ export function RecordSheet({
       initialFocus={editingId ? undefined : amountRef}
     >
       {/*
-        The reference's arrangement, in Paisa's own parts, top to bottom in
-        the order a record is told: what kind, from where, on what, a note,
-        how much, when. Cancel and Save are in the header, where the
-        keypad cannot push them off the screen.
+        In the order a record is told: what kind, how much and for whom, on
+        what, from where and when. The amount is the largest thing here and
+        Save is under the thumb.
       */}
-      <header className="flex h-12 shrink-0 items-center gap-1 px-2">
+      <header className="flex min-h-[52px] shrink-0 items-center gap-2 px-2">
         <Button
           variant="ghost"
-          size="touch"
-          className="px-2.5"
+          size="icon-touch"
+          aria-label="Cancel"
           onClick={() => requestClose(false)}
           disabled={saving}
         >
-          <X className="size-4" aria-hidden="true" />
-          Cancel
+          <X className="size-6" aria-hidden="true" />
         </Button>
-
-        <div className="ml-auto flex items-center gap-1">
-          {editingId && onDelete ? (
-            <Button
-              variant="ghost"
-              size="touch"
-              className="text-expense px-2.5"
-              disabled={saving}
-              // Confirmed, unlike the swipe and the row menu: this is a
-              // form somebody opened to change a record, and a stray tap
-              // costs the edit as well as the record.
-              onClick={() => setDeleteOpen(true)}
-            >
-              <Trash2 className="size-4" aria-hidden="true" />
-              Delete
-            </Button>
-          ) : null}
-
-          {!editing ? (
-            <Button
-              variant="ghost"
-              size="touch"
-              className="px-2.5"
-              onClick={() => void save(true)}
-              disabled={saving}
-              // The visible words are the name: someone using voice
-              // control says what they see.
-              title="Save this record and start another"
-            >
-              {justSaved ? (
-                <Check className="size-4" aria-hidden="true" />
-              ) : (
-                <ListPlus className="size-4" aria-hidden="true" />
-              )}
-              {justSaved ? "Saved" : "Save & new"}
-            </Button>
-          ) : null}
-
-          <Button
-            size="touch"
-            className="px-4"
-            onClick={requestSave}
-            disabled={saving}
-          >
-            {saving ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <Check className="size-4" aria-hidden="true" />
-            )}
-            Save
-          </Button>
-        </div>
-      </header>
-
-      {/*
-        Scrolls only as a last resort, on a phone shorter than 640px: the
-        note gives up its height first, then the gaps tighten.
-      */}
-      <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain px-4 pt-1 [@media(max-height:700px)]:gap-1.5 [@media(orientation:landscape)_and_(max-height:500px)]:flex-row [@media(orientation:landscape)_and_(max-height:500px)]:gap-4 [@media(orientation:landscape)_and_(max-height:500px)]:overflow-hidden">
-        {/*
-          A phone on its side is 360px tall: stacked, the amount and the
-          keypad were below the fold. There the screen splits, what the
-          record is on the left, how much and when on the right. Upright,
-          both wrappers are `contents` and the stack is unchanged.
-        */}
-        <div className="contents [@media(orientation:landscape)_and_(max-height:500px)]:flex [@media(orientation:landscape)_and_(max-height:500px)]:min-h-0 [@media(orientation:landscape)_and_(max-height:500px)]:flex-1 [@media(orientation:landscape)_and_(max-height:500px)]:flex-col [@media(orientation:landscape)_and_(max-height:500px)]:gap-1.5 [@media(orientation:landscape)_and_(max-height:500px)]:overflow-x-hidden [@media(orientation:landscape)_and_(max-height:500px)]:overflow-y-auto">
+        <div className="min-w-0 flex-1">
           {/*
-          Only a new record picks its type. An edit changes the details of
-          the expense, income or transfer it already is; turning one into
-          another is a delete and a new record, and the database refuses it
-          (transactions_type_fixed).
-        */}
+            Only a new record picks its type. An edit changes the details of
+            the expense, income or transfer it already is; turning one into
+            another is a delete and a new record, and the database refuses it
+            (transactions_type_fixed).
+          */}
           {editingId ? (
-            <p className="text-text-secondary shrink-0 text-center text-sm font-medium">
-              Editing {ARTICLE[type]} {type}
-            </p>
+            <p className="text-lg font-extrabold">Edit {type}</p>
           ) : (
             <TypeTabs
               value={type}
@@ -819,12 +757,96 @@ export function RecordSheet({
               }}
             />
           )}
+        </div>
+        {editingId && onDelete ? (
+          <Button
+            variant="ghost"
+            size="icon-touch"
+            className="text-expense"
+            aria-label="Delete"
+            disabled={saving}
+            // Confirmed, unlike the swipe and the row menu: this is a form
+            // somebody opened to change a record, and a stray tap costs the
+            // edit as well as the record.
+            onClick={() => setDeleteOpen(true)}
+          >
+            <Trash2 className="size-5" aria-hidden="true" />
+          </Button>
+        ) : null}
+      </header>
+
+      {/*
+        Scrolls only as a last resort, on a phone shorter than 640px. On its
+        side a phone is 360px tall, so there the screen splits: what the
+        record is on the left, the keypad and Save on the right. Upright,
+        both wrappers are `contents` and the stack is one column.
+      */}
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 [@media(max-height:700px)]:gap-1.5 [@media(orientation:landscape)_and_(max-height:500px)]:flex-row [@media(orientation:landscape)_and_(max-height:500px)]:gap-4 [@media(orientation:landscape)_and_(max-height:500px)]:overflow-hidden">
+        <div className="contents [@media(orientation:landscape)_and_(max-height:500px)]:flex [@media(orientation:landscape)_and_(max-height:500px)]:min-h-0 [@media(orientation:landscape)_and_(max-height:500px)]:flex-1 [@media(orientation:landscape)_and_(max-height:500px)]:flex-col [@media(orientation:landscape)_and_(max-height:500px)]:gap-1.5 [@media(orientation:landscape)_and_(max-height:500px)]:overflow-x-hidden [@media(orientation:landscape)_and_(max-height:500px)]:overflow-y-auto">
+          <div className="flex min-h-[7rem] flex-1 shrink-0 flex-col justify-center [@media(max-height:700px)]:min-h-fit">
+            <AmountDisplay
+              value={amount}
+              onChange={changeAmount}
+              replaceNext={amountPrefilled}
+              tone={type}
+              layout="hero"
+              keypad="none"
+              invalid={errorField === "amount"}
+              error={errorField === "amount" ? (error ?? undefined) : undefined}
+              shaking={shaking}
+              inputRef={amountRef}
+              onEnter={requestSave}
+            />
+            {/*
+              One line that grows, so a long note is still all there. It is
+              text, so it is the one field here that raises the device
+              keyboard.
+            */}
+            <textarea
+              ref={fitNote}
+              id="note"
+              aria-label="Note"
+              rows={1}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              onFocus={() => setNoteFocused(true)}
+              onBlur={() => setNoteFocused(false)}
+              placeholder="Add a note"
+              maxLength={500}
+              autoComplete="off"
+              className="placeholder:text-text-secondary rounded-control max-h-24 min-h-11 w-full shrink-0 resize-none bg-transparent px-3 py-2.5 text-center text-base"
+            />
+            {noteMatches.length > 0 ? (
+              <div
+                role="group"
+                aria-label="Earlier notes"
+                className="-mx-4 flex shrink-0 gap-1.5 overflow-x-auto px-4"
+              >
+                {noteMatches.map((hint) => (
+                  <button
+                    key={hint}
+                    type="button"
+                    // Keeps the note focused, so the chips do not vanish
+                    // between the press and the click.
+                    onPointerDown={(event) => event.preventDefault()}
+                    onClick={() => setNote(hint)}
+                    className={cn(
+                      PRESSABLE,
+                      "bg-surface-muted hoverable:bg-hairline h-9 max-w-[16rem] shrink-0 truncate rounded-full px-3 text-sm",
+                    )}
+                  >
+                    {hint}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
 
           {type === "transfer" ? (
             /*
-            From, swap, To. Picking the wrong way round is the mistake
-            people make here, and the swap fixes it in one tap.
-          */
+              From, swap, To. Picking the wrong way round is the mistake
+              people make here, and the swap fixes it in one tap.
+            */
             <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-end gap-1.5">
               <AccountPicker
                 id="from-account"
@@ -869,27 +891,40 @@ export function RecordSheet({
               />
             </div>
           ) : (
-            <div className="grid shrink-0 grid-cols-2 gap-2">
+            <CategoryStrip
+              id="category"
+              categories={gridCategories}
+              value={categoryId}
+              onChange={setCategoryId}
+              hint={suggestions.length > 0 ? `Usually ${partOfDay}` : undefined}
+              invalid={errorField === "categoryId"}
+            />
+          )}
+
+          <div className="-mx-4 flex shrink-0 gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {type === "transfer" ? null : (
               <AccountPicker
                 id="account"
+                look="chip"
                 label="Account"
                 accounts={accounts}
                 value={accountId}
                 onChange={chooseAccount}
                 invalid={errorField === "accountId"}
               />
-              <CategoryPicker
-                id="category"
-                categories={gridCategories}
-                value={categoryId}
-                onChange={setCategoryId}
-                hint={
-                  suggestions.length > 0 ? `Usually ${partOfDay}` : undefined
-                }
-                invalid={errorField === "categoryId"}
-              />
-            </div>
-          )}
+            )}
+            <DateTimeRow
+              id="occurred-at"
+              value={occurredAt}
+              onChange={setOccurredAt}
+              invalid={errorField === "occurredAt"}
+            />
+            <PayeeTagsRow
+              payee={payee}
+              tags={tags}
+              onOpen={() => setPayeeTagsOpen(true)}
+            />
+          </div>
 
           {pickerError ? (
             <p role="alert" className="text-expense -mt-1 shrink-0 text-sm">
@@ -901,7 +936,7 @@ export function RecordSheet({
             /* "Nobody checked" is not "nothing to worry about". */
             <p
               role="status"
-              className="bg-surface-muted text-text-secondary rounded-control shrink-0 px-3 py-2 text-xs font-medium"
+              className="bg-surface-muted text-text-secondary rounded-control shrink-0 px-3 py-2 text-sm font-medium"
             >
               Balances could not be loaded, so this will not warn you if the
               account is short.
@@ -916,7 +951,7 @@ export function RecordSheet({
           */
             <p
               role="status"
-              className="bg-warning-soft text-text rounded-control flex shrink-0 items-start gap-2 px-3 py-2 text-xs font-medium"
+              className="bg-warning-soft text-text rounded-control flex shrink-0 items-start gap-2 px-3 py-2 text-sm font-medium"
             >
               <TriangleAlert
                 className="mt-0.5 size-3.5 shrink-0"
@@ -933,10 +968,11 @@ export function RecordSheet({
             </p>
           ) : null}
 
-          {!editing && quickAdds.length > 0 && type === "expense" ? (
+          {!editing && !amount && quickAdds.length > 0 && type === "expense" ? (
             /*
             The usual ones. A tap fills the form, because the amount is the
             usual one and not necessarily today's; a hold saves it as it is.
+            Gone once an amount is typed, when they are only in the way.
           */
             <div
               role="group"
@@ -962,74 +998,9 @@ export function RecordSheet({
               ))}
             </div>
           ) : null}
-
-          {/*
-          The note takes whatever height is left, as the reference's does,
-          and gives it up first on a short phone. It is text, so it is the
-          one field here that raises the device keyboard.
-        */}
-          <div className="flex min-h-[3.25rem] flex-1 flex-col gap-1.5">
-            <textarea
-              id="note"
-              aria-label="Note"
-              value={note}
-              onChange={(event) => setNote(event.target.value)}
-              onFocus={() => setNoteFocused(true)}
-              onBlur={() => setNoteFocused(false)}
-              placeholder="Note"
-              maxLength={500}
-              autoComplete="off"
-              className="bg-surface placeholder:text-text-secondary rounded-control focus-visible:ring-ring/50 min-h-0 w-full flex-1 resize-none border px-3 py-2.5 text-base outline-none focus-visible:ring-[3px]"
-            />
-            {noteMatches.length > 0 ? (
-              <div
-                role="group"
-                aria-label="Earlier notes"
-                className="-mx-4 flex shrink-0 gap-1.5 overflow-x-auto px-4"
-              >
-                {noteMatches.map((hint) => (
-                  <button
-                    key={hint}
-                    type="button"
-                    // Keeps the note focused, so the chips do not vanish
-                    // between the press and the click.
-                    onPointerDown={(event) => event.preventDefault()}
-                    onClick={() => setNote(hint)}
-                    className={cn(
-                      PRESSABLE,
-                      "bg-surface-muted hoverable:bg-hairline h-9 max-w-[16rem] shrink-0 truncate rounded-full px-3 text-sm",
-                    )}
-                  >
-                    {hint}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-            <PayeeTagsRow
-              payee={payee}
-              tags={tags}
-              onOpen={() => setPayeeTagsOpen(true)}
-            />
-          </div>
         </div>
 
-        <div className="contents [@media(orientation:landscape)_and_(max-height:500px)]:flex [@media(orientation:landscape)_and_(max-height:500px)]:min-h-0 [@media(orientation:landscape)_and_(max-height:500px)]:w-[min(22rem,48%)] [@media(orientation:landscape)_and_(max-height:500px)]:flex-none [@media(orientation:landscape)_and_(max-height:500px)]:pr-1.5 [@media(orientation:landscape)_and_(max-height:500px)]:pb-1.5 [@media(orientation:landscape)_and_(max-height:500px)]:flex-col [@media(orientation:landscape)_and_(max-height:500px)]:gap-1.5 [@media(orientation:landscape)_and_(max-height:500px)]:overflow-x-hidden [@media(orientation:landscape)_and_(max-height:500px)]:overflow-y-auto">
-          <div className="shrink-0">
-            <AmountDisplay
-              value={amount}
-              onChange={changeAmount}
-              replaceNext={amountPrefilled}
-              tone={type}
-              layout="box"
-              keypad="none"
-              invalid={errorField === "amount"}
-              error={errorField === "amount" ? (error ?? undefined) : undefined}
-              shaking={shaking}
-              inputRef={amountRef}
-              onEnter={requestSave}
-            />
-          </div>
-
+        <div className="contents [@media(orientation:landscape)_and_(max-height:500px)]:flex [@media(orientation:landscape)_and_(max-height:500px)]:min-h-0 [@media(orientation:landscape)_and_(max-height:500px)]:w-[min(22rem,48%)] [@media(orientation:landscape)_and_(max-height:500px)]:flex-none [@media(orientation:landscape)_and_(max-height:500px)]:flex-col [@media(orientation:landscape)_and_(max-height:500px)]:gap-1.5 [@media(orientation:landscape)_and_(max-height:500px)]:overflow-x-hidden [@media(orientation:landscape)_and_(max-height:500px)]:overflow-y-auto [@media(orientation:landscape)_and_(max-height:500px)]:pr-1.5 [@media(orientation:landscape)_and_(max-height:500px)]:pb-1.5">
           <AmountKeypad
             value={amount}
             onChange={changeAmount}
@@ -1038,19 +1009,11 @@ export function RecordSheet({
             className="shrink-0"
           />
 
-          <DateTimeRow
-            id="occurred-at"
-            value={occurredAt}
-            onChange={setOccurredAt}
-            invalid={errorField === "occurredAt"}
-            className="shrink-0"
-          />
-
           {/*
-          The catch-all, for any error with nowhere else to appear: asking
-          whether this error's field is actually on screen is what stops a
-          save refusing silently.
-        */}
+            The catch-all, for any error with nowhere else to appear: asking
+            whether this error's field is actually on screen is what stops a
+            save refusing silently.
+          */}
           {error && !errorShownInline ? (
             <p role="alert" className="text-expense shrink-0 text-sm">
               {error}
@@ -1058,6 +1021,33 @@ export function RecordSheet({
           ) : null}
         </div>
       </div>
+
+      <footer className="flex shrink-0 gap-2 px-4 pt-2">
+        {!editing ? (
+          <Button
+            variant="secondary"
+            size="touch"
+            className="h-12 px-3"
+            onClick={() => void save(true)}
+            disabled={saving}
+            title="Save this record and start another"
+          >
+            {justSaved ? <Check className="size-4" aria-hidden="true" /> : null}
+            {justSaved ? "Saved" : "Save & new"}
+          </Button>
+        ) : null}
+        <Button
+          size="touch"
+          className="h-12 min-w-0 flex-1 text-base"
+          onClick={requestSave}
+          disabled={saving}
+        >
+          {saving ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : null}
+          {editing ? "Save changes" : `Save ${type}`}
+        </Button>
+      </footer>
 
       <PayeeTagsSheet
         open={payeeTagsOpen}
@@ -1106,13 +1096,6 @@ export function RecordSheet({
     </FullScreenSheet>
   );
 }
-
-/** "an expense", "an income", "a transfer". */
-const ARTICLE: Record<TransactionType, string> = {
-  expense: "an",
-  income: "an",
-  transfer: "a",
-};
 
 /**
  * Every field that can be typed, as one comparable string.
@@ -1192,4 +1175,11 @@ function QuickAddChip({
       <span className="amount text-text-secondary">{label}</span>
     </button>
   );
+}
+
+/** Sets a textarea to the height of its own text; `max-h` still caps it. */
+function growToFit(node: HTMLTextAreaElement | null) {
+  if (!node) return;
+  node.style.height = "auto";
+  node.style.height = `${node.scrollHeight}px`;
 }

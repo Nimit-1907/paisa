@@ -211,7 +211,7 @@ function DateEntry({
         />
       </div>
       {problem ? (
-        <p id={errorId} role="alert" className="text-expense mt-1 px-1 text-xs">
+        <p id={errorId} role="alert" className="text-expense mt-1 px-1 text-sm">
           {problem}
         </p>
       ) : null}
@@ -347,7 +347,7 @@ export function TimeInput({
         />
       </div>
       {problem ? (
-        <p id={errorId} role="alert" className="text-expense mt-1 px-1 text-xs">
+        <p id={errorId} role="alert" className="text-expense mt-1 px-1 text-sm">
           {problem}
         </p>
       ) : null}
@@ -451,7 +451,7 @@ function PickerSurface({
 /** The panel's label: the sheet's title on a phone, a caption in a popover. */
 function PanelLabel({ children }: { children: React.ReactNode }) {
   const inSheet = React.useContext(InSheet);
-  const className = "text-text-secondary text-[13px] font-medium";
+  const className = "text-text-secondary text-sm font-medium";
   return inSheet ? (
     <DrawerTitle asChild>
       <p className={cn(className, "font-sans tracking-normal")}>{children}</p>
@@ -838,14 +838,14 @@ function clockLabel(time: string): string {
 }
 
 const ROW_BUTTON = cn(
-  "text-text hoverable:bg-surface-muted rounded-control flex h-12 min-w-0 items-center justify-center gap-2 px-2 text-sm font-semibold",
+  "bg-surface text-text hoverable:bg-surface-muted flex h-11 shrink-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold",
   "focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]",
 );
 
 /**
- * A moment as two plain buttons, date and time, side by side.
+ * A moment as two pills, date and time, side by side.
  *
- * The bottom row of the Add Record screen. Each opens the same panel the
+ * Part of the row of pills on the Add Record screen. Each opens the same panel the
  * rest of the app uses: the date one the date panel (picking a day closes
  * it), the time one the typed time with AM and PM.
  */
@@ -875,8 +875,8 @@ export function DateTimeRow({
   return (
     <div
       className={cn(
-        "grid grid-cols-[1fr_auto_1fr] items-center",
-        invalid && "ring-expense rounded-control ring-2",
+        "flex shrink-0 gap-2",
+        invalid && "ring-expense rounded-full ring-2",
         className,
       )}
     >
@@ -913,8 +913,6 @@ export function DateTimeRow({
           onDone={() => setDateOpen(false)}
         />
       </PickerSurface>
-
-      <span aria-hidden="true" className="bg-hairline h-6 w-px" />
 
       <PickerSurface
         open={timeOpen}
@@ -1084,7 +1082,7 @@ export function RangePresetPills({
             aria-pressed={active}
             onClick={() => onSelect({ from: preset.from, to: preset.to })}
             className={cn(
-              "pressable flex h-11 items-center rounded-full px-3 text-[13px] font-semibold",
+              "pressable flex h-11 items-center rounded-full px-3 text-sm font-semibold",
               "duration-[120ms] transition-[background-color,box-shadow,border-color] motion-reduce:transition-none",
               active
                 ? "bg-accent text-on-accent"

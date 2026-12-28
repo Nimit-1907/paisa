@@ -37,12 +37,15 @@ export function PayeeTagsRow({
     <button
       type="button"
       onClick={onOpen}
-      className="text-text-secondary hoverable:bg-surface-muted rounded-control -mx-1 flex min-h-11 w-[calc(100%+0.5rem)] shrink-0 items-center gap-2 px-1 text-left text-sm"
+      className={cn(
+        "pressable flex h-11 max-w-52 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold",
+        summary
+          ? "bg-accent-soft text-accent"
+          : "bg-surface hoverable:bg-surface-muted",
+      )}
     >
       <Tag className="size-4 shrink-0" aria-hidden="true" />
-      <span className={cn("min-w-0 flex-1 truncate", summary && "text-text")}>
-        {summary || "Payee and tags"}
-      </span>
+      <span className="min-w-0 truncate">{summary || "Payee and tags"}</span>
     </button>
   );
 }
@@ -197,7 +200,7 @@ export function PayeeTagsSheet({
             </Button>
           </div>
           {full ? (
-            <p className="text-text-secondary text-xs">
+            <p className="text-text-secondary text-sm">
               Ten tags is the most a record carries.
             </p>
           ) : null}

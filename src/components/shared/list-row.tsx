@@ -406,7 +406,7 @@ function SwipeAction({
         action.onAction();
       }}
       className={cn(
-        "flex w-[88px] flex-col items-center justify-center gap-0.5 text-xs font-semibold",
+        "flex w-[88px] flex-col items-center justify-center gap-0.5 text-sm font-semibold",
         action.tone === "destructive"
           ? "bg-expense-soft text-expense"
           : "bg-accent-soft text-accent",

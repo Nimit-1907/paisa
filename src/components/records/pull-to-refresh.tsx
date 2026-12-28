@@ -130,7 +130,7 @@ export function PullToRefresh({
       >
         <span
           className={cn(
-            "text-text-secondary flex items-center gap-2 text-xs font-semibold",
+            "text-text-secondary flex items-center gap-2 text-sm font-semibold",
             ready && !refreshing && "text-text",
           )}
         >

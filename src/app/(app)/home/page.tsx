@@ -37,6 +37,7 @@ import {
   getMonthTransactions,
 } from "@/lib/queries/transactions";
 import { localToday } from "@/lib/recurring-check";
+import { readAgain } from "@/lib/read-again";
 import { spendable } from "@/lib/spendable";
 
 export const metadata: Metadata = { title: "Home" };
@@ -84,30 +85,34 @@ export default async function HomePage({
     records,
     quickAdds,
   ] = await Promise.all([
-    getAccountsOverview(),
-    getMonthSummary(year, number),
-    getMonthDays(year, number, startDay),
-    getMonthDays(before.year, before.month, startDay),
-    getMonthBills({ year, month: number, timeZone, startDay }),
-    getBudgetMonth({
-      year,
-      month: number,
-      today,
-      isCurrentMonth: running,
-      startDay,
-    }),
-    getRecurringRules(),
-    getPeople(),
-    getSpendingByCategory(bounds.startsOn, bounds.endsOn),
-    getMonthTransactions({
-      year,
-      month: number,
-      timeZone,
-      decimals: currency.decimals,
-      startDay,
-      limit: 4,
-    }),
-    running ? getQuickAdds() : Promise.resolve([]),
+    readAgain(() => getAccountsOverview()),
+    readAgain(() => getMonthSummary(year, number)),
+    readAgain(() => getMonthDays(year, number, startDay)),
+    readAgain(() => getMonthDays(before.year, before.month, startDay)),
+    readAgain(() => getMonthBills({ year, month: number, timeZone, startDay })),
+    readAgain(() =>
+      getBudgetMonth({
+        year,
+        month: number,
+        today,
+        isCurrentMonth: running,
+        startDay,
+      }),
+    ),
+    readAgain(() => getRecurringRules()),
+    readAgain(() => getPeople()),
+    readAgain(() => getSpendingByCategory(bounds.startsOn, bounds.endsOn)),
+    readAgain(() =>
+      getMonthTransactions({
+        year,
+        month: number,
+        timeZone,
+        decimals: currency.decimals,
+        startDay,
+        limit: 4,
+      }),
+    ),
+    running ? readAgain(getQuickAdds) : Promise.resolve([]),
   ]);
 
   const { total: available, count: counted } = spendable(

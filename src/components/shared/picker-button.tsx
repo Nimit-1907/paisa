@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { ChevronDown } from "@/components/icons";
+import { LayoutGrid } from "@/components/icons";
 
 import {
   type AccountOption,
@@ -13,10 +13,13 @@ import {
   ResponsiveSheet,
   SheetBody,
 } from "@/components/shared/responsive-sheet";
-import { Tile } from "@/components/shared/tile";
+import { DynamicIcon } from "@/components/shared/dynamic-icon";
 import { TilePicker } from "@/components/shared/tile-picker";
 import { PRESSABLE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+
+/** A field with its label above, a pill, or the "All" tile of a strip. */
+type PickerLook = "field" | "chip" | "tile";
 
 /**
  * A labelled button that shows what was chosen and opens the choice.
@@ -31,6 +34,7 @@ export function PickerButton({
   chosen,
   invalid = false,
   required = false,
+  look = "field",
   onClick,
 }: {
   id: string;
@@ -39,16 +43,64 @@ export function PickerButton({
   invalid?: boolean;
   /** Marked with `*`, as every required field is; said as "required". */
   required?: boolean;
+  look?: PickerLook;
   onClick: () => void;
 }) {
   const labelId = `${id}-label`;
+  // "Account: Cash", "Category: Choose": the label first, then what is
+  // chosen, whichever way the button is drawn.
+  const name = `${label}${required ? ", required" : ""}: ${chosen ? chosen.name : "Choose"}`;
+
+  if (look === "chip") {
+    return (
+      <button
+        type="button"
+        id={id}
+        aria-label={name}
+        aria-haspopup="dialog"
+        onClick={onClick}
+        className={cn(
+          PRESSABLE,
+          "bg-surface hoverable:bg-surface-muted flex h-11 max-w-44 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold",
+          invalid && "ring-expense ring-2",
+        )}
+      >
+        <DynamicIcon name={chosen?.icon} className="size-4 shrink-0" />
+        <span className="truncate">{chosen ? chosen.name : label}</span>
+      </button>
+    );
+  }
+
+  if (look === "tile") {
+    return (
+      <button
+        type="button"
+        id={id}
+        // Begins with the word that is drawn, so saying "All" finds it.
+        aria-label={`All categories. ${name}`}
+        aria-haspopup="dialog"
+        onClick={onClick}
+        className="pressable flex w-[72px] shrink-0 flex-col items-center gap-1 text-sm"
+      >
+        <span
+          className={cn(
+            "bg-surface-muted flex size-12 items-center justify-center rounded-full",
+            invalid && "ring-expense ring-2",
+          )}
+        >
+          <LayoutGrid className="size-[22px]" aria-hidden="true" />
+        </span>
+        All
+      </button>
+    );
+  }
 
   return (
     <div className="min-w-0 space-y-1">
       <span
         id={labelId}
         aria-hidden="true"
-        className="text-text-secondary block text-center text-xs font-medium"
+        className="text-text-secondary block text-center text-sm"
       >
         {label}
         {required ? <span className="text-expense">*</span> : null}
@@ -56,32 +108,23 @@ export function PickerButton({
       <button
         type="button"
         id={id}
-        // "Account: Cash", "Category: Choose": the label first, then what
-        // is chosen, which is what the screen shows read top to bottom.
-        aria-label={`${label}${required ? ", required" : ""}: ${chosen ? chosen.name : "Choose"}`}
+        aria-label={name}
         aria-haspopup="dialog"
         onClick={onClick}
         className={cn(
           PRESSABLE,
-          "bg-surface hoverable:bg-surface-muted rounded-control flex h-12 w-full min-w-0 items-center gap-2 border px-2.5 text-left text-sm font-semibold",
+          "bg-surface hoverable:bg-surface-muted rounded-control flex h-12 w-full min-w-0 items-center gap-2 px-3 text-left text-sm font-semibold",
           "focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]",
-          invalid && "border-expense ring-expense ring-1",
+          invalid && "ring-expense ring-2",
         )}
       >
         {chosen ? (
-          <>
-            <Tile tint={chosen.tint} icon={chosen.icon} size="sm" />
-            <span className="min-w-0 flex-1 truncate">{chosen.name}</span>
-          </>
+          <span className="min-w-0 flex-1 truncate">{chosen.name}</span>
         ) : (
           <span className="text-text-secondary min-w-0 flex-1 truncate pl-1 font-normal">
             Choose
           </span>
         )}
-        <ChevronDown
-          className="text-text-secondary size-4 shrink-0"
-          aria-hidden="true"
-        />
       </button>
     </div>
   );
@@ -95,6 +138,7 @@ export function AccountPicker({
   value,
   onChange,
   invalid,
+  look,
 }: {
   id: string;
   label: string;
@@ -102,6 +146,7 @@ export function AccountPicker({
   value: string;
   onChange: (id: string) => void;
   invalid?: boolean;
+  look?: PickerLook;
 }) {
   const [open, setOpen] = React.useState(false);
   const chosen = accounts.find((account) => account.id === value) ?? null;
@@ -114,6 +159,7 @@ export function AccountPicker({
         chosen={chosen}
         invalid={invalid}
         required
+        look={look}
         onClick={() => setOpen(true)}
       />
       <ResponsiveSheet
@@ -150,6 +196,7 @@ export function CategoryPicker({
   onChange,
   hint,
   invalid,
+  look,
 }: {
   id: string;
   categories: CategoryOption[];
@@ -158,6 +205,7 @@ export function CategoryPicker({
   /** "Usually in the evening", when the usual ones are sorted first. */
   hint?: string;
   invalid?: boolean;
+  look?: PickerLook;
 }) {
   const [open, setOpen] = React.useState(false);
   const chosen = categories.find((category) => category.id === value) ?? null;
@@ -170,6 +218,7 @@ export function CategoryPicker({
         chosen={chosen}
         invalid={invalid}
         required
+        look={look}
         onClick={() => setOpen(true)}
       />
       <ResponsiveSheet
