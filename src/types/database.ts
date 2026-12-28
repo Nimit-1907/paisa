@@ -34,6 +34,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      recurring_suggestion_dismissals: {
+        Row: {
+          created_at: string
+          key: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          key: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       tags: {
         Row: {
           created_at: string
@@ -964,6 +982,18 @@ export type Database = {
       }
     }
     Functions: {
+      recurring_candidates: {
+        Args: never
+        Returns: {
+          account_id: string
+          amounts: number[]
+          category_id: string
+          dates: string[]
+          key: string
+          label: string
+          type: Database["public"]["Enums"]["transaction_type"]
+        }[]
+      }
       tag_totals: {
         Args: { p_to: string; p_from: string }
         Returns: {

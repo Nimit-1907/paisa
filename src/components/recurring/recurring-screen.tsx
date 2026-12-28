@@ -25,7 +25,9 @@ import { SectionHeader } from "@/components/shared/section-header";
 import { DeleteRuleDialog } from "@/components/recurring/delete-rule-dialog";
 import { DateTile } from "@/components/shared/date-tile";
 import { ListCard } from "@/components/shared/surface";
-import { RuleSheet } from "@/components/recurring/rule-sheet";
+import { type RulePrefill, RuleSheet } from "@/components/recurring/rule-sheet";
+import { RecurringSuggestions } from "@/components/recurring/recurring-suggestions";
+import type { SuggestedRule } from "@/lib/recurring-suggest";
 import { useRuleActions } from "@/components/recurring/use-rule-actions";
 import type {
   AccountOption,
@@ -58,11 +60,14 @@ import { cn } from "@/lib/utils";
  */
 export function RecurringScreen({
   rules,
+  suggestions,
   accounts,
   categories,
   today,
 }: {
   rules: RecurringRule[];
+  /** Records added by hand on a steady rhythm, offered as rules. */
+  suggestions: SuggestedRule[];
   accounts: AccountOption[];
   categories: CategoryOption[];
   /** `yyyy-mm-dd` where the user is, for "Today"/"Tomorrow" wording. */
@@ -72,6 +77,8 @@ export function RecurringScreen({
   const [editing, setEditing] = React.useState<RecurringRule | null>(null);
   // A new rule: the sheet open with no rule in it.
   const [creating, setCreating] = React.useState(false);
+  // A suggestion taken up: the new rule's starting values.
+  const [prefill, setPrefill] = React.useState<RulePrefill | null>(null);
   // Kept while the dialog animates shut, so its text does not flicker back to
   // placeholders on the way out.
   const [deleting, setDeleting] = React.useState<RecurringRule | null>(null);
@@ -87,9 +94,11 @@ export function RecurringScreen({
         if (!open) {
           setEditing(null);
           setCreating(false);
+          setPrefill(null);
         }
       }}
       rule={editing}
+      prefill={prefill}
       accounts={accounts}
       categories={categories}
       today={today}
@@ -103,9 +112,31 @@ export function RecurringScreen({
     </Button>
   );
 
+  const offers = (
+    <RecurringSuggestions
+      suggestions={suggestions}
+      accounts={accounts}
+      categories={categories}
+      onMake={(suggestion) => {
+        setPrefill({
+          type: suggestion.type,
+          amount: BigInt(suggestion.amount),
+          accountId: suggestion.accountId,
+          categoryId: suggestion.categoryId,
+          note: suggestion.label,
+          frequency: suggestion.frequency,
+          nextRunOn: suggestion.nextOn,
+          anchorDay: suggestion.anchorDay,
+        });
+        setCreating(true);
+      }}
+    />
+  );
+
   if (rules.length === 0) {
     return (
-      <>
+      <div className="space-y-6">
+        {offers}
         <EmptyState
           icon={Repeat}
           title="No recurring records"
@@ -113,7 +144,7 @@ export function RecurringScreen({
           action={newButton}
         />
         {sheet}
-      </>
+      </div>
     );
   }
 
@@ -171,6 +202,8 @@ export function RecurringScreen({
       />
 
       <div className="flex justify-end">{newButton}</div>
+
+      {offers}
 
       {dueSoon.length > 0 ? (
         <Section title="Due soon" count={dueSoon.length}>

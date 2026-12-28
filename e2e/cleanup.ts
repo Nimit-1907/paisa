@@ -32,6 +32,20 @@ export async function deleteDemoRowsNamed(
   prefix: string,
   tables: ("investments" | "investment_goals" | "tags" | "transactions")[],
 ) {
+  await deleteDemoRows(
+    tables.map((table) => ({
+      table,
+      // A record has no name: the tests mark theirs by payee.
+      column: table === "transactions" ? "payee" : "name",
+      pattern: `${prefix}%`,
+    })),
+  );
+}
+
+/** Deletes the demo user's rows whose column matches a LIKE pattern. */
+export async function deleteDemoRows(
+  targets: { table: string; column: string; pattern: string }[],
+) {
   const url = env("NEXT_PUBLIC_SUPABASE_URL");
   const key = env("NEXT_PUBLIC_SUPABASE_ANON_KEY");
   if (!url || !key) {
@@ -49,13 +63,8 @@ export async function deleteDemoRowsNamed(
   });
   if (error) throw new Error(`cleanup: demo sign-in failed: ${error.message}`);
 
-  for (const table of tables) {
-    // A record has no name: the tests mark theirs by payee.
-    const column = table === "transactions" ? "payee" : "name";
-    const result = await supabase
-      .from(table)
-      .delete()
-      .like(column, `${prefix}%`);
+  for (const { table, column, pattern } of targets) {
+    const result = await supabase.from(table).delete().like(column, pattern);
     if (result.error) {
       throw new Error(
         `cleanup: deleting from ${table} failed: ${result.error.message}`,

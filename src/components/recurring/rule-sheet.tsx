@@ -54,6 +54,21 @@ import {
  * "Next due" doubles as the schedule's anchor, so moving a monthly rule to
  * the 31st is one date to change rather than two fields that can disagree.
  */
+/** What a new rule can start from. */
+export type RulePrefill = {
+  type: "expense" | "income";
+  /** Minor units. */
+  amount: bigint;
+  accountId: string;
+  categoryId: string;
+  note: string;
+  frequency: RecurrenceFrequency;
+  /** `yyyy-mm-dd`. */
+  nextRunOn: string;
+  /** The day of the month aimed at, when not the first date's own. */
+  anchorDay?: number;
+};
+
 export function RuleSheet({
   open,
   onOpenChange,
@@ -61,10 +76,13 @@ export function RuleSheet({
   accounts,
   categories,
   today,
+  prefill = null,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   rule: RecurringRule | null;
+  /** A new rule's starting values: a suggestion taken up. */
+  prefill?: RulePrefill | null;
   accounts: AccountOption[];
   categories: CategoryOption[];
   /** Today where the user is, `yyyy-mm-dd`. */
@@ -96,15 +114,17 @@ export function RuleSheet({
     if (!open) return;
 
     if (!rule) {
-      setType("expense");
-      setAmount("");
-      setAccountId(accounts[0]?.id ?? "");
+      setType(prefill?.type ?? "expense");
+      setAmount(
+        prefill ? minorToAmountText(prefill.amount, currency.decimals) : "",
+      );
+      setAccountId(prefill?.accountId ?? accounts[0]?.id ?? "");
       setToAccountId("");
-      setCategoryId("");
-      setNote("");
-      setFrequency("monthly");
+      setCategoryId(prefill?.categoryId ?? "");
+      setNote(prefill?.note ?? "");
+      setFrequency(prefill?.frequency ?? "monthly");
       setInterval("1");
-      setNextRunOn(today);
+      setNextRunOn(prefill?.nextRunOn ?? today);
       setEndDate("");
       setError(null);
       setErrorField(null);
@@ -186,7 +206,14 @@ export function RuleSheet({
 
       const result = rule
         ? await updateRecurringRule({ id: rule.id, ...values })
-        : await createRecurringRule(values);
+        : await createRecurringRule({
+            ...values,
+            // A suggestion's month-end aim, while its first date stands.
+            anchorDay:
+              prefill?.anchorDay && nextRunOn === prefill.nextRunOn
+                ? prefill.anchorDay
+                : undefined,
+          });
 
       if (!result.ok) {
         setError(result.error);

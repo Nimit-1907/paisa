@@ -3,6 +3,7 @@ import "server-only";
 import { fromDb } from "@/lib/money";
 import { nextOccurrence } from "@/lib/recurrence";
 import { type RecurringRule, scheduleOf } from "@/lib/recurring-rule";
+import { type SuggestedRule, suggestRule } from "@/lib/recurring-suggest";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
@@ -167,4 +168,37 @@ export async function getRuleTransactions(
     note: row.note,
     occurredAt: row.occurred_at,
   }));
+}
+
+/**
+ * Records that look like they repeat, as rules worth offering. The
+ * database groups alike records; suggestRule decides which keep a rhythm.
+ */
+export async function getRecurringSuggestions(
+  today: string,
+): Promise<SuggestedRule[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("recurring_candidates");
+  if (error) {
+    // rubric:allow COR-SWALLOW an offer on top of the screen, like note suggestions and the Tags card: the rules still show, and the error is logged
+    console.error("[recurring]", error.message);
+    return [];
+  }
+  return data
+    .map((row) =>
+      suggestRule(
+        {
+          key: row.key,
+          type: row.type === "income" ? "income" : "expense",
+          categoryId: row.category_id,
+          accountId: row.account_id,
+          label: row.label,
+          dates: row.dates,
+          amounts: row.amounts.map(fromDb),
+        },
+        today,
+      ),
+    )
+    .filter((rule): rule is SuggestedRule => rule !== null)
+    .slice(0, 10);
 }

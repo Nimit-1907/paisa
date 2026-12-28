@@ -8,7 +8,10 @@ import { DEFAULT_TIME_ZONE } from "@/lib/month-param";
 import { getProfile } from "@/lib/profile";
 import { getActiveAccounts } from "@/lib/queries/accounts";
 import { getActiveCategories } from "@/lib/queries/categories";
-import { getRecurringRules } from "@/lib/queries/recurring";
+import {
+  getRecurringRules,
+  getRecurringSuggestions,
+} from "@/lib/queries/recurring";
 import { localToday } from "@/lib/recurring-check";
 
 export const metadata: Metadata = { title: "Recurring" };
@@ -17,8 +20,10 @@ export default async function RecurringPage() {
   const profile = await getProfile();
   const timeZone = profile?.timezone ?? DEFAULT_TIME_ZONE;
 
-  const [rules, accounts, categories] = await Promise.all([
+  const today = localToday(timeZone);
+  const [rules, suggestions, accounts, categories] = await Promise.all([
     getRecurringRules(),
+    getRecurringSuggestions(today),
     getActiveAccounts().then((result) => result.rows),
     getActiveCategories(),
   ]);
@@ -32,7 +37,8 @@ export default async function RecurringPage() {
 
       <RecurringScreen
         rules={rules}
-        today={localToday(timeZone)}
+        suggestions={suggestions}
+        today={today}
         accounts={toAccountOptions(accounts)}
         categories={toCategoryOptions(categories)}
       />

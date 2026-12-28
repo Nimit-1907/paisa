@@ -113,7 +113,15 @@ export const updateRecurringRuleSchema = z
  * away rather than at tomorrow's daily catch-up.
  */
 export const createRecurringRuleSchema = z
-  .object(ruleFields)
+  .object({
+    ...ruleFields,
+    /**
+     * The day of the month to aim at, when it is not the first date's own:
+     * a month-end bill whose first date falls on 30 June still wants the
+     * 31st. Left out, the database takes the first date's day.
+     */
+    anchorDay: z.number().int().min(1).max(31).optional(),
+  })
   .superRefine(checkShape);
 
 export const recurringRuleIdSchema = z.object({ id: uuid });
@@ -139,3 +147,8 @@ export type UpdateRecurringRuleInput = z.input<
 export type CreateRecurringRuleInput = z.input<
   typeof createRecurringRuleSchema
 >;
+
+/** "Not a repeat" on a suggested rule, by the key its records group on. */
+export const dismissSuggestionSchema = z.object({
+  key: z.string().min(1).max(400),
+});

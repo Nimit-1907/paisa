@@ -20,6 +20,7 @@ import {
   type UpdateRecurringRuleInput,
   createRecurringRuleSchema,
   deleteRecurringRuleSchema,
+  dismissSuggestionSchema,
   pauseRecurringRuleSchema,
   payOccurrenceSchema,
   skipOccurrenceSchema,
@@ -84,6 +85,13 @@ export async function createRecurringRule(
       start_date: parsed.data.nextRunOn,
       next_run_on: parsed.data.nextRunOn,
       end_date: parsed.data.endDate ?? null,
+      // Only for monthly and yearly, which are the ones that clamp; the
+      // trigger fills it from the first date when null.
+      anchor_day:
+        parsed.data.frequency === "monthly" ||
+        parsed.data.frequency === "yearly"
+          ? (parsed.data.anchorDay ?? null)
+          : null,
     })
     .select("id")
     .single();
@@ -391,6 +399,33 @@ export async function deleteRecurringRule(input: {
 
   revalidateRecurring();
   return ok({ deletedTransactions: Number(data ?? 0) });
+}
+
+/**
+ * "Not a repeat": the suggestion is remembered as dismissed, so the same
+ * records do not offer it again. Their next one still would not either:
+ * the key is what they have in common, not the records themselves.
+ */
+export async function dismissRecurringSuggestion(input: {
+  key: string;
+}): Promise<ActionResult<null>> {
+  const parsed = parseInput(dismissSuggestionSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const user = await requireUser(supabase);
+  if (!user.ok) return user;
+
+  const { error } = await supabase
+    .from("recurring_suggestion_dismissals")
+    .upsert(
+      { user_id: user.id, key: parsed.data.key },
+      { onConflict: "user_id,key", ignoreDuplicates: true },
+    );
+  if (error) return failFromDb(error, "Could not dismiss that.");
+
+  revalidatePath("/recurring");
+  return ok(null);
 }
 
 /**
