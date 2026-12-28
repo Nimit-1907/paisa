@@ -9,11 +9,14 @@ import type { Page } from "@playwright/test";
  * The wait is for hydration rather than for the network, the form renders
  * on the server, so it is visible and fillable a moment before React has
  * attached anything that would submit it.
+ *
+ * The app opens on Home. Most suites are about the record list, so this goes
+ * on to it unless told where to stop.
  */
 export const DEMO_EMAIL = process.env.E2E_DEMO_EMAIL ?? "demo@example.com";
 export const DEMO_PASSWORD = process.env.E2E_DEMO_PASSWORD ?? "password123";
 
-export async function signIn(page: Page) {
+export async function signIn(page: Page, landOn = "/records") {
   await page.goto("/login");
   await page.waitForFunction(() => {
     const node = document.querySelector("button");
@@ -26,4 +29,5 @@ export async function signIn(page: Page) {
   await page.getByLabel("Password", { exact: true }).fill(DEMO_PASSWORD);
   await page.getByRole("button", { name: /sign in/i }).click();
   await page.waitForURL(/\/home/, { timeout: 60_000 });
+  if (landOn !== "/home") await page.goto(landOn);
 }

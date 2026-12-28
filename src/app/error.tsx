@@ -62,7 +62,7 @@ export default function RouteError({
         </Button>
 
         <Button variant="outline" size="touch" asChild>
-          <Link href={HOME_PATH}>Back to your records</Link>
+          <Link href={HOME_PATH}>Back to Home</Link>
         </Button>
       </div>
 

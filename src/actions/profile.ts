@@ -418,7 +418,7 @@ async function setPreference(
  */
 export async function startTracking(): Promise<void> {
   revalidatePath("/", "layout");
-  redirect(`${HOME_PATH}?add=1`);
+  redirect("/records?add=1");
 }
 
 /** The Settings toggle: should saving and deleting buzz the phone? */

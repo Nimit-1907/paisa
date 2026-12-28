@@ -33,7 +33,7 @@ export default function NotFound() {
       </p>
 
       <Button asChild size="touch" className="mt-7 px-5">
-        <Link href={HOME_PATH}>Back to your records</Link>
+        <Link href={HOME_PATH}>Back to Home</Link>
       </Button>
     </main>
   );

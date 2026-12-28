@@ -7,7 +7,7 @@ import { signIn } from "./sign-in";
  * restyled. What every screen has to pass is in polish.spec.ts.
  */
 test.beforeEach(async ({ page }) => {
-  await signIn(page);
+  await signIn(page, "/home");
 });
 
 test("opens on the month, and steps back to one that says it is past", async ({

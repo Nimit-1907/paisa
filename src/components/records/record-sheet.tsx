@@ -968,11 +968,10 @@ export function RecordSheet({
             </p>
           ) : null}
 
-          {!editing && !amount && quickAdds.length > 0 && type === "expense" ? (
+          {!editing && quickAdds.length > 0 && type === "expense" ? (
             /*
             The usual ones. A tap fills the form, because the amount is the
             usual one and not necessarily today's; a hold saves it as it is.
-            Gone once an amount is typed, when they are only in the way.
           */
             <div
               role="group"

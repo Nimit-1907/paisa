@@ -148,7 +148,7 @@ test("signup, onboarding, records, budget, recurring, analysis, export", async (
 
     await page.waitForURL(/\/records/, { timeout: 60_000 });
 
-    // That button lands on Records with the sheet already open, which is the
+    // That button lands on Activity with the sheet already open, which is the
     // point of it. Close it: a dialog hides the page behind it from a screen
     // reader, and from a role query.
     await expect(page.getByRole("dialog")).toBeVisible();
