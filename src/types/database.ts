@@ -368,7 +368,7 @@ export type Database = {
           password_attempt_window: string | null
           password_attempts: number
           show_paise: boolean
-          theme: string
+          theme: string | null
           timezone: string
           updated_at: string
           week_start: number
@@ -386,7 +386,7 @@ export type Database = {
           password_attempt_window?: string | null
           password_attempts?: number
           show_paise?: boolean
-          theme?: string
+          theme?: string | null
           timezone?: string
           updated_at?: string
           week_start?: number
@@ -404,7 +404,7 @@ export type Database = {
           password_attempt_window?: string | null
           password_attempts?: number
           show_paise?: boolean
-          theme?: string
+          theme?: string | null
           timezone?: string
           updated_at?: string
           week_start?: number

@@ -382,6 +382,7 @@ async function setPreference(
     haptics: boolean;
     first_record_seen: boolean;
     show_paise: boolean;
+    theme: "light" | "dark" | "system";
   }>,
   message: string,
 ): Promise<ActionResult<undefined>> {
@@ -430,6 +431,23 @@ export async function setHaptics(
   if (saved.ok) revalidatePath("/", "layout");
 
   return saved;
+}
+
+/**
+ * The theme, saved the moment it is picked from the sidebar or the command
+ * palette. Settings saves it with the rest of its form instead.
+ *
+ * No revalidation: the shell reads it only once, on a device that has no
+ * copy of its own yet (ThemeSync), and the screen has already changed.
+ */
+export async function setThemePreference(
+  theme: string,
+): Promise<ActionResult<undefined>> {
+  if (theme !== "light" && theme !== "dark" && theme !== "system") {
+    return fail("Could not save that.");
+  }
+
+  return setPreference({ theme }, "Could not save the theme.");
 }
 
 /** The Settings toggle: should lists draw ".00"? */

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { Dock } from "@/components/layout/dock";
 import { KeyboardShortcuts } from "@/components/layout/keyboard-shortcuts";
+import { ThemeSync, type ThemeChoice } from "@/components/theme-sync";
 import { SkipLink } from "@/components/layout/skip-link";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { ProfileProvider } from "@/components/profile-provider";
@@ -98,6 +99,7 @@ export default async function AppLayout({
         data={sheetData}
         firstRecordSeen={profile?.first_record_seen ?? true}
       >
+        <ThemeSync saved={themeOf(profile?.theme)} />
         <div className="min-h-dvh">
           <SkipLink />
           <SidebarNav />
@@ -126,4 +128,11 @@ export default async function AppLayout({
       </RecordSheetProvider>
     </ProfileProvider>
   );
+}
+
+/** The profile column is text; null, or anything unexpected, is no choice. */
+function themeOf(value: string | null | undefined): ThemeChoice | null {
+  return value === "light" || value === "dark" || value === "system"
+    ? value
+    : null;
 }

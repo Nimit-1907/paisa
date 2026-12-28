@@ -3,8 +3,8 @@
 import * as React from "react";
 
 import { Laptop, Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
 
+import { useSavedTheme } from "@/components/theme-sync";
 import { cn } from "@/lib/utils";
 
 const OPTIONS = [
@@ -20,7 +20,7 @@ const OPTIONS = [
  * visible, and each segment is a 44px tap target.
  */
 export function ThemeToggle({ className }: { className?: string }) {
-  const { theme, setTheme } = useTheme();
+  const { theme, choose } = useSavedTheme();
   const [mounted, setMounted] = React.useState(false);
 
   // next-themes only knows the resolved theme on the client.
@@ -44,7 +44,7 @@ export function ThemeToggle({ className }: { className?: string }) {
             role="radio"
             aria-checked={active}
             aria-label={label}
-            onClick={() => setTheme(value)}
+            onClick={() => choose(value)}
             className={cn(
               " inline-flex size-11 items-center justify-center rounded-full transition-colors  focus-visible:ring-offset-1 ",
               active

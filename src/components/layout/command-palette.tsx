@@ -22,9 +22,9 @@ import {
   Upload,
   Wallet,
 } from "lucide-react";
-import { useTheme } from "next-themes";
 
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
+import { useSavedTheme } from "@/components/theme-sync";
 import {
   CommandDialog,
   CommandEmpty,
@@ -54,7 +54,7 @@ export function CommandPalette({
 }) {
   const router = useRouter();
   const sheet = useRecordSheet();
-  const { resolvedTheme, setTheme } = useTheme();
+  const { resolvedTheme, choose } = useSavedTheme();
 
   /** Close first, then act: a sheet opening under a palette is a focus fight. */
   function run(action: () => void) {
@@ -135,7 +135,7 @@ export function CommandPalette({
           <CommandItem
             keywords={["theme", "dark", "light", "appearance"]}
             onSelect={() =>
-              run(() => setTheme(resolvedTheme === "dark" ? "light" : "dark"))
+              run(() => choose(resolvedTheme === "dark" ? "light" : "dark"))
             }
           >
             {resolvedTheme === "dark" ? (
