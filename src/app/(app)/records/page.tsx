@@ -19,6 +19,7 @@ import { rangeLabel } from "@/lib/records-window";
 import { cycleBounds, cycleDayNumber } from "@/lib/cycle";
 import { type DueRule, dueSoon } from "@/lib/due-soon";
 import { nextDueDate } from "@/lib/card-due";
+import { getPeople } from "@/lib/queries/people";
 import { getRecurringRules } from "@/lib/queries/recurring";
 import { expenseThrough } from "@/lib/month-trend";
 import { localToday } from "@/lib/recurring-check";
@@ -86,6 +87,7 @@ export default async function RecordsPage({
     categories,
     totals,
     rules,
+    people,
   ] = await Promise.all([
     getMonthTransactions({
       year: month.year,
@@ -121,6 +123,10 @@ export default async function RecordsPage({
     isCurrentMonth && !range && activeFilterCount === 0
       ? getRecurringRules()
       : Promise.resolve(null),
+    // What you owe people, for the same line when it falls due.
+    isCurrentMonth && !range && activeFilterCount === 0
+      ? getPeople()
+      : Promise.resolve([]),
   ]);
 
   // On the month you are in, last month counts only as far as this one has
@@ -163,7 +169,10 @@ export default async function RecordsPage({
         range={range}
         due={
           rules
-            ? dueSoon([...rules, ...cardBills(accounts, today)], today)
+            ? dueSoon(
+                [...rules, ...cardBills(accounts, today), ...debtsDue(people)],
+                today,
+              )
             : null
         }
         totals={{
@@ -204,5 +213,34 @@ function cardBills(
       categoryName: null,
       active: true,
       dueOn: nextDueDate(account.due_day!, today),
+    }));
+}
+
+/**
+ * Money you owe people with a settle-by date: due like a bill, for what is
+ * due on that date rather than everything owed to them.
+ */
+function debtsDue(
+  people: {
+    name: string;
+    owed: string;
+    dueOn: string | null;
+    dueAmount: string | null;
+  }[],
+): DueRule[] {
+  return people
+    .filter(
+      (person) =>
+        person.dueOn !== null &&
+        person.dueAmount !== null &&
+        BigInt(person.owed) < 0n,
+    )
+    .map((person) => ({
+      type: "expense" as const,
+      amount: person.dueAmount!,
+      note: `Pay ${person.name} back`,
+      categoryName: null,
+      active: true,
+      dueOn: person.dueOn,
     }));
 }

@@ -41,9 +41,12 @@ import { Tile } from "@/components/shared/tile";
 export function AccountsScreen({
   accounts,
   invested,
+  lentNet,
   today,
 }: {
   accounts: AccountView[];
+  /** Owed to you less what you owe people, minor units as text. */
+  lentNet: string;
   /** Open investments at cost, minor units as text. */
   invested: string;
   /** Today where the user is, `yyyy-mm-dd`, for card due dates. */
@@ -111,11 +114,12 @@ export function AccountsScreen({
     .filter(owes)
     .reduce((sum, account) => sum + BigInt(account.balance), 0n);
   const investedTotal = BigInt(invested);
-  const netWorth = inAccounts + investedTotal + owed;
+  const people = BigInt(lentNet);
+  const netWorth = inAccounts + investedTotal + owed + people;
   const shown = showNetWorth ? netWorth : total;
   // Worth a second figure whenever it says something the total does not.
   const netWorthDiffers =
-    excluded > 0 || investedTotal !== 0n || active.some(owes);
+    excluded > 0 || investedTotal !== 0n || people !== 0n || active.some(owes);
 
   return (
     <div className="space-y-4">
@@ -162,6 +166,7 @@ export function AccountsScreen({
             accounts={inAccounts}
             invested={investedTotal}
             owed={owed}
+            people={people}
           />
         ) : null}
       </HeroStat>
@@ -310,16 +315,28 @@ function NetWorthParts({
   accounts,
   invested,
   owed,
+  people,
 }: {
   accounts: bigint;
   invested: bigint;
   owed: bigint;
+  /** Lent less borrowed. */
+  people: bigint;
 }) {
   const rows: { label: string; value: bigint; tint: string }[] = [
     { label: "Accounts", value: accounts, tint: "bg-tint-mint" },
     { label: "Investments, at cost", value: invested, tint: "bg-tint-peri" },
     { label: "Cards and loans", value: owed, tint: "bg-tint-rose" },
   ];
+  // Only once there is any: a fourth row of ₹0 for someone who has never
+  // lent anything is noise.
+  if (people !== 0n) {
+    rows.push({
+      label: "Lent and borrowed",
+      value: people,
+      tint: "bg-tint-butter",
+    });
+  }
   return (
     <dl className="mt-3 space-y-1.5 text-sm">
       {rows.map((row) => (

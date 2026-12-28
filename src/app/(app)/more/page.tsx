@@ -27,7 +27,10 @@ const BY_HREF = new Map<string, MoreItem>(
 );
 
 const GROUPS: { title: string; items: MoreItem[] }[] = [
-  { title: "Manage", hrefs: ["/investments", "/categories", "/recurring"] },
+  {
+    title: "Manage",
+    hrefs: ["/investments", "/lent-borrowed", "/categories", "/recurring"],
+  },
   { title: "Data", hrefs: ["/import", "/export"] },
   { title: "App", hrefs: ["/settings", "/about"] },
 ].map((group) => ({

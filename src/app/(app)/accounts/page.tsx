@@ -10,15 +10,19 @@ import { DEFAULT_TIME_ZONE } from "@/lib/month-param";
 import { getProfile } from "@/lib/profile";
 import { getAccountsOverview } from "@/lib/queries/accounts";
 import { getInvestments } from "@/lib/queries/investments";
+import { getPeople } from "@/lib/queries/people";
 
 export const metadata: Metadata = { title: "Accounts" };
 
 export default async function AccountsPage() {
-  const [accounts, investments, profile] = await Promise.all([
+  const [accounts, investments, profile, people] = await Promise.all([
     getAccountsOverview(),
     getInvestments(),
     getProfile(),
+    getPeople(),
   ]);
+  // Owed to you, less what you owe: below zero when you owe more.
+  const lentNet = people.reduce((sum, person) => sum + BigInt(person.owed), 0n);
   const today = localToday(profile?.timezone ?? DEFAULT_TIME_ZONE);
 
   // What open investments hold, at what went in less what came out: there
@@ -64,6 +68,7 @@ export default async function AccountsPage() {
       <AccountsScreen
         accounts={view}
         invested={invested.toString()}
+        lentNet={lentNet.toString()}
         today={today}
       />
     </PageShell>

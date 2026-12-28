@@ -2,6 +2,7 @@ import {
   ChartPie,
   Download,
   Ellipsis,
+  HandCoins,
   Info,
   type LucideIcon,
   Receipt,
@@ -51,6 +52,12 @@ export const MORE_ITEMS = [
     label: "Investments",
     description: "SIPs, FDs and more: what went in and came out",
     icon: TrendingUp,
+  },
+  {
+    href: "/lent-borrowed",
+    label: "Lent and borrowed",
+    description: "Money between you and people, and settling it",
+    icon: HandCoins,
   },
   {
     href: "/recurring",
