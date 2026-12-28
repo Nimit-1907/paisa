@@ -8,7 +8,6 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
 import { RuleActions } from "@/components/recurring/rule-actions";
-import { RuleAvatar } from "@/components/recurring/rule-avatar";
 import { Amount } from "@/components/shared/amount";
 import { HeroStat } from "@/components/shared/hero-stat";
 import { Pill } from "@/components/shared/pill";
@@ -42,6 +41,13 @@ export async function generateMetadata({
   const rule = await getRecurringRule(id);
   return { title: rule ? ruleTitle(rule) : "Recurring" };
 }
+
+/** What the figure is, said after it. */
+const RULE_WORDS = {
+  expense: "to pay",
+  income: "coming in",
+  transfer: "to move",
+} as const;
 
 export default async function RecurringRulePage({
   params,
@@ -96,14 +102,8 @@ export default async function RecurringRulePage({
       />
 
       <HeroStat
-        label={
-          <span className="flex min-w-0 items-center gap-2">
-            <RuleAvatar rule={rule} dimmed={!rule.active} />
-            <span className="text-text truncate font-semibold">
-              {describeSchedule(scheduleOf(rule))}
-            </span>
-          </span>
-        }
+        // The header already says how often; these words say what it is.
+        label={RULE_WORDS[rule.type]}
         trend={rule.active ? null : <Pill tone="quiet">Paused</Pill>}
         value={
           <span
@@ -124,7 +124,7 @@ export default async function RecurringRulePage({
         }
       />
 
-      <section className="bg-surface rounded-card p-4">
+      <section className="bg-surface rounded-card mt-4 p-4">
         <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
           <Fact label={rule.type === "transfer" ? "From" : "Account"}>
             {rule.accountName}

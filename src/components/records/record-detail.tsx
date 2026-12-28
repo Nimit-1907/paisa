@@ -19,7 +19,6 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Pill } from "@/components/shared/pill";
 import { FieldCard } from "@/components/shared/field-card";
 import { HeroStat } from "@/components/shared/hero-stat";
-import { Tile } from "@/components/shared/tile";
 import {
   ResponsiveSheet,
   SheetBody,
@@ -111,17 +110,11 @@ function RecordFacts({
     <>
       <HeroStat
         flat={flat}
+        // In a fragment, so a category keeps the capitals its owner typed.
         label={
-          <span className="flex min-w-0 items-center gap-2">
-            <Tile
-              size="sm"
-              tint={transfer ? "sky" : record.categoryTint}
-              icon={transfer ? "ArrowLeftRight" : record.categoryIcon}
-            />
-            <span className="text-text truncate font-semibold">
-              {transfer ? "Transfer" : (record.categoryName ?? "Uncategorised")}
-            </span>
-          </span>
+          <>
+            {transfer ? "Transfer" : (record.categoryName ?? "Uncategorised")}
+          </>
         }
         trend={
           record.recurringRuleId ? (

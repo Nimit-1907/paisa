@@ -134,22 +134,18 @@ export default async function AccountDetailPage({
       />
 
       <HeroStat
-        label={
-          <span className="flex min-w-0 items-center gap-2">
-            <Tile tint={account.tint} icon={account.icon} size="sm" />
-            <span className="truncate">Balance</span>
-          </span>
-        }
+        label="Balance"
         value={
           <span className={balance < 0n ? "text-expense" : undefined}>
             <Amount value={balance} />
           </span>
         }
+        helper="In and out below are for this month"
         split={
           <>
             <HeroSplit
-              label="In this month"
-              tint="bg-income-soft"
+              label="In"
+              tint="bg-surface-muted"
               icon={<ArrowDownLeft className="size-3.5" />}
               value={
                 <span className="text-income">
@@ -158,14 +154,10 @@ export default async function AccountDetailPage({
               }
             />
             <HeroSplit
-              label="Out this month"
-              tint="bg-expense-soft"
+              label="Out"
+              tint="bg-surface-muted"
               icon={<ArrowUpRight className="size-3.5" />}
-              value={
-                <span className="text-expense">
-                  <Amount value={flow.moneyOut} whole />
-                </span>
-              }
+              value={<Amount value={flow.moneyOut} whole />}
             />
           </>
         }
