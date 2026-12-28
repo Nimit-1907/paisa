@@ -15,6 +15,7 @@ import {
   type UpdateCategoryInput,
   categoryIdSchema,
   createCategorySchema,
+  mergeCategoriesSchema,
   updateCategorySchema,
 } from "@/lib/schemas/categories";
 import { reorderSchema } from "@/lib/schemas/accounts";
@@ -256,4 +257,46 @@ export async function reorderCategories(
 
   revalidateCategories();
   return ok(undefined);
+}
+
+/**
+ * Merges one category into another of the same kind: its records, rules
+ * and budgets move across (a month both budgeted for gets the two added
+ * together), and the first is removed. One transaction in the database.
+ */
+export async function mergeCategories(input: {
+  fromId: string;
+  intoId: string;
+}): Promise<ActionResult<{ records: number; rules: number }>> {
+  const parsed = parseInput(mergeCategoriesSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const user = await requireUser(supabase);
+  if (!user.ok) return user;
+
+  const { data, error } = await supabase.rpc("merge_categories", {
+    p_from: parsed.data.fromId,
+    p_into: parsed.data.intoId,
+  });
+
+  if (error) {
+    if (error.code === "P0002") return fail("That category no longer exists.");
+    if (error.code === "22023") {
+      return fail(
+        error.message.includes("archived")
+          ? "That category is archived. Restore it first, or pick another."
+          : error.message.includes("income")
+            ? "Spending and income categories cannot be merged."
+            : "Pick a different category to merge into.",
+        "intoId",
+      );
+    }
+    return failFromDb(error, "Could not merge those categories.");
+  }
+
+  const counts = (data ?? {}) as { records?: number; rules?: number };
+  revalidateCategories();
+  revalidatePath("/recurring");
+  return ok({ records: counts.records ?? 0, rules: counts.rules ?? 0 });
 }

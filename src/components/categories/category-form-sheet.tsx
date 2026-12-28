@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Archive, ArchiveRestore, Loader2, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, Loader2, Merge, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -17,6 +17,7 @@ import type { CategoryView } from "@/components/categories/types";
 import { Tile, tintBackground } from "@/components/shared/tile";
 import { TintPicker } from "@/components/shared/tint-picker";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { MergeCategorySheet } from "@/components/categories/merge-category-sheet";
 import { IconPicker } from "@/components/shared/icon-picker";
 import {
   ResponsiveSheet,
@@ -43,12 +44,15 @@ export function CategoryFormSheet({
   onOpenChange,
   kind,
   category,
+  mergeTargets = [],
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Which tab is open, the kind a new category is created in. */
   kind: CategoryKind;
   category?: CategoryView;
+  /** Open categories of the same kind this one could merge into. */
+  mergeTargets?: CategoryView[];
 }) {
   const router = useRouter();
 
@@ -59,6 +63,7 @@ export function CategoryFormSheet({
   const [field, setField] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
   const [confirmingDelete, setConfirmingDelete] = React.useState(false);
+  const [merging, setMerging] = React.useState(false);
 
   React.useEffect(() => {
     if (!open) return;
@@ -214,6 +219,19 @@ export function CategoryFormSheet({
                 )}
               </Button>
 
+              {!category.archived ? (
+                <Button
+                  variant="outline"
+                  size="touch"
+                  className="w-full"
+                  disabled={saving}
+                  onClick={() => setMerging(true)}
+                >
+                  <Merge className="size-4" aria-hidden="true" />
+                  Merge into another category
+                </Button>
+              ) : null}
+
               <Button
                 variant="destructive"
                 size="touch"
@@ -231,7 +249,8 @@ export function CategoryFormSheet({
                     ? `Used by ${category.transactionCount} ${
                         category.transactionCount === 1 ? "record" : "records"
                       }. Archive it instead to keep them.`
-                    : "Used by a budget or a recurring rule. Archive it instead."}
+                    : "Used by a budget or a recurring rule. Archive it instead."}{" "}
+                  Or merge it into another.
                 </p>
               ) : null}
             </div>
@@ -275,6 +294,16 @@ export function CategoryFormSheet({
           </Button>
         </SheetFooter>
       </ResponsiveSheet>
+
+      {category ? (
+        <MergeCategorySheet
+          open={merging}
+          onOpenChange={setMerging}
+          category={category}
+          targets={mergeTargets}
+          onMerged={() => onOpenChange(false)}
+        />
+      ) : null}
 
       <ConfirmDialog
         open={confirmingDelete}

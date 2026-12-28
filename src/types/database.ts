@@ -982,6 +982,7 @@ export type Database = {
       }
     }
     Functions: {
+      merge_categories: { Args: { p_from: string; p_into: string }; Returns: Json }
       delete_transactions: { Args: { p_ids: string[] }; Returns: Json }
       move_transactions: {
         Args: { p_account_id: string; p_ids: string[] }

@@ -280,6 +280,16 @@ export function CategoriesScreen({
         onOpenChange={setFormOpen}
         kind={kind}
         category={editing}
+        mergeTargets={
+          editing
+            ? categories.filter(
+                (each) =>
+                  each.kind === editing.kind &&
+                  !each.archived &&
+                  each.id !== editing.id,
+              )
+            : []
+        }
       />
     </div>
   );

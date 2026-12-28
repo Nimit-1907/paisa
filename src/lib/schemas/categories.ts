@@ -32,6 +32,14 @@ export const updateCategorySchema = categoryFormSchema
 
 export const categoryIdSchema = z.object({ id: z.string().uuid() });
 
+/** One category merged into another of the same kind. */
+export const mergeCategoriesSchema = z
+  .object({ fromId: z.string().uuid(), intoId: z.string().uuid() })
+  .refine((value) => value.fromId !== value.intoId, {
+    message: "Pick a different category to merge into.",
+    path: ["intoId"],
+  });
+
 export type CategoryFormInput = z.input<typeof categoryFormSchema>;
 export type UpdateCategoryInput = z.input<typeof updateCategorySchema>;
 export type CategoryKind = (typeof CATEGORY_KINDS)[number];
