@@ -16,6 +16,8 @@ import {
   getRecordTotals,
 } from "@/lib/queries/transactions";
 import { rangeLabel } from "@/lib/records-window";
+import { dueSoon } from "@/lib/due-soon";
+import { getRecurringRules } from "@/lib/queries/recurring";
 import { expenseThrough } from "@/lib/month-trend";
 import { localToday } from "@/lib/recurring-check";
 import { transactionFiltersSchema } from "@/lib/schemas/transactions";
@@ -79,6 +81,7 @@ export default async function RecordsPage({
     accounts,
     categories,
     totals,
+    rules,
   ] = await Promise.all([
     getMonthTransactions({
       year: month.year,
@@ -106,6 +109,12 @@ export default async function RecordsPage({
       decimals: currency.decimals,
       filters,
     }),
+    // What is due in the next few days, for the line under the card. Only
+    // on the running month with nothing filtered: anywhere else the line
+    // would be about a different list from the one on screen.
+    isCurrentMonth && !range && activeFilterCount === 0
+      ? getRecurringRules()
+      : Promise.resolve(null),
   ]);
 
   // On the month you are in, last month counts only up to today's date:
@@ -143,6 +152,7 @@ export default async function RecordsPage({
         today={today}
         monthNav={month}
         range={range}
+        due={rules ? dueSoon(rules, today) : null}
         totals={{
           income: totals.income.toString(),
           expense: totals.expense.toString(),

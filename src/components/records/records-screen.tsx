@@ -24,6 +24,8 @@ import { ListCard } from "@/components/shared/surface";
 import { MonthStrip } from "@/components/records/month-strip";
 import { FilteredHero } from "@/components/records/filtered-hero";
 import { RangeChip } from "@/components/records/range-chip";
+import { DueLine } from "@/components/records/due-line";
+import type { DueSoon } from "@/lib/due-soon";
 import { type DaySpend, MonthStar } from "@/components/records/month-star";
 import { SectionHeader } from "@/components/shared/section-header";
 import { PullToRefresh } from "@/components/records/pull-to-refresh";
@@ -95,6 +97,8 @@ export type RecordsScreenProps = {
   };
   /** Set while the filters' dates show a range instead of the month. */
   range: { label: string } | null;
+  /** Bills due in the next few days; null when none, or not this month. */
+  due: DueSoon | null;
   /** What the filtered list adds up to, over every match. */
   totals: { income: string; expense: string; records: number };
 };
@@ -124,6 +128,7 @@ export function RecordsScreen({
   today,
   monthNav,
   range,
+  due,
   totals,
 }: RecordsScreenProps) {
   const router = useRouter();
@@ -698,6 +703,8 @@ export function RecordsScreen({
           </CollapsingHeader>
 
           <div className="mt-4 space-y-4">
+            {due ? <DueLine soon={due} today={today} /> : null}
+
             <TimeZoneBanner saved={timeZone} />
 
             {/* Records are dated now, so only on the month that is running. */}

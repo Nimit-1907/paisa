@@ -220,6 +220,7 @@ export function RecordSheetProvider({
 
       const saved = result.data.id;
       setLastSavedId(saved);
+      const alert = result.data.budgetAlert ?? null;
 
       const sum = parseAmount(values.amount || "0", currency.decimals);
       const category = categories.find(
@@ -283,9 +284,13 @@ export function RecordSheetProvider({
            */
           id: "record-saved",
           // Long enough to notice and reach for, short enough that it is
-          // gone before the next record is typed.
-          duration: 4500,
-          description: parts.filter(Boolean).join(" · ") || undefined,
+          // gone before the next record is typed. A budget alert gets
+          // longer: it is a sentence to read, not a receipt to glance at.
+          duration: alert ? 7000 : 4500,
+          // When this save took its category past 80% or 100% of its
+          // budget, that is what the toast says; otherwise the receipt.
+          description:
+            alert ?? (parts.filter(Boolean).join(" · ") || undefined),
           action: undo,
         },
       );

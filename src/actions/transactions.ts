@@ -12,9 +12,11 @@ import {
   parseInput,
 } from "@/lib/action-result";
 import { requireUser } from "@/lib/auth-guard";
-import { localToInstant } from "@/lib/dates";
+import { instantToLocal, localToInstant } from "@/lib/dates";
 import { parseAmount } from "@/lib/amount";
-import { toDb } from "@/lib/money";
+import { budgetAlert } from "@/lib/budget-alert";
+import { fromDb, toDb } from "@/lib/money";
+import { localToday } from "@/lib/recurring-check";
 import { currencyOf, getProfile } from "@/lib/profile";
 import {
   type TransactionPage,
@@ -107,6 +109,11 @@ async function prepare(
 
 export type SavedTransaction = {
   id: string;
+  /**
+   * Set when this save took its category past 80% or 100% of the month's
+   * budget: the sentence for the toast. Creates only.
+   */
+  budgetAlert?: string | null;
 };
 
 export async function createTransaction(
@@ -141,8 +148,69 @@ export async function createTransaction(
 
   if (error) return failFromDb(error, "Could not save the record.");
 
+  const budgetAlert =
+    parsed.data.type === "expense" && parsed.data.categoryId
+      ? await alertFor(
+          supabase,
+          parsed.data.categoryId,
+          prepared.value.occurredAt,
+          prepared.value.timeZone,
+          fromDb(prepared.value.amount),
+        )
+      : null;
+
   revalidateRecords();
-  return ok({ id: data.id });
+  return ok({ id: data.id, budgetAlert });
+}
+
+/**
+ * The toast's sentence when this expense crossed 80% or 100% of its
+ * category's budget for that month, or null. Never fails the save: a
+ * missing alert is a missing sentence, logged and moved past.
+ */
+async function alertFor(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  categoryId: string,
+  occurredAt: string,
+  timeZone: string,
+  amount: bigint,
+): Promise<string | null> {
+  const { data, error } = await supabase
+    .rpc("budget_status", {
+      p_category_id: categoryId,
+      p_occurred_at: occurredAt,
+    })
+    .maybeSingle();
+
+  if (error) {
+    console.error("[records]", error.message);
+    return null;
+  }
+  if (!data || data.budget === null) return null;
+
+  const currency = currencyOf(await getProfile());
+  return budgetAlert({
+    category: data.name,
+    budget: fromDb(data.budget),
+    spentAfter: fromDb(data.spent),
+    amount,
+    daysLeft: daysLeftIn(occurredAt, timeZone),
+    money: { symbol: currency.symbol, decimals: currency.decimals },
+  });
+}
+
+/**
+ * Days left in the month a record falls in, today included, when that month
+ * is the one running; null for any other month, where "a day" means nothing.
+ */
+function daysLeftIn(occurredAt: string, timeZone: string): number | null {
+  const today = localToday(timeZone);
+  const day = instantToLocal(occurredAt, timeZone).slice(0, 10);
+  if (day.slice(0, 7) !== today.slice(0, 7)) return null;
+
+  const [year, month] = today.split("-").map(Number);
+  const last = new Date(Date.UTC(year!, month!, 0)).getUTCDate();
+  return last - Number(today.slice(8, 10)) + 1;
 }
 
 export async function updateTransaction(

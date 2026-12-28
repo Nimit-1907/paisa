@@ -775,6 +775,14 @@ export type Database = {
           bucket_start: string
         }[]
       }
+      budget_status: {
+        Args: { p_category_id: string; p_occurred_at: string }
+        Returns: {
+          name: string
+          budget: number | null
+          spent: number
+        }[]
+      }
       bucket_starts: {
         Args: { p_from: string; p_to: string; p_bucket: string }
         Returns: string[]
@@ -966,6 +974,10 @@ export type Database = {
           expense: number
           records: number
         }[]
+      }
+      run_scheduled_posting: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       search_matches: {
         Args: { p_pattern: string; p_amount?: number; p_limit?: number }
