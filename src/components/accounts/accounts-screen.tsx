@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { ACCOUNT_TYPE_LABELS } from "@/lib/schemas/accounts";
 import { nextDueDate } from "@/lib/card-due";
 import { dateFormat } from "@/lib/date-format";
+import { spendable } from "@/lib/spendable";
 import { cn } from "@/lib/utils";
 import { Tile } from "@/components/shared/tile";
 
@@ -72,9 +73,7 @@ export function AccountsScreen({
   const active = accounts.filter((account) => !account.archived);
   const archived = accounts.filter((account) => account.archived);
 
-  const total = active
-    .filter((account) => account.includeInTotal)
-    .reduce((sum, account) => sum + BigInt(account.balance), 0n);
+  const { total, count: included } = spendable(accounts);
 
   function openAdd() {
     setEditing(undefined);
@@ -101,7 +100,6 @@ export function AccountsScreen({
     router.refresh();
   }
 
-  const included = active.filter((account) => account.includeInTotal).length;
   const excluded = active.length - included;
   // Net worth: every active account, investments at cost, less what cards
   // and loans owe. Balance crosses the RSC boundary as text.

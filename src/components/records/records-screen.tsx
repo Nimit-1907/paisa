@@ -828,7 +828,7 @@ export function RecordsScreen({
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-6">
         <div className="min-w-0">
           <CollapsingHeader
-            title="Records"
+            title="Activity"
             description="Income, expenses, transfers"
             monthNav={range ? undefined : monthNav}
             subNav={

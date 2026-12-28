@@ -6,12 +6,16 @@
 
 /** Signed-in area. Everything here redirects to /login when there is no user. */
 export const APP_PATHS = [
+  "/home",
   "/records",
   "/analysis",
   "/budgets",
   "/accounts",
   "/categories",
   "/recurring",
+  "/investments",
+  "/lent-borrowed",
+  "/payees",
   "/settings",
   "/import",
   "/export",
@@ -33,7 +37,7 @@ export const AUTH_PATHS = ["/login", "/signup", "/forgot-password"] as const;
 export const NEUTRAL_PATHS = ["/reset-password", "/auth"] as const;
 
 /** Where a signed-in user lands. */
-export const HOME_PATH = "/records";
+export const HOME_PATH = "/home";
 export const LOGIN_PATH = "/login";
 export const ONBOARDING_PATH = "/onboarding";
 

@@ -2,11 +2,7 @@ import Link from "next/link";
 
 import { ArrowLeft } from "@/components/icons";
 
-import {
-  HeaderLogo,
-  HeaderProfile,
-  HeaderSearch,
-} from "@/components/layout/header-chrome";
+import { HeaderProfile, HeaderSearch } from "@/components/layout/header-chrome";
 import { MonthSwipe } from "@/components/layout/month-swipe";
 import { MonthSwitcher } from "@/components/layout/month-switcher";
 import { cn } from "@/lib/utils";
@@ -84,9 +80,7 @@ export function PageHeader({
             >
               <ArrowLeft className="size-5" aria-hidden="true" />
             </Link>
-          ) : (
-            <HeaderLogo />
-          )}
+          ) : null}
 
           <div className="min-w-0">
             {/* A detail screen's title is a name ("HDFC Savings", "Metro card

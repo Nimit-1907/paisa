@@ -1,34 +1,11 @@
 "use client";
 
-import { BrandMark } from "@/components/shared/brand-mark";
 import Link from "next/link";
 
 import { Search, User } from "@/components/icons";
 
 import { useDisplayName } from "@/components/profile-provider";
 import { Button } from "@/components/ui/button";
-import { HOME_PATH } from "@/lib/routes";
-
-/**
- * The mark at the left of every header.
- *
- * Phones and tablets only. From `lg` up the sidebar carries the same mark a
- * few pixels to the left, and a second one beside it is the kind of
- * duplicate the header exists to avoid.
- */
-export function HeaderLogo() {
-  return (
-    // A 44px target around a 36px mark: the tap target floor applies to
-    // the hit area, and a 44px tile would crowd the title at 360px.
-    <Link
-      href={HOME_PATH}
-      aria-label="Paisa, go to records"
-      className="pressable -ml-1 flex size-11 shrink-0 items-center justify-center lg:hidden"
-    >
-      <BrandMark />
-    </Link>
-  );
-}
 
 /**
  * Search, from any screen.

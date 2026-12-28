@@ -11,13 +11,13 @@ describe("oauthCallbackUrl", () => {
 
   it("never sends someone off-site afterwards", () => {
     expect(oauthCallbackUrl("https://paisa.app", "//evil.example")).toBe(
-      "https://paisa.app/auth/callback?next=%2Frecords",
+      "https://paisa.app/auth/callback?next=%2Fhome",
     );
   });
 
   it("defaults to the home screen", () => {
     expect(oauthCallbackUrl("https://paisa.app", undefined)).toBe(
-      "https://paisa.app/auth/callback?next=%2Frecords",
+      "https://paisa.app/auth/callback?next=%2Fhome",
     );
   });
 });

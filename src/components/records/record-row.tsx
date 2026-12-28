@@ -30,7 +30,8 @@ import { cn } from "@/lib/utils";
 const TONE_CLASS = {
   income: "text-income",
   transfer: "text-transfer",
-  expense: "text-expense",
+  // Ink: spending is the ordinary case, and red is for going over.
+  expense: "text-text",
 } as const;
 
 /**
@@ -74,7 +75,8 @@ export function RecordRow({
   onEdit: () => void;
   /** A new record from this one, dated now. */
   onLogAgain: () => void;
-  onDelete: () => void;
+  /** Left out where the list cannot delete in place; the sheet still can. */
+  onDelete?: () => void;
   /**
    * Picking several records. A tap picks or unpicks this one, and the
    * row's own actions step aside until the selection is done.
@@ -240,7 +242,7 @@ export function RecordRow({
         </span>
       }
       swipeLeft={
-        selecting
+        selecting || !onDelete
           ? undefined
           : {
               label: "Delete",
@@ -270,12 +272,16 @@ export function RecordRow({
               ...(onSelect
                 ? [{ label: "Select", icon: CheckSquare, onAction: onSelect }]
                 : []),
-              {
-                label: "Delete",
-                icon: Trash2,
-                tone: "destructive" as const,
-                onAction: onDelete,
-              },
+              ...(onDelete
+                ? [
+                    {
+                      label: "Delete",
+                      icon: Trash2,
+                      tone: "destructive" as const,
+                      onAction: onDelete,
+                    },
+                  ]
+                : []),
             ]
       }
     />

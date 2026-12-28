@@ -13,6 +13,7 @@ import {
   Minus,
   Moon,
   Plus,
+  House,
   Receipt,
   Repeat,
   Search,
@@ -104,8 +105,9 @@ export function CommandPalette({
 
         <CommandGroup heading="Go to">
           {[
-            { href: "/records", label: "Records", icon: Receipt },
-            { href: "/analysis", label: "Analysis", icon: ChartPie },
+            { href: "/home", label: "Home", icon: House },
+            { href: "/records", label: "Activity", icon: Receipt },
+            { href: "/analysis", label: "Insights", icon: ChartPie },
             { href: "/budgets", label: "Budgets", icon: Target },
             { href: "/accounts", label: "Accounts", icon: Wallet },
             { href: "/investments", label: "Investments", icon: TrendingUp },

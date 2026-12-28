@@ -30,6 +30,7 @@ import { createClient } from "@/lib/supabase/server";
 function revalidatePeople() {
   revalidatePath("/lent-borrowed");
   revalidatePath("/accounts");
+  revalidatePath("/home");
   revalidatePath("/records");
   revalidatePath("/analysis");
 }

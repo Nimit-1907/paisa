@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description:
       "Track expenses, income and transfers across accounts, set monthly budgets and see where your money goes.",
     lang: "en-IN",
-    start_url: "/records",
+    start_url: "/home",
     scope: "/",
     display: "standalone",
     orientation: "portrait",

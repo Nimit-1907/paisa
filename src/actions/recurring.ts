@@ -31,6 +31,7 @@ import { createClient } from "@/lib/supabase/server";
 /** Everything a rule can move: its own screens, and the records it creates. */
 function revalidateRecurring(id?: string) {
   revalidatePath("/recurring");
+  revalidatePath("/home");
   revalidatePath("/records");
   revalidatePath("/accounts");
   revalidatePath("/analysis");

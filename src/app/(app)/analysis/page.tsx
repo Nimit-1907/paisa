@@ -15,7 +15,7 @@ import {
 import { isUuid } from "@/lib/queries/recurring";
 import { localToday } from "@/lib/recurring-check";
 
-export const metadata: Metadata = { title: "Analysis" };
+export const metadata: Metadata = { title: "Insights" };
 
 export default async function AnalysisPage({
   searchParams,
@@ -53,7 +53,7 @@ export default async function AnalysisPage({
 
   return (
     <PageShell width="wide">
-      <PageHeader title="Analysis" description="Where your money goes" />
+      <PageHeader title="Insights" description="Where your money goes" />
 
       <AnalysisScreen
         period={period}

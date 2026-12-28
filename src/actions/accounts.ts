@@ -24,10 +24,10 @@ import {
 } from "@/lib/schemas/accounts";
 import { createClient } from "@/lib/supabase/server";
 
-
 /** Every screen that can show an account or a balance. */
 function revalidateAccounts(id?: string) {
   revalidatePath("/accounts");
+  revalidatePath("/home");
   revalidatePath("/records");
   revalidatePath("/analysis");
   if (id) revalidatePath(`/accounts/${id}`);
@@ -72,7 +72,8 @@ async function parseCardFields(input: {
     return { ok: true, credit_limit: null, due_day: null };
   }
   const text = input.creditLimit?.trim() ?? "";
-  if (!text) return { ok: true, credit_limit: null, due_day: input.dueDay ?? null };
+  if (!text)
+    return { ok: true, credit_limit: null, due_day: input.dueDay ?? null };
 
   const currency = currencyOf(await getProfile());
   const minor = tryToMinor(text, currency.decimals);
@@ -173,9 +174,10 @@ export async function updateAccount(
   return ok({ id: parsed.data.id });
 }
 
-export async function setAccountArchived(
-  input: { id: string; archived: boolean },
-): Promise<ActionResult<{ archived: boolean }>> {
+export async function setAccountArchived(input: {
+  id: string;
+  archived: boolean;
+}): Promise<ActionResult<{ archived: boolean }>> {
   const parsed = parseInput(archiveAccountSchema, input);
   if (!parsed.ok) return parsed;
 
@@ -207,9 +209,9 @@ export async function setAccountArchived(
   return ok({ archived: parsed.data.archived });
 }
 
-export async function deleteAccount(
-  input: { id: string },
-): Promise<ActionResult<undefined>> {
+export async function deleteAccount(input: {
+  id: string;
+}): Promise<ActionResult<undefined>> {
   const parsed = parseInput(accountIdSchema, input);
   if (!parsed.ok) return parsed;
 
@@ -274,9 +276,9 @@ export async function deleteAccount(
  * sort_order. Sending the full list rather than a moved pair means a reorder
  * can never leave two accounts fighting over the same slot.
  */
-export async function reorderAccounts(
-  input: { ids: string[] },
-): Promise<ActionResult<undefined>> {
+export async function reorderAccounts(input: {
+  ids: string[];
+}): Promise<ActionResult<undefined>> {
   const parsed = parseInput(reorderSchema, input);
   if (!parsed.ok) return parsed;
 

@@ -46,6 +46,9 @@ describe("safeNextPath", () => {
 describe("route groups", () => {
   it("knows the signed-in area", () => {
     expect(isAppPath("/records")).toBe(true);
+    expect(isAppPath("/home")).toBe(true);
+    expect(isAppPath("/investments/goals")).toBe(true);
+    expect(isAppPath("/lent-borrowed")).toBe(true);
     expect(isAppPath("/categories/123")).toBe(true);
     expect(isAppPath("/onboarding")).toBe(true);
     expect(isAppPath("/login")).toBe(false);

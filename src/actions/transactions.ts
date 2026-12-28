@@ -55,6 +55,7 @@ const loadMoreSchema = z.object({
 
 /** Everything whose numbers move when a record does. */
 function revalidateRecords() {
+  revalidatePath("/home");
   revalidatePath("/records");
   revalidatePath("/analysis");
   revalidatePath("/budgets");

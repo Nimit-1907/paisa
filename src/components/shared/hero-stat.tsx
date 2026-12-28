@@ -54,6 +54,11 @@ export function HeroStat({
   className?: string;
 }) {
   const labelId = React.useId();
+  // The figure starts the sentence, so the words after it do not.
+  const words =
+    typeof label === "string"
+      ? label.charAt(0).toLowerCase() + label.slice(1)
+      : label;
 
   return (
     <HeroCard
@@ -70,7 +75,7 @@ export function HeroStat({
               {value}
             </span>
             <span id={labelId} className="text-text-secondary text-lg">
-              {label}
+              {words}
             </span>
           </p>
           {trend}

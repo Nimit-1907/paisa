@@ -358,7 +358,7 @@ export function ImportScreen({
               </p>
             </div>
             <Button asChild size="touch" variant="secondary">
-              <Link href="/records">Go to Records</Link>
+              <Link href="/records">Go to Activity</Link>
             </Button>
           </div>
         </Card>

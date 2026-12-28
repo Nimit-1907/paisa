@@ -162,9 +162,7 @@ export async function importRecords(
   if (!account.ok) return account;
 
   const categoryIds = [
-    ...new Set(
-      rows.flatMap((row) => (row.categoryId ? [row.categoryId] : [])),
-    ),
+    ...new Set(rows.flatMap((row) => (row.categoryId ? [row.categoryId] : []))),
   ];
   const { data: categories, error: categoriesError } = await supabase
     .from("categories")
@@ -191,15 +189,18 @@ export async function importRecords(
 
   const timeZone = await timeZoneOf();
   const dates = rows.map((row) => row.date).sort();
-  const candidates = rows.map((row) => ({ ...row, amount: BigInt(row.amount) }));
+  const candidates = rows.map((row) => ({
+    ...row,
+    amount: BigInt(row.amount),
+  }));
 
   let existing: Map<string, number>;
   try {
     existing = countKeys(
       await getExistingKeys(supabase, {
-      accountId,
-      from: dates[0],
-      to: dates[dates.length - 1],
+        accountId,
+        from: dates[0],
+        to: dates[dates.length - 1],
         timeZone,
       }),
     );
@@ -244,6 +245,8 @@ export async function importRecords(
   if (inserts.length > 0) {
     const { error } = await supabase.from("transactions").insert(inserts);
     if (error) return failFromDb(error, "Could not import those records.");
+
+    revalidatePath("/home");
 
     revalidatePath("/records");
     revalidatePath("/analysis");

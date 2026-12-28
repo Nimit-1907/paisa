@@ -27,7 +27,6 @@ const archiveCategorySchema = z.object({
   archived: z.boolean(),
 });
 
-
 /** The kind a category actually has, for an accurate duplicate message. */
 async function storedKind(
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -44,6 +43,7 @@ async function storedKind(
 
 function revalidateCategories() {
   revalidatePath("/categories");
+  revalidatePath("/home");
   revalidatePath("/records");
   revalidatePath("/analysis");
   revalidatePath("/budgets");
@@ -145,9 +145,10 @@ export async function updateCategory(
   return ok({ id: parsed.data.id });
 }
 
-export async function setCategoryArchived(
-  input: { id: string; archived: boolean },
-): Promise<ActionResult<{ archived: boolean }>> {
+export async function setCategoryArchived(input: {
+  id: string;
+  archived: boolean;
+}): Promise<ActionResult<{ archived: boolean }>> {
   const parsed = parseInput(archiveCategorySchema, input);
   if (!parsed.ok) return parsed;
 
@@ -179,9 +180,9 @@ export async function setCategoryArchived(
   return ok({ archived: parsed.data.archived });
 }
 
-export async function deleteCategory(
-  input: { id: string },
-): Promise<ActionResult<undefined>> {
+export async function deleteCategory(input: {
+  id: string;
+}): Promise<ActionResult<undefined>> {
   const parsed = parseInput(categoryIdSchema, input);
   if (!parsed.ok) return parsed;
 
@@ -238,9 +239,9 @@ export async function deleteCategory(
   return ok(undefined);
 }
 
-export async function reorderCategories(
-  input: { ids: string[] },
-): Promise<ActionResult<undefined>> {
+export async function reorderCategories(input: {
+  ids: string[];
+}): Promise<ActionResult<undefined>> {
   const parsed = parseInput(reorderSchema, input);
   if (!parsed.ok) return parsed;
 
