@@ -18,9 +18,15 @@ import { HeroStat } from "@/components/shared/hero-stat";
 import { SegmentedControl } from "@/components/shared/segmented-control";
 import { AddRecordButton } from "@/components/records/add-record-button";
 import { describeInsight } from "@/lib/insight";
-import { type CalendarPrefs, type Period, periodLabel } from "@/lib/period";
+import {
+  type CalendarPrefs,
+  type Period,
+  periodLabel,
+  prefsOf,
+} from "@/lib/period";
 import type { AnalysisData, TagTotal } from "@/lib/queries/analysis";
 import { TagTotals } from "@/components/analysis/tag-totals";
+import { SpendingCalendar } from "@/components/analysis/spending-calendar";
 
 /**
  * The Analysis tab.
@@ -213,11 +219,27 @@ export function AnalysisScreen({
                 className="col-span-2 lg:col-span-6"
               />
 
+              {period.kind === "month" ? (
+                <SpendingCalendar
+                  period={period}
+                  series={data.series}
+                  kind={kind}
+                  today={today}
+                  weekStart={prefsOf(calendar).weekStart}
+                  className="col-span-2 lg:col-span-6"
+                />
+              ) : null}
+
               <TagTotals
                 tags={tags}
                 kind={kind}
                 recordsHref={tagRecordsHref}
-                className="col-span-2 lg:col-span-12"
+                // Half the row beside the calendar; the whole row without it.
+                className={
+                  period.kind === "month"
+                    ? "col-span-2 lg:col-span-6"
+                    : "col-span-2 lg:col-span-12"
+                }
               />
             </div>
           </div>
