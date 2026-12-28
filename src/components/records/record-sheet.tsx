@@ -1044,7 +1044,7 @@ export function RecordSheet({
           {saving ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
           ) : null}
-          {editing ? "Save changes" : `Save ${type}`}
+          {editingId ? "Save changes" : `Save ${type}`}
         </Button>
       </footer>
 
