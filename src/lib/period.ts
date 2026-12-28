@@ -161,7 +161,7 @@ export function shiftPeriod(
  * a saving until the 28th, so this is only ever used with the caller knowing
  * what it is comparing.
  */
-export function previousPeriod(period: Period, weekStart = 1): Period {
+export function previousPeriod(period: Period, weekStart: number): Period {
   return shiftPeriod(period, -1, weekStart);
 }
 
@@ -177,7 +177,8 @@ export function previousPeriod(period: Period, weekStart = 1): Period {
 export function comparablePeriod(
   period: Period,
   today: string,
-  weekStart = 1,
+  /** Required: a week that starts on Sunday has a different week before it. */
+  weekStart: number,
 ): Period {
   const before = previousPeriod(period, weekStart);
   if (!periodContains(period, today)) return before;

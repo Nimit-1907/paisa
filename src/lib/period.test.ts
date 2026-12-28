@@ -116,7 +116,7 @@ describe("shiftPeriod", () => {
 
   it("keeps the comparison honest: the previous period is the same length", () => {
     for (const period of [week, month, custom]) {
-      const before = previousPeriod(period);
+      const before = previousPeriod(period, 1);
       if (period.kind === "month") {
         // Calendar months differ in length on purpose, January against
         // December, not January against "the last 31 days".
@@ -313,7 +313,7 @@ describe("comparablePeriod", () => {
   };
 
   it("cuts last month to the days that have passed of this one", () => {
-    expect(comparablePeriod(november, "2026-11-18")).toEqual({
+    expect(comparablePeriod(november, "2026-11-18", 1)).toEqual({
       kind: "custom",
       from: "2026-10-01",
       to: "2026-10-18",
@@ -326,14 +326,30 @@ describe("comparablePeriod", () => {
       from: "2026-03-01",
       to: "2026-03-31",
     };
-    expect(comparablePeriod(march, "2026-03-31").to).toBe("2026-02-28");
+    expect(comparablePeriod(march, "2026-03-31", 1).to).toBe("2026-02-28");
   });
 
   it("compares a finished period with the whole one before", () => {
-    expect(comparablePeriod(november, "2026-12-05")).toEqual({
+    expect(comparablePeriod(november, "2026-12-05", 1)).toEqual({
       kind: "month",
       from: "2026-10-01",
       to: "2026-10-31",
+    });
+  });
+
+  it("compares a Sunday week with the Sunday week before it", () => {
+    // Sun 20 Dec to Sat 26 Dec 2026, looked at on Tuesday the 22nd.
+    const week = periodContaining("week", "2026-12-22", 0);
+    expect(week).toMatchObject({ from: "2026-12-20", to: "2026-12-26" });
+
+    expect(comparablePeriod(week, "2026-12-22", 0)).toEqual({
+      kind: "custom",
+      from: "2026-12-13",
+      to: "2026-12-15",
+    });
+    expect(previousPeriod(week, 0)).toMatchObject({
+      from: "2026-12-13",
+      to: "2026-12-19",
     });
   });
 });

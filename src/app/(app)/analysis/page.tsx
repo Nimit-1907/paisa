@@ -37,7 +37,7 @@ export default async function AnalysisPage({
   const accountId = isUuid(single.a ?? "") ? (single.a as string) : null;
 
   const [data, accounts] = await Promise.all([
-    getAnalysis({ period, kind, accountId, today }),
+    getAnalysis({ period, kind, accountId, today, weekStart }),
     getBalanceAccounts(),
   ]);
 

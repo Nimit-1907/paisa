@@ -89,6 +89,7 @@ export async function getAnalysis({
   kind,
   accountId,
   today,
+  weekStart,
 }: {
   period: Period;
   kind: AnalysisKind;
@@ -96,10 +97,12 @@ export async function getAnalysis({
   accountId: string | null;
   /** Today where the user is, `yyyy-mm-dd`. */
   today: string;
+  /** 0 = Sunday, 1 = Monday: decides which week came before this one. */
+  weekStart: number;
 }): Promise<AnalysisData> {
   const supabase = await createClient();
   const bucket = bucketFor(period);
-  const before = comparablePeriod(period, today);
+  const before = comparablePeriod(period, today, weekStart);
 
   const [categories, series, balances, previousCategories, previous] =
     await Promise.all([
@@ -188,9 +191,13 @@ export async function getAnalysis({
   const total = kind === "income" ? incomeTotal : expenseTotal;
   const busiest = peak as { on: string; amount: bigint } | null;
 
-  const topName = slices[0]?.name;
-  const topBefore = topName
-    ? previousCategories.data.find((row) => row.name === topName)
+  // By id, not by name: a category renamed since last month is still the
+  // same category, and two kinds can share a name.
+  const top = slices[0];
+  const topBefore = top
+    ? previousCategories.data.find(
+        (row) => row.category_id === top.categoryId,
+      )
     : undefined;
 
   return {
@@ -204,7 +211,7 @@ export async function getAnalysis({
     total: total.toString(),
     previousTotal: previousTotal.toString(),
     previousLabel: shortRange(before),
-    previousPartial: before.to !== previousPeriod(period).to,
+    previousPartial: before.to !== previousPeriod(period, weekStart).to,
     incomeTotal: incomeTotal.toString(),
     expenseTotal: expenseTotal.toString(),
     peak: busiest
