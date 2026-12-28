@@ -68,6 +68,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // "X-Powered-By: Next.js" tells a scanner which exploits to try first.
   poweredByHeader: false,
+  // The dev badge sits bottom left, over the date picker's Today and the
+  // dock on a 360px phone, and end-to-end clicks there waited on it until
+  // they timed out. Dev only: production never had it.
+  devIndicators: false,
   experimental: {
     // shadcn/ui imports from the `radix-ui` meta-package; without this every
     // page that pulls in a single primitive ships all of Radix.
