@@ -33,6 +33,7 @@ describe("autoMap", () => {
     expect(mapping).toMatchObject({
       date: 0,
       type: 2,
+      category: 3,
       amount: 6,
       description: 7,
     });
@@ -46,6 +47,7 @@ describe("autoMap", () => {
       debit: null,
       credit: null,
       type: null,
+      category: null,
       mode: "single",
     });
   });
@@ -68,6 +70,7 @@ describe("autoMap", () => {
       debit: 4,
       credit: 5,
       type: null,
+      category: null,
       mode: "split",
     });
   });
@@ -122,6 +125,7 @@ describe("autoMap", () => {
       debit: null,
       credit: null,
       type: null,
+      category: null,
       mode: "single",
     });
   });

@@ -224,6 +224,14 @@ export function ColumnStep({
         onChange={(description) => set({ description })}
       />
 
+      <ColumnSelect
+        id="import-category"
+        label="Category"
+        headers={headers}
+        value={mapping.category ?? null}
+        onChange={(category) => set({ category })}
+      />
+
       {problem ? (
         <p role="alert" className="text-expense text-sm">
           {problem}

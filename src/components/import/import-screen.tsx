@@ -89,6 +89,17 @@ export function ImportScreen({
     () => new Map(categories.map((category) => [category.id, category])),
     [categories],
   );
+  // "expense:food" → its id: a Category column's names, matched as typed.
+  const categoryByName = React.useMemo(
+    () =>
+      new Map(
+        categories.map((category) => [
+          `${category.kind}:${category.name.trim().toLowerCase()}`,
+          category.id,
+        ]),
+      ),
+    [categories],
+  );
 
   async function readFile(chosen: File) {
     if (chosen.size > MAX_BYTES) {
@@ -207,19 +218,32 @@ export function ImportScreen({
     const duplicates = markDuplicates(built.rows, counts);
 
     return built.rows.map((row, index) => {
-      const guess = guessCategory(keywords, row.type, row.note);
+      // A Category column that names one of theirs says it outright, as
+      // Paisa's own export does; only otherwise is it guessed.
+      const named = row.categoryName
+        ? categoryByName.get(`${row.type}:${row.categoryName.toLowerCase()}`)
+        : undefined;
+      const guess = named ? null : guessCategory(keywords, row.type, row.note);
       const override = overrides[row.line];
-      const chosen = override ?? guess ?? fallback[row.type];
+      const chosen = override ?? named ?? guess ?? fallback[row.type];
       const category = chosen ? (categoryById.get(chosen) ?? null) : null;
 
       return {
         row,
         duplicate: duplicates[index],
         category: category?.kind === row.type ? category : null,
-        guessed: !override && Boolean(guess),
+        guessed: !override && !named && Boolean(guess),
       };
     });
-  }, [built, lookup, keywords, overrides, fallback, categoryById]);
+  }, [
+    built,
+    lookup,
+    keywords,
+    overrides,
+    fallback,
+    categoryById,
+    categoryByName,
+  ]);
 
   const toImport = items.filter((item) => !item.duplicate);
   const duplicateCount = items.length - toImport.length;

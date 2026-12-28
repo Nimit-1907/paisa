@@ -22,6 +22,12 @@ export type ColumnMapping = {
    * without it every row came back as the same type.
    */
   type: number | null;
+  /**
+   * A column naming each row's category, as Paisa's own export has. A name
+   * that matches one of the person's categories is used as it is; others
+   * fall back to the guess.
+   */
+  category?: number | null;
   mode: AmountMode;
 };
 
@@ -32,6 +38,7 @@ const SYNONYMS = {
   debit: ["debit", "withdrawal", "withdrawal amt", "dr"],
   credit: ["credit", "deposit", "deposit amt", "cr"],
   type: ["type", "transaction type", "txn type", "dr cr"],
+  category: ["category"],
   description: [
     "description",
     "narration",
@@ -78,6 +85,7 @@ export function autoMap(headers: string[]): ColumnMapping {
   const split = debit !== null && credit !== null;
   const amount = find("amount");
   const type = find("type");
+  const category = find("category");
 
   return {
     date,
@@ -86,6 +94,7 @@ export function autoMap(headers: string[]): ColumnMapping {
     debit: split ? debit : null,
     credit: split ? credit : null,
     type: split ? null : type,
+    category,
     mode: split ? "split" : "single",
   };
 }

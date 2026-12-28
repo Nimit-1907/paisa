@@ -17,6 +17,7 @@ import {
   SelectTrigger,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { fileNameOf, saveBlob } from "@/lib/download";
 import { dayDifference } from "@/lib/recurrence";
 import { MAX_EXPORT_DAYS } from "@/lib/schemas/export";
 
@@ -105,22 +106,11 @@ export function ExportScreen({
         return;
       }
 
-      const blob = await response.blob();
-      const name =
-        /filename="([^"]+)"/.exec(
-          response.headers.get("content-disposition") ?? "",
-        )?.[1] ?? (kind === "csv" ? "paisa.csv" : "paisa.pdf");
-
-      const href = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = href;
-      link.download = name;
-      document.body.append(link);
-      link.click();
-      link.remove();
-      // Released on the next tick: revoking it immediately races the click in
-      // some browsers and the download arrives empty.
-      setTimeout(() => URL.revokeObjectURL(href), 1000);
+      const name = fileNameOf(
+        response,
+        kind === "csv" ? "paisa.csv" : "paisa.pdf",
+      );
+      saveBlob(await response.blob(), name);
 
       toast.success(`${name} downloaded`);
     } catch (thrown) {

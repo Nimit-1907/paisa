@@ -982,6 +982,8 @@ export type Database = {
       }
     }
     Functions: {
+      backup_data: { Args: never; Returns: Json }
+      restore_backup: { Args: { p_backup: Json }; Returns: Json }
       recurring_candidates: {
         Args: never
         Returns: {

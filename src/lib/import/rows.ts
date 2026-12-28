@@ -29,6 +29,8 @@ export type ImportRow = {
   /** `yyyy-mm-dd`. */
   date: string;
   note: string | null;
+  /** What a Category column said, to match against the person's own. */
+  categoryName?: string | null;
 };
 
 export type Unreadable = { line: number; reason: string };
@@ -190,7 +192,16 @@ export function buildImportRows(
       .trim()
       .slice(0, NOTE_MAX);
 
-    built.rows.push({ line, type, amount, date, note: note || null });
+    const categoryName = cell(cells, mapping.category ?? null).trim();
+
+    built.rows.push({
+      line,
+      type,
+      amount,
+      date,
+      note: note || null,
+      ...(categoryName ? { categoryName } : {}),
+    });
   }
 
   return built;

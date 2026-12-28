@@ -80,6 +80,7 @@ describe("buildImportRows", () => {
       debit: null,
       credit: null,
       type: 2,
+      category: 3,
       mode: "single",
     };
 
@@ -91,6 +92,7 @@ describe("buildImportRows", () => {
           amount: 45050n,
           date: "2026-11-01",
           note: "Lunch",
+          categoryName: "Food",
         },
         {
           line: 3,
@@ -98,6 +100,7 @@ describe("buildImportRows", () => {
           amount: 5000000n,
           date: "2026-11-02",
           note: "Pay",
+          categoryName: "Salary",
         },
       ],
       unreadable: [],

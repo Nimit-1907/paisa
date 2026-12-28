@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
+import { BackupCard } from "@/components/settings/backup-card";
 import { ExportScreen } from "@/components/settings/export-screen";
 import { DEFAULT_TIME_ZONE } from "@/lib/month-param";
 import { periodContaining } from "@/lib/period";
@@ -83,25 +84,29 @@ export default async function ExportPage() {
 
   return (
     <PageShell>
-      <PageHeader title="Export" description="Download your records" />
+      <PageHeader title="Export" description="Download, back up, restore" />
 
-      <ExportScreen
-        defaultFrom={thisMonth.from}
-        defaultTo={today}
-        defaultMonth={thisMonth.from.slice(0, 7)}
-        // From the month the user is in: with a payday start, on 5 January
-        // that is still December, and January has not begun.
-        monthOptions={recentMonths(thisMonth.from)}
-        today={today}
-        summary={
-          span
-            ? {
-                count: span.count,
-                span: spanLabel(span.first, span.last, timeZone),
-              }
-            : null
-        }
-      />
+      <div className="space-y-8">
+        <ExportScreen
+          defaultFrom={thisMonth.from}
+          defaultTo={today}
+          defaultMonth={thisMonth.from.slice(0, 7)}
+          // From the month the user is in: with a payday start, on 5 January
+          // that is still December, and January has not begun.
+          monthOptions={recentMonths(thisMonth.from)}
+          today={today}
+          summary={
+            span
+              ? {
+                  count: span.count,
+                  span: spanLabel(span.first, span.last, timeZone),
+                }
+              : null
+          }
+        />
+
+        <BackupCard />
+      </div>
     </PageShell>
   );
 }

@@ -42,10 +42,8 @@ export async function deleteDemoRowsNamed(
   );
 }
 
-/** Deletes the demo user's rows whose column matches a LIKE pattern. */
-export async function deleteDemoRows(
-  targets: { table: string; column: string; pattern: string }[],
-) {
+/** A Supabase client signed in as the demo user: RLS still applies. */
+export async function demoClient() {
   const url = env("NEXT_PUBLIC_SUPABASE_URL");
   const key = env("NEXT_PUBLIC_SUPABASE_ANON_KEY");
   if (!url || !key) {
@@ -62,6 +60,14 @@ export async function deleteDemoRows(
     password: DEMO_PASSWORD,
   });
   if (error) throw new Error(`cleanup: demo sign-in failed: ${error.message}`);
+  return supabase;
+}
+
+/** Deletes the demo user's rows whose column matches a LIKE pattern. */
+export async function deleteDemoRows(
+  targets: { table: string; column: string; pattern: string }[],
+) {
+  const supabase = await demoClient();
 
   for (const { table, column, pattern } of targets) {
     const result = await supabase.from(table).delete().like(column, pattern);
