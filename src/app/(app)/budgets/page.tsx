@@ -10,10 +10,8 @@ import {
   getBudgetableCategories,
 } from "@/lib/queries/budgets";
 import { localToday } from "@/lib/recurring-check";
-import { billsStillDue, projectMonth, safePerDay } from "@/lib/budget-pace";
+import { monthOutlook } from "@/lib/budget-outlook";
 import { getRecurringRules } from "@/lib/queries/recurring";
-import { cycleBounds, cycleDayNumber } from "@/lib/cycle";
-import type { BudgetOutlook } from "@/components/budgets/budgets-screen";
 
 export const metadata: Metadata = { title: "Budgets" };
 
@@ -64,44 +62,18 @@ export default async function BudgetsPage({
   const { recurringSpent, ...data } = budgetMonth;
   const key = `${month.year}-${String(month.month).padStart(2, "0")}`;
 
-  // Looking ahead, for the running month only: the bills still due, what is
-  // safe to spend a day once they are set aside, and where the month ends at
-  // this pace. Scoped like the hero: every category under a month limit,
-  // budgeted categories otherwise.
-  let outlook: BudgetOutlook | null = null;
-  if (rules) {
-    const { days, endsOn: monthEnd } = cycleBounds(
-      month.year,
-      month.month,
-      startDay,
-    );
-    const budget = BigInt(data.scope.budget);
-    const spent = BigInt(data.scope.spent);
-    const billsDue = billsStillDue(
-      rules,
-      monthEnd,
-      data.scope.limited
-        ? undefined
-        : new Set(data.lines.map((line) => line.categoryId)),
-    );
-    const perDay = safePerDay({
-      left: budget - spent,
-      billsDue,
-      daysLeft: data.daysLeft,
-    });
-    const projected = projectMonth({
-      spent,
-      recurringSpent: BigInt(recurringSpent),
-      billsDue,
-      daysElapsed: cycleDayNumber(today, startDay),
-      daysInMonth: days,
-    });
-    outlook = {
-      billsDue: billsDue.toString(),
-      perDay: perDay?.toString() ?? null,
-      projected: projected?.toString() ?? null,
-    };
-  }
+  // Looking ahead, for the running month only.
+  const outlook = rules
+    ? monthOutlook({
+        data,
+        recurringSpent,
+        rules,
+        today,
+        year: month.year,
+        month: month.month,
+        startDay,
+      })
+    : null;
 
   return (
     <PageShell width="wide">

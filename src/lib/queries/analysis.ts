@@ -199,9 +199,7 @@ export async function getAnalysis({
   // same category, and two kinds can share a name.
   const top = slices[0];
   const topBefore = top
-    ? previousCategories.data.find(
-        (row) => row.category_id === top.categoryId,
-      )
+    ? previousCategories.data.find((row) => row.category_id === top.categoryId)
     : undefined;
 
   return {
@@ -379,4 +377,28 @@ export async function getWeeklyRecap(
     usual: (priorSpent / 4n).toString(),
     top: top ? { name: top.name, spent: top.spent.toString() } : null,
   };
+}
+
+/** Where a stretch of days went, biggest first. */
+export async function getSpendingByCategory(
+  from: string,
+  to: string,
+): Promise<CategorySlice[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("category_totals", {
+    p_from: from,
+    p_to: to,
+    p_kind: "expense",
+  });
+  if (error) throw new Error(error.message);
+
+  return data
+    .map((row) => ({
+      categoryId: row.category_id,
+      name: row.name,
+      icon: row.icon,
+      tint: (row.tint as string | null) ?? null,
+      total: fromDb(row.total).toString(),
+    }))
+    .sort((a, b) => (BigInt(b.total) > BigInt(a.total) ? 1 : -1));
 }

@@ -17,15 +17,14 @@ import {
 } from "@/lib/queries/transactions";
 import { rangeLabel } from "@/lib/records-window";
 import { cycleBounds, cycleDayNumber } from "@/lib/cycle";
-import { type DueRule, dueSoon } from "@/lib/due-soon";
-import { nextDueDate } from "@/lib/card-due";
+import { cardBills, debtsDue, dueSoon } from "@/lib/due-soon";
 import { getPeople } from "@/lib/queries/people";
 import { getRecurringRules } from "@/lib/queries/recurring";
 import { expenseThrough } from "@/lib/month-trend";
 import { localToday } from "@/lib/recurring-check";
 import { transactionFiltersSchema } from "@/lib/schemas/transactions";
 
-export const metadata: Metadata = { title: "Records" };
+export const metadata: Metadata = { title: "Activity" };
 
 /*
  * No loading.tsx, on purpose. Records is where every session starts, and a
@@ -183,64 +182,4 @@ export default async function RecordsPage({
       />
     </PageShell>
   );
-}
-
-/**
- * Card bills as the due line counts them: what each card owes, due on its
- * next due day. Cards with no due day, or nothing owed, have no bill.
- */
-function cardBills(
-  accounts: {
-    name: string;
-    type: string;
-    due_day: number | null;
-    balance: string | null;
-  }[],
-  today: string,
-): DueRule[] {
-  return accounts
-    .filter(
-      (account) =>
-        account.type === "card" &&
-        account.due_day !== null &&
-        account.balance !== null &&
-        BigInt(account.balance) < 0n,
-    )
-    .map((account) => ({
-      type: "expense" as const,
-      amount: (-BigInt(account.balance!)).toString(),
-      note: `${account.name} bill`,
-      categoryName: null,
-      active: true,
-      dueOn: nextDueDate(account.due_day!, today),
-    }));
-}
-
-/**
- * Money you owe people with a settle-by date: due like a bill, for what is
- * due on that date rather than everything owed to them.
- */
-function debtsDue(
-  people: {
-    name: string;
-    owed: string;
-    dueOn: string | null;
-    dueAmount: string | null;
-  }[],
-): DueRule[] {
-  return people
-    .filter(
-      (person) =>
-        person.dueOn !== null &&
-        person.dueAmount !== null &&
-        BigInt(person.owed) < 0n,
-    )
-    .map((person) => ({
-      type: "expense" as const,
-      amount: person.dueAmount!,
-      note: `Pay ${person.name} back`,
-      categoryName: null,
-      active: true,
-      dueOn: person.dueOn,
-    }));
 }

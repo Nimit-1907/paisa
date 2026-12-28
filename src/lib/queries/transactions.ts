@@ -3,6 +3,7 @@ import "server-only";
 import { fromDb, toDb } from "@/lib/money";
 import { prepareFilters } from "@/lib/prepare-filters";
 import { cycleBounds } from "@/lib/cycle";
+import { instantToLocal } from "@/lib/dates";
 import { recordsWindow } from "@/lib/records-window";
 import type { TransactionFilters } from "@/lib/schemas/transactions";
 import {
@@ -549,4 +550,42 @@ export async function getRecordsSpan(): Promise<{
     first: earliest.data?.occurred_at ?? null,
     last: latest.data?.occurred_at ?? null,
   };
+}
+
+/**
+ * What recurring rules posted as spending, by the local day it landed on.
+ *
+ * The month ribbon sets these apart from everyday spending. Read straight
+ * from the records: a rule's own schedule says what should have happened,
+ * and an edited or deleted record is what did.
+ */
+export async function getMonthBills({
+  year,
+  month,
+  timeZone,
+  startDay,
+}: {
+  year: number;
+  month: number;
+  timeZone: string;
+  startDay: number;
+}): Promise<{ on: string; amount: string }[]> {
+  const supabase = await createClient();
+  const window = recordsWindow({ year, month, timeZone, startDay });
+
+  let query = supabase
+    .from("transactions")
+    .select("amount, occurred_at")
+    .eq("type", "expense")
+    .not("recurring_rule_id", "is", null);
+  if (window.startsAt) query = query.gte("occurred_at", window.startsAt);
+  if (window.endsAt) query = query.lt("occurred_at", window.endsAt);
+
+  const { data, error } = await query;
+  if (error) throw new Error(error.message);
+
+  return data.map((row) => ({
+    on: instantToLocal(row.occurred_at, timeZone).slice(0, 10),
+    amount: fromDb(row.amount).toString(),
+  }));
 }
