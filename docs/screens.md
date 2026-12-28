@@ -1,5 +1,9 @@
 # Screens
 
+> Written for Phase 13. The purposes and decisions below still hold; the look
+> is Phase 15, in `docs/design-system.md`. Records is now called Activity,
+> Analysis is Insights, and Home is new.
+
 Phase 13: the modern UI/UX pass, screen by screen. One section each —
 what the screen is for, what was decided and why, which states it covers, and
 what the screenshots show.

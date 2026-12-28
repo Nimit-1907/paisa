@@ -122,9 +122,9 @@ test.describe("the keyboard", () => {
   test("gets past the navigation in one tab", async ({ page }) => {
     await page.goto("/records");
     // `level: 1` because the record count below it is an h2 reading
-    // "20 records", which a substring match on "Records" also finds.
+    // "20 records", which a substring match on "records" also finds.
     await expect(
-      page.getByRole("heading", { level: 1, name: "Records" }),
+      page.getByRole("heading", { level: 1, name: "Activity" }),
     ).toBeVisible();
 
     await page.keyboard.press("Tab");
@@ -181,7 +181,7 @@ test.describe("the keyboard", () => {
     await expect(page.getByLabel("Amount")).toHaveValue("400.50");
     await expect(page.getByLabel("Amount")).toBeFocused();
 
-    await page.getByRole("button", { name: /^Category\b/ }).click();
+    await page.getByRole("button", { name: /Category, required/ }).click();
     await page.getByRole("radio", { name: "Groceries" }).first().click();
     // The account is already chosen: the one expenses last used.
     await expect(

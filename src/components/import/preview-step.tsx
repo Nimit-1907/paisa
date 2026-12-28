@@ -73,11 +73,15 @@ export function PreviewStep({
 
   return (
     <section className="space-y-4" aria-label="Preview">
-      <SectionHeader className="px-1" title="Preview" />
+      <SectionHeader title="Preview" />
 
       <HeroStat
         label="To import"
-        value={checking ? "…" : `${toImport} ${toImport === 1 ? "record" : "records"}`}
+        value={
+          checking
+            ? "…"
+            : `${toImport} ${toImport === 1 ? "record" : "records"}`
+        }
         helper={
           checking
             ? "Checking for duplicates"
@@ -104,8 +108,12 @@ export function PreviewStep({
       {typesPresent.length > 0 && !checking ? (
         <Card className="grid gap-4 p-4 sm:grid-cols-2">
           {typesPresent.map(({ type, label }) => {
-            const options = categories.filter((category) => category.kind === type);
-            const chosen = options.find((category) => category.id === fallback[type]);
+            const options = categories.filter(
+              (category) => category.kind === type,
+            );
+            const chosen = options.find(
+              (category) => category.id === fallback[type],
+            );
 
             return (
               <FormRow

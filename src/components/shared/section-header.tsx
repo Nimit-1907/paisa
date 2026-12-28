@@ -50,7 +50,7 @@ export function SectionHeader({
       {action ? (
         <Link
           href={action.href}
-          className="text-accent rounded-control relative shrink-0 text-sm font-semibold after:absolute after:-inset-x-2 after:-inset-y-3"
+          className="text-accent rounded-control -my-3 flex min-h-11 shrink-0 items-center text-sm font-semibold"
         >
           {action.label}
         </Link>

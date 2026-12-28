@@ -147,7 +147,7 @@ function Choice({
       )}
     >
       <span className="block text-sm font-semibold">{title}</span>
-      <span className="text-text-secondary block text-xs">{description}</span>
+      <span className="text-text-secondary block text-sm">{description}</span>
     </button>
   );
 }

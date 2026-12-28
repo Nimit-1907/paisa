@@ -255,7 +255,7 @@ export function BudgetsScreen({
             className="mt-3"
           />
 
-          <p className="text-text-secondary mt-2 text-xs">
+          <p className="text-text-secondary mt-2 text-sm">
             <Amount value={totalSpent} signDisplay="never" whole /> of{" "}
             <Amount value={totalBudget} signDisplay="never" whole /> spent
             {outlook?.perDay != null && data.daysLeft > 0 && remaining > 0n ? (
@@ -287,7 +287,7 @@ export function BudgetsScreen({
           ) : null}
 
           {unbudgeted > 0n ? (
-            <p className="text-text-secondary mt-1 text-xs">
+            <p className="text-text-secondary mt-1 text-sm">
               Budgeted categories only.{" "}
               <Amount value={unbudgeted} signDisplay="never" whole /> more went
               on ones without a budget.
@@ -319,7 +319,7 @@ export function BudgetsScreen({
 
       <section>
         <SectionHeader
-          className="mb-1.5 min-h-11 items-center px-1"
+          className="mb-1.5 min-h-11 items-center"
           title="By category"
           count={data.lines.length}
           trailing={
@@ -401,7 +401,7 @@ function PaceLine({
 }) {
   if (projected === null) {
     return (
-      <p className="text-text-secondary mt-1 text-xs">
+      <p className="text-text-secondary mt-1 text-sm">
         At this pace: not enough data yet
       </p>
     );
@@ -409,7 +409,7 @@ function PaceLine({
   const end = BigInt(projected);
   const over = end - budget;
   return (
-    <p className="text-text-secondary mt-1 text-xs">
+    <p className="text-text-secondary mt-1 text-sm">
       At this pace: <Amount value={end} signDisplay="never" whole />,{" "}
       {over > 0n ? (
         <span className="text-expense font-semibold">
@@ -449,14 +449,14 @@ function BudgetRow({
     <button
       type="button"
       onClick={onOpen}
-      className="hoverable:bg-surface-muted flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition-colors"
+      className="hoverable:bg-surface-muted flex min-h-16 w-full items-center gap-3 py-3 text-left transition-colors"
     >
       <Tile tint={line.tint} icon={line.icon} size="md" />
 
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-2">
           <span className="truncate text-sm font-semibold">{line.name}</span>
-          <span className="amount shrink-0 text-xs font-semibold tabular-nums">
+          <span className="amount shrink-0 text-sm font-semibold tabular-nums">
             <Amount value={spent} signDisplay="never" whole />
             <span className="text-text-secondary font-normal">
               {" of "}
@@ -476,7 +476,7 @@ function BudgetRow({
 
         <span
           className={cn(
-            "mt-1 block text-xs",
+            "mt-1 block text-sm",
             tone === "over"
               ? "text-expense font-semibold"
               : "text-text-secondary",
@@ -495,7 +495,7 @@ function BudgetRow({
         </span>
 
         {carry !== 0n ? (
-          <span className="text-text-secondary block text-xs">
+          <span className="text-text-secondary block text-sm">
             {carry > 0n ? "Includes " : "Less "}
             <Amount
               value={carry > 0n ? carry : -carry}

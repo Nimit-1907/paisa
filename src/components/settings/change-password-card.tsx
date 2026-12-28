@@ -71,7 +71,7 @@ export function ChangePasswordCard() {
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-sm font-semibold">Password</h2>
-          <p className="text-text-secondary text-xs">
+          <p className="text-text-secondary text-sm">
             Change the password you sign in with.
           </p>
         </div>

@@ -84,7 +84,7 @@ export function HoldingsScreen({
             className="space-y-1.5"
           >
             <SectionHeader
-              className="px-1"
+              className=""
               title={KIND_META[group.kind].long}
               count={group.rows.length}
               trailing={

@@ -20,9 +20,9 @@ import { cn } from "@/lib/utils";
 /**
  * The rupee sign, drawn.
  *
- * Inter has no U+20B9 in the subset the rest of this page needs, so a handful
+ * The rupee sits outside the Latin subset the rest of this page needs, so a handful
  * of these characters pulled a second 85KB font file. The same mark as a path
- * costs nothing and is the shape lucide draws in the app itself.
+ * costs nothing and is the same rupee wherever a font may lack one.
  */
 export function Rupee() {
   return (
@@ -213,7 +213,7 @@ export function RecurringCrop() {
               <span className="text-[10px] font-semibold tabular-nums">
                 {row.day}
               </span>
-              {/* ink-2, not ink-3: ink-3 measures 4.17:1 on a muted
+              {/* secondary, not a lighter grey: that measures 4.17:1 on a muted
                   surface, which is under the 4.5 this text needs, and axe
                   says so. */}
               <span className="text-text-secondary text-[7px] font-semibold">

@@ -42,7 +42,7 @@ export default function AboutPage() {
             add up to the same numbers the list shows.
           </p>
 
-          <p className="text-text-secondary mt-3 text-xs">
+          <p className="text-text-secondary mt-3 text-sm">
             Nothing here is locked in. Export hands you every record as a CSV,
             or one month as a PDF, whenever you want it.
           </p>
@@ -68,7 +68,7 @@ export default function AboutPage() {
                   <span className="block text-sm font-semibold">
                     {point.title}
                   </span>
-                  <span className="text-text-secondary block text-xs">
+                  <span className="text-text-secondary block text-sm">
                     {point.body}
                   </span>
                 </span>

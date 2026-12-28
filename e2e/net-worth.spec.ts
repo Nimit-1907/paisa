@@ -52,7 +52,7 @@ test("a loan counts against net worth, and a card shows its limit and due day", 
     page.getByRole("link", { name: /Test card/ }),
   ).toContainText("of ₹50,000");
 
-  await page.getByRole("button", { name: "Net worth" }).click();
+  await page.getByRole("button", { name: "Show net worth" }).click();
   await expect(page.getByText("Cards and loans")).toBeVisible();
 
   await deleteAccount(page, "Test loan");

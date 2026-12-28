@@ -65,7 +65,7 @@ export function RecurringSuggestions({
   return (
     <section aria-label="Looks like it repeats" className="space-y-1.5">
       <SectionHeader
-        className="px-1"
+        className=""
         title="Looks like it repeats"
         count={shown.length}
       />
@@ -87,7 +87,7 @@ export function RecurringSuggestions({
                   <span className="block truncate text-sm font-semibold">
                     {suggestion.label}
                   </span>
-                  <span className="text-text-secondary block truncate text-xs">
+                  <span className="text-text-secondary block truncate text-sm">
                     {every}, added {suggestion.seen} times
                   </span>
                 </span>
@@ -103,7 +103,7 @@ export function RecurringSuggestions({
                   />
                 </span>
               </div>
-              <p className="text-text-secondary text-xs">
+              <p className="text-text-secondary text-sm">
                 {account
                   ? `${suggestion.type === "income" ? "Into" : "From"} ${account.name}. `
                   : ""}

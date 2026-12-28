@@ -195,7 +195,7 @@ export function SettingsScreen({
   return (
     <div className="space-y-5">
       <section>
-        <SectionHeader className="mb-1.5 px-1" title="Profile" />
+        <SectionHeader className="mb-1.5" title="Profile" />
 
         <Card className="space-y-4 p-4">
           <FormRow
@@ -220,7 +220,7 @@ export function SettingsScreen({
 
       <section>
         <SectionHeader
-          className="mb-1.5 px-1"
+          className="mb-1.5"
           title="Currency and format"
           trailing={
             // How an amount will look, as a pill: the point of this section
@@ -253,7 +253,7 @@ export function SettingsScreen({
                 <span className="block truncate text-sm font-semibold">
                   {currency?.name ?? currencyCode}
                 </span>
-                <span className="text-text-secondary block truncate text-xs">
+                <span className="text-text-secondary block truncate text-sm">
                   {currency
                     ? formatMoney(123456n, {
                         symbol: currency.symbol,
@@ -271,7 +271,7 @@ export function SettingsScreen({
             {currency && currency.code !== profile.currencyCode ? (
               <p
                 className={cn(
-                  "text-xs",
+                  "text-sm",
                   currency.decimals === currentDecimals
                     ? "text-text-secondary"
                     : "text-text font-semibold",
@@ -291,7 +291,7 @@ export function SettingsScreen({
       </section>
 
       <section>
-        <SectionHeader className="mb-1.5 px-1" title="Preferences" />
+        <SectionHeader className="mb-1.5" title="Preferences" />
 
         <Card className="space-y-4 p-4">
           {/* A select, not seven chips: seven 44px chips do not fit a
@@ -333,7 +333,7 @@ export function SettingsScreen({
                 ))}
               </SelectContent>
             </Select>
-            <p className="text-text-secondary text-xs">
+            <p className="text-text-secondary text-sm">
               {monthStartDay === 1
                 ? "Months run from the 1st, like the calendar."
                 : `December runs ${monthStartDay} Dec to ${monthStartDay - 1} Jan. Budgets and totals follow it.`}
@@ -347,7 +347,7 @@ export function SettingsScreen({
               zone={timeZone}
               onClick={() => setZonePickerOpen(true)}
             />
-            <p className="text-text-secondary text-xs">
+            <p className="text-text-secondary text-sm">
               Days, months and totals follow this zone.
             </p>
           </div>
@@ -357,7 +357,7 @@ export function SettingsScreen({
       </section>
 
       <section>
-        <SectionHeader className="mb-1.5 px-1" title="Appearance" />
+        <SectionHeader className="mb-1.5" title="Appearance" />
 
         <Card className="p-4">
           <div
@@ -388,7 +388,7 @@ export function SettingsScreen({
                   )}
                 >
                   <ThemePreview theme={option.value} />
-                  <span className="text-text text-xs font-semibold">
+                  <span className="text-text text-sm font-semibold">
                     {option.label}
                   </span>
                 </button>
@@ -399,7 +399,7 @@ export function SettingsScreen({
       </section>
 
       <section>
-        <SectionHeader className="mb-1.5 px-1" title="Security" />
+        <SectionHeader className="mb-1.5" title="Security" />
         <ChangePasswordCard />
         {/* Above the danger zone, not under it: the everyday way out of
             the account should not be reached by scrolling past the
@@ -409,7 +409,7 @@ export function SettingsScreen({
 
       <section>
         <SectionHeader
-          className="mb-1.5 px-1"
+          className="mb-1.5"
           title="Danger zone"
           description="There is no undo for this one."
         />
@@ -505,7 +505,7 @@ function TimeZoneButton({
         <span className="block truncate text-sm font-semibold">
           {info.city}
         </span>
-        <span className="text-text-secondary block truncate text-xs">
+        <span className="text-text-secondary block truncate text-sm">
           {[info.region, info.offset].filter(Boolean).join(" · ")}
         </span>
       </span>
@@ -588,7 +588,7 @@ function TimeZoneSheet({
                         </span>
                       ) : null}
                     </span>
-                    <span className="text-text-secondary block text-xs">
+                    <span className="text-text-secondary block text-sm">
                       {[zone.region, zone.offset].filter(Boolean).join(" · ")}
                     </span>
                   </span>
@@ -683,7 +683,7 @@ function CurrencySheet({
                     <span className="block truncate text-sm font-semibold">
                       {currency.name}
                     </span>
-                    <span className="text-text-secondary block text-xs">
+                    <span className="text-text-secondary block text-sm">
                       {currency.code} ·{" "}
                       {formatMoney(123456n, {
                         symbol: currency.symbol,

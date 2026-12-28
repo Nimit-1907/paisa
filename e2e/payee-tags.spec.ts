@@ -39,7 +39,7 @@ test("a payee and tags on a record", async ({ page }) => {
   const amount = page.getByLabel("Amount");
   await amount.focus();
   await amount.fill("640");
-  await page.getByRole("button", { name: /^Category\b/ }).click();
+  await page.getByRole("button", { name: /Category, required/ }).click();
   await page.getByRole("radio", { name: "Food", exact: true }).click();
 
   await page.getByRole("button", { name: "Payee and tags" }).click();
@@ -59,9 +59,9 @@ test("a payee and tags on a record", async ({ page }) => {
     page.getByRole("button", { name: `${PAYEE} · ${TAG} · ${OTHER}` }),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("button", { name: "Save expense" }).click();
   await expect(
-    page.getByRole("button", { name: "Save", exact: true }),
+    page.getByRole("button", { name: "Save expense" }),
   ).toBeHidden();
 
   // With no note, the row is named by its payee.

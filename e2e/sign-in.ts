@@ -25,5 +25,5 @@ export async function signIn(page: Page) {
   await page.getByLabel("Email").fill(DEMO_EMAIL);
   await page.getByLabel("Password", { exact: true }).fill(DEMO_PASSWORD);
   await page.getByRole("button", { name: /sign in/i }).click();
-  await page.waitForURL(/\/records/, { timeout: 60_000 });
+  await page.waitForURL(/\/home/, { timeout: 60_000 });
 }

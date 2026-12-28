@@ -127,7 +127,7 @@ export function BackupCard() {
 
   return (
     <section aria-label="Backup" className="space-y-1.5">
-      <SectionHeader className="px-1" title="Backup" />
+      <SectionHeader title="Backup" />
       <Card className="space-y-3 p-4">
         <p className="text-text-secondary text-sm">
           Everything in Paisa as one file: records, accounts, budgets, recurring

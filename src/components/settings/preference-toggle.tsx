@@ -111,7 +111,7 @@ export function PreferenceToggle({
           <span
             role="status"
             className={cn(
-              "text-income flex items-center gap-1 text-xs font-semibold",
+              "text-income flex items-center gap-1 text-sm font-semibold",
               "duration-200 transition-opacity motion-reduce:transition-none",
               saved ? "opacity-100" : "opacity-0",
             )}
@@ -121,7 +121,7 @@ export function PreferenceToggle({
           </span>
         </span>
 
-        <span className="text-text-secondary mt-0.5 block text-xs">
+        <span className="text-text-secondary mt-0.5 block text-sm">
           {description}
         </span>
       </span>

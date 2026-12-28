@@ -240,7 +240,7 @@ export function CategoryFormSheet({
               </Button>
 
               {!canDelete ? (
-                <p className="text-text-secondary text-center text-xs">
+                <p className="text-text-secondary text-center text-sm">
                   {category.transactionCount > 0
                     ? `Used by ${category.transactionCount} ${
                         category.transactionCount === 1 ? "record" : "records"

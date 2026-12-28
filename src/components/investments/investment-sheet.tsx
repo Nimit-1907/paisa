@@ -335,7 +335,7 @@ export function InvestmentSheet({
             <Tile tint={meta.tint} icon={meta.icon} size="lg" />
             <div className="min-w-0">
               <p className="text-sm font-semibold">{meta.long}</p>
-              <p className="text-text-secondary text-xs">
+              <p className="text-text-secondary text-sm">
                 The kind is fixed once made.
               </p>
             </div>
@@ -454,7 +454,7 @@ export function InvestmentSheet({
           <div className="rounded-control flex items-center justify-between gap-3 border px-3 py-2.5">
             <div className="min-w-0">
               <Label htmlFor="investment-repeats">Repeats</Label>
-              <p className="text-text-secondary mt-0.5 text-xs">
+              <p className="text-text-secondary mt-0.5 text-sm">
                 Posts each instalment on its date.
               </p>
             </div>
@@ -560,7 +560,7 @@ export function InvestmentSheet({
             ) : null}
 
             {firstDate && scheduleAmount ? (
-              <p className="text-text-secondary text-xs" aria-live="polite">
+              <p className="text-text-secondary text-sm" aria-live="polite">
                 {describeCadence(
                   kind === "rd" ? "monthly" : cadence,
                   firstDate,
@@ -605,7 +605,7 @@ export function InvestmentSheet({
               />
             </div>
             {isFd ? null : (
-              <p className="text-text-secondary text-xs">
+              <p className="text-text-secondary text-sm">
                 Held it before Paisa? Put in the total you invested and when you
                 started. You can add more entries later.
               </p>

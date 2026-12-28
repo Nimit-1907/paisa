@@ -91,7 +91,7 @@ export function GoalDetail({
               percent={percent}
               label={`${Math.round(percent)}% of target`}
             />
-            <p className="text-text-secondary text-xs">
+            <p className="text-text-secondary text-sm">
               {percent >= 100
                 ? `Target of ${whole(target)} reached`
                 : `${Math.round(percent)}% of ${whole(target)}${
@@ -132,7 +132,7 @@ export function GoalDetail({
       ) : (
         <>
           <section aria-label="Open" className="space-y-1.5">
-            <SectionHeader className="px-1" title="Open" count={open.length} />
+            <SectionHeader title="Open" count={open.length} />
             {open.length > 0 ? (
               <InvestmentList investments={open} goals={goals} today={today} />
             ) : (
@@ -145,7 +145,7 @@ export function GoalDetail({
           {closed.length > 0 ? (
             <section aria-label="Closed" className="space-y-1.5">
               <SectionHeader
-                className="px-1"
+                className=""
                 title="Closed"
                 count={closed.length}
               />
@@ -187,13 +187,13 @@ function PlanLine({
   if (plan.status === "reached") return null;
   if (plan.status === "overdue") {
     return (
-      <p className="text-expense text-xs font-semibold">
+      <p className="text-expense text-sm font-semibold">
         Past its date with {whole(plan.left)} still to go
       </p>
     );
   }
   return (
-    <p className="text-xs">
+    <p className="text-sm">
       <span className="text-text-secondary">
         {whole(plan.needed)} a month needed ·{" "}
       </span>

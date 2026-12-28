@@ -174,7 +174,7 @@ export function RecurringScreen({
         that is neither what goes out nor what is left.
       */}
       <HeroStat
-        label="Recurring expenses per month"
+        label="A month, recurring"
         value={<Amount value={totals.monthly} signDisplay="never" whole />}
         helper={`${totals.count} active ${
           totals.count === 1 ? "expense" : "expenses"
@@ -297,7 +297,7 @@ function Section({
 }) {
   return (
     <section aria-label={title}>
-      <SectionHeader className="mb-1.5 px-1" title={title} count={count} />
+      <SectionHeader className="mb-1.5" title={title} count={count} />
 
       {count === 0 ? (
         empty ? (
@@ -344,7 +344,7 @@ function RuleItem({
 
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold">{title}</span>
-          <span className="text-text-secondary block truncate text-xs">
+          <span className="text-text-secondary block truncate text-sm">
             {describeSchedule(scheduleOf(rule))} · {rule.accountName}
           </span>
           {/* Only when the tile cannot say it. The date tile carries the
@@ -352,7 +352,7 @@ function RuleItem({
               "3 DEC" is the same fact twice; what it cannot show is a rule
               that has stopped. */}
           {rule.active && rule.dueOn ? null : (
-            <span className="text-text-secondary block truncate text-xs">
+            <span className="text-text-secondary block truncate text-sm">
               {rule.active ? "Finished" : "Paused"}
             </span>
           )}

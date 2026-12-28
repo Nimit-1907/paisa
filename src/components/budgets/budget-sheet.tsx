@@ -242,7 +242,7 @@ export function BudgetSheet({
                       whole: true,
                     })}
                   </span>
-                  <span className="text-text-secondary text-xs">
+                  <span className="text-text-secondary text-sm">
                     {suggestion.label}
                   </span>
                 </button>
@@ -274,7 +274,7 @@ export function BudgetSheet({
             <span className="text-sm font-semibold">
               Roll over what is left
             </span>
-            <span className="text-text-secondary mt-0.5 block text-xs">
+            <span className="text-text-secondary mt-0.5 block text-sm">
               What this month leaves is added to next month&apos;s limit, and an
               overspend is taken off it.
             </span>
@@ -292,7 +292,7 @@ export function BudgetSheet({
             <span className="text-sm font-semibold">
               Apply to all future months
             </span>
-            <span className="text-text-secondary mt-0.5 block text-xs">
+            <span className="text-text-secondary mt-0.5 block text-sm">
               Copies this limit into the next {APPLY_FORWARD_MONTHS} months,
               stopping at any month you have already set to something else.
             </span>

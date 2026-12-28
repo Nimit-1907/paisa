@@ -30,8 +30,9 @@ import { signIn } from "./sign-in";
 
 /** Every signed-in screen, by the heading that proves it has arrived. */
 const SCREENS = [
-  { path: "/records", heading: "Records" },
-  { path: "/analysis", heading: "Analysis" },
+  { path: "/home", heading: /^[A-Z][a-z]+$/ },
+  { path: "/records", heading: "Activity" },
+  { path: "/analysis", heading: "Insights" },
   { path: "/budgets", heading: "Budgets" },
   { path: "/accounts", heading: "Accounts" },
   { path: "/categories", heading: "Categories" },
@@ -100,7 +101,7 @@ async function settleDemoAccount(page: Page) {
   // recap card in whichever run happened to be slower. That is a 263px
   // difference in the height of every Records baseline.
   await expect(
-    page.getByRole("heading", { name: "Records", exact: true }),
+    page.getByRole("heading", { name: "Activity", exact: true }),
   ).toBeVisible();
 
   const dismiss = page.getByRole("button", { name: /dismiss the .* summary/i });
@@ -155,7 +156,7 @@ for (const size of WIDTHS) {
         for (const screen of SCREENS) {
           await page.goto(screen.path);
           await expect(
-            page.getByRole("heading", { name: screen.heading, exact: true }),
+            page.getByRole("heading", { level: 1, name: screen.heading, exact: true }),
           ).toBeVisible();
           await page.waitForTimeout(SETTLE);
 

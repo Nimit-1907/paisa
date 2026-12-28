@@ -173,7 +173,7 @@ export default async function AccountDetailPage({
 
       {transactions.length === 0 ? (
         <>
-          <SectionHeader className="mt-5 mb-1.5 px-1" title="Records" />
+          <SectionHeader className="mt-5 mb-1.5" title="Records" />
           <EmptyState
             icon={Receipt}
             title="Nothing here yet"
@@ -190,7 +190,7 @@ export default async function AccountDetailPage({
               className="mt-5"
             >
               <SectionHeader
-                className="mb-1.5 px-1"
+                className="mb-1.5"
                 title={group.label}
                 count={group.rows.length}
               />
@@ -198,7 +198,7 @@ export default async function AccountDetailPage({
                 {group.rows.map((transaction) => (
                   <li
                     key={transaction.id}
-                    className="flex min-h-14 items-center gap-3 px-3 py-2"
+                    className="flex min-h-14 items-center gap-3 py-2"
                   >
                     <Tile
                       tint={
@@ -221,7 +221,7 @@ export default async function AccountDetailPage({
                             ? "Transfer"
                             : "Record")}
                       </span>
-                      <span className="text-text-secondary block truncate text-xs">
+                      <span className="text-text-secondary block truncate text-sm">
                         {dateFormatter.format(new Date(transaction.occurredAt))}
                         {transaction.counterparty
                           ? ` · ${transaction.signedAmount > 0n ? "from" : "to"} ${transaction.counterparty}`
@@ -251,7 +251,7 @@ export default async function AccountDetailPage({
           ))}
 
           {transactions.length >= ACCOUNT_RECORDS_SHOWN ? (
-            <p className="text-text-secondary mt-3 px-1 text-xs">
+            <p className="text-text-secondary mt-3 px-1 text-sm">
               The latest {ACCOUNT_RECORDS_SHOWN} records.{" "}
               <Link
                 href={`/records?account=${account.id}`}
@@ -269,7 +269,7 @@ export default async function AccountDetailPage({
       {others.length > 0 ? (
         <section aria-label="Lending and investing" className="mt-6">
           <SectionHeader
-            className="mb-1.5 px-1"
+            className="mb-1.5"
             title="Lending and investing"
             count={others.length}
           />
@@ -278,13 +278,13 @@ export default async function AccountDetailPage({
               <li key={movement.id}>
                 <Link
                   href={movement.href}
-                  className="hoverable:bg-surface-muted flex min-h-14 items-center gap-3 px-3 py-2"
+                  className="hoverable:bg-surface-muted flex min-h-14 items-center gap-3 py-2"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold">
                       {movement.label}
                     </span>
-                    <span className="text-text-secondary block text-xs">
+                    <span className="text-text-secondary block text-sm">
                       {dateFormatter.format(new Date(movement.at))}
                     </span>
                   </span>

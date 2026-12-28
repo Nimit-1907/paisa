@@ -166,7 +166,7 @@ export function OnboardingFlow({
             />
             <span
               className={cn(
-                "mt-2 block text-xs font-semibold",
+                "mt-2 block text-sm font-semibold",
                 index === step ? "text-text" : "text-text-secondary",
               )}
               aria-current={index === step ? "step" : undefined}
@@ -242,7 +242,7 @@ export function OnboardingFlow({
                   <p className="text-sm font-semibold">
                     Created for you at signup
                   </p>
-                  <p className="text-text-secondary text-xs">
+                  <p className="text-text-secondary text-sm">
                     Rename it or set what is in it right now.
                   </p>
                 </div>
@@ -309,7 +309,7 @@ export function OnboardingFlow({
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold">Bank account</p>
-                    <p className="text-text-secondary text-xs">
+                    <p className="text-text-secondary text-sm">
                       Transfers between this and your cash are not spending.
                     </p>
                   </div>
@@ -545,7 +545,7 @@ function CurrencyStep({
                 <span className="block truncate text-sm font-semibold">
                   {currency.name}
                 </span>
-                <span className="text-text-secondary block text-xs">
+                <span className="text-text-secondary block text-sm">
                   {currency.code} ·{" "}
                   {currency.decimals === 0
                     ? "no decimals"

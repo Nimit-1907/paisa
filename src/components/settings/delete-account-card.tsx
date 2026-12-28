@@ -68,7 +68,7 @@ export function DeleteAccountCard({ email }: { email: string }) {
         <TriangleAlert className="size-4" aria-hidden="true" />
         Delete account
       </h2>
-      <p className="text-text-secondary mt-1 text-xs">
+      <p className="text-text-secondary mt-1 text-sm">
         Removes {email} and every record, account, budget and recurring rule
         that belongs to it. This cannot be undone. Export your records first if
         you want to keep them.

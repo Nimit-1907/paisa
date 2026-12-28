@@ -133,7 +133,7 @@
   --text-label: 0.75rem;
   --text-label--line-height: 1rem;
 
-  /* shadcn primitives read these; they point at the Phase 14 values. */
+  /* shadcn primitives read these; they point at the tokens above. */
   --color-card: var(--surface);
   --color-card-foreground: var(--text);
   --color-popover: var(--background);
@@ -312,7 +312,7 @@
 }
 
 /*
- * The motions Phase 14 asks for, as keyframes. Durations and easings are
+ * The motions this app uses, as keyframes. Durations and easings are
  * named here so a component cannot invent its own.
  */
 @keyframes paisa-rise {
@@ -381,7 +381,7 @@
   }
 
   /*
-   * Focus, everywhere, as a 2px ink outline at 2px offset.
+   * Focus, everywhere, as a 2px accent outline at 2px offset.
    *
    * One rule rather than a utility each component remembers to apply: the
    * Phase 10 audit found three controls that had quietly lost it.

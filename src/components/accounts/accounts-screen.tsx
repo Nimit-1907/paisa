@@ -145,20 +145,18 @@ export function AccountsScreen({
                 active.length === 1 ? "account" : "accounts"
               }`
         }
-        trend={
-          netWorthDiffers ? (
-            <Button
-              variant="secondary"
-              size="touch"
-              className="px-3"
-              aria-pressed={showNetWorth}
-              onClick={() => setShowNetWorth((on) => !on)}
-            >
-              {showNetWorth ? "Spendable" : "Net worth"}
-            </Button>
-          ) : null
-        }
       >
+        {netWorthDiffers ? (
+          <Button
+            variant="secondary"
+            size="touch"
+            className="mt-3 px-4"
+            aria-pressed={showNetWorth}
+            onClick={() => setShowNetWorth((on) => !on)}
+          >
+            {showNetWorth ? "Show spendable" : "Show net worth"}
+          </Button>
+        ) : null}
         {showNetWorth ? (
           <NetWorthParts
             accounts={inAccounts}
@@ -222,7 +220,7 @@ export function AccountsScreen({
             }
           />
 
-          <div className="bg-surface rounded-card overflow-hidden">
+          <div>
             <SortableList
               items={active}
               getId={(account) => account.id}
@@ -253,9 +251,9 @@ export function AccountsScreen({
             <button
               type="button"
               onClick={openAdd}
-              className="text-text hoverable:bg-surface-muted border-hairline flex min-h-12 w-full items-center gap-3 border-t px-4 text-sm font-semibold"
+              className="text-text hoverable:bg-surface-muted border-hairline flex min-h-12 w-full items-center gap-3 border-t text-sm font-semibold"
             >
-              <span className="bg-surface-muted rounded-control flex size-9 items-center justify-center">
+              <span className="bg-surface-muted rounded-control flex size-10 items-center justify-center">
                 <Plus className="size-4" aria-hidden="true" />
               </span>
               Add account
@@ -281,7 +279,7 @@ export function AccountsScreen({
           </button>
 
           {showArchived ? (
-            <ul className="bg-surface divide-hairline rounded-card mt-1.5 divide-y overflow-hidden">
+            <ul className="divide-hairline mt-1.5 divide-y">
               {archived.map((account) => (
                 <li key={account.id}>
                   <AccountRow
@@ -403,7 +401,7 @@ function AccountRow({
   return (
     <div
       className={cn(
-        "bg-surface flex items-center pr-1",
+        "bg-background flex items-center",
         isDragging && "bg-surface-muted",
         account.archived && "text-text-secondary",
       )}
@@ -414,7 +412,7 @@ function AccountRow({
         href={`/accounts/${account.id}`}
         className={cn(
           "hoverable:bg-surface-muted flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 transition-colors",
-          handleProps ? "pl-1" : "pl-4",
+          handleProps && "pl-1",
         )}
       >
         <Tile tint={account.tint} icon={account.icon} size="md" />
@@ -426,12 +424,12 @@ function AccountRow({
             {account.name}
           </span>
           {subtitle ? (
-            <span className="text-text-secondary block truncate text-xs">
+            <span className="text-text-secondary block truncate text-sm">
               {subtitle}
             </span>
           ) : null}
           {cardLine ? (
-            <span className="text-text-secondary block text-xs">
+            <span className="text-text-secondary block text-sm">
               {account.creditLimit ? (
                 <>
                   <Amount value={balance < 0n ? -balance : 0n} whole /> of{" "}

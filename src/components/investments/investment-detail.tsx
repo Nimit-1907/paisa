@@ -231,7 +231,7 @@ export function InvestmentDetail({
 
       {investment.maturityDate ? (
         <section aria-label="Maturity" className="space-y-1.5">
-          <SectionHeader className="px-1" title="Maturity" />
+          <SectionHeader title="Maturity" />
           <Card>
             <dl className="divide-hairline divide-y">
               {investment.interestRate !== null ? (
@@ -285,7 +285,7 @@ export function InvestmentDetail({
       {schedule ? (
         <section aria-label="Schedule" className="space-y-1.5">
           <SectionHeader
-            className="px-1"
+            className=""
             title="Schedule"
             trailing={schedule.paused ? <Pill>Paused</Pill> : null}
           />
@@ -371,7 +371,7 @@ export function InvestmentDetail({
       ) : null}
 
       <section aria-label="Details" className="space-y-1.5">
-        <SectionHeader className="px-1" title="Details" />
+        <SectionHeader title="Details" />
         <Card>
           <dl className="divide-hairline divide-y">
             <Row label="Goal">
@@ -401,7 +401,7 @@ export function InvestmentDetail({
       </section>
 
       <section aria-label="Entries" className="space-y-1.5">
-        <SectionHeader className="px-1" title="Entries" count={items.length} />
+        <SectionHeader title="Entries" count={items.length} />
         {items.length === 0 ? (
           <p className="text-text-secondary bg-surface rounded-card border border-dashed px-4 py-6 text-center text-sm">
             {schedule && open

@@ -87,7 +87,7 @@ export function InstallButton() {
 
   if (isIos) {
     return (
-      <p className="text-text-secondary bg-surface flex items-start gap-2 rounded-card p-3 text-xs">
+      <p className="text-text-secondary bg-surface flex items-start gap-2 rounded-card p-3 text-sm">
         <SquarePlus className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <span>
           To install Paisa, tap{" "}

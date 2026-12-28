@@ -17,6 +17,6 @@ test("last week's recap, and putting it away", async ({ page }) => {
   await recap.getByRole("button", { name: "Hide last week's recap" }).click();
   await expect(recap).toBeHidden();
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Analysis" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Insights" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Last week" })).toHaveCount(0);
 });

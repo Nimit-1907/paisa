@@ -326,7 +326,7 @@ export function AccountFormSheet({
         <div className="flex items-center justify-between gap-3 rounded-control border px-3 py-2.5">
           <div className="min-w-0">
             <Label htmlFor="include-in-total">Include in total</Label>
-            <p className="text-text-secondary mt-0.5 text-xs">
+            <p className="text-text-secondary mt-0.5 text-sm">
               Off for accounts you track but do not count as yours.
             </p>
           </div>

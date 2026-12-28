@@ -110,7 +110,7 @@ export function CategoriesScreen({
       ) : (
         <>
           <SectionHeader
-            className="px-1"
+            className=""
             // Not "Expense 13": the segmented control directly above
             // already says which kind is showing, and a heading that
             // repeats the control under it is a line of nothing.
@@ -178,7 +178,7 @@ export function CategoriesScreen({
               )}
             />
           ) : (
-            <ul className="grid grid-cols-4 gap-2 sm:grid-cols-5 lg:grid-cols-6">
+            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
               {active.map((category) => {
                 const total =
                   category.monthTotal === null
@@ -189,11 +189,11 @@ export function CategoriesScreen({
                     <button
                       type="button"
                       onClick={() => openEdit(category)}
-                      className="bg-surface hoverable:bg-surface-muted rounded-card pressable flex w-full flex-col items-center gap-1.5 px-1 py-3 transition-colors"
+                      className="bg-surface hoverable:bg-surface-muted rounded-card pressable flex w-full flex-col items-center gap-1.5 px-0.5 py-3 transition-colors"
                     >
                       <CategoryBadge category={category} size="lg" />
                       {/* Two lines, hyphenated, rather than "Entertain…". */}
-                      <span className="line-clamp-2 w-full text-center text-xs font-semibold break-words hyphens-auto">
+                      <span className="line-clamp-2 w-full text-center text-sm font-semibold tracking-[-0.03em] break-words hyphens-auto">
                         {category.name}
                       </span>
                       {/* This month, under the name. A grid of names answers
@@ -204,7 +204,7 @@ export function CategoriesScreen({
                           a dash there would say "you spent nothing", which
                           a failed query has not earned. */}
                       {total === null ? null : (
-                        <span className="text-text-secondary w-full truncate text-center text-xs">
+                        <span className="text-text-secondary w-full truncate text-center text-sm">
                           {/* ₹0 rather than a word: an amount slot that
                               changes kind for one value is the
                               inconsistency the eye catches first. */}
@@ -223,7 +223,7 @@ export function CategoriesScreen({
                   className="border-hairline text-text-secondary hoverable:border-hairline hoverable:text-text flex h-full min-h-[92px] w-full flex-col items-center justify-center gap-2 rounded-control border border-dashed px-2 py-3 transition-colors  "
                 >
                   <Plus className="size-5" aria-hidden="true" />
-                  <span className="text-xs font-semibold">Add</span>
+                  <span className="text-sm font-semibold">Add</span>
                 </button>
               </li>
             </ul>
@@ -249,7 +249,7 @@ export function CategoriesScreen({
 
           {showArchived ? (
             <>
-              <p className="text-text-secondary mb-2 px-1 text-xs">
+              <p className="text-text-secondary mb-2 px-1 text-sm">
                 Still shown on the records that use them, but not offered when
                 you add something new.
               </p>
@@ -259,11 +259,11 @@ export function CategoriesScreen({
                     <button
                       type="button"
                       onClick={() => openEdit(category)}
-                      className="bg-surface hoverable:bg-surface-muted flex w-full flex-col items-center gap-2 rounded-card border border-dashed px-2 py-3 transition-colors  "
+                      className="bg-surface hoverable:bg-surface-muted flex w-full flex-col items-center gap-2 rounded-card border border-dashed px-0.5 py-3 transition-colors  "
                     >
                       <CategoryBadge category={category} size="lg" />
                       {/* Two lines, hyphenated, rather than "Entertain…". */}
-                      <span className="line-clamp-2 w-full text-center text-xs font-semibold break-words hyphens-auto">
+                      <span className="line-clamp-2 w-full text-center text-sm font-semibold tracking-[-0.03em] break-words hyphens-auto">
                         {category.name}
                       </span>
                     </button>

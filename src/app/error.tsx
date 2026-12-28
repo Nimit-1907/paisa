@@ -67,7 +67,7 @@ export default function RouteError({
       </div>
 
       {error.digest ? (
-        <p className="text-text-secondary mt-6 font-mono text-xs">
+        <p className="text-text-secondary mt-6 font-mono text-sm">
           Reference: {error.digest}
         </p>
       ) : null}

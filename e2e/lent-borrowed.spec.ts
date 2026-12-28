@@ -87,7 +87,7 @@ test("lend, borrow, settle, and see it everywhere it belongs", async ({
   );
 
   await page.goto("/accounts");
-  await page.getByRole("button", { name: "Net worth" }).click();
+  await page.getByRole("button", { name: "Show net worth" }).click();
   await expect(
     page.locator("dt", { hasText: "Lent and borrowed" }),
   ).toBeVisible();

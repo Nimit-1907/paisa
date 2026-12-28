@@ -104,7 +104,7 @@ function GoalCard({ row }: { row: GoalTotal }) {
         <span className="flex min-w-0 items-center gap-2">
           <span className="truncate text-sm font-semibold">{name}</span>
         </span>
-        <span className="text-text-secondary shrink-0 text-xs">
+        <span className="text-text-secondary shrink-0 text-sm">
           {row.count} {row.count === 1 ? "investment" : "investments"}
         </span>
       </span>
@@ -121,7 +121,7 @@ function GoalCard({ row }: { row: GoalTotal }) {
             percent={row.percent}
             label={`${name}: ${percent}% of target`}
           />
-          <span className="text-text-secondary text-xs">
+          <span className="text-text-secondary text-sm">
             {percent >= 100
               ? `Target of ${formatMoney(BigInt(target), { whole: true })} reached`
               : `${percent}% of ${formatMoney(BigInt(target), { whole: true })}${
@@ -132,7 +132,7 @@ function GoalCard({ row }: { row: GoalTotal }) {
           </span>
         </>
       ) : (
-        <span className="text-text-secondary text-xs">
+        <span className="text-text-secondary text-sm">
           {unassigned ? "" : "No target · "}
           {percent}% of everything invested
         </span>

@@ -27,11 +27,16 @@ import { signIn } from "./sign-in";
 const WIDTHS = [320, 360, 390, 430, 768, 1024, 1280, 1536];
 
 const SCREENS = [
-  { path: "/records", ready: "Records" },
-  { path: "/analysis", ready: "Analysis" },
+  { path: "/home", ready: /^[A-Z][a-z]+$/ },
+  { path: "/records", ready: "Activity" },
+  { path: "/analysis", ready: "Insights" },
   { path: "/budgets", ready: "Budgets" },
   { path: "/accounts", ready: "Accounts" },
   { path: "/recurring", ready: "Recurring" },
+  { path: "/investments", ready: "Investments" },
+  { path: "/investments/goals", ready: "Goals" },
+  { path: "/lent-borrowed", ready: "Lent and borrowed" },
+  { path: "/payees", ready: "Payees" },
   { path: "/categories", ready: "Categories" },
   { path: "/more", ready: "More" },
   { path: "/settings", ready: "Settings" },
@@ -88,7 +93,7 @@ test.describe("polish", () => {
       for (const screen of SCREENS) {
         await page.goto(screen.path);
         await expect(
-          page.getByRole("heading", { name: screen.ready, exact: true }),
+          page.getByRole("heading", { level: 1, name: screen.ready, exact: true }),
         ).toBeVisible();
 
         const results = await new AxeBuilder({ page })
@@ -113,7 +118,7 @@ test.describe("polish", () => {
       for (const screen of SCREENS) {
         await page.goto(screen.path);
         await expect(
-          page.getByRole("heading", { name: screen.ready, exact: true }),
+          page.getByRole("heading", { level: 1, name: screen.ready, exact: true }),
         ).toBeVisible();
 
         const overflow = await page.evaluate(
@@ -131,7 +136,7 @@ test.describe("polish", () => {
     for (const screen of SCREENS) {
       await page.goto(screen.path);
       await expect(
-        page.getByRole("heading", { name: screen.ready, exact: true }),
+        page.getByRole("heading", { level: 1, name: screen.ready, exact: true }),
       ).toBeVisible();
 
       expect(await smallTargets(page), `${screen.path}`).toEqual([]);
@@ -141,7 +146,7 @@ test.describe("polish", () => {
   test("keyboard focus is always visible", async ({ page }) => {
     await page.goto("/records");
     await expect(
-      page.getByRole("heading", { name: "Records", exact: true }),
+      page.getByRole("heading", { name: "Activity", exact: true }),
     ).toBeVisible();
 
     // Walk the first stretch of the tab order and make sure every stop paints

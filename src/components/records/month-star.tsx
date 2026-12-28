@@ -157,10 +157,9 @@ export function MonthStar({
          * asks for and the 44 this app promises. The behaviour moved to the
          * day headings in the list below, which are full width.
          *
-         * Today's bar is periwinkle *and* carries an ink border. The two
-         * fills are 1.03:1 apart in light mode, they differ in hue, not
-         * brightness, so without the border, colour vision would be the
-         * only way to find today. See src/lib/tokens.test.ts.
+         * Today's bar is the accent on a row of pale ones, better than 3:1
+         * apart in both themes, so it is found by its darkness as well as
+         * its hue. See src/lib/tokens.test.ts.
          */
         <div aria-hidden="true" className="mt-3 flex h-10 items-end gap-[2px]">
           {days.map((day) => (

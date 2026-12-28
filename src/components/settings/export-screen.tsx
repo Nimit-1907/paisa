@@ -181,7 +181,7 @@ export function ExportScreen({
                     the CSV card and the button only consults it for CSV,
                     which is the intended behaviour it describes. */}
                 <span className="text-sm font-semibold">{option.label}</span>
-                <span className="text-text-secondary text-xs">
+                <span className="text-text-secondary text-sm">
                   {option.description}
                 </span>
               </button>

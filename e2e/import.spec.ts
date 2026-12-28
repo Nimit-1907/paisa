@@ -31,7 +31,7 @@ async function upload(page: Page) {
 /** Deletes every record this test could have made, from its row menu. */
 async function cleanUp(page: Page) {
   await page.goto(`/records?m=2020-01&q=${TAG}`);
-  await expect(page.getByRole("heading", { name: "Records", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Activity", exact: true })).toBeVisible();
 
   for (const note of NOTES) {
     const rows = page.getByText(note, { exact: true });

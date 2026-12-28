@@ -84,7 +84,7 @@ export function FileStep({
           <p className="text-sm font-semibold">
             {fileName ?? "A CSV from your bank or another app"}
           </p>
-          <p className="text-text-secondary text-xs">
+          <p className="text-text-secondary text-sm">
             Up to 2 MB. It is read on this device, and nothing is sent until you
             import.
           </p>

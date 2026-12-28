@@ -6,7 +6,7 @@ on tablet and desktop.
 
 Stack: Next.js 15 (App Router, TS strict) · Supabase (local, via the CLI) ·
 Tailwind v4 + shadcn/ui · vaul · recharts · react-hook-form + zod · date-fns ·
-next-themes · Serwist (PWA) · sonner · @react-pdf/renderer.
+next-themes · Hugeicons · sonner · @react-pdf/renderer.
 
 The conventions this project must follow live in [CLAUDE.md](./CLAUDE.md).
 
@@ -101,14 +101,14 @@ src/
   actions/            Server Actions: auth, profile, accounts,
                       categories, transactions, recurring, budgets
   app/
-    (app)/            records, analysis, budgets, accounts, more, about,
+    (app)/            home, records, analysis, budgets, accounts, more, about,
                       categories, recurring, settings, export — the shell
     api/export/       csv (streamed) and pdf (@react-pdf/renderer)
     offline/          what the service worker serves with no network
     (auth)/           login, signup, forgot-password, reset-password
     auth/callback/    exchanges the emailed code for a session
     onboarding/       first-run setup, its own full-screen layout
-    layout.tsx        Inter, viewport (viewport-fit=cover), theme, toasts
+    layout.tsx        Manrope, viewport (viewport-fit=cover), theme, toasts
     manifest.ts       PWA manifest (/manifest.webmanifest)
     sw.ts             Serwist service worker (built to /public/sw.js)
   components/
@@ -133,7 +133,7 @@ src/
     calculator.ts     the keypad's arithmetic, no eval (+ tests)
     currencies.ts     the pickable currency list
     dates.ts          month ranges in the user's timezone (+ tests)
-    icons.ts          the lucide subset the pickers offer
+    icons.ts          the icons the pickers offer, by stored name
     queries/          read helpers for Server Components
     money.ts          minor-unit parsing/formatting (+ money.test.ts)
     month-param.ts    reads ?m= and the filters off a URL
@@ -258,7 +258,7 @@ per request) for Server Components, and `ProfileProvider` / `useFormatMoney()`
 for Client Components, so an amount is never rendered with somebody else's
 symbol.
 
-## Records
+## Records (Activity in the app)
 
 `/records` is the screen the app exists for, so adding one is built to feel
 immediate: the row, the day total and the month summary all update before the
@@ -451,7 +451,7 @@ database (`set_budget`, `copy_budgets_from_previous_month`): a run of months
 half-written is worse than one not written at all. `budgets.test.sql` covers
 the stopping rule, the horizon, and pressing copy twice.
 
-## Analysis
+## Analysis (Insights in the app)
 
 A period, a side of the ledger, and three charts drawn from the same rows
 Records lists.
@@ -474,9 +474,10 @@ is what keeps the charts and the record list agreeing: `analysis.test.sql`
 checks the totals against `month_summary` and the closing balance against
 `account_balances` rather than against numbers typed into the test.
 
-**The charts.** A donut by category with the total in the hole and a legend
-underneath — at 360px a pie with labels around it is unreadable, and every
-legend row links into Records filtered to that category over the same dates.
+**The charts.** Categories as ranked bars, largest first, with the share and
+the amount written out, so nothing depends on judging a length or matching a
+colour to a key; every row links into Activity filtered to that category over
+the same dates.
 Income against expense as side-by-side bars, daily for a week or a month and
 monthly for a year, since stacking them would make "did I earn more than I
 spent" a subtraction the reader has to do. And the running balance as an area,

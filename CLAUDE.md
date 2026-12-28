@@ -11,17 +11,15 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
 - Supabase running LOCALLY via Supabase CLI (`supabase start`), Postgres + Auth
 - @supabase/ssr for server/client/middleware clients
 - Tailwind CSS v4 + shadcn/ui (Radix) components
-- vaul (bottom sheet drawers), lucide-react (icons), recharts (charts)
+- vaul (bottom sheet drawers), recharts (charts). Icons are Hugeicons, stroke
+  rounded, imported only from `src/components/icons.tsx`: one family, one
+  weight, and the names stored on accounts and categories map there.
 - react-hook-form + zod (forms & validation), date-fns (dates)
 - next-themes (light/dark/system)
-- Typography: two families via next/font, and no more.
-  Inter is the body face — every list, form and amount, with tabular figures.
-  Bricolage Grotesque 800 is the anchor, and it marks the thing you came for:
-  the hero figure on a screen (one per screen), page and sheet titles, and the
-  landing headline. Phase 12 chose a serif anchor; Phase 14 replaced it,
-  because a serif beside hard-edged shadows is two eras in one screen. See
-  docs/design-system.md. `font-sans` and `font-display` are the only two font
-  utilities any component should use.
+- Typography: one family, Manrope, via next/font, at 500, 600 and 800 and no
+  other weight. Sizes are 12, 14, 16, 18, 20, 28 and 40 (56 for the Add
+  Record amount). 12 is for tab labels and chart ticks only. 800 is for page
+  and sheet titles. See docs/design-system.md.
 - sonner (toasts). No service worker: Paisa is online only. The manifest
   keeps it installable; `public/sw.js` only removes the worker older
   versions installed.
@@ -37,7 +35,7 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   after every migration. No `any`.
 - Folder structure:
   src/app/(auth)/...      login, signup, forgot-password
-  src/app/(app)/...       records, analysis, budgets, accounts, categories, settings
+  src/app/(app)/...       home, records, analysis, budgets, accounts, categories, settings
   src/components/ui       shadcn primitives
   src/components/<feature>  feature components
   src/lib/supabase        server.ts, client.ts, middleware.ts
@@ -54,17 +52,24 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
 - Tap targets ≥ 44×44px. Inputs ≥ 16px font (prevents iOS zoom).
 - Amounts never raise the device keyboard (`inputMode="none"`); never rely
   on hover.
-- Navigation: a floating dock on mobile — Records, Analysis, [Add], Budgets,
-  Accounts — where the active item is an ink pill with its label and the rest
-  are icons with an `aria-label`. On ≥ lg it becomes a left sidebar with an
-  accent "Add record" button at the top. Phase 14 merged the bottom tab bar
-  and the separate FAB: two pieces of fixed furniture stacked on each other
-  cost a fifth of a 640px phone.
+- Navigation: below `lg`, a floating bar with Home, Activity, Insights and
+  More, each an icon with its name under it, and beside it a round Add
+  button. The current tab sits in a soft violet capsule. From `lg` it is a
+  left sidebar listing every section, with "Add record" at the top. The
+  URLs are older than the names: Activity is `/records`, Insights is
+  `/analysis`. `src/lib/nav.ts` is the one list behind the bar, the
+  sidebar, More and the command palette.
+- Home (`/home`) is where a signed-in user lands: available balance with the
+  month ribbon, what is left to spend, received and spent, bills due, the
+  usual adds, where it went, and the last few records. It adds no number of
+  its own: `spendable`, `monthOutlook` and `dueSoon` are shared with
+  Accounts, Budgets and Activity, so no two screens can disagree.
 - Forms open as bottom sheets (vaul) on mobile, centered dialogs on desktop.
   Add Record is the exception: full screen on phones (`FullScreenSheet`),
-  Cancel and Save in its header, then type, Account and Category buttons
-  that open the tile pickers, quick-add chips, the note, the amount, the
-  keypad, and date and time as two buttons along the bottom.
+  the type pills in the header, then a large centred amount with the note
+  under it, a strip of category icons ending in All, one row of pills
+  (account, date, time, payee and tags), the keypad, and Save full width at
+  the bottom. It fits 360 by 640 without scrolling; e2e/home.spec.ts checks.
 - Amounts are entered on the in-app keypad (`shared/amount-keypad.tsx`):
   digits, one point and ⌫, never a sum. Add Record shows it always; every
   other amount field (`AmountDisplay`, `AmountInput`) docks it up from the
@@ -85,13 +90,13 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   arrow keys), an optional `TimeInput` (digits plus AM/PM), and Today,
   Clear and Done. No native `type="date"`, `type="time"` or
   `datetime-local` anywhere, and no calendar drawn anywhere else.
-- Every screen's header is `PageHeader`, and it is the same everywhere:
-  the mark (phones and tablets; the sidebar has it on desktop), the title
-  with a one-line `description` (required, short enough to read whole at
-  360px), the screen's one own action if it has one, search, and the
-  profile. A detail screen shows its back link in place of the mark.
-- Every button has the `control` radius, primary included. Chips (filters,
-  suggestions, weekday pickers) stay pills: they are tags, not buttons.
+- Every screen's header is `PageHeader`, and it is the same everywhere: the
+  title with a one-line `description` (required, short enough to read whole
+  at 360px), the screen's one own action if it has one, search, and the
+  profile. A detail screen starts with its back link. Home's title is the
+  month, with arrows to step it.
+- Every button has the `control` radius, primary included. Pills are for
+  choices: `SegmentedControl`, filters, suggestions, weekday pickers.
 - The currency symbol takes the figure's own colour and weight at 0.8 of
   its size, everywhere: `amount-unit` in globals.css, nothing per screen.
 - Empty states are `EmptyState` with an icon tile and, wherever there is a
@@ -107,49 +112,51 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   comma; a sentence that needs an em dash usually wants to be two.
 - Never put a margin on a child of a `space-y-*` stack. Tailwind v4 emits
   those gaps at zero specificity, so the child's margin silently wins and
-  the gap collapses. Reserve room for an `accent-lg` shadow on the right
-  only, and let the stack own the vertical gap.
+  the gap collapses. Let the stack own the vertical gap.
 - Use `100dvh`, not `100vh`. Sticky headers with month switcher.
 - Skeleton loaders, empty states with a clear call-to-action, and swipe-friendly lists.
 - Accessible: semantic HTML, aria-labels on icon buttons, visible focus, AA contrast in both themes.
 - Default currency ₹ (INR), user-changeable.
 - Colour comes from tokens, never from a literal: `grep -rn "#" src/components`
-  must find nothing. Accounts and categories pick one of the sixteen tints
-  in `src/lib/tokens.ts` (rose, coral, peach, amber, butter, sand, sage,
-  mint, teal, ice, sky, peri, lilac, plum, slate, neutral), stored as a
-  `public.tint` domain. The icon on a tint is always plain ink, which is
-  what lets the tints stay pale: `src/lib/tokens.test.ts` checks every pair
-  against AA in both themes before anything else runs, and the set is
-  spaced so no two are mistakable at tile size. Text uses `text-text` and
-  `text-text-secondary`.
-  The four places that cannot read a variable — the manifest, `themeColor`,
-  the OG image and the splash — write the hex out, and are the only ones.
+  must find nothing. The ground is white (near-black in dark), and there is
+  one accent, violet. It means *selected* or *do this*: the current tab, a
+  chosen pill, the main button, a progress fill. Green, red and amber say how
+  the money is doing (in, over, nearly used) and always sit beside an icon or
+  words. Spending itself is plain text: it is the ordinary case.
+  `src/lib/tokens.test.ts` checks every pair against AA in both themes.
+  Text uses `text-text` and `text-text-secondary`.
+  The images that cannot read a variable (the manifest, `themeColor`, the OG
+  card, the splash and the app icons) take the hex from `src/lib/brand.ts`,
+  or write it out.
+- Icon tiles are neutral. Accounts, categories and goals still store one of
+  the sixteen tints in `src/lib/tokens.ts`; nothing paints them and no form
+  asks for one. Do not bring them back as decoration.
 - Radii come from the family: `hero` 20, `card` 16, `toast` 14, `control` 12,
-  `segment` 9, `dock` 22, `sheet` 26, `dialog` 20. There is nothing else;
-  `rounded-lg`/`rounded-xl` belong to no size here.
-- Surfaces are three layers: page background, `bg-surface`, and `raised` for
-  what floats above both (sheets, menus, the command palette). In dark mode
-  the lift is a lighter surface and a brighter border, because a shadow on a
-  near-black page is invisible.
-- Exactly one element per screen carries the accent: `accent-lg` (a 1.5px ink
-  border and a `4px 4px 0` shadow with no blur) on the hero. `accent-sm` is
-  the 2px version and only ever means *this one is selected* — a segmented
-  segment, a chosen tile, the dock's Add button. `pressable` moves an element
-  `translate(2px, 2px)` into its own shadow over 80ms; the shadow has no blur
-  precisely so the two meet.
-- No glass, blur, noise, gradient or soft shadow. Separation is a hairline.
+  `segment` 22 (pills), `dock` 32, `sheet` 24, `dialog` 20. There is nothing
+  else; `rounded-lg`/`rounded-xl` belong to no size here.
+- Few boxes. A panel is `bg-surface` with no border; a list is rows on the
+  page with a hairline between them, never a card around them. The only
+  filled block of colour in the app is Home's hero (`bg-hero`).
+- `shadow-float` is the one shadow, for what floats: the bar and Add. No
+  glass, blur, noise or gradient. `pressable` is the press: a slight give.
+- A screen leads with its figure as a sentence, the number and then the words
+  that say what it is: "₹5,496 left to spend". `HeroStat` does this; its
+  `label` is those words.
 - Amounts render through `<Amount>`, never `formatMoney` called inline. It
   sets the currency symbol and the paise a size down from the digits, honours
   the user's "Show paise in lists" preference, and always leaves the exact
-  figure in the accessibility tree. `formatMoney` stays correct for strings —
+  figure in the accessibility tree. `formatMoney` stays correct for strings:
   toasts, aria-labels, chart tooltips.
+- Comparing categories is ranked bars (`CategoryBars`), largest first, the
+  share written out. Not a donut: it needs a colour per slice and a key.
 - Screens are built from the shared components, not from fresh markup:
   `PageHeader`, `PageShell`, `HeroStat`, `SectionHeader`, `ListRow`, `Card`,
-  `ListCard`, `HeroCard`, `Tile`, `TilePicker`, `TintPicker`, `FieldCard`,
+  `ListCard`, `HeroCard`, `Tile`, `TilePicker`, `FieldCard`,
   `SegmentedControl`, `ProgressBar`, `DatePicker`, `DateRangeField`,
   `Stepper`, `Pill`, `StickyActionBar`, `EmptyState`, `ErrorState`,
-  `ConfirmDialog`, and the `Select` and dropdown-menu primitives. If a
-  screen needs something one of these nearly does, change the shared one.
+  `ConfirmDialog`, `BrandMark`, and the `Select` and dropdown-menu
+  primitives. If a screen needs something one of these nearly does, change
+  the shared one.
 - How wide a screen is belongs to the screen: `<PageShell>` is 768px for
   anything you read down and `width="wide"` (1200px) for the bento grids on
   Analysis, Budgets and Accounts. The app shell sets no width.

@@ -41,8 +41,8 @@ export function HeaderSearch({ onSearch }: { onSearch?: () => void }) {
 /**
  * The avatar that opens More, with the user's initials.
  *
- * Lilac tint with a 1.5px ink border: the only control in the header that
- * is a destination rather than an action.
+ * On the soft accent: the only control in the header that is a destination
+ * rather than an action.
  */
 export function HeaderProfile() {
   const name = useDisplayName();

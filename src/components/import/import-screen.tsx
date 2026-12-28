@@ -365,7 +365,7 @@ export function ImportScreen({
       ) : null}
 
       <section className="space-y-2">
-        <SectionHeader className="px-1" title="File" />
+        <SectionHeader title="File" />
         <FileStep
           fileName={file?.name ?? null}
           onFile={(chosen) => void readFile(chosen)}
@@ -376,7 +376,7 @@ export function ImportScreen({
         <>
           <section className="space-y-2">
             <SectionHeader
-              className="px-1"
+              className=""
               title="Columns"
               description="Matched from the header row. Change any that are wrong."
             />

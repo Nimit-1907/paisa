@@ -83,14 +83,14 @@ export function GrowthScreen({
         }
       />
 
-      <p className="text-text-secondary px-1 text-xs">
+      <p className="text-text-secondary px-1 text-sm">
         Counts what you have in today plus every instalment your schedules will
         post by then. No returns are assumed, and payouts are not predicted.
       </p>
 
       {projection.byGoal.length > 0 ? (
         <section aria-label="By goal" className="space-y-1.5">
-          <SectionHeader className="px-1" title="By goal" />
+          <SectionHeader title="By goal" />
           <ListCard>
             {projection.byGoal.map((row) => {
               const target = row.goal?.targetAmount ?? null;
@@ -98,13 +98,13 @@ export function GrowthScreen({
                 <li key={row.goal?.id ?? "none"}>
                   <Link
                     href={`/investments/goals/${row.goal?.id ?? "none"}`}
-                    className="hoverable:bg-surface-muted flex min-h-16 items-center gap-3 px-3 py-2"
+                    className="hoverable:bg-surface-muted flex min-h-16 items-center gap-3 py-2"
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold">
                         {row.goal?.name ?? "No goal"}
                       </span>
-                      <span className="text-text-secondary block truncate text-xs">
+                      <span className="text-text-secondary block truncate text-sm">
                         {[
                           row.added > 0
                             ? `+${whole(row.added)} from today`
@@ -132,7 +132,7 @@ export function GrowthScreen({
 
       <section aria-label="What keeps adding" className="space-y-1.5">
         <SectionHeader
-          className="px-1"
+          className=""
           title="What keeps adding"
           description={`Instalments from now to ${until}`}
         />
@@ -156,14 +156,14 @@ export function GrowthScreen({
                 <li key={investment.id}>
                   <Link
                     href={`/investments/${investment.id}`}
-                    className="hoverable:bg-surface-muted flex min-h-16 items-center gap-3 px-3 py-2"
+                    className="hoverable:bg-surface-muted flex min-h-16 items-center gap-3 py-2"
                   >
                     <Tile tint={meta.tint} icon={meta.icon} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold">
                         {investment.name}
                       </span>
-                      <span className="text-text-secondary block truncate text-xs">
+                      <span className="text-text-secondary block truncate text-sm">
                         {schedule ? `${whole(schedule.amount)} × ` : ""}
                         {contributor.count}
                         {contributor.endsOn
@@ -185,7 +185,7 @@ export function GrowthScreen({
       {projection.paused.length > 0 ? (
         <section aria-label="Paused" className="space-y-1.5">
           <SectionHeader
-            className="px-1"
+            className=""
             title="Paused"
             description="Not counted until you resume them"
           />
@@ -194,7 +194,7 @@ export function GrowthScreen({
               <li key={investment.id}>
                 <Link
                   href={`/investments/${investment.id}`}
-                  className="hoverable:bg-surface-muted flex min-h-14 items-center gap-3 px-3 py-2"
+                  className="hoverable:bg-surface-muted flex min-h-14 items-center gap-3 py-2"
                 >
                   <PauseCircle
                     className="text-text-secondary size-5 shrink-0"
@@ -204,7 +204,7 @@ export function GrowthScreen({
                     {investment.name}
                   </span>
                   {investment.schedule ? (
-                    <span className="text-text-secondary shrink-0 text-xs">
+                    <span className="text-text-secondary shrink-0 text-sm">
                       {whole(investment.schedule.amount)}{" "}
                       {CADENCE_LABELS[
                         investment.schedule.cadence

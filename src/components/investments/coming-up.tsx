@@ -32,40 +32,40 @@ export function ComingUpList({ items }: { items: ComingUpItem[] }) {
             href={`/investments/${item.investment.id}`}
             className="hoverable:bg-surface-muted flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 pl-3 transition-colors"
           >
-          <DateTile day={item.date} />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold">
-              {item.investment.name}
+            <DateTile day={item.date} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold">
+                {item.investment.name}
+              </span>
+              <span className="text-text-secondary flex items-center gap-1.5 truncate text-sm">
+                {item.kind === "maturity" ? (
+                  <>
+                    <Pill tone="warning">
+                      {item.inDays < 0
+                        ? "Matured"
+                        : item.inDays === 0
+                          ? "Matures today"
+                          : `Matures in ${item.inDays} ${item.inDays === 1 ? "day" : "days"}`}
+                    </Pill>
+                    {item.amount !== null ? (
+                      <Amount value={BigInt(item.amount)} />
+                    ) : null}
+                  </>
+                ) : (
+                  <>
+                    <span>
+                      {KIND_META[item.investment.kind].label} instalment
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    {item.amount !== null ? (
+                      <Amount value={BigInt(item.amount)} />
+                    ) : null}
+                    <span aria-hidden="true">·</span>
+                    <span>posts itself</span>
+                  </>
+                )}
+              </span>
             </span>
-            <span className="text-text-secondary flex items-center gap-1.5 truncate text-xs">
-              {item.kind === "maturity" ? (
-                <>
-                  <Pill tone="warning">
-                    {item.inDays < 0
-                      ? "Matured"
-                      : item.inDays === 0
-                        ? "Matures today"
-                        : `Matures in ${item.inDays} ${item.inDays === 1 ? "day" : "days"}`}
-                  </Pill>
-                  {item.amount !== null ? (
-                    <Amount value={BigInt(item.amount)} />
-                  ) : null}
-                </>
-              ) : (
-                <>
-                  <span>
-                    {KIND_META[item.investment.kind].label} instalment
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  {item.amount !== null ? (
-                    <Amount value={BigInt(item.amount)} />
-                  ) : null}
-                  <span aria-hidden="true">·</span>
-                  <span>posts itself</span>
-                </>
-              )}
-            </span>
-          </span>
           </Link>
           {item.kind === "maturity" && item.inDays <= 0 ? (
             <Button asChild size="touch" variant="outline">

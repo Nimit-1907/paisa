@@ -156,7 +156,7 @@ export default async function RecurringRulePage({
         />
       </section>
 
-      <SectionHeader className="mt-5 mb-1.5 px-1" title="Coming up" />
+      <SectionHeader className="mt-5 mb-1.5" title="Coming up" />
 
       {next.length === 0 ? (
         <p className="text-text-secondary bg-surface rounded-card border border-dashed px-4 py-6 text-center text-sm">
@@ -196,7 +196,7 @@ export default async function RecurringRulePage({
 
               <span className="flex min-w-0 flex-1 items-baseline justify-between gap-3">
                 <span className="text-sm font-semibold">{dayLabel(on)}</span>
-                <span className="text-text-secondary text-xs">
+                <span className="text-text-secondary text-sm">
                   {daysAway(on, today)}
                 </span>
               </span>
@@ -206,7 +206,7 @@ export default async function RecurringRulePage({
       )}
 
       <SectionHeader
-        className="mt-5 mb-1.5 px-1"
+        className="mt-5 mb-1.5"
         title="Created so far"
         count={rule.recordCount}
         description={
@@ -234,7 +234,7 @@ export default async function RecurringRulePage({
                   {recordDate.format(new Date(record.occurredAt))}
                 </span>
                 {record.note ? (
-                  <span className="text-text-secondary block truncate text-xs">
+                  <span className="text-text-secondary block truncate text-sm">
                     {record.note}
                   </span>
                 ) : null}
@@ -273,7 +273,7 @@ function Fact({
 }) {
   return (
     <div className="min-w-0">
-      <dt className="text-text-secondary text-xs">{label}</dt>
+      <dt className="text-text-secondary text-sm">{label}</dt>
       <dd className="truncate font-semibold">{children}</dd>
     </div>
   );

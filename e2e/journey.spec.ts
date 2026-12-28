@@ -87,7 +87,7 @@ async function closeDockedKeypad(page: Page) {
  * Category, From, To), then the tile in the sheet it opens.
  */
 async function pick(page: Page, label: string, name: string) {
-  await page.getByRole("button", { name: new RegExp(`^${label}\\b`) }).click();
+  await page.getByRole("button", { name: new RegExp(`${label}, required`) }).click();
   await page.getByRole("radio", { name, exact: true }).click();
 }
 
@@ -101,9 +101,9 @@ function sheet(page: Page) {
   );
 }
 
-/** The Add Record screen's Save, in its header. */
+/** The Add Record screen's Save: "Save expense", "Save transfer". */
 async function saveRecord(page: Page) {
-  await sheet(page).getByRole("button", { name: "Save", exact: true }).click();
+  await sheet(page).getByRole("button", { name: /^Save (expense|income|transfer)$/ }).click();
 }
 
 test("signup, onboarding, records, budget, recurring, analysis, export", async ({
@@ -156,7 +156,7 @@ test("signup, onboarding, records, budget, recurring, analysis, export", async (
     await expect(page.getByRole("dialog")).toBeHidden();
 
     await expect(
-      page.getByRole("heading", { name: "Records", exact: true }),
+      page.getByRole("heading", { name: "Activity", exact: true }),
     ).toBeVisible();
   });
 
@@ -313,7 +313,7 @@ test("signup, onboarding, records, budget, recurring, analysis, export", async (
      * since Phase 13, each amount carries its exact value as text beside
      * the trimmed one it paints, so this cannot match a single contiguous
      * string any more. Asserting them loose would be worse than useless:
-     * "Left this month" is on Records, so a bare search for "left" passes
+     * "left this month" is on Activity, so a bare search for "left" passes
      * whatever this row says.
      */
     const foodBudget = page

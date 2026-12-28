@@ -99,7 +99,7 @@ function Choice({
       onClick={onClick}
       className={cn(
         "rounded-control pressable flex h-11 items-center justify-center gap-2 border text-sm font-semibold",
-        // accent-sm is "this one is selected", as on a segmented control.
+        // The accent fill is "this one is selected", as on every pill.
         pressed
           ? "bg-accent text-on-accent"
           : "bg-surface text-text-secondary hoverable:text-text",

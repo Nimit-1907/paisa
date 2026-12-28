@@ -394,7 +394,7 @@ export function RuleSheet({
           ) : null}
 
           {preview ? (
-            <p className="text-text-secondary text-xs" aria-live="polite">
+            <p className="text-text-secondary text-sm" aria-live="polite">
               {preview}, starting {formatDay(nextRunOn)}
             </p>
           ) : null}

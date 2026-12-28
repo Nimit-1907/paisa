@@ -146,7 +146,7 @@ export function PeopleScreen({
   return (
     <div className="space-y-6">
       <HeroStat
-        label={net >= 0n ? "Owed to you, all told" : "You owe, all told"}
+        label={net >= 0n ? "owed to you in all" : "you owe in all"}
         value={
           <span className={net < 0n ? "text-expense" : undefined}>
             <Amount value={net < 0n ? -net : net} whole />
@@ -155,7 +155,7 @@ export function PeopleScreen({
         split={
           <>
             <HeroSplit
-              tint="bg-income-soft"
+              tint="bg-surface-muted"
               icon={<ArrowDownLeft className="size-3.5" />}
               label="Owed to you"
               value={
@@ -165,7 +165,7 @@ export function PeopleScreen({
               }
             />
             <HeroSplit
-              tint="bg-expense-soft"
+              tint="bg-surface-muted"
               icon={<ArrowUpRight className="size-3.5" />}
               label="You owe"
               value={
@@ -180,7 +180,7 @@ export function PeopleScreen({
 
       <section className="space-y-1.5">
         <SectionHeader
-          className="min-h-11 items-center px-1"
+          className="min-h-11 items-center"
           title="Open"
           count={open.length}
           trailing={
@@ -206,11 +206,7 @@ export function PeopleScreen({
 
       {settled.length > 0 ? (
         <section className="space-y-1.5">
-          <SectionHeader
-            className="px-1"
-            title="Settled"
-            count={settled.length}
-          />
+          <SectionHeader className="" title="Settled" count={settled.length} />
           <ListCard>{settled.map(row)}</ListCard>
         </section>
       ) : null}

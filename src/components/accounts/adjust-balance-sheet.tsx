@@ -134,7 +134,7 @@ export function AdjustBalanceSheet({
           <div className="flex items-center justify-between gap-3 rounded-control border px-3 py-2.5">
             <div className="min-w-0">
               <Label htmlFor="adjust-in-credit">In credit</Label>
-              <p className="text-text-secondary mt-0.5 text-xs">
+              <p className="text-text-secondary mt-0.5 text-sm">
                 On when the bank owes you, after a refund or an overpayment.
               </p>
             </div>

@@ -178,7 +178,7 @@ export function MonthSwitcher({
       {/* A month that starts on payday is not the calendar month, and the
           name alone would say it was. */}
       {startDay !== 1 ? (
-        <span className="text-text-secondary ml-1 text-xs tabular-nums">
+        <span className="text-text-secondary ml-1 text-sm tabular-nums">
           {cycleLabel(year, month, startDay)}
         </span>
       ) : null}

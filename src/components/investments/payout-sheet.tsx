@@ -147,7 +147,7 @@ export function PayoutSheet({
         <div className="rounded-control flex items-center justify-between gap-3 border px-3 py-2.5">
           <div className="min-w-0">
             <Label htmlFor="payout-close">Close this investment</Label>
-            <p className="text-text-secondary mt-0.5 text-xs">
+            <p className="text-text-secondary mt-0.5 text-sm">
               {investment.schedule
                 ? "Stops the instalments and moves it to Closed."
                 : "Moves it to Closed. Its history stays."}

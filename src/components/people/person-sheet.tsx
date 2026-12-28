@@ -261,7 +261,7 @@ export function PersonSheet({
 
         {movements.length > 0 ? (
           <section aria-label="History" className="space-y-1.5">
-            <h3 className="text-text-secondary px-1 text-xs font-semibold">
+            <h3 className="text-text-secondary px-1 text-sm font-semibold">
               History
             </h3>
             <ul className="divide-hairline rounded-control divide-y border">
@@ -271,7 +271,7 @@ export function PersonSheet({
                     <span className="block text-sm font-semibold">
                       {KIND_LABEL[movement.kind]}
                     </span>
-                    <span className="text-text-secondary block truncate text-xs">
+                    <span className="text-text-secondary block truncate text-sm">
                       {when.format(new Date(movement.occurredAt))} ·{" "}
                       {movement.accountName}
                       {movement.note ? ` · ${movement.note}` : ""}
