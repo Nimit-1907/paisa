@@ -25,6 +25,7 @@ import {
   searchCurrencies,
 } from "@/lib/currencies";
 import { formatWith, tryToMinor } from "@/lib/money";
+import { deviceTimeZone } from "@/lib/time-zones";
 import { cn } from "@/lib/utils";
 
 const STEPS = ["You", "Currency", "Account"] as const;
@@ -110,6 +111,7 @@ export function OnboardingFlow({
       const result = await completeOnboarding({
         displayName,
         currencyCode: currency.code,
+        timeZone: deviceTimeZone() ?? undefined,
         accountName,
         openingBalance,
         // Only when the panel is open: a name typed and then collapsed is

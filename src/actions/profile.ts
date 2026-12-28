@@ -27,6 +27,7 @@ import {
   updateProfileSchema,
 } from "@/lib/schemas/profile";
 import { createClient } from "@/lib/supabase/server";
+import { currentName, isTimeZone } from "@/lib/time-zones";
 import { supabaseEnv } from "@/lib/supabase/env";
 
 /**
@@ -45,6 +46,7 @@ export async function completeOnboarding(
   const {
     displayName,
     currencyCode,
+    timeZone,
     accountName,
     openingBalance,
     bankName,
@@ -180,6 +182,8 @@ export async function completeOnboarding(
     .update({
       display_name: displayName,
       currency_code: currency.code,
+      // The device's zone, so the first record lands on the right day.
+      ...(timeZone ? { timezone: timeZone } : {}),
       currency_symbol: currency.symbol,
       decimal_places: currency.decimals,
     })
@@ -233,6 +237,7 @@ export async function updateProfile(
     p_code: currency.code,
     p_symbol: currency.symbol,
     p_decimals: currency.decimals,
+    p_timezone: parsed.data.timeZone,
   });
 
   if (error) {
@@ -431,6 +436,33 @@ export async function setHaptics(
   if (saved.ok) revalidatePath("/", "layout");
 
   return saved;
+}
+
+/**
+ * The time zone alone: the "use this device's zone" banner on Records.
+ * Settings saves it with the rest of its form instead.
+ */
+export async function setTimeZone(
+  zone: string,
+): Promise<ActionResult<undefined>> {
+  if (typeof zone !== "string" || !isTimeZone(zone)) {
+    return fail("That time zone is not one we know.");
+  }
+
+  const supabase = await createClient();
+  const user = await requireUser(supabase);
+  if (!user.ok) return user;
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ timezone: currentName(zone) })
+    .eq("id", user.id);
+
+  if (error) return failFromDb(error, "Could not change the time zone.");
+
+  // Every day, month and total moves with it.
+  revalidatePath("/", "layout");
+  return ok(undefined);
 }
 
 /**

@@ -987,6 +987,7 @@ export type Database = {
           p_week_start: number
           p_display_name: string
           p_decimals: number
+          p_timezone: string
         }
         Returns: number
       }

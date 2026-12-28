@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { CURRENCIES } from "@/lib/currencies";
+import { currentName, isTimeZone } from "@/lib/time-zones";
 
 const CURRENCY_CODES = CURRENCIES.map((currency) => currency.code);
 
@@ -23,6 +24,17 @@ export const onboardingSchema = z
       .trim()
       .toUpperCase()
       .refine((code) => CURRENCY_CODES.includes(code), "Pick a currency."),
+    /**
+     * The device's zone, read in the browser. Optional: a runtime that will
+     * not say leaves the profile on its default rather than failing setup.
+     */
+    timeZone: z
+      .string()
+      .trim()
+      .optional()
+      .transform((zone) =>
+        zone && isTimeZone(zone) ? currentName(zone) : undefined,
+      ),
     accountName: z
       .string()
       .trim()
@@ -106,6 +118,12 @@ export const updateProfileSchema = z.object({
    */
   weekStart: z.number().int().min(0).max(6),
   theme: z.enum(["light", "dark", "system"]),
+  /** An IANA zone: every day and month boundary is cut in it. */
+  timeZone: z
+    .string()
+    .trim()
+    .refine(isTimeZone, "Pick a time zone.")
+    .transform(currentName),
 });
 
 export type UpdateProfileInput = z.input<typeof updateProfileSchema>;

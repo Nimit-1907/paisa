@@ -32,6 +32,7 @@ import type {
 } from "@/components/records/record-sheet";
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
 import { QuickEntry } from "@/components/records/quick-entry";
+import { TimeZoneBanner } from "@/components/records/time-zone-banner";
 import { RecordRow } from "@/components/records/record-row";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -653,6 +654,8 @@ export function RecordsScreen({
           </CollapsingHeader>
 
           <div className="mt-4 space-y-4">
+            <TimeZoneBanner saved={timeZone} />
+
             {/* Records are dated now, so only on the month that is running. */}
             {daysLeft > 0 ? <QuickEntry timeZone={timeZone} /> : null}
 

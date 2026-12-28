@@ -266,7 +266,20 @@ describe("updateProfileSchema", () => {
     currencyCode: "inr",
     weekStart: 1,
     theme: "system" as const,
+    timeZone: "Asia/Dubai",
   };
+
+  it("takes a real time zone and saves its current name", () => {
+    expect(updateProfileSchema.parse(profile).timeZone).toBe("Asia/Dubai");
+    expect(
+      updateProfileSchema.parse({ ...profile, timeZone: "Asia/Calcutta" })
+        .timeZone,
+    ).toBe("Asia/Kolkata");
+    expect(
+      updateProfileSchema.safeParse({ ...profile, timeZone: "Mars/Olympus" })
+        .success,
+    ).toBe(false);
+  });
 
   it("upper-cases a currency code and accepts a known one", () => {
     const result = updateProfileSchema.parse(profile);

@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Check, ChevronRight, Loader2, Search } from "lucide-react";
+import { Check, ChevronRight, Globe2, Loader2, Search } from "lucide-react";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 
@@ -37,6 +37,11 @@ import {
   searchCurrencies,
 } from "@/lib/currencies";
 import { formatMoney } from "@/lib/money";
+import {
+  describeTimeZone,
+  deviceTimeZone,
+  searchTimeZones,
+} from "@/lib/time-zones";
 import { cn } from "@/lib/utils";
 
 const WEEK_DAYS = [
@@ -63,6 +68,8 @@ export type SettingsProfile = {
   decimals: number;
   weekStart: number;
   theme: "light" | "dark" | "system";
+  /** IANA name; every day and month is cut in it. */
+  timeZone: string;
 };
 
 /**
@@ -87,7 +94,9 @@ export function SettingsScreen({
   const [currencyCode, setCurrencyCode] = React.useState(profile.currencyCode);
   const [weekStart, setWeekStart] = React.useState(profile.weekStart);
   const [theme, setThemeValue] = React.useState(profile.theme);
+  const [timeZone, setTimeZone] = React.useState(profile.timeZone);
   const [pickerOpen, setPickerOpen] = React.useState(false);
+  const [zonePickerOpen, setZonePickerOpen] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [errorField, setErrorField] = React.useState<string | null>(null);
@@ -114,7 +123,8 @@ export function SettingsScreen({
     displayName !== profile.displayName ||
     currencyCode !== profile.currencyCode ||
     weekStart !== profile.weekStart ||
-    theme !== profile.theme;
+    theme !== profile.theme ||
+    timeZone !== profile.timeZone;
 
   async function save() {
     setSaving(true);
@@ -127,6 +137,7 @@ export function SettingsScreen({
         currencyCode,
         weekStart,
         theme,
+        timeZone,
       });
 
       if (!result.ok) {
@@ -277,6 +288,18 @@ export function SettingsScreen({
             </Select>
           </div>
 
+          <div className="space-y-1.5">
+            <Label htmlFor="time-zone">Time zone</Label>
+            <TimeZoneButton
+              id="time-zone"
+              zone={timeZone}
+              onClick={() => setZonePickerOpen(true)}
+            />
+            <p className="text-text-secondary text-xs">
+              Days, months and totals follow this zone.
+            </p>
+          </div>
+
           {preferences}
         </Card>
       </section>
@@ -385,6 +408,16 @@ export function SettingsScreen({
         </StickyActionBar>
       ) : null}
 
+      <TimeZoneSheet
+        open={zonePickerOpen}
+        onOpenChange={setZonePickerOpen}
+        selected={timeZone}
+        onSelect={(next) => {
+          setTimeZone(next);
+          setZonePickerOpen(false);
+        }}
+      />
+
       <CurrencySheet
         open={pickerOpen}
         onOpenChange={setPickerOpen}
@@ -395,6 +428,148 @@ export function SettingsScreen({
         }}
       />
     </div>
+  );
+}
+
+function TimeZoneButton({
+  id,
+  zone,
+  onClick,
+}: {
+  id: string;
+  zone: string;
+  onClick: () => void;
+}) {
+  const info = describeTimeZone(zone);
+  return (
+    <button
+      id={id}
+      type="button"
+      onClick={onClick}
+      className="hoverable:bg-surface-muted flex min-h-11 w-full items-center gap-3 rounded-control border px-3 text-left transition-colors"
+    >
+      <Globe2 className="text-text size-4 shrink-0" aria-hidden="true" />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-semibold">
+          {info.city}
+        </span>
+        <span className="text-text-secondary block truncate text-xs">
+          {[info.region, info.offset].filter(Boolean).join(" · ")}
+        </span>
+      </span>
+      <ChevronRight
+        className="text-text-secondary size-4 shrink-0"
+        aria-hidden="true"
+      />
+    </button>
+  );
+}
+
+function TimeZoneSheet({
+  open,
+  onOpenChange,
+  selected,
+  onSelect,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  selected: string;
+  onSelect: (zone: string) => void;
+}) {
+  const [query, setQuery] = React.useState("");
+  const device = React.useMemo(() => (open ? deviceTimeZone() : null), [open]);
+  const results = React.useMemo(
+    // 400 zones is too many rows to draw for nothing: an empty search shows
+    // the device's zone and the saved one, and typing finds the rest.
+    () => (open ? searchTimeZones(query, new Date(), selected) : []),
+    [open, query, selected],
+  );
+
+  React.useEffect(() => {
+    if (open) setQuery("");
+  }, [open]);
+
+  const shown = query.trim()
+    ? results.slice(0, 60)
+    : results.filter((zone) => zone.id === selected || zone.id === device);
+
+  return (
+    <ResponsiveSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Choose a time zone"
+      description="Records are filed under the day it is here."
+    >
+      <SheetBody>
+        <div className="relative">
+          <Search
+            className="text-text-secondary pointer-events-none absolute inset-y-0 left-3 my-auto size-4"
+            aria-hidden="true"
+          />
+          <Input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="City, country or GMT+4"
+            className="pl-9"
+            aria-label="Search time zones"
+          />
+        </div>
+
+        <ul className="divide-hairline divide-y">
+          {shown.map((zone) => {
+            const active = zone.id === selected;
+            return (
+              <li key={zone.id}>
+                <button
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onSelect(zone.id)}
+                  className="hoverable:bg-surface-muted flex min-h-12 w-full items-center gap-3 px-1 text-left transition-colors"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold">
+                      {zone.city}
+                      {zone.id === device ? (
+                        <span className="text-text-secondary font-normal">
+                          {" "}
+                          · this device
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="text-text-secondary block text-xs">
+                      {[zone.region, zone.offset].filter(Boolean).join(" · ")}
+                    </span>
+                  </span>
+                  {active ? (
+                    <Check
+                      className="text-text size-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                </button>
+              </li>
+            );
+          })}
+
+          {query.trim() && shown.length === 0 ? (
+            <li className="text-text-secondary py-6 text-center text-sm">
+              No time zone matches “{query}”.
+            </li>
+          ) : null}
+        </ul>
+      </SheetBody>
+
+      <SheetFooter>
+        <Button
+          variant="outline"
+          size="touch"
+          className="flex-1"
+          onClick={() => onOpenChange(false)}
+        >
+          Cancel
+        </Button>
+      </SheetFooter>
+    </ResponsiveSheet>
   );
 }
 

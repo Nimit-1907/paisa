@@ -7,6 +7,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { PreferencesCard } from "@/components/settings/preferences-card";
 import { SettingsScreen } from "@/components/settings/settings-screen";
 import { getProfile, getSessionUser } from "@/lib/profile";
+import { DEFAULT_TIME_ZONE } from "@/lib/month-param";
 import { LOGIN_PATH } from "@/lib/routes";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -34,6 +35,7 @@ export default async function SettingsPage() {
           decimals: profile?.decimal_places ?? 2,
           weekStart: profile?.week_start ?? 1,
           theme,
+          timeZone: profile?.timezone ?? DEFAULT_TIME_ZONE,
         }}
         preferences={
           <PreferencesCard
