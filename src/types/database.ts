@@ -354,6 +354,33 @@ export type Database = {
           },
         ]
       }
+      month_budgets: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          month: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          month: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          month?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -890,6 +917,13 @@ export type Database = {
           income: number
           expense: number
           bucket_start: string
+        }[]
+      }
+      month_recurring_spent: {
+        Args: { p_month: string }
+        Returns: {
+          category_id: string | null
+          spent: number
         }[]
       }
       process_due_investments: {

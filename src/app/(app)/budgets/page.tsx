@@ -10,6 +10,10 @@ import {
   getBudgetableCategories,
 } from "@/lib/queries/budgets";
 import { localToday } from "@/lib/recurring-check";
+import { billsStillDue, projectMonth, safePerDay } from "@/lib/budget-pace";
+import { getRecurringRules } from "@/lib/queries/recurring";
+import { daysInMonth } from "@/lib/recurrence";
+import type { BudgetOutlook } from "@/components/budgets/budgets-screen";
 
 export const metadata: Metadata = { title: "Budgets" };
 
@@ -40,18 +44,60 @@ export default async function BudgetsPage({
     month.year < month.maxYear ||
     (month.year === month.maxYear && month.month < month.maxMonth);
 
-  const [data, categories, hints] = await Promise.all([
+  const today = localToday(timeZone);
+
+  const [budgetMonth, categories, hints, rules] = await Promise.all([
     getBudgetMonth({
       year: month.year,
       month: month.month,
-      today: localToday(timeZone),
+      today,
       isCurrentMonth,
     }),
     getBudgetableCategories(),
     getBudgetHints(month.year, month.month),
+    // Only the running month has bills still to come.
+    isCurrentMonth ? getRecurringRules() : Promise.resolve(null),
   ]);
 
+  // What the projection needs stays here; the rest goes to the screen.
+  const { recurringSpent, ...data } = budgetMonth;
   const key = `${month.year}-${String(month.month).padStart(2, "0")}`;
+
+  // Looking ahead, for the running month only: the bills still due, what is
+  // safe to spend a day once they are set aside, and where the month ends at
+  // this pace. Scoped like the hero: every category under a month limit,
+  // budgeted categories otherwise.
+  let outlook: BudgetOutlook | null = null;
+  if (rules) {
+    const days = daysInMonth(month.year, month.month);
+    const monthEnd = `${key}-${String(days).padStart(2, "0")}`;
+    const budget = BigInt(data.scope.budget);
+    const spent = BigInt(data.scope.spent);
+    const billsDue = billsStillDue(
+      rules,
+      monthEnd,
+      data.scope.limited
+        ? undefined
+        : new Set(data.lines.map((line) => line.categoryId)),
+    );
+    const perDay = safePerDay({
+      left: budget - spent,
+      billsDue,
+      daysLeft: data.daysLeft,
+    });
+    const projected = projectMonth({
+      spent,
+      recurringSpent: BigInt(recurringSpent),
+      billsDue,
+      daysElapsed: Number(today.slice(8, 10)),
+      daysInMonth: days,
+    });
+    outlook = {
+      billsDue: billsDue.toString(),
+      perDay: perDay?.toString() ?? null,
+      projected: projected?.toString() ?? null,
+    };
+  }
 
   return (
     <PageShell width="wide">
@@ -68,6 +114,7 @@ export default async function BudgetsPage({
         categories={categories}
         hints={hints}
         isPastMonth={isPastMonth}
+        outlook={outlook}
       />
     </PageShell>
   );

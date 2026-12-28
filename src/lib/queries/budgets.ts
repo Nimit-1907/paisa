@@ -30,6 +30,19 @@ export type BudgetMonth = {
    * month that is over, null for one that has not begun.
    */
   pace: number | null;
+  /**
+   * The limit for the whole month, minor units as text, or null when none is
+   * set. With one, the hero compares every expense with it.
+   */
+  monthLimit: string | null;
+  /**
+   * What the hero compares, decided once: everything spent against the
+   * month limit when there is one, budgeted categories against the sum of
+   * their budgets otherwise. Minor units as text.
+   */
+  scope: { limited: boolean; budget: string; spent: string };
+  /** Whether last month had any budgets to copy. */
+  previousHasBudgets: boolean;
 };
 
 type SummaryCategory = {
@@ -50,6 +63,13 @@ const monthStart = (year: number, month: number) =>
  * Analysis use, so a category's number cannot disagree with itself across two
  * screens, which is the kind of difference nobody can explain afterwards.
  */
+/**
+ * A month as the server page needs it: everything the screen shows, plus
+ * what recurring rules posted this month in the hero's scope, which only
+ * the projection uses and which the page keeps out of the client's props.
+ */
+export type BudgetMonthWithBills = BudgetMonth & { recurringSpent: string };
+
 export async function getBudgetMonth({
   year,
   month,
@@ -61,22 +81,51 @@ export async function getBudgetMonth({
   /** Today where the user is, `yyyy-mm-dd`. */
   today: string;
   isCurrentMonth: boolean;
-}): Promise<BudgetMonth> {
+}): Promise<BudgetMonthWithBills> {
   const supabase = await createClient();
   const start = monthStart(year, month);
 
-  const [budgets, summary] = await Promise.all([
-    supabase
-      .from("budgets")
-      .select(
-        "category_id, amount, category:categories(name, icon, tint, archived)",
-      )
-      .eq("month", start),
-    supabase.rpc("month_summary", { p_month: start }).maybeSingle(),
-  ]);
+  const previous = monthStart(
+    month === 1 ? year - 1 : year,
+    month === 1 ? 12 : month - 1,
+  );
+
+  const [budgets, summary, limit, recurring, previousBudgets, previousLimit] =
+    await Promise.all([
+      supabase
+        .from("budgets")
+        .select(
+          "category_id, amount, category:categories(name, icon, tint, archived)",
+        )
+        .eq("month", start),
+      supabase.rpc("month_summary", { p_month: start }).maybeSingle(),
+      supabase
+        .from("month_budgets")
+        .select("amount")
+        .eq("month", start)
+        .maybeSingle(),
+      supabase.rpc("month_recurring_spent", { p_month: start }),
+      // Only budgets copying would bring: archived categories are skipped.
+      supabase
+        .from("budgets")
+        .select("id, category:categories!inner(archived)", {
+          count: "exact",
+          head: true,
+        })
+        .eq("month", previous)
+        .eq("category.archived", false),
+      supabase
+        .from("month_budgets")
+        .select("id", { count: "exact", head: true })
+        .eq("month", previous),
+    ]);
 
   if (budgets.error) throw new Error(budgets.error.message);
   if (summary.error) throw new Error(summary.error.message);
+  if (limit.error) throw new Error(limit.error.message);
+  if (recurring.error) throw new Error(recurring.error.message);
+  if (previousBudgets.error) throw new Error(previousBudgets.error.message);
+  if (previousLimit.error) throw new Error(previousLimit.error.message);
 
   const spentByCategory = new Map<string, bigint>();
 
@@ -125,8 +174,31 @@ export async function getBudgetMonth({
     .sort((a, b) => b.ratio - a.ratio || a.line.name.localeCompare(b.line.name))
     .map((entry) => entry.line);
 
+  const budgeted = new Set(lines.map((line) => line.categoryId));
+  let recurringSpent = 0n;
+  for (const row of recurring.data) {
+    if (limit.data || (row.category_id && budgeted.has(row.category_id))) {
+      recurringSpent += fromDb(row.spent);
+    }
+  }
+
   return {
     lines,
+    monthLimit: limit.data ? fromDb(limit.data.amount).toString() : null,
+    recurringSpent: recurringSpent.toString(),
+    scope: limit.data
+      ? {
+          limited: true,
+          budget: fromDb(limit.data.amount).toString(),
+          spent: fromDb(summary.data?.total_expense ?? 0).toString(),
+        }
+      : {
+          limited: false,
+          budget: totalBudget.toString(),
+          spent: totalSpent.toString(),
+        },
+    previousHasBudgets:
+      (previousBudgets.count ?? 0) + (previousLimit.count ?? 0) > 0,
     totalBudget: totalBudget.toString(),
     totalSpent: totalSpent.toString(),
     monthExpense: fromDb(summary.data?.total_expense ?? 0).toString(),

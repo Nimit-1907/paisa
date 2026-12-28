@@ -2,7 +2,13 @@
 
 import * as React from "react";
 
-import { Check, Plus, Target } from "lucide-react";
+import { useRouter } from "next/navigation";
+
+import { Check, ChevronRight, Copy, Gauge, Plus, Target } from "lucide-react";
+import { toast } from "sonner";
+
+import { copyLastMonthBudgets } from "@/actions/budgets";
+import { MonthLimitSheet } from "@/components/budgets/month-limit-sheet";
 
 import {
   type BudgetCategoryOption,
@@ -23,6 +29,16 @@ import { budgetPercent, budgetTone } from "@/lib/schemas/budgets";
 import { cn } from "@/lib/utils";
 import { Tile } from "@/components/shared/tile";
 
+/** Looking ahead in the running month; minor units as text. */
+export type BudgetOutlook = {
+  /** Recurring expenses still to come before the month ends. */
+  billsDue: string;
+  /** Safe to spend a day once those are set aside; null once over. */
+  perDay: string | null;
+  /** Where the month ends at this pace; null while too early to say. */
+  projected: string | null;
+};
+
 /**
  * The Budgets tab.
  *
@@ -38,6 +54,7 @@ export function BudgetsScreen({
   categories,
   hints,
   isPastMonth,
+  outlook,
 }: {
   /** `yyyy-mm`. */
   month: string;
@@ -48,8 +65,13 @@ export function BudgetsScreen({
   hints: BudgetHint[];
   /** True only for a month that has ended, which is when it can be judged. */
   isPastMonth: boolean;
+  /** The running month only. */
+  outlook: BudgetOutlook | null;
 }) {
+  const router = useRouter();
   const [sheetOpen, setSheetOpen] = React.useState(false);
+  const [limitOpen, setLimitOpen] = React.useState(false);
+  const [copying, setCopying] = React.useState(false);
   const [draft, setDraft] = React.useState<BudgetDraft | null>(null);
 
   /*
@@ -64,15 +86,18 @@ export function BudgetsScreen({
     (line) => BigInt(line.spent) <= BigInt(line.budget),
   ).length;
 
-  const totalBudget = BigInt(data.totalBudget);
-  const totalSpent = BigInt(data.totalSpent);
+  // Decided once, in the query: everything against the month limit, or the
+  // budgeted categories against their budgets.
+  const limited = data.scope.limited;
+  const totalBudget = BigInt(data.scope.budget);
+  const totalSpent = BigInt(data.scope.spent);
   const remaining = totalBudget - totalSpent;
   const tone = budgetTone(totalSpent, totalBudget);
   const percent = budgetPercent(totalSpent, totalBudget);
   // Spending in categories with no budget, Rent say. The card compares
   // budgeted categories only, so it says how much it left out rather than
   // disagree with Records in silence.
-  const unbudgeted = BigInt(data.monthExpense) - totalSpent;
+  const unbudgeted = limited ? 0n : BigInt(data.monthExpense) - totalSpent;
 
   function openFor(categoryId: string, amount = "") {
     setDraft({ categoryId, amount });
@@ -83,6 +108,44 @@ export function BudgetsScreen({
     setDraft(null);
     setSheetOpen(true);
   }
+
+  async function copyLastMonth() {
+    setCopying(true);
+    try {
+      const result = await copyLastMonthBudgets({ month });
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      const { copied, limit } = result.data;
+      if (copied === 0 && limit === false) {
+        toast.error("Nothing to copy: last month's categories are archived.");
+        return;
+      }
+      toast.success(
+        copied > 0
+          ? `Copied ${copied} ${copied === 1 ? "budget" : "budgets"} from last month`
+          : limit
+            ? "Copied last month's limit"
+            : "Copied last month's budgets",
+      );
+      router.refresh();
+    } catch {
+      toast.error("Could not copy them. Check your connection.");
+    } finally {
+      setCopying(false);
+    }
+  }
+
+  const limitSheet = (
+    <MonthLimitSheet
+      open={limitOpen}
+      onOpenChange={setLimitOpen}
+      month={month}
+      monthLabel={monthLabel}
+      current={data.monthLimit}
+    />
+  );
 
   const sheet = (
     <BudgetSheet
@@ -96,22 +159,49 @@ export function BudgetsScreen({
     />
   );
 
-  if (data.lines.length === 0) {
+  if (data.lines.length === 0 && !limited) {
     return (
       <div className="space-y-4">
         <EmptyState
           icon={Target}
           title="No budgets this month"
-          description="Set a monthly limit per category and watch what is left, day by day."
+          description={
+            data.previousHasBudgets
+              ? "Start from last month's limits and change what needs changing."
+              : "Set a monthly limit per category and watch what is left, day by day."
+          }
           action={
-            <Button size="touch" onClick={openNew}>
-              <Plus className="size-4" aria-hidden="true" />
-              Set a budget
-            </Button>
+            data.previousHasBudgets ? (
+              <Button
+                size="touch"
+                disabled={copying}
+                onClick={() => void copyLastMonth()}
+              >
+                <Copy className="size-4" aria-hidden="true" />
+                Copy last month&apos;s budgets
+              </Button>
+            ) : (
+              <Button size="touch" onClick={openNew}>
+                <Plus className="size-4" aria-hidden="true" />
+                Set a budget
+              </Button>
+            )
           }
         />
 
+        <div className="space-y-1">
+          {data.previousHasBudgets ? (
+            <QuietRow icon={Plus} onClick={openNew}>
+              Set a category budget instead
+            </QuietRow>
+          ) : null}
+          <QuietRow icon={Gauge} onClick={() => setLimitOpen(true)}>
+            Set a limit for the whole month
+          </QuietRow>
+        </div>
+
         {sheet}
+        {limitSheet}
       </div>
     );
   }
@@ -161,18 +251,33 @@ export function BudgetsScreen({
           <p className="text-text-secondary mt-2 text-xs">
             <Amount value={totalSpent} signDisplay="never" whole /> of{" "}
             <Amount value={totalBudget} signDisplay="never" whole /> spent
-            {data.daysLeft > 0 && remaining > 0n ? (
+            {outlook?.perDay != null && data.daysLeft > 0 && remaining > 0n ? (
               <>
                 {" · "}
                 <Amount
-                  value={remaining / BigInt(data.daysLeft)}
+                  value={BigInt(outlook.perDay)}
                   signDisplay="never"
                   whole
                 />{" "}
                 a day for {data.daysLeft} {data.daysLeft === 1 ? "day" : "days"}
+                {BigInt(outlook.billsDue) > 0n ? (
+                  <>
+                    , after{" "}
+                    <Amount
+                      value={BigInt(outlook.billsDue)}
+                      signDisplay="never"
+                      whole
+                    />{" "}
+                    in bills still due
+                  </>
+                ) : null}
               </>
             ) : null}
           </p>
+
+          {outlook ? (
+            <PaceLine projected={outlook.projected} budget={totalBudget} />
+          ) : null}
 
           {unbudgeted > 0n ? (
             <p className="text-text-secondary mt-1 text-xs">
@@ -182,6 +287,19 @@ export function BudgetsScreen({
             </p>
           ) : null}
         </HeroStat>
+
+        <QuietRow icon={Gauge} onClick={() => setLimitOpen(true)}>
+          {limited ? (
+            <>
+              Month limit{" "}
+              <span className="font-semibold">
+                <Amount value={totalBudget} signDisplay="never" whole />
+              </span>
+            </>
+          ) : (
+            "Set a limit for the whole month"
+          )}
+        </QuietRow>
 
         {isPastMonth && kept > 0 ? (
           <p className="text-income flex items-center gap-2 px-1 text-sm font-semibold">
@@ -210,21 +328,90 @@ export function BudgetsScreen({
           }
         />
 
-        <ListCard>
-          {data.lines.map((line) => (
-            <li key={line.categoryId}>
-              <BudgetRow
-                line={line}
-                pace={data.pace}
-                onOpen={() => openFor(line.categoryId, line.budget)}
-              />
-            </li>
-          ))}
-        </ListCard>
+        {data.lines.length === 0 ? (
+          <p className="text-text-secondary px-1 text-sm">
+            No category budgets this month. Add one to see where the limit goes.
+          </p>
+        ) : (
+          <ListCard>
+            {data.lines.map((line) => (
+              <li key={line.categoryId}>
+                <BudgetRow
+                  line={line}
+                  pace={data.pace}
+                  onOpen={() => openFor(line.categoryId, line.budget)}
+                />
+              </li>
+            ))}
+          </ListCard>
+        )}
       </section>
 
       {sheet}
+      {limitSheet}
     </div>
+  );
+}
+
+/** One quiet row that opens something: an icon, the words, a chevron. */
+function QuietRow({
+  icon: Icon,
+  onClick,
+  children,
+}: {
+  icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="text-text hoverable:bg-surface-muted rounded-control -mx-1 flex min-h-11 w-full items-center gap-2 px-1 text-left text-sm"
+    >
+      <Icon className="size-4 shrink-0" aria-hidden />
+      <span className="min-w-0 flex-1">{children}</span>
+      <ChevronRight
+        className="text-text-secondary size-4 shrink-0"
+        aria-hidden
+      />
+    </button>
+  );
+}
+
+/**
+ * "At this pace: ₹41,900, over by ₹1,900", where the month ends if it goes
+ * on as it has, or a plain "not enough data yet" in its first days.
+ */
+function PaceLine({
+  projected,
+  budget,
+}: {
+  projected: string | null;
+  budget: bigint;
+}) {
+  if (projected === null) {
+    return (
+      <p className="text-text-secondary mt-1 text-xs">
+        At this pace: not enough data yet
+      </p>
+    );
+  }
+  const end = BigInt(projected);
+  const over = end - budget;
+  return (
+    <p className="text-text-secondary mt-1 text-xs">
+      At this pace: <Amount value={end} signDisplay="never" whole />,{" "}
+      {over > 0n ? (
+        <span className="text-expense font-semibold">
+          over by <Amount value={over} signDisplay="never" whole />
+        </span>
+      ) : (
+        <>
+          <Amount value={-over} signDisplay="never" whole /> to spare
+        </>
+      )}
+    </p>
   );
 }
 

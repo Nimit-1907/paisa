@@ -29,6 +29,16 @@ export const deleteBudgetSchema = z.object({
   month: budgetMonthSchema,
 });
 
+/** The limit for a whole month. */
+export const setMonthLimitSchema = z.object({
+  month: budgetMonthSchema,
+  /** Decimal text, parsed with the user's decimal places. */
+  amount: z.string().trim().min(1, "Enter an amount."),
+});
+
+/** A month, for removing its limit or copying last month into it. */
+export const budgetMonthOnlySchema = z.object({ month: budgetMonthSchema });
+
 /**
  * A validated `yyyy-mm` as the first of that month, which is how the column
  * stores it. Only ever called on a month `budgetMonthSchema` has accepted.
