@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 
 import { RemoveServiceWorker } from "@/components/pwa/remove-service-worker";
-import { body, display } from "@/lib/fonts";
+import { body } from "@/lib/fonts";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { SITE, siteOrigin } from "@/lib/site";
@@ -54,8 +54,8 @@ export const viewport: Viewport = {
   // still the pre-Phase-14 slate, which put a blue-grey bar above a warm
   // off-white page.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f6f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#111111" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0c15" },
   ],
 };
 
@@ -65,11 +65,7 @@ export default function RootLayout({
   return (
     // The font variable lives on <html> so the `font-sans` utility (applied
     // to html in globals.css) can resolve it.
-    <html
-      lang="en"
-      className={`${body.variable} ${display.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`${body.variable} `} suppressHydrationWarning>
       <head>
         {/*
           Written here rather than left to `metadata.manifest`, which Next

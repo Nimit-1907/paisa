@@ -14,8 +14,8 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "portrait",
     // The light theme's page. A manifest is static JSON, so these are the
     // one place the palette is written out rather than read.
-    background_color: "#f6f6f4",
-    theme_color: "#f6f6f4",
+    background_color: "#ffffff",
+    theme_color: "#ffffff",
     categories: ["finance", "productivity"],
     // Paisa in the phone's share sheet (installed, Android): a UPI SMS or a
     // payment app's receipt shared here opens Add Record filled in.

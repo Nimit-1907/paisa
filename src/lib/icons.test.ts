@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CircleEllipsis, Wallet } from "lucide-react";
+import { CircleEllipsis, Wallet } from "@/components/icons";
 
 import { ICONS, ICON_NAMES, resolveIcon } from "./icons";
 

@@ -34,7 +34,7 @@ export async function GET(request: Request) {
         gap: unit / 3,
         // The light theme's page, written out: this is rendered at the
         // edge, where no stylesheet exists. It was still slate.
-        background: "#f6f6f4",
+        background: "#ffffff",
         fontFamily: "sans-serif",
       }}
     >

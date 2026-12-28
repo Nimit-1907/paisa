@@ -25,7 +25,7 @@ export default function OpengraphImage() {
         padding: "80px",
         // The dark theme's own page and text. Hexes because this is
         // rendered at the edge, where no stylesheet exists.
-        background: "#111111",
+        background: "#16131f",
         color: "#f2f2f2",
         fontFamily: "sans-serif",
       }}
@@ -36,7 +36,7 @@ export default function OpengraphImage() {
             width: 72,
             height: 72,
             borderRadius: 16,
-            background: "#c7ceff",
+            background: "#6548f0",
             color: "#141414",
             display: "flex",
             alignItems: "center",
@@ -92,8 +92,8 @@ export default function OpengraphImage() {
           lineHeight: 1.3,
         }}
       >
-        Log a spend in seconds. Set a budget per category. See where
-        your money goes.
+        Log a spend in seconds. Set a budget per category. See where your money
+        goes.
       </div>
     </div>,
     size,

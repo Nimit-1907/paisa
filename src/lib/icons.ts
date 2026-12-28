@@ -27,7 +27,7 @@ import {
   Landmark,
   Laptop,
   Leaf,
-  type LucideIcon,
+  type Icon,
   Music,
   PawPrint,
   PiggyBank,
@@ -49,12 +49,12 @@ import {
   Wallet,
   Wifi,
   Wrench,
-} from "lucide-react";
+} from "@/components/icons";
 
 /**
  * The icons a user can choose from.
  *
- * A curated subset, not all of lucide: a picker with two thousand icons is
+ * A curated subset, not all of the family: a picker with two thousand icons is
  * unusable on a phone, and a fixed map keeps the bundle to what is listed here
  * instead of pulling the whole library.
  *
@@ -112,7 +112,7 @@ export const ICONS = {
   Wrench,
   ChartPie,
   CircleEllipsis,
-} satisfies Record<string, LucideIcon>;
+} satisfies Record<string, Icon>;
 
 export type IconName = keyof typeof ICONS;
 
@@ -130,7 +130,7 @@ export const DEFAULT_CATEGORY_ICON: IconName = "ShoppingBag";
  * fallback exists to prevent. Icon names come from the database, so they are
  * as untrusted as any other stored string.
  */
-export function resolveIcon(name: string | null | undefined): LucideIcon {
+export function resolveIcon(name: string | null | undefined): Icon {
   if (name && Object.hasOwn(ICONS, name)) {
     return ICONS[name as IconName];
   }

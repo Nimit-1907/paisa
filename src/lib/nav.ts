@@ -1,44 +1,50 @@
 import {
   ChartPie,
   Download,
-  Ellipsis,
-  HandCoins,
+  House,
+  type Icon,
   Info,
-  type LucideIcon,
+  LayoutGrid,
+  PiggyBank,
   Receipt,
   Repeat,
   Settings,
-  Tags,
+  Shapes,
+  Store,
   Target,
   TrendingUp,
   Upload,
+  Users,
   Wallet,
-} from "lucide-react";
+} from "@/components/icons";
 
 export type NavItem = {
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: Icon;
   /** Also treat these path prefixes as "this tab is active". */
   owns?: string[];
 };
 
 /** The five bottom tabs (mobile) / sidebar links (>= lg). */
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/records", label: "Records", icon: Receipt },
-  { href: "/analysis", label: "Analysis", icon: ChartPie },
-  { href: "/budgets", label: "Budgets", icon: Target },
-  { href: "/accounts", label: "Accounts", icon: Wallet },
+  { href: "/home", label: "Home", icon: House },
+  { href: "/records", label: "Activity", icon: Receipt },
+  { href: "/analysis", label: "Insights", icon: ChartPie },
   {
     href: "/more",
     label: "More",
-    icon: Ellipsis,
+    icon: LayoutGrid,
     owns: [
       "/about",
+      "/accounts",
+      "/budgets",
       "/categories",
       "/export",
       "/import",
       "/investments",
+      "/lent-borrowed",
+      "/payees",
       "/recurring",
       "/settings",
     ],
@@ -46,56 +52,108 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 /** Secondary destinations, listed on the More tab. */
-export const MORE_ITEMS = [
+export const MORE_GROUPS = [
   {
-    href: "/investments",
-    label: "Investments",
-    description: "SIPs, FDs and more: what went in and came out",
-    icon: TrendingUp,
+    title: "Plan",
+    items: [
+      {
+        href: "/budgets",
+        label: "Budgets",
+        description: "A monthly limit for each category",
+        icon: Target,
+      },
+      {
+        href: "/recurring",
+        label: "Recurring",
+        description: "Rent, salary and subscriptions that repeat",
+        icon: Repeat,
+      },
+      {
+        href: "/investments/goals",
+        label: "Goals",
+        description: "What you are saving towards",
+        icon: PiggyBank,
+      },
+    ],
   },
   {
-    href: "/lent-borrowed",
-    label: "Lent and borrowed",
-    description: "Money between you and people, and settling it",
-    icon: HandCoins,
+    title: "Money",
+    items: [
+      {
+        href: "/accounts",
+        label: "Accounts",
+        description: "Where your money sits, and what it adds up to",
+        icon: Wallet,
+      },
+      {
+        href: "/investments",
+        label: "Investments",
+        description: "SIPs, FDs and more: what went in and came out",
+        icon: TrendingUp,
+      },
+      {
+        href: "/lent-borrowed",
+        label: "Lent and borrowed",
+        description: "Money between you and people, and settling it",
+        icon: Users,
+      },
+    ],
   },
   {
-    href: "/recurring",
-    label: "Recurring",
-    description: "Rent, salary and subscriptions that repeat",
-    icon: Repeat,
+    title: "Organise",
+    items: [
+      {
+        href: "/categories",
+        label: "Categories",
+        description: "Rename, reorder and merge your categories",
+        icon: Shapes,
+      },
+      {
+        href: "/payees",
+        label: "Payees",
+        description: "Who you pay most",
+        icon: Store,
+      },
+    ],
   },
   {
-    href: "/categories",
-    label: "Categories",
-    description: "Rename, re-colour and reorder your categories",
-    icon: Tags,
+    title: "Your data",
+    items: [
+      {
+        href: "/import",
+        label: "Import",
+        description: "Bring in records from a bank or another app's CSV",
+        icon: Upload,
+      },
+      {
+        href: "/export",
+        label: "Export",
+        description: "Download your records, back up and restore",
+        icon: Download,
+      },
+    ],
   },
   {
-    href: "/settings",
-    label: "Settings",
-    description: "Name, currency, week start, theme and password",
-    icon: Settings,
-  },
-  {
-    href: "/import",
-    label: "Import",
-    description: "Bring in records from a bank or another app's CSV",
-    icon: Upload,
-  },
-  {
-    href: "/export",
-    label: "Export",
-    description: "Download your records as CSV or a monthly PDF",
-    icon: Download,
-  },
-  {
-    href: "/about",
-    label: "About",
-    description: "What this is, and what it keeps",
-    icon: Info,
+    title: "App",
+    items: [
+      {
+        href: "/settings",
+        label: "Settings",
+        description: "Name, currency, week start, theme and password",
+        icon: Settings,
+      },
+      {
+        href: "/about",
+        label: "About",
+        description: "What this is, and what it keeps",
+        icon: Info,
+      },
+    ],
   },
 ] as const;
+
+/** The same screens as one list, for the command palette. */
+export const MORE_ITEMS = MORE_GROUPS.flatMap((group) => [...group.items]);
 
 /** True for the route itself and anything nested under it. */
 export function isPathActive(href: string, pathname: string): boolean {

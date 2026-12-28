@@ -1,5 +1,5 @@
 /**
- * The Phase 14 colour tokens, as data.
+ * The Phase 15 colour tokens, as data.
  *
  * `globals.css` is the source these are written to; this file exists so the
  * contrast test can read them without parsing CSS, and so a component that
@@ -85,8 +85,6 @@ type Palette = {
   background: string;
   surface: string;
   surfaceMuted: string;
-  ink: string;
-  onInk: string;
   text: string;
   textSecondary: string;
   hairline: string;
@@ -95,24 +93,42 @@ type Palette = {
   expense: string;
   transfer: string;
   accent: string;
+  onAccent: string;
+  accentSoft: string;
+  hero: string;
+  onHero: string;
+  dock: string;
+  warning: string;
+  barWarning: string;
+  incomeSoft: string;
+  expenseSoft: string;
+  warningSoft: string;
   tints: Record<TintKey, string>;
 };
 
 export const PALETTE: Record<Theme, Palette> = {
   light: {
-    background: "#F6F6F4",
-    surface: "#FFFFFF",
-    surfaceMuted: "#EFEEEA",
-    ink: "#141414",
-    onInk: "#FFFFFF",
-    text: "#141414",
-    textSecondary: "#6B6A66",
-    hairline: "#E4E2DD",
-    barMuted: "#D6D4CE",
-    income: "#1E6B3A",
-    expense: "#A1302A",
-    transfer: "#1D5C8C",
-    accent: "#C7CEFF",
+    background: "#FFFFFF",
+    surface: "#F6F5FA",
+    surfaceMuted: "#ECEAF4",
+    text: "#16131F",
+    textSecondary: "#5F5A72",
+    hairline: "#E6E3EE",
+    barMuted: "#DDD9EA",
+    income: "#08704B",
+    expense: "#C2322B",
+    transfer: "#5F5A72",
+    accent: "#6548F0",
+    onAccent: "#FFFFFF",
+    accentSoft: "#EEEBFF",
+    hero: "#6548F0",
+    onHero: "#FFFFFF",
+    dock: "#FFFFFF",
+    warning: "#8A5000",
+    barWarning: "#E0A030",
+    incomeSoft: "#E1F4EB",
+    expenseSoft: "#FCEAE8",
+    warningSoft: "#FAEFD9",
     tints: {
       rose: "#F6D2D7",
       coral: "#FCE3DF",
@@ -133,19 +149,27 @@ export const PALETTE: Record<Theme, Palette> = {
     },
   },
   dark: {
-    background: "#111111",
-    surface: "#1A1A1A",
-    surfaceMuted: "#242424",
-    ink: "#EDEDED",
-    onInk: "#111111",
-    text: "#F2F2F2",
-    textSecondary: "#A3A3A3",
-    hairline: "#2C2C2C",
-    barMuted: "#3A3A3A",
-    income: "#8FD3A4",
-    expense: "#F2A9A3",
-    transfer: "#9CC9EC",
-    accent: "#4A5293",
+    background: "#0E0C15",
+    surface: "#17141F",
+    surfaceMuted: "#221E2D",
+    text: "#F2F0F7",
+    textSecondary: "#A9A3BA",
+    hairline: "#2D283A",
+    barMuted: "#322C42",
+    income: "#5AD19C",
+    expense: "#FF9186",
+    transfer: "#A9A3BA",
+    accent: "#A796FF",
+    onAccent: "#0E0C15",
+    accentSoft: "#2A2350",
+    hero: "#2B2362",
+    onHero: "#F2F0F7",
+    dock: "#221E2D",
+    warning: "#F2BA57",
+    barWarning: "#F2BA57",
+    incomeSoft: "#14321F",
+    expenseSoft: "#3B1C19",
+    warningSoft: "#35280E",
     tints: {
       rose: "#3C2126",
       coral: "#452C1D",

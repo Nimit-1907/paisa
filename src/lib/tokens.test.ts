@@ -16,8 +16,6 @@ import {
 
 /** WCAG AA for body text. */
 const AA = 4.5;
-/** WCAG AA for large text (>=18.66px bold, or >=24px). */
-const AA_LARGE = 3;
 /** WCAG 1.4.11, for the edge of a control and meaningful graphics. */
 const NON_TEXT = 3;
 
@@ -39,6 +37,7 @@ describe("every text colour on every surface", () => {
     "income",
     "expense",
     "transfer",
+    "warning",
   ] as const;
 
   for (const theme of THEMES) {
@@ -53,19 +52,27 @@ describe("every text colour on every surface", () => {
   }
 });
 
-describe("ink on the bold surfaces", () => {
-  for (const theme of THEMES) {
-    it(`${theme}: on-ink text on an ink fill clears AA`, () => {
-      // The primary button: ink pill, on-ink label.
-      const ratio = contrast(PALETTE[theme].onInk, PALETTE[theme].ink);
-      expect(ratio, `${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(AA);
-    });
+describe("text on the filled surfaces", () => {
+  const PAIRS = [
+    ["onAccent", "accent"],
+    ["onHero", "hero"],
+    ["accent", "accentSoft"],
+    ["accent", "background"],
+    ["accent", "surface"],
+    ["text", "accentSoft"],
+    ["textSecondary", "dock"],
+    ["income", "incomeSoft"],
+    ["expense", "expenseSoft"],
+    ["warning", "warningSoft"],
+  ] as const;
 
-    it(`${theme}: text on the periwinkle accent clears AA`, () => {
-      // The Add button and the insight strip both put text on this.
-      const ratio = contrast(PALETTE[theme].text, PALETTE[theme].accent);
-      expect(ratio, `${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(AA);
-    });
+  for (const theme of THEMES) {
+    for (const [text, fill] of PAIRS) {
+      it(`${theme}: ${text} on ${fill} clears AA`, () => {
+        const ratio = contrast(PALETTE[theme][text], PALETTE[theme][fill]);
+        expect(ratio, `${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(AA);
+      });
+    }
   }
 });
 
@@ -107,39 +114,9 @@ describe("lines and bars", () => {
       expect(ratio).toBeGreaterThan(1.05);
     });
 
-    it(`${theme}: an ink border clears 1.4.11 against its surface`, () => {
-      // This one *is* a control edge: the accent border is what identifies
-      // a selected segment or tile.
-      const ratio = contrast(PALETTE[theme].ink, PALETTE[theme].surface);
+    it(`${theme}: a filled bar stands clear of its track`, () => {
+      const ratio = contrast(PALETTE[theme].accent, PALETTE[theme].barMuted);
       expect(ratio, `${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(NON_TEXT);
-    });
-
-    it(`${theme}: chart bars are distinguishable from each other`, () => {
-      // Ink for the selected series, bar-muted for the rest. If those two
-      // are close the chart says nothing.
-      const ratio = contrast(PALETTE[theme].ink, PALETTE[theme].barMuted);
-      expect(ratio, `${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(AA_LARGE);
-    });
-
-    /*
-     * Today's bar is periwinkle where the others are bar-muted, and in
-     * light mode those two are 1.03:1 apart in luminance. They differ in
-     * hue, not in brightness, which means colour vision is the only way to
-     * tell them apart, and WCAG 1.4.1 says colour may not be the only way.
-     *
-     * The design already answers this: today's bar carries a 1.5px ink
-     * border that no other bar has. That border is what this asserts,
-     * because that is what actually does the work. The fills are left
-     * alone, they are the specified tokens, and changing them would
-     * solve a problem that is already solved.
-     */
-    it(`${theme}: today's bar is marked by more than its colour`, () => {
-      const fills = contrast(PALETTE[theme].accent, PALETTE[theme].barMuted);
-      const border = contrast(PALETTE[theme].ink, PALETTE[theme].barMuted);
-
-      // Stated so the next person sees why the border is not optional.
-      expect(fills).toBeLessThan(2);
-      expect(border, `${border.toFixed(2)}:1`).toBeGreaterThanOrEqual(NON_TEXT);
     });
   }
 });
@@ -193,8 +170,6 @@ describe("the CSS and this file agree", () => {
     ["background", "background"],
     ["surface", "surface"],
     ["surfaceMuted", "surface-muted"],
-    ["ink", "ink"],
-    ["onInk", "on-ink"],
     ["text", "text"],
     ["textSecondary", "text-secondary"],
     ["hairline", "hairline"],
@@ -203,6 +178,16 @@ describe("the CSS and this file agree", () => {
     ["expense", "expense"],
     ["transfer", "transfer"],
     ["accent", "accent"],
+    ["onAccent", "on-accent"],
+    ["accentSoft", "accent-soft"],
+    ["hero", "hero"],
+    ["onHero", "on-hero"],
+    ["dock", "dock"],
+    ["warning", "warning"],
+    ["barWarning", "bar-warning"],
+    ["incomeSoft", "income-soft"],
+    ["expenseSoft", "expense-soft"],
+    ["warningSoft", "warning-soft"],
   ];
 
   for (const theme of THEMES) {

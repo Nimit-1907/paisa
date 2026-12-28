@@ -23,19 +23,12 @@
 }
 
 /*
- * ═══════════════════════════════════════════════════════════════════════
- * Paisa, modern minimal with neo-brutalist accents (Phase 14)
- * ═══════════════════════════════════════════════════════════════════════
+ * Paisa, Phase 15: white ground, one violet, nothing boxed that need not be.
  *
- * The rule that makes this style work is restraint: everything is flat,
- * with a one-pixel hairline and no shadow, *except* one hero card per
- * screen and a handful of selected states. Bold is a signal, and a signal
- * used twice on a screen is decoration.
- *
- * Phase 14 replaces the Phase 11–12 surface language entirely, no glass,
- * no backdrop blur, no grain, no gradients, no soft shadows, no serif. The
- * sixteen-swatch colour palette becomes eight soft tints that carry
- * identity without carrying emphasis.
+ * Panels are a soft fill with no border, lists sit on the page with a
+ * hairline between rows, and a shadow means the thing floats. Violet says
+ * "selected" or "do this"; green, red and amber say how the money is doing,
+ * always beside an icon or a word.
  *
  * Every pair below is checked against WCAG AA by src/lib/tokens.test.ts.
  */
@@ -43,16 +36,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  /*
-   * Two families, two jobs.
-   *
-   * Inter is everything you read. Bricolage Grotesque 800 is page titles
-   * and hero numbers, and nothing else, a display face used for a third
-   * thing stops being a signal.
-   */
+  /* One family, Manrope, at 500, 600 and 800. */
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display:
-    var(--font-display-face), var(--font-body), ui-sans-serif, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* ── Surfaces ──────────────────────────────────────────────────────── */
@@ -60,15 +45,6 @@
   --color-surface-muted: var(--surface-muted);
 
   /* ── Ink ───────────────────────────────────────────────────────────── */
-  /*
-   * `ink` is the border and fill colour of anything bold: the hard shadow,
-   * an accent border, a primary button. `on-ink` is what sits on top of it.
-   * They are deliberately not `foreground`/`background`: in dark mode ink
-   * is near-white and the page is near-black, so a button filled with ink
-   * is a light button on a dark screen.
-   */
-  --color-ink: var(--ink);
-  --color-on-ink: var(--on-ink);
 
   /* ── Text ──────────────────────────────────────────────────────────── */
   --color-text: var(--text);
@@ -83,14 +59,18 @@
   --color-expense: var(--expense);
   --color-transfer: var(--transfer);
 
-  /*
-   * ── Brand accent ───────────────────────────────────────────────────
-   *
-   * Periwinkle, and it appears in five places only: today's bar, the Add
-   * button, the new-row highlight, the insight strip, and the onboarding
-   * progress fill. Anywhere else and it stops meaning anything.
-   */
+  /* The violet: selected, primary, and the Home hero. */
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-hero: var(--hero);
+  --color-on-hero: var(--on-hero);
+  --color-dock: var(--dock);
+  --color-warning: var(--warning);
+  --color-bar-warning: var(--bar-warning);
+  --color-income-soft: var(--income-soft);
+  --color-expense-soft: var(--expense-soft);
+  --color-warning-soft: var(--warning-soft);
 
   /*
    * ── Soft tints ─────────────────────────────────────────────────────
@@ -129,9 +109,9 @@
   --radius-card: 16px;
   --radius-toast: 14px;
   --radius-control: 12px;
-  --radius-segment: 9px;
-  --radius-dock: 22px;
-  --radius-sheet: 26px;
+  --radius-segment: 22px;
+  --radius-dock: 32px;
+  --radius-sheet: 24px;
   --radius-dialog: 20px;
 
   /* The shadcn scale stays for the primitives that still reference it. */
@@ -142,15 +122,8 @@
   --radius-2xl: 16px;
   --radius-3xl: 20px;
 
-  /*
-   * ── Depth ──────────────────────────────────────────────────────────
-   *
-   * Two shadows, both hard. A blur radius of zero is the whole idea: the
-   * shadow is a second shape rather than a suggestion of light, which is
-   * what stops a flat interface from looking unfinished.
-   */
-  --shadow-accent-sm: 2px 2px 0 var(--ink);
-  --shadow-accent-lg: 4px 4px 0 var(--ink);
+  /* The one shadow, for what floats: the tab bar, menus, the selection bar. */
+  --shadow-float: 0 0 0 1px var(--hairline), 0 10px 30px rgb(22 19 31 / 0.12);
 
   /*
    * The label above a number, the size of text-xs: 11px read as fine print
@@ -163,10 +136,10 @@
   /* shadcn primitives read these; they point at the Phase 14 values. */
   --color-card: var(--surface);
   --color-card-foreground: var(--text);
-  --color-popover: var(--surface);
+  --color-popover: var(--background);
   --color-popover-foreground: var(--text);
-  --color-primary: var(--ink);
-  --color-primary-foreground: var(--on-ink);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--on-accent);
   --color-secondary: var(--surface-muted);
   --color-secondary-foreground: var(--text);
   --color-muted: var(--surface-muted);
@@ -175,30 +148,36 @@
   --color-destructive: var(--expense);
   --color-border: var(--hairline);
   --color-input: var(--hairline);
-  --color-ring: var(--ink);
-
+  --color-ring: var(--accent);
 }
 
 :root {
-  --background: #f6f6f4;
-  --surface: #ffffff;
-  --surface-muted: #efeeea;
+  --dock: #ffffff;
+  --warning-soft: #faefd9;
+  --expense-soft: #fceae8;
+  --income-soft: #e1f4eb;
+  --bar-warning: #e0a030;
+  --warning: #8a5000;
+  --on-hero: #ffffff;
+  --on-accent: #ffffff;
+  --accent-soft: #eeebff;
+  --hero: #6548f0;
+  --background: #ffffff;
+  --surface: #f6f5fa;
+  --surface-muted: #eceaf4;
 
-  --ink: #141414;
-  --on-ink: #ffffff;
+  --foreground: #16131f;
+  --text: #16131f;
+  --text-secondary: #5f5a72;
 
-  --foreground: #141414;
-  --text: #141414;
-  --text-secondary: #6b6a66;
+  --hairline: #e6e3ee;
+  --bar-muted: #ddd9ea;
 
-  --hairline: #e4e2dd;
-  --bar-muted: #d6d4ce;
+  --income: #08704b;
+  --expense: #c2322b;
+  --transfer: #5f5a72;
 
-  --income: #1e6b3a;
-  --expense: #a1302a;
-  --transfer: #1d5c8c;
-
-  --accent: #c7ceff;
+  --accent: #6548f0;
 
   --tint-rose: #f6d2d7;
   --tint-coral: #fce3df;
@@ -228,34 +207,41 @@
    * than in the component because colour lives here, `grep` for a hex in
    * src/components should find nothing.
    */
-  --preview-light-page: #f6f6f4;
-  --preview-light-ink: #141414;
-  --preview-light-line: #d6d4ce;
-  --preview-dark-page: #111111;
-  --preview-dark-ink: #ededed;
-  --preview-dark-line: #3a3a3a;
+  --preview-light-page: #ffffff;
+  --preview-light-ink: #6548f0;
+  --preview-light-line: #ddd9ea;
+  --preview-dark-page: #0e0c15;
+  --preview-dark-ink: #a796ff;
+  --preview-dark-line: #322c42;
 }
 
 .dark {
-  --background: #111111;
-  --surface: #1a1a1a;
-  --surface-muted: #242424;
+  --dock: #221e2d;
+  --warning-soft: #35280e;
+  --expense-soft: #3b1c19;
+  --income-soft: #14321f;
+  --bar-warning: #f2ba57;
+  --warning: #f2ba57;
+  --on-hero: #f2f0f7;
+  --on-accent: #0e0c15;
+  --accent-soft: #2a2350;
+  --hero: #2b2362;
+  --background: #0e0c15;
+  --surface: #17141f;
+  --surface-muted: #221e2d;
 
-  --ink: #ededed;
-  --on-ink: #111111;
+  --foreground: #f2f0f7;
+  --text: #f2f0f7;
+  --text-secondary: #a9a3ba;
 
-  --foreground: #f2f2f2;
-  --text: #f2f2f2;
-  --text-secondary: #a3a3a3;
+  --hairline: #2d283a;
+  --bar-muted: #322c42;
 
-  --hairline: #2c2c2c;
-  --bar-muted: #3a3a3a;
+  --income: #5ad19c;
+  --expense: #ff9186;
+  --transfer: #a9a3ba;
 
-  --income: #8fd3a4;
-  --expense: #f2a9a3;
-  --transfer: #9cc9ec;
-
-  --accent: #4a5293;
+  --accent: #a796ff;
 
   --tint-rose: #3c2126;
   --tint-coral: #452c1d;
@@ -305,70 +291,23 @@
   padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 }
 
-/*
- * The two bold treatments, and the only two.
- *
- * A 1.5px border rather than the reference's 1px: the brief's text wins
- * over the screenshots where they disagree, and at 1.5 the accent reads as
- * deliberate at 360px rather than as a slightly darker hairline.
- */
-@utility accent-sm {
-  border: 1.5px solid var(--ink);
-  box-shadow: var(--shadow-accent-sm);
-}
-
-@utility accent-lg {
-  border: 1.5px solid var(--ink);
-  box-shadow: var(--shadow-accent-lg);
-}
-
 /* A flat surface with a hairline: the default for everything else. */
 @utility flat {
   background-color: var(--surface);
   border: 1px solid var(--hairline);
 }
 
-/*
- * Press feedback, shared by everything bold.
- *
- * The element moves into its own shadow, which is why the shadow is hard:
- * a blurred one would smear rather than meet it.
- */
-/*
- * The third surface: what floats above the page and above a card.
- *
- * Menus, the command palette, popovers. In light mode the lift is the
- * white surface against the warm page and a hairline around it; in dark it
- * is a *lighter* surface than the page, because a shadow on a near-black
- * background is invisible and a darker panel would read as a hole.
- *
- * It had no definition at all between the Phase 14 token rewrite and now,
- * which left the row context menu and the command palette painting their
- * text straight onto whatever was behind them.
- */
+/* What floats above the page: menus, the command palette, popovers. */
 @utility raised {
-  background-color: var(--surface);
+  background-color: var(--background);
   color: var(--text);
 }
 
+/* Press feedback: a slight give, for buttons and tiles. */
 @utility pressable {
-  transition:
-    transform 80ms ease,
-    box-shadow 80ms ease;
-
+  transition: transform 120ms ease;
   &:active {
-    transform: translate(2px, 2px);
-  }
-}
-
-@utility pressable-lg {
-  transition:
-    transform 80ms ease,
-    box-shadow 80ms ease;
-
-  &:active {
-    transform: translate(2px, 2px);
-    box-shadow: var(--shadow-accent-sm);
+    transform: scale(0.97);
   }
 }
 
@@ -396,10 +335,10 @@
  */
 @keyframes paisa-highlight {
   from {
-    background-color: var(--accent);
+    background-color: var(--accent-soft);
   }
   to {
-    background-color: var(--surface);
+    background-color: var(--background);
   }
 }
 
@@ -417,7 +356,7 @@
   }
 
   html {
-    @apply font-sans;
+    @apply font-sans font-medium;
     /* Keep a sticky header clear of in-page anchors. */
     scroll-padding-top: 4.5rem;
     -webkit-tap-highlight-color: transparent;
@@ -448,7 +387,7 @@
    * Phase 10 audit found three controls that had quietly lost it.
    */
   :focus-visible {
-    outline: 2px solid var(--ink);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 }
