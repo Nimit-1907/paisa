@@ -50,7 +50,7 @@ export function WeeklyRecapCard({ recap }: { recap: WeeklyRecap }) {
     <Card as="section" aria-label="Last week" className="space-y-1.5 p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-text-secondary text-xs font-semibold">
+          <h2 className="text-text-secondary text-sm font-semibold">
             Last week · {shortRange(week)}
           </h2>
           <p className="amount text-lg font-semibold">

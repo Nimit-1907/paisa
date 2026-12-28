@@ -131,7 +131,7 @@ function Card({
     // A quarter of the strip from `lg`, half a row on a phone. They no
     // longer sit beside the donut, so nothing stretches them.
     <Surface className="flex flex-col p-3 lg:col-span-3">
-      <p className="text-text-secondary flex items-center gap-1.5 text-xs">
+      <p className="text-text-secondary flex items-center gap-1.5 text-sm">
         <Icon className="size-3.5" aria-hidden={true} />
         <span className="truncate">{label}</span>
       </p>
@@ -146,7 +146,7 @@ function Card({
         {value}
       </p>
 
-      <p className="text-text-secondary truncate text-xs">{hint}</p>
+      <p className="text-text-secondary truncate text-sm">{hint}</p>
     </Surface>
   );
 }

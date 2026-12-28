@@ -31,7 +31,7 @@ export function TagTotals({
 
   return (
     <section aria-label="Tags" className={cn("space-y-1.5", className)}>
-      <SectionHeader className="px-1" title="Tags" count={shown.length} />
+      <SectionHeader title="Tags" count={shown.length} />
       <ListCard>
         {shown.map((tag) => (
           <li key={tag.id}>
@@ -47,7 +47,7 @@ export function TagTotals({
                 <span className="block truncate text-sm font-semibold">
                   #{tag.name}
                 </span>
-                <span className="text-text-secondary block text-xs">
+                <span className="text-text-secondary block text-sm">
                   {recordCount(
                     kind === "income" ? tag.incomeRecords : tag.expenseRecords,
                   )}

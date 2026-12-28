@@ -192,7 +192,7 @@ export function PeriodSelector({
             }}
           />
 
-          <p className="text-text-secondary text-xs">
+          <p className="text-text-secondary text-sm">
             {from && to ? (
               <>
                 {periodLabel({ kind: "custom", from, to })} ·{" "}

@@ -34,7 +34,6 @@ import { Button } from "@/components/ui/button";
 import { bucketLabel, bucketTitle } from "@/lib/period";
 import type { BalancePoint } from "@/lib/queries/analysis";
 import { cn } from "@/lib/utils";
-import { tintVar } from "@/lib/tokens";
 
 export type BalanceAccount = {
   id: string;
@@ -132,11 +131,6 @@ export function BalanceLine({
                 className="min-h-11 gap-2 px-2"
                 onSelect={() => choose(account.id)}
               >
-                <span
-                  aria-hidden="true"
-                  className="size-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: tintVar(account.tint) }}
-                />
                 <span
                   className={cn(
                     "truncate",

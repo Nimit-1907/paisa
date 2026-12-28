@@ -8,7 +8,7 @@ import {
   type BalanceAccount,
   BalanceLine,
 } from "@/components/analysis/balance-line";
-import { CategoryDonut } from "@/components/analysis/category-donut";
+import { CategoryBars } from "@/components/analysis/category-bars";
 import { PeriodBars } from "@/components/analysis/period-bars";
 import { PeriodSelector } from "@/components/analysis/period-selector";
 import { SummaryCards } from "@/components/analysis/summary-cards";
@@ -202,7 +202,7 @@ export function AnalysisScreen({
               <SummaryCards data={data} kind={kind} />
 
               {data.categories.length > 0 ? (
-                <CategoryDonut
+                <CategoryBars
                   slices={data.categories}
                   total={data.total}
                   kind={kind}
