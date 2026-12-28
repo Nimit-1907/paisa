@@ -503,14 +503,20 @@ export function RecordsScreen({
 
   // A row a filter or a refresh took off screen leaves the selection too,
   // so the count, the cap and what Delete takes all agree with the list.
+  // Keyed on the ids as one string, and only while picking: `visible` is a
+  // new array on every render, and an effect on it that sets state looped
+  // until React gave up, leaving every save stuck as a placeholder.
+  // Null when not picking; "" is a real, empty list, which clears it.
+  const visibleKey = picking ? visible.map((row) => row.id).join(",") : null;
   React.useEffect(() => {
+    if (visibleKey === null) return;
+    const onScreen = new Set(visibleKey ? visibleKey.split(",") : []);
     setPicking((current) => {
       if (!current) return current;
-      const onScreen = new Set(visible.map((row) => row.id));
       const kept = [...current].filter((id) => onScreen.has(id));
       return kept.length === current.size ? current : new Set(kept);
     });
-  }, [visible]);
+  }, [visibleKey]);
 
   /**
    * Moves the picked records to one account, with Undo: each goes back to

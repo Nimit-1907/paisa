@@ -11,10 +11,14 @@ import type { SeriesPoint } from "@/lib/queries/analysis";
 import { addDays, dayDifference, weekdayOf } from "@/lib/recurrence";
 import { cn } from "@/lib/utils";
 
-/** Shades from nothing to the busiest ordinary day, all from the token. */
+/**
+ * Shades from nothing to the busiest ordinary day, all from the token.
+ * Capped at half strength: in dark mode the money colours are light, and
+ * past 50% the day's number on top of them falls under AA.
+ */
 const LEVELS = {
-  expense: ["bg-expense/15", "bg-expense/30", "bg-expense/50", "bg-expense/70"],
-  income: ["bg-income/15", "bg-income/30", "bg-income/50", "bg-income/70"],
+  expense: ["bg-expense/10", "bg-expense/20", "bg-expense/35", "bg-expense/50"],
+  income: ["bg-income/10", "bg-income/20", "bg-income/35", "bg-income/50"],
 } as const;
 
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
@@ -128,18 +132,27 @@ export function SpendingCalendar({
             <span
               className={cn(
                 "rounded-segment flex size-full items-center justify-center text-xs font-semibold tabular-nums",
-                shade >= 0 ? LEVELS[kind][shade] : "bg-surface-muted",
+                // A day to come: no fill, the quieter text colour. Not
+                // faded with opacity, which took its number under AA.
+                future
+                  ? "text-text-secondary"
+                  : shade >= 0
+                    ? LEVELS[kind][shade]
+                    : "bg-surface-muted",
                 day === today && "ring-ink ring-2",
-                future && "text-text-secondary opacity-50",
               )}
             >
               {Number(day.slice(8, 10))}
             </span>
           );
           return (
-            <span key={day} className="size-11 p-0.5">
+            <span key={day} className="size-11">
               {future ? (
-                <span role="img" aria-label={label} className="block size-full">
+                <span
+                  role="img"
+                  aria-label={label}
+                  className="block size-full p-0.5"
+                >
                   {square}
                 </span>
               ) : (
@@ -151,7 +164,9 @@ export function SpendingCalendar({
                     type: kind,
                   }).toString()}`}
                   aria-label={label}
-                  className="focus-visible:ring-ring/50 rounded-segment block size-full outline-none focus-visible:ring-[3px]"
+                  // The whole 44px cell is the link; the gap between squares
+                  // is padding inside it, not outside.
+                  className="focus-visible:ring-ring/50 rounded-segment block size-full p-0.5 outline-none focus-visible:ring-[3px]"
                 >
                   {square}
                 </Link>
