@@ -299,6 +299,8 @@ export type InvestmentGoal = {
   name: string;
   tint: TintKey;
   targetAmount: number | null;
+  /** `yyyy-mm-dd` to reach the target by, or null. */
+  targetDate: string | null;
 };
 
 export type InvestmentEntry = {

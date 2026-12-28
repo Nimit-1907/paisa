@@ -180,14 +180,22 @@ describe("totals", () => {
       name: "Retirement",
       tint: "peri" as const,
       targetAmount: null,
+      targetDate: null,
     },
     {
       id: "home",
       name: "House",
       tint: "sand" as const,
       targetAmount: 100_000_000,
+      targetDate: null,
     },
-    { id: "car", name: "Car", tint: "sky" as const, targetAmount: null },
+    {
+      id: "car",
+      name: "Car",
+      tint: "sky" as const,
+      targetAmount: null,
+      targetDate: null,
+    },
   ];
 
   const rows = [
@@ -257,6 +265,7 @@ describe("projectContributions", () => {
       name: "Retirement",
       tint: "peri" as const,
       targetAmount: null,
+      targetDate: null,
     },
   ];
 

@@ -224,10 +224,33 @@ const goalFields = {
     .max(60, "That name is a bit long."),
   tint: z.enum(TINT_KEYS),
   target: optionalAmountText,
+  /** `yyyy-mm-dd` to reach the target by; empty for none. */
+  targetDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable()
+    .optional()
+    .or(z.literal("")),
 };
 
-export const createGoalSchema = z.object(goalFields);
-export const updateGoalSchema = z.object({ id: uuid, ...goalFields });
+/** A date to reach it by means nothing without an amount to reach. */
+function dateNeedsTarget(value: {
+  target?: string | null;
+  targetDate?: string | null;
+}) {
+  return !value.targetDate || Boolean(value.target && value.target.trim());
+}
+const dateNeedsTargetMessage = {
+  message: "Set a target to reach by that date.",
+  path: ["targetDate"],
+};
+
+export const createGoalSchema = z
+  .object(goalFields)
+  .refine(dateNeedsTarget, dateNeedsTargetMessage);
+export const updateGoalSchema = z
+  .object({ id: uuid, ...goalFields })
+  .refine(dateNeedsTarget, dateNeedsTargetMessage);
 export const goalIdSchema = z.object({ id: uuid });
 
 export type CreateInvestmentInput = z.input<typeof createInvestmentSchema>;

@@ -652,17 +652,35 @@ export async function deleteEntry(input: {
 // -------------------------------------------------------------------- goals --
 
 function goalColumns(
-  value: { name: string; tint: string; target?: string | null },
+  value: {
+    name: string;
+    tint: string;
+    target?: string | null;
+    targetDate?: string | null;
+  },
   decimals: number,
 ):
-  | { ok: true; columns: { name: string; tint: string; target_amount: number | null } }
+  | {
+      ok: true;
+      columns: {
+        name: string;
+        tint: string;
+        target_amount: number | null;
+        target_date: string | null;
+      };
+    }
   | { ok: false; error: string; field: string } {
   const target = optionalMoney(value.target, decimals);
   if (!target.ok) return { ...target, field: "target" };
 
   return {
     ok: true,
-    columns: { name: value.name, tint: value.tint, target_amount: target.value },
+    columns: {
+      name: value.name,
+      tint: value.tint,
+      target_amount: target.value,
+      target_date: value.targetDate || null,
+    },
   };
 }
 

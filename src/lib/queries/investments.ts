@@ -144,7 +144,7 @@ export const getInvestmentGoals = cache(
 
     const { data, error } = await supabase
       .from("investment_goals")
-      .select("id, name, tint, target_amount")
+      .select("id, name, tint, target_amount, target_date")
       .order("sort_order")
       .order("created_at");
 
@@ -155,6 +155,7 @@ export const getInvestmentGoals = cache(
       name: row.name,
       tint: isTint(row.tint) ? row.tint : "neutral",
       targetAmount: row.target_amount,
+      targetDate: row.target_date,
     }));
   },
 );

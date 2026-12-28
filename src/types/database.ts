@@ -314,6 +314,7 @@ export type Database = {
           name: string
           sort_order: number
           target_amount: number | null
+          target_date: string | null
           tint: string
           updated_at: string
           user_id: string
@@ -324,6 +325,7 @@ export type Database = {
           name: string
           sort_order?: number
           target_amount?: number | null
+          target_date?: string | null
           tint?: string
           updated_at?: string
           user_id: string
@@ -334,6 +336,7 @@ export type Database = {
           name?: string
           sort_order?: number
           target_amount?: number | null
+          target_date?: string | null
           tint?: string
           updated_at?: string
           user_id?: string

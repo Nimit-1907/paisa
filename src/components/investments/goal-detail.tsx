@@ -9,13 +9,15 @@ import { Pencil, Target } from "lucide-react";
 import { GoalSheet } from "@/components/investments/goal-sheet";
 import { InvestmentList } from "@/components/investments/investment-list";
 import { NewInvestmentButton } from "@/components/investments/new-investment-button";
-import { useFormatMoney } from "@/components/profile-provider";
+import { useCurrency, useFormatMoney } from "@/components/profile-provider";
 import { Amount } from "@/components/shared/amount";
 import { EmptyState } from "@/components/shared/empty-state";
 import { HeroStat } from "@/components/shared/hero-stat";
 import { ProgressBar } from "@/components/shared/progress-bar";
 import { SectionHeader } from "@/components/shared/section-header";
 import { Button } from "@/components/ui/button";
+import { type GoalPlan, goalMonthLabel, goalPlan } from "@/lib/goal-plan";
+import { cn } from "@/lib/utils";
 import {
   type Investment,
   type InvestmentGoal,
@@ -40,6 +42,7 @@ export function GoalDetail({
 }) {
   const router = useRouter();
   const formatMoney = useFormatMoney();
+  const currency = useCurrency();
   const [editing, setEditing] = React.useState(false);
 
   const open = investments.filter((i) => i.status === "open");
@@ -56,6 +59,17 @@ export function GoalDetail({
     return sum + s.amount / 12;
   }, 0);
   const inFiveYears = projectContributions(open, goal ? [goal] : [], today, 5);
+  const plan =
+    target && goal?.targetDate
+      ? goalPlan({
+          target,
+          saved: net,
+          monthly,
+          today,
+          targetDate: goal.targetDate,
+          unit: 10 ** currency.decimals,
+        })
+      : null;
 
   const whole = (value: number) =>
     formatMoney(BigInt(Math.round(value)), { whole: true });
@@ -80,8 +94,13 @@ export function GoalDetail({
             <p className="text-text-secondary text-xs">
               {percent >= 100
                 ? `Target of ${whole(target)} reached`
-                : `${Math.round(percent)}% of ${whole(target)} · ${whole(target - net)} to go`}
+                : `${Math.round(percent)}% of ${whole(target)}${
+                    goal?.targetDate
+                      ? ` by ${goalMonthLabel(goal.targetDate)}`
+                      : ""
+                  } · ${whole(target - net)} to go`}
             </p>
+            {plan ? <PlanLine plan={plan} whole={whole} /> : null}
           </div>
         ) : null}
       </HeroStat>
@@ -150,5 +169,55 @@ export function GoalDetail({
         />
       ) : null}
     </div>
+  );
+}
+
+/**
+ * What the date asks of each month, and whether what goes in is enough:
+ * "₹6,000 a month to reach it by Jun 2027 · on track", or behind by how
+ * much and when it would be reached instead.
+ */
+function PlanLine({
+  plan,
+  whole,
+}: {
+  plan: GoalPlan;
+  whole: (value: number) => string;
+}) {
+  if (plan.status === "reached") return null;
+  if (plan.status === "overdue") {
+    return (
+      <p className="text-expense text-xs font-semibold">
+        Past its date with {whole(plan.left)} still to go
+      </p>
+    );
+  }
+  return (
+    <p className="text-xs">
+      <span className="text-text-secondary">
+        {whole(plan.needed)} a month needed ·{" "}
+      </span>
+      <span
+        className={cn(
+          "font-semibold",
+          plan.status === "on-track" ? "text-income" : "text-expense",
+        )}
+      >
+        {plan.status === "on-track"
+          ? "On track"
+          : `Behind by ${whole(plan.shortBy)} a month`}
+      </span>
+      {plan.status === "behind" ? (
+        <span className="text-text-secondary">
+          {" "}
+          ·{" "}
+          {plan.reachedBy
+            ? `at this rate, ${goalMonthLabel(plan.reachedBy)}`
+            : plan.farOff
+              ? "at this rate, more than 50 years away"
+              : "nothing going in yet"}
+        </span>
+      ) : null}
+    </p>
   );
 }

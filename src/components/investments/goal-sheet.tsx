@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { createGoal, deleteGoal, updateGoal } from "@/actions/investments";
 import { useCurrency } from "@/components/profile-provider";
 import { AmountInput } from "@/components/shared/amount-input";
+import { DatePicker } from "@/components/shared/date-picker";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import {
   ResponsiveSheet,
@@ -63,6 +64,7 @@ export function GoalSheet({
   const [name, setName] = React.useState("");
   const [tint, setTint] = React.useState<TintKey>("peri");
   const [target, setTarget] = React.useState("");
+  const [targetDate, setTargetDate] = React.useState("");
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [field, setField] = React.useState<string | null>(null);
@@ -78,6 +80,7 @@ export function GoalSheet({
     setTint(
       goal?.tint ?? GOAL_TINTS[goalCount % GOAL_TINTS.length] ?? TINT_KEYS[0],
     );
+    setTargetDate(goal?.targetDate ?? "");
     setTarget(
       goal?.targetAmount
         ? minorToAmountText(BigInt(goal.targetAmount), currency.decimals)
@@ -92,7 +95,13 @@ export function GoalSheet({
     setField(null);
 
     try {
-      const values = { name, tint, target: target.trim() || null };
+      const values = {
+        name,
+        tint,
+        target: target.trim() || null,
+        // Only with a target: a date to reach nothing is not a plan.
+        targetDate: target.trim() ? targetDate || null : null,
+      };
       const result = goal
         ? await updateGoal({ id: goal.id, ...values })
         : await createGoal(values);
@@ -172,7 +181,7 @@ export function GoalSheet({
           <FormRow
             id="goal-target"
             label="Target"
-            hint="With a target, the goal shows how far along it is."
+            hint="With a target, the goal shows how far along it is; with a date too, what each month needs."
             error={field === "target" ? (error ?? undefined) : undefined}
           >
             {(props) => (
@@ -184,6 +193,18 @@ export function GoalSheet({
               />
             )}
           </FormRow>
+
+          {target.trim() ? (
+            <DatePicker
+              id="goal-date"
+              label="Reach it by"
+              value={targetDate}
+              onChange={setTargetDate}
+              clearable
+              placeholder="No date"
+              invalid={field === "targetDate"}
+            />
+          ) : null}
 
           {goal ? (
             <Button

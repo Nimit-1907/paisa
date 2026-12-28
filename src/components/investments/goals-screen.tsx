@@ -19,6 +19,7 @@ import {
   type Investment,
   type InvestmentGoal,
 } from "@/lib/investments";
+import { goalMonthLabel } from "@/lib/goal-plan";
 import { cn } from "@/lib/utils";
 
 /**
@@ -131,7 +132,11 @@ function GoalCard({ row }: { row: GoalTotal }) {
           <span className="text-text-secondary text-xs">
             {percent >= 100
               ? `Target of ${formatMoney(BigInt(target), { whole: true })} reached`
-              : `${percent}% of ${formatMoney(BigInt(target), { whole: true })}, ${formatMoney(BigInt(Math.max(0, target - row.net)), { whole: true })} to go`}
+              : `${percent}% of ${formatMoney(BigInt(target), { whole: true })}${
+                  row.goal?.targetDate
+                    ? ` by ${goalMonthLabel(row.goal.targetDate)}`
+                    : ""
+                }, ${formatMoney(BigInt(Math.max(0, target - row.net)), { whole: true })} to go`}
           </span>
         </>
       ) : (
