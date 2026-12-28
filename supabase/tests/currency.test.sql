@@ -13,7 +13,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(10);
+select plan(15);
 
 -- ------------------------------------------------------------- fixtures ----
 
@@ -67,6 +67,34 @@ select 'c0ffee00-0000-4000-8000-000000000001', 'expense', 2200000,
 from public.categories c
 where c.user_id = 'c0ffee00-0000-4000-8000-000000000001'
   and c.kind = 'expense' and c.name = 'Rent';
+
+-- Investments: a goal, a deposit, a SIP and one entry. They hold money in the
+-- same minor units, so they have to move with everything else.
+insert into public.investment_goals (id, user_id, name, target_amount)
+values ('c0ffee00-0000-4000-8000-000000000020',
+        'c0ffee00-0000-4000-8000-000000000001', 'House', 10000000);
+
+insert into public.investments (
+  id, user_id, kind, name, maturity_date, maturity_amount
+)
+values ('c0ffee00-0000-4000-8000-000000000030',
+        'c0ffee00-0000-4000-8000-000000000001', 'fd', 'Bank FD',
+        current_date + 365, 11000000);
+
+insert into public.investments (
+  id, user_id, kind, name, sched_amount, frequency, interval_count,
+  start_date, next_run_on
+)
+values ('c0ffee00-0000-4000-8000-000000000031',
+        'c0ffee00-0000-4000-8000-000000000001', 'sip', 'Index fund',
+        500000, 'monthly', 1, current_date + 5, current_date + 5);
+
+insert into public.investment_entries (
+  user_id, investment_id, type, amount, price, occurred_on
+)
+values ('c0ffee00-0000-4000-8000-000000000001',
+        'c0ffee00-0000-4000-8000-000000000031', 'invest', 1000000, 25050,
+        current_date);
 
 -- ------------------------------------------- same exponent, nothing moves --
 
@@ -131,6 +159,41 @@ select is(
     where user_id = 'c0ffee00-0000-4000-8000-000000000001'),
   22000::bigint,
   '…and recurring rules, which would otherwise charge a hundred times over'
+);
+
+select is(
+  (select target_amount from public.investment_goals
+    where id = 'c0ffee00-0000-4000-8000-000000000020'),
+  100000::bigint,
+  '…and goal targets'
+);
+
+select is(
+  (select maturity_amount from public.investments
+    where id = 'c0ffee00-0000-4000-8000-000000000030'),
+  110000::bigint,
+  '…and what a deposit pays at maturity'
+);
+
+select is(
+  (select sched_amount from public.investments
+    where id = 'c0ffee00-0000-4000-8000-000000000031'),
+  5000::bigint,
+  '…and SIP instalments'
+);
+
+select is(
+  (select amount from public.investment_entries
+    where investment_id = 'c0ffee00-0000-4000-8000-000000000031'),
+  10000::bigint,
+  '…and what was invested'
+);
+
+select is(
+  (select price from public.investment_entries
+    where investment_id = 'c0ffee00-0000-4000-8000-000000000031'),
+  251::bigint,
+  '…and the reference price, rounded like an amount'
 );
 
 -- Nothing may become zero: the amount CHECK refuses it, and an amount of
