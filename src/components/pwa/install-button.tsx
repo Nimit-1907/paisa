@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Download, Share, SquarePlus } from "lucide-react";
+import { Download, Share, SquarePlus } from "@/components/icons";
 
 import { Button } from "@/components/ui/button";
 
@@ -87,11 +87,14 @@ export function InstallButton() {
 
   if (isIos) {
     return (
-      <p className="text-text-secondary bg-surface flex items-start gap-2 rounded-card border p-3 text-xs">
+      <p className="text-text-secondary bg-surface flex items-start gap-2 rounded-card p-3 text-xs">
         <SquarePlus className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <span>
           To install Paisa, tap{" "}
-          <Share className="inline size-3.5 align-text-bottom" aria-hidden="true" />{" "}
+          <Share
+            className="inline size-3.5 align-text-bottom"
+            aria-hidden="true"
+          />{" "}
           <span className="font-semibold">Share</span> and then{" "}
           <span className="font-semibold">Add to Home Screen</span>.
         </span>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import Link from "next/link";
 
-import { ChevronRight, User } from "lucide-react";
+import { ChevronRight, User } from "@/components/icons";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
@@ -58,11 +58,11 @@ export default async function MorePage() {
       {/* The one bold card: who is signed in. Everything below it is a
           place to go, and a list of destinations has no hero in it. */}
       <HeroCard className="flex items-center gap-3">
-        <span className="bg-tint-peri text-text border-ink flex size-12 shrink-0 items-center justify-center rounded-full border-[1.5px] text-base font-bold">
+        <span className="bg-accent-soft text-accent border-accent flex size-12 shrink-0 items-center justify-center rounded-full border-2 text-base font-semibold">
           {initials || <User className="size-5" aria-hidden="true" />}
         </span>
         <div className="min-w-0">
-          <p className="font-display truncate text-xl tracking-[-0.02em]">
+          <p className="font-extrabold truncate text-xl tracking-[-0.02em]">
             {profile?.display_name ?? "Your account"}
           </p>
           <p className="text-text-secondary truncate text-xs">{user?.email}</p>

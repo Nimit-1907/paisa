@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import Link from "next/link";
 
-import { ArrowRight, Check, ChevronDown } from "lucide-react";
+import { ArrowRight, Check, ChevronDown } from "@/components/icons";
 
 import { AppPreview } from "@/components/marketing/app-preview";
 import { FAQS, FEATURES, feature } from "@/app/(marketing)/_content";
@@ -92,7 +92,7 @@ export default function LandingPage() {
       */}
       <section className="grid items-center gap-8 py-6 sm:py-12 lg:grid-cols-2 lg:gap-12">
         <div>
-          <h1 className="font-display text-text text-[2.5rem] leading-[1.05] text-balance sm:text-[3.5rem]">
+          <h1 className="font-extrabold text-text text-[2.5rem] leading-[1.05] text-balance sm:text-[3.5rem]">
             Know where your money goes.
           </h1>
 
@@ -103,7 +103,7 @@ export default function LandingPage() {
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link
               href="/signup"
-              className="bg-ink text-on-ink hoverable:bg-ink/90 pressable inline-flex min-h-12 items-center gap-2 rounded-control px-5 text-sm font-semibold"
+              className="bg-accent text-on-accent hoverable:bg-accent/90 pressable inline-flex min-h-12 items-center gap-2 rounded-control px-5 text-sm font-semibold"
             >
               Get started free
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -121,7 +121,7 @@ export default function LandingPage() {
         <AppPreview />
       </section>
 
-      <section id="how" className="bg-surface rounded-card border p-5 sm:p-6">
+      <section id="how" className="bg-surface rounded-card p-5 sm:p-6">
         <h2 className="text-lg font-semibold tracking-tight">
           Logging an expense, in full
         </h2>
@@ -151,7 +151,7 @@ export default function LandingPage() {
 
         <ul className="mt-4 grid gap-3 sm:grid-cols-3">
           {BLOCKS.map(({ feature, crop: Crop, label }) => (
-            <li key={label} className="bg-surface rounded-card border p-4">
+            <li key={label} className="bg-surface rounded-card p-4">
               <Crop />
               <p className="text-text-secondary text-xs font-semibold ">
                 {label}
@@ -213,7 +213,7 @@ export default function LandingPage() {
           {FAQS.slice(0, 4).map((faq) => (
             <details
               key={faq.question}
-              className="bg-surface rounded-card group border px-4"
+              className="bg-surface rounded-card group px-4"
             >
               <summary className=" marker:content-none flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold ">
                 {faq.question}
@@ -238,7 +238,7 @@ export default function LandingPage() {
       </section>
 
       <section className="mt-10 border-t pt-8 text-center">
-        <h2 className="font-display text-2xl tracking-tight sm:text-3xl">
+        <h2 className="font-extrabold text-2xl tracking-tight sm:text-3xl">
           Start with today&rsquo;s first expense.
         </h2>
         <p className="text-text-secondary mx-auto mt-2 max-w-[46ch] text-sm">
@@ -247,7 +247,7 @@ export default function LandingPage() {
         </p>
         <Link
           href="/signup"
-          className="bg-ink text-on-ink hoverable:bg-ink/90 pressable mt-6 inline-flex min-h-12 items-center gap-2 rounded-control px-5 text-sm font-semibold"
+          className="bg-accent text-on-accent hoverable:bg-accent/90 pressable mt-6 inline-flex min-h-12 items-center gap-2 rounded-control px-5 text-sm font-semibold"
         >
           Get started free
           <ArrowRight className="size-4" aria-hidden="true" />

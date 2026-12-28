@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { notFound } from "next/navigation";
 
-import { ArrowDownLeft, ArrowUpRight, Receipt } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Receipt } from "@/components/icons";
 
 import { AccountActions } from "@/components/accounts/account-actions";
 import { Amount } from "@/components/shared/amount";
@@ -149,7 +149,7 @@ export default async function AccountDetailPage({
           <>
             <HeroSplit
               label="In this month"
-              tint="bg-tint-mint"
+              tint="bg-income-soft"
               icon={<ArrowDownLeft className="size-3.5" />}
               value={
                 <span className="text-income">
@@ -159,7 +159,7 @@ export default async function AccountDetailPage({
             />
             <HeroSplit
               label="Out this month"
-              tint="bg-tint-rose"
+              tint="bg-expense-soft"
               icon={<ArrowUpRight className="size-3.5" />}
               value={
                 <span className="text-expense">

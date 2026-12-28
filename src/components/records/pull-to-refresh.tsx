@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Loader2, RefreshCw } from "lucide-react";
+import { Loader2, RefreshCw } from "@/components/icons";
 import { toast } from "sonner";
 
 import { usePrefersReducedMotion } from "@/lib/motion";

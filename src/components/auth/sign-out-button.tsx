@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Loader2, LogOut } from "lucide-react";
+import { Loader2, LogOut } from "@/components/icons";
 
 import { signOut } from "@/actions/auth";
 import { Button } from "@/components/ui/button";

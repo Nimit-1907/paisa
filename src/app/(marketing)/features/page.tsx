@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import Link from "next/link";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 
 import { FEATURES } from "@/app/(marketing)/_content";
 import { cn } from "@/lib/utils";
@@ -35,10 +35,7 @@ export default function FeaturesPage() {
         {FEATURES.map((feature) => {
           const Icon = feature.icon;
           return (
-            <li
-              key={feature.title}
-              className="bg-surface rounded-card border p-4"
-            >
+            <li key={feature.title} className="bg-surface rounded-card p-4">
               {/* The app's own tinted tile, so the page that describes
                   the product looks like the product. */}
               <span
@@ -59,7 +56,7 @@ export default function FeaturesPage() {
       <p className="mt-8">
         <Link
           href="/signup"
-          className="bg-ink text-on-ink hoverable:bg-ink/90 pressable inline-flex min-h-12 items-center gap-2 rounded-control px-5 text-sm font-semibold"
+          className="bg-accent text-on-accent hoverable:bg-accent/90 pressable inline-flex min-h-12 items-center gap-2 rounded-control px-5 text-sm font-semibold"
         >
           Start tracking for free
           <ArrowRight className="size-4" aria-hidden="true" />

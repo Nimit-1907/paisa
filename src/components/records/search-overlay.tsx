@@ -10,7 +10,7 @@ import {
   Loader2,
   Search,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { searchRecords } from "@/actions/transactions";
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
@@ -494,7 +494,7 @@ function SearchResults({
             <>
               <HeroSplit
                 label="Income"
-                tint="bg-tint-mint"
+                tint="bg-income-soft"
                 icon={<ArrowDownLeft className="size-3.5" />}
                 value={
                   <span className="text-income">
@@ -504,7 +504,7 @@ function SearchResults({
               />
               <HeroSplit
                 label="Spent"
-                tint="bg-tint-rose"
+                tint="bg-expense-soft"
                 icon={<ArrowUpRight className="size-3.5" />}
                 value={
                   <span className="text-expense">

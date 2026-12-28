@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 
 import { useCurrency } from "@/components/profile-provider";
 import type {
@@ -112,7 +112,7 @@ export function ActiveFilters({
           type="button"
           onClick={() => onRemove(chip.key, chip.value)}
           aria-label={`Remove filter: ${chip.label}`}
-          className="bg-accent text-text hoverable:bg-accent/80 pressable flex h-11 items-center gap-1.5 rounded-full pr-2.5 pl-3.5 text-xs font-semibold"
+          className="bg-accent-soft text-text hoverable:bg-accent-soft/80 pressable flex h-11 items-center gap-1.5 rounded-full pr-2.5 pl-3.5 text-xs font-semibold"
         >
           <span className="max-w-[16ch] truncate">{chip.label}</span>
           <X className="size-3.5 shrink-0" aria-hidden="true" />

@@ -12,7 +12,7 @@ import {
   Trash2,
   Wallet,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { Amount } from "@/components/shared/amount";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -130,7 +130,7 @@ function RecordFacts({
             // buried in a table row was never found.
             <Link
               href={`/recurring/${record.recurringRuleId}`}
-              className="bg-tint-peri text-text rounded-full px-2 py-[3px] text-xs font-semibold"
+              className="bg-accent-soft text-accent rounded-full px-2 py-[3px] text-xs font-semibold"
             >
               <Repeat
                 className="mr-1 inline size-3 align-[-1px]"
@@ -335,12 +335,12 @@ export function RecordDetailPanel({
   return (
     <aside
       aria-label="Record"
-      className="bg-surface rounded-card space-y-3 border p-4"
+      className="bg-surface rounded-card space-y-3 p-4"
     >
       {record ? (
         <>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-lg">Record</h2>
+            <h2 className="font-extrabold text-lg">Record</h2>
             <Button
               variant="ghost"
               size="icon-touch"

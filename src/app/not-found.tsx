@@ -23,13 +23,13 @@ export default function NotFound() {
     <main className="pt-safe pb-safe mx-auto flex min-h-dvh w-full max-w-sm flex-col items-center justify-center px-4 text-center">
       <EmptyIllustration art="lost" />
 
-      <h1 className="font-display mt-2 text-3xl tracking-[-0.02em]">
+      <h1 className="font-extrabold mt-2 text-3xl tracking-[-0.02em]">
         Page not found.
       </h1>
 
       <p className="text-text-secondary mt-2 text-sm text-pretty">
-        This link may be out of date, or the record it pointed to may have
-        been deleted. Your records are where you left them.
+        This link may be out of date, or the record it pointed to may have been
+        deleted. Your records are where you left them.
       </p>
 
       <Button asChild size="touch" className="mt-7 px-5">

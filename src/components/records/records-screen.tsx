@@ -14,7 +14,7 @@ import {
   SlidersHorizontal,
   Trash2,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 import { toast } from "sonner";
 
 import {
@@ -996,7 +996,7 @@ export function RecordsScreen({
                               href={`/records?m=${monthKey}&from=${day.key}&to=${day.key}`}
                               className="hoverable:bg-surface-muted flex h-full min-h-14 w-full flex-col items-center pt-3"
                             >
-                              <span className="text-text text-lg leading-none font-bold tabular-nums">
+                              <span className="text-text text-lg leading-none font-semibold tabular-nums">
                                 {rail.date}
                               </span>
                               {/* Heard as "17 Tue", not "17Tue". */}{" "}

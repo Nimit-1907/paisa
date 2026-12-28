@@ -33,11 +33,11 @@ export function AppPreview() {
 
           <div className="space-y-2.5 p-3">
             {/* The month card, the same shape it has inside the app. */}
-            <div className="bg-surface accent-sm relative overflow-hidden rounded-card px-3 py-2">
+            <div className="bg-surface relative overflow-hidden rounded-card px-3 py-2">
               <p className="text-text-secondary text-[9px] font-semibold ">
                 Left this month
               </p>
-              <p className="font-display text-text text-[22px] leading-none">
+              <p className="font-extrabold text-text text-[22px] leading-none">
                 <Rupee />
                 48,931
               </p>
@@ -65,7 +65,7 @@ export function AppPreview() {
                     key={index}
                     className={
                       index === 14
-                        ? "bg-accent border-ink flex-1 rounded-full border-[1.5px]"
+                        ? "bg-accent-soft border-accent flex-1 rounded-full border-2"
                         : "bg-bar-muted flex-1 rounded-full"
                     }
                     style={{ height: `${Math.min(100, Math.max(8, spent))}%` }}
@@ -78,7 +78,7 @@ export function AppPreview() {
               Today
             </p>
 
-            <div className="bg-surface divide-hairline divide-y overflow-hidden rounded-card border">
+            <div className="bg-surface divide-hairline divide-y overflow-hidden rounded-card">
               {ROWS.map((row) => (
                 <div
                   key={row.name}
@@ -130,7 +130,7 @@ export function AppPreview() {
               )}
             </div>
 
-            <span className="bg-ink text-on-ink absolute -top-8 right-3 flex size-9 items-center justify-center rounded-full text-lg leading-none shadow-lg">
+            <span className="bg-accent text-on-accent absolute -top-8 right-3 flex size-9 items-center justify-center rounded-full text-lg leading-none shadow-lg">
               +
             </span>
           </div>

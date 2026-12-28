@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import { RotateCcw, Search } from "lucide-react";
+import { RotateCcw, Search } from "@/components/icons";
 
 import { useCurrency } from "@/components/profile-provider";
 import { DateRangeField } from "@/components/shared/date-picker";

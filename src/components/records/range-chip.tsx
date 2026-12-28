@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarRange, X } from "lucide-react";
+import { CalendarRange, X } from "@/components/icons";
 
 /**
  * Stands in for the month switcher while the list shows a date range.
@@ -18,7 +18,7 @@ export function RangeChip({
 }) {
   return (
     <div className="flex items-center pb-2">
-      <span className="bg-surface border-ink inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] pr-1 pl-3.5 text-sm font-semibold">
+      <span className="bg-surface border-accent inline-flex min-h-11 items-center gap-2 rounded-full border-2 pr-1 pl-3.5 text-sm font-semibold">
         <CalendarRange className="size-4 shrink-0" aria-hidden="true" />
         <span>{label}</span>
         <button

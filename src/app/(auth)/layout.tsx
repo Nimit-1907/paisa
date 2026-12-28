@@ -33,7 +33,7 @@ export default function AuthLayout({
             href="/"
             className="rounded-control flex min-h-11 items-center gap-2 px-2"
           >
-            <span className="font-display text-text text-xl">Paisa</span>
+            <span className="font-extrabold text-text text-xl">Paisa</span>
           </Link>
 
           <AppPreview />

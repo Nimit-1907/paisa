@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 
 import { passwordAdvice } from "@/lib/password-hints";
 import { cn } from "@/lib/utils";
@@ -62,7 +62,7 @@ function Hint({ hint }: { hint: { label: string; met: boolean } }) {
         aria-hidden="true"
         className={cn(
           "flex size-4 shrink-0 items-center justify-center rounded-[5px]",
-          hint.met ? "bg-tint-mint text-text" : "border-hairline border",
+          hint.met ? "bg-income-soft text-text" : "border-hairline border",
         )}
       >
         {hint.met ? <Check className="size-3" strokeWidth={3} /> : null}

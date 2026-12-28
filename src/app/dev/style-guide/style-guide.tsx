@@ -8,7 +8,7 @@ import {
   Calendar,
   Repeat,
   Wallet,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { FieldCard } from "@/components/shared/field-card";
 import { HeroSplit, HeroStat } from "@/components/shared/hero-stat";
@@ -80,7 +80,7 @@ function Group({
 }) {
   return (
     <section className="space-y-3">
-      <h2 className="font-display text-lg tracking-[-0.03em]">{title}</h2>
+      <h2 className="font-extrabold text-lg tracking-[-0.03em]">{title}</h2>
       {children}
     </section>
   );
@@ -93,7 +93,7 @@ function Colours({ theme }: { theme: "light" | "dark" }) {
     ["background", p.background, null],
     ["surface", p.surface, null],
     ["surface-muted", p.surfaceMuted, null],
-    ["ink", p.ink, p.onInk],
+    ["accent", p.accent, p.onAccent],
     ["text", p.text, p.surface],
     ["text-secondary", p.textSecondary, p.surface],
     ["hairline", p.hairline, null],
@@ -101,7 +101,7 @@ function Colours({ theme }: { theme: "light" | "dark" }) {
     ["income", p.income, p.surface],
     ["expense", p.expense, p.surface],
     ["transfer", p.transfer, p.surface],
-    ["accent", p.accent, p.text],
+    ["accent-soft", p.accentSoft, p.accent],
   ];
 
   return (
@@ -152,10 +152,10 @@ function TypeScale() {
   return (
     <Group title="Type">
       <div className="space-y-2">
-        <p className="font-display text-[28px] leading-tight tracking-[-0.03em]">
+        <p className="font-extrabold text-[28px] leading-tight tracking-[-0.03em]">
           Page title · 28
         </p>
-        <p className="font-display text-[42px] leading-none tracking-[-0.03em]">
+        <p className="font-extrabold text-[42px] leading-none tracking-[-0.03em]">
           42,850
         </p>
         <p className="text-sm font-semibold">Section title · 14/600</p>
@@ -174,12 +174,9 @@ function Depth() {
   return (
     <Group title="Depth">
       <div className="space-y-3">
-        <Card className="p-3 text-xs">Flat · 1px hairline, no shadow</Card>
-        <div className="bg-surface rounded-card accent-sm mr-1 mb-1 p-3 text-xs">
-          accent-sm · 1.5px ink + 2px 2px 0
-        </div>
-        <div className="bg-surface rounded-hero accent-lg mr-1 mb-1 p-3 text-xs">
-          accent-lg · 1.5px ink + 4px 4px 0
+        <Card className="p-3 text-sm">Panel · soft fill, no border</Card>
+        <div className="bg-dock rounded-dock shadow-float p-4 text-sm">
+          shadow-float · only what floats
         </div>
       </div>
     </Group>
@@ -221,7 +218,7 @@ function Heroes() {
               key={i}
               className={
                 i === 7
-                  ? "bg-accent border-ink flex-1 rounded-[3px] border-[1.5px]"
+                  ? "bg-accent-soft flex-1 rounded-[3px]"
                   : "bg-bar-muted flex-1 rounded-[3px]"
               }
               style={{ height: `${h}%` }}

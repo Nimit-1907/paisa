@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { ThumbsDown, ThumbsUp } from "lucide-react";
+import { ThumbsDown, ThumbsUp } from "@/components/icons";
 import { toast } from "sonner";
 
 import { setWorthIt } from "@/actions/transactions";
@@ -101,7 +101,7 @@ function Choice({
         "rounded-control pressable flex h-11 items-center justify-center gap-2 border text-sm font-semibold",
         // accent-sm is "this one is selected", as on a segmented control.
         pressed
-          ? "bg-surface accent-sm text-text"
+          ? "bg-accent text-on-accent"
           : "bg-surface text-text-secondary hoverable:text-text",
       )}
     >

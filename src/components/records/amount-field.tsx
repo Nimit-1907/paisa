@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Delete } from "lucide-react";
+import { Delete } from "@/components/icons";
 
 import { useCurrency } from "@/components/profile-provider";
 import {
@@ -160,13 +160,13 @@ export function AmountDisplay({
     <p
       aria-hidden="true"
       className={cn(
-        "font-display text-text truncate leading-none tracking-[-0.03em] tabular-nums",
+        "font-extrabold text-text truncate leading-none tracking-[-0.03em] tabular-nums",
         layout === "hero"
           ? "text-[48px]"
           : "text-[40px] [@media(max-height:700px)]:text-[32px]",
         // A caret, because this is a text field with no box around it and
         // nothing else would say so. Steady rather than blinking.
-        "after:bg-ink after:ml-1 after:inline-block after:h-[0.78em] after:w-[3px] after:translate-y-[0.06em] after:opacity-0 peer-focus:after:opacity-100",
+        "after:bg-accent after:ml-1 after:inline-block after:h-[0.78em] after:w-[3px] after:translate-y-[0.06em] after:opacity-0 peer-focus:after:opacity-100",
         !value && "text-text-secondary",
       )}
     >
@@ -177,7 +177,7 @@ export function AmountDisplay({
       <span
         className={cn(
           // Drawn as selected text is: the next key types over it.
-          replaceNext && value && "bg-tint-sky rounded-segment px-1",
+          replaceNext && value && "bg-surface-muted rounded-segment px-1",
         )}
       >
         {value
@@ -206,7 +206,7 @@ export function AmountDisplay({
         <div
           className={cn(
             // The screen's one accent: the amount is what it is for.
-            "bg-surface accent-lg rounded-card flex items-center gap-2 py-2 pr-1 pl-4 [@media(max-height:700px)]:py-1",
+            "bg-surface rounded-card flex items-center gap-2 py-2 pr-1 pl-4 [@media(max-height:700px)]:py-1",
             invalid && "ring-expense ring-2",
           )}
         >

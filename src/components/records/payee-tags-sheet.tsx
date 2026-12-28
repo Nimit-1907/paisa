@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, Plus, Tag } from "lucide-react";
+import { Check, Plus, Tag } from "@/components/icons";
 
 import {
   ResponsiveSheet,

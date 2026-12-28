@@ -10,7 +10,7 @@ import {
   Plus,
   Search,
   Wallet,
-} from "lucide-react";
+} from "@/components/icons";
 import { toast } from "sonner";
 
 import { completeOnboarding, startTracking } from "@/actions/profile";
@@ -161,7 +161,7 @@ export function OnboardingFlow({
             <span
               className={cn(
                 "block h-1.5 rounded-full transition-colors",
-                index <= step ? "bg-ink" : "bg-surface-muted",
+                index <= step ? "bg-accent" : "bg-surface-muted",
               )}
             />
             <span
@@ -181,7 +181,7 @@ export function OnboardingFlow({
         {step === 0 ? (
           <section className="space-y-6">
             <header>
-              <h1 className="font-display text-3xl tracking-tight">
+              <h1 className="font-extrabold text-3xl tracking-tight">
                 First, your name
               </h1>
               <p className="text-text-secondary mt-1.5 text-sm">
@@ -224,7 +224,7 @@ export function OnboardingFlow({
         {step === 2 ? (
           <section className="space-y-6">
             <header>
-              <h1 className="font-display text-3xl tracking-tight">
+              <h1 className="font-extrabold text-3xl tracking-tight">
                 Your first account
               </h1>
               <p className="text-text-secondary mt-1.5 text-sm">
@@ -233,9 +233,9 @@ export function OnboardingFlow({
               </p>
             </header>
 
-            <div className="bg-surface space-y-4 rounded-card border p-4">
+            <div className="bg-surface space-y-4 rounded-card p-4">
               <div className="flex items-center gap-3">
-                <span className="bg-tint-peri text-text flex size-10 items-center justify-center rounded-control">
+                <span className="bg-accent-soft text-accent flex size-10 items-center justify-center rounded-control">
                   <Wallet className="size-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
@@ -302,9 +302,9 @@ export function OnboardingFlow({
             that makes setup feel longer than it is.
           */}
             {wantsBank ? (
-              <div className="bg-surface rounded-card space-y-4 border p-4">
+              <div className="bg-surface rounded-card space-y-4 p-4">
                 <div className="flex items-center gap-3">
-                  <span className="bg-tint-peri text-text rounded-control flex size-10 items-center justify-center">
+                  <span className="bg-accent-soft text-accent rounded-control flex size-10 items-center justify-center">
                     <Landmark className="size-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -382,11 +382,11 @@ export function OnboardingFlow({
 
         {step === 3 ? (
           <section className="text-center">
-            <span className="bg-tint-mint text-income mx-auto mb-5 flex size-14 items-center justify-center rounded-card">
+            <span className="bg-income-soft text-income mx-auto mb-5 flex size-14 items-center justify-center rounded-card">
               <Check className="size-7" aria-hidden="true" />
             </span>
 
-            <h2 className="font-display text-3xl tracking-tight">
+            <h2 className="font-extrabold text-3xl tracking-tight">
               You are set up, {displayName.trim()}.
             </h2>
 
@@ -482,7 +482,7 @@ function CurrencyStep({
   return (
     <section className="space-y-6">
       <header>
-        <h1 className="font-display text-3xl tracking-tight">
+        <h1 className="font-extrabold text-3xl tracking-tight">
           Which currency?
         </h1>
         <p className="text-text-secondary mt-1.5 text-sm">
@@ -514,7 +514,7 @@ function CurrencyStep({
       </div>
 
       <div
-        className="bg-surface divide-hairline max-h-[45dvh] divide-y overflow-y-auto overscroll-contain rounded-card border"
+        className="bg-surface divide-hairline max-h-[45dvh] divide-y overflow-y-auto overscroll-contain rounded-card"
         role="radiogroup"
         aria-label="Currency"
       >
@@ -534,7 +534,7 @@ function CurrencyStep({
                 // The chosen row carries the ink edge every other selected
                 // thing in this app does, not just a change of background.
                 active
-                  ? "accent-sm bg-surface relative z-10"
+                  ? "bg-accent-soft border-accent border relative z-10"
                   : "hoverable:bg-surface-muted border border-transparent",
               )}
             >

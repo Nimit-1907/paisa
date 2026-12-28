@@ -9,7 +9,7 @@ import {
   ThumbsDown,
   TrendingDown,
   TrendingUp,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { leftLabel } from "@/lib/month-trend";
 import { Amount } from "@/components/shared/amount";
@@ -114,7 +114,7 @@ export function MonthStar({
       split={
         <>
           <HeroSplit
-            tint="bg-tint-mint"
+            tint="bg-income-soft"
             icon={<ArrowDownLeft className="size-3.5" />}
             label="Income"
             value={
@@ -130,7 +130,7 @@ export function MonthStar({
             }
           />
           <HeroSplit
-            tint="bg-tint-rose"
+            tint="bg-expense-soft"
             icon={<ArrowUpRight className="size-3.5" />}
             label="Spent"
             value={
@@ -169,7 +169,7 @@ export function MonthStar({
               className={cn(
                 "flex-1 rounded-[2px]",
                 day.on === today
-                  ? "bg-accent border-ink border-[1.5px]"
+                  ? "bg-accent-soft border-accent border-2"
                   : "bg-bar-muted",
               )}
               style={{

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import Link from "next/link";
 
-import { Database, Lock, Smartphone } from "lucide-react";
+import { Database, Lock, Smartphone } from "@/components/icons";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";

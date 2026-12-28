@@ -1,6 +1,6 @@
 "use client";
 
-import { IndianRupee, Vibrate } from "lucide-react";
+import { IndianRupee, Vibrate } from "@/components/icons";
 
 import { setHaptics, setShowPaise } from "@/actions/profile";
 import { PreferenceToggle } from "@/components/settings/preference-toggle";

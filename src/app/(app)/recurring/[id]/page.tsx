@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { notFound } from "next/navigation";
 
-import { Repeat } from "lucide-react";
+import { Repeat } from "@/components/icons";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
@@ -124,7 +124,7 @@ export default async function RecurringRulePage({
         }
       />
 
-      <section className="bg-surface rounded-card border p-4">
+      <section className="bg-surface rounded-card p-4">
         <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
           <Fact label={rule.type === "transfer" ? "From" : "Account"}>
             {rule.accountName}
@@ -174,7 +174,7 @@ export default async function RecurringRulePage({
           the dock's Add button and a just-saved row use for "the thing
           about to happen", and the rest are hairline rings.
         */
-        <ol className="bg-surface rounded-card border p-4 pl-5">
+        <ol className="bg-surface rounded-card p-4 pl-5">
           {next.map((on, index) => (
             <li key={on} className="relative flex gap-3 pb-4 last:pb-0">
               {index < next.length - 1 ? (
@@ -187,9 +187,9 @@ export default async function RecurringRulePage({
               <span
                 aria-hidden="true"
                 className={cn(
-                  "relative mt-1.5 size-[11px] shrink-0 rounded-full border-[1.5px]",
+                  "relative mt-1.5 size-[11px] shrink-0 rounded-full border-2",
                   index === 0
-                    ? "bg-accent border-ink"
+                    ? "bg-accent-soft border-accent"
                     : "bg-surface border-hairline",
                 )}
               />

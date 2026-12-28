@@ -5,7 +5,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { CheckCircle2, Loader2, Wallet } from "lucide-react";
+import { CheckCircle2, Loader2, Wallet } from "@/components/icons";
 import { toast } from "sonner";
 
 import {
@@ -15,7 +15,10 @@ import {
 } from "@/actions/import";
 import { ColumnStep } from "@/components/import/column-step";
 import { FileStep } from "@/components/import/file-step";
-import { PreviewStep, type PreviewItem } from "@/components/import/preview-step";
+import {
+  PreviewStep,
+  type PreviewItem,
+} from "@/components/import/preview-step";
 import type { ImportAccount, ImportCategory } from "@/components/import/types";
 import { useCurrency } from "@/components/profile-provider";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -64,9 +67,10 @@ export function ImportScreen({
   const router = useRouter();
   const currency = useCurrency();
 
-  const [file, setFile] = React.useState<{ name: string; parsed: ParsedCsv } | null>(
-    null,
-  );
+  const [file, setFile] = React.useState<{
+    name: string;
+    parsed: ParsedCsv;
+  } | null>(null);
   const [mapping, setMapping] = React.useState<ColumnMapping | null>(null);
   const [dateFormat, setDateFormat] = React.useState<DateFormat>("dmy");
   const [sign, setSign] = React.useState<SignConvention>("negative-spent");
@@ -81,9 +85,10 @@ export function ImportScreen({
   const [existing, setExisting] = React.useState<Existing | null>(null);
   const [keywords, setKeywords] = React.useState<KeywordMap | null>(null);
   const [busy, setBusy] = React.useState(false);
-  const [done, setDone] = React.useState<{ imported: number; skipped: number } | null>(
-    null,
-  );
+  const [done, setDone] = React.useState<{
+    imported: number;
+    skipped: number;
+  } | null>(null);
 
   const categoryById = React.useMemo(
     () => new Map(categories.map((category) => [category.id, category])),
@@ -187,7 +192,11 @@ export function ImportScreen({
         if (!current) return;
         setExisting(
           result.ok
-            ? { status: "ready", key: lookupKey, counts: countKeys(result.data.keys) }
+            ? {
+                status: "ready",
+                key: lookupKey,
+                counts: countKeys(result.data.keys),
+              }
             : { status: "failed", key: lookupKey, error: result.error },
         );
       })
@@ -333,7 +342,10 @@ export function ImportScreen({
     <div className="space-y-4 pb-4">
       {done ? (
         <Card className="flex items-start gap-3 p-4" as="section">
-          <CheckCircle2 className="text-income size-6 shrink-0" aria-hidden="true" />
+          <CheckCircle2
+            className="text-income size-6 shrink-0"
+            aria-hidden="true"
+          />
           <div className="min-w-0 flex-1 space-y-3">
             <div>
               <h2 className="text-base font-semibold">
@@ -354,7 +366,10 @@ export function ImportScreen({
 
       <section className="space-y-2">
         <SectionHeader className="px-1" title="File" />
-        <FileStep fileName={file?.name ?? null} onFile={(chosen) => void readFile(chosen)} />
+        <FileStep
+          fileName={file?.name ?? null}
+          onFile={(chosen) => void readFile(chosen)}
+        />
       </section>
 
       {file && mapping ? (

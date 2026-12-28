@@ -1,6 +1,7 @@
+import { BrandMark } from "@/components/shared/brand-mark";
 import Link from "next/link";
 
-import { IndianRupee, Lock } from "lucide-react";
+import { Lock } from "@/components/icons";
 
 /**
  * The frame every auth screen shares: brand mark, title, form, footer line.
@@ -36,14 +37,12 @@ export function AuthCard({
       */}
       <div className="bg-surface rounded-dialog border p-6">
         <div className="mb-6 flex flex-col items-center text-center">
-          <Link
-            href="/"
-            aria-label="Paisa"
-            className="bg-ink text-on-ink rounded-control mb-4 flex size-12 items-center justify-center"
-          >
-            <IndianRupee className="size-6" aria-hidden="true" />
+          <Link href="/" aria-label="Paisa" className="mb-4 inline-flex">
+            <BrandMark className="size-12" />
           </Link>
-          <h1 className="font-display text-2xl tracking-[-0.02em]">{title}</h1>
+          <h1 className="font-extrabold text-2xl tracking-[-0.02em]">
+            {title}
+          </h1>
           {description ? (
             <p className="text-text-secondary mt-1.5 text-sm text-balance">
               {description}

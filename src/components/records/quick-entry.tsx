@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { CornerDownLeft, Zap } from "lucide-react";
+import { CornerDownLeft, Zap } from "@/components/icons";
 import { toast } from "sonner";
 
 import { getCategoryGuesses } from "@/actions/import";
@@ -183,7 +183,10 @@ export function QuickEntry({ timeZone }: { timeZone: string }) {
           aria-live="polite"
           className="text-text-secondary flex items-start gap-1.5 px-1 text-xs"
         >
-          <CornerDownLeft className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+          <CornerDownLeft
+            className="mt-px size-3.5 shrink-0"
+            aria-hidden="true"
+          />
           <span className="min-w-0">
             {complete ? "Enter saves " : "Enter opens Add record: "}
             <span className="text-text font-semibold">{preview}</span>

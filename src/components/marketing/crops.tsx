@@ -128,7 +128,7 @@ export function BudgetCrop() {
       amount: "2,300",
       after: "left",
       used: 62,
-      tone: "bg-ink",
+      tone: "bg-accent",
     },
     {
       name: "Transport",

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Loader2, TriangleAlert } from "lucide-react";
+import { Loader2, TriangleAlert } from "@/components/icons";
 import { toast } from "sonner";
 
 import { useRouter } from "next/navigation";

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Laptop, Moon, Sun } from "lucide-react";
+import { Laptop, Moon, Sun } from "@/components/icons";
 
 import { useSavedTheme } from "@/components/theme-sync";
 import { cn } from "@/lib/utils";

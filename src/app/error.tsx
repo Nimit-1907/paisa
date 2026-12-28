@@ -4,7 +4,7 @@ import * as React from "react";
 
 import Link from "next/link";
 
-import { RotateCcw, TriangleAlert } from "lucide-react";
+import { RotateCcw, TriangleAlert } from "@/components/icons";
 
 import { Button } from "@/components/ui/button";
 import { HOME_PATH } from "@/lib/routes";
@@ -42,11 +42,11 @@ export default function RouteError({
 
   return (
     <main className="pt-safe pb-safe mx-auto flex min-h-dvh w-full max-w-sm flex-col items-center justify-center px-4 text-center">
-      <span className="bg-tint-rose text-expense rounded-card mb-5 flex size-14 items-center justify-center">
+      <span className="bg-expense-soft text-expense rounded-card mb-5 flex size-14 items-center justify-center">
         <TriangleAlert className="size-7" aria-hidden="true" />
       </span>
 
-      <h1 className="font-display text-3xl tracking-[-0.02em]">
+      <h1 className="font-extrabold text-3xl tracking-[-0.02em]">
         That did not load.
       </h1>
 

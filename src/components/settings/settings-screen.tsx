@@ -4,7 +4,13 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Check, ChevronRight, Globe2, Loader2, Search } from "lucide-react";
+import {
+  Check,
+  ChevronRight,
+  Globe2,
+  Loader2,
+  Search,
+} from "@/components/icons";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 
@@ -377,7 +383,7 @@ export function SettingsScreen({
                     "rounded-control pressable flex flex-col items-center gap-2 p-2",
                     "duration-[120ms] transition-[box-shadow,border-color] motion-reduce:transition-none",
                     active
-                      ? "accent-sm bg-surface"
+                      ? "bg-accent-soft border-accent border"
                       : "border border-transparent",
                   )}
                 >

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { AlarmClock, ChevronRight } from "lucide-react";
+import { AlarmClock, ChevronRight } from "@/components/icons";
 
 import { Amount } from "@/components/shared/amount";
 import { type DueSoon, dueText } from "@/lib/due-soon";

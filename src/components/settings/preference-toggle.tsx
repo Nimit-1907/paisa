@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Check, type LucideIcon } from "lucide-react";
+import { Check, type Icon } from "@/components/icons";
 import { toast } from "sonner";
 
 import { Switch } from "@/components/ui/switch";
@@ -37,7 +37,7 @@ export function PreferenceToggle({
   onToggle,
   onOptimistic,
 }: {
-  icon: LucideIcon;
+  icon: Icon;
   label: string;
   description: string;
   enabled: boolean;

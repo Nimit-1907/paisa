@@ -59,11 +59,9 @@ export default function FaqPage() {
 
       <dl className="mt-8 space-y-3">
         {FAQS.map((faq) => (
-          <div key={faq.question} className="bg-surface rounded-card border p-4">
+          <div key={faq.question} className="bg-surface rounded-card p-4">
             <dt className="font-semibold">{faq.question}</dt>
-            <dd className="text-text-secondary mt-1.5 text-sm">
-              {faq.answer}
-            </dd>
+            <dd className="text-text-secondary mt-1.5 text-sm">{faq.answer}</dd>
           </div>
         ))}
       </dl>

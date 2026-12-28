@@ -9,7 +9,7 @@ import {
   Repeat,
   ThumbsDown,
   Trash2,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { Amount } from "@/components/shared/amount";
 import { Tile } from "@/components/shared/tile";
@@ -112,7 +112,7 @@ export function RecordRow({
           // The tile's own size and radius, ink with a tick: picked.
           <span
             aria-hidden="true"
-            className="accent-sm bg-ink text-on-ink rounded-control flex size-9 shrink-0 items-center justify-center"
+            className="bg-accent text-on-accent rounded-control flex size-9 shrink-0 items-center justify-center"
           >
             <Check className="size-[18px]" />
           </span>

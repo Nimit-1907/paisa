@@ -2,7 +2,12 @@
 
 import * as React from "react";
 
-import { ArrowRight, FileSpreadsheet, FileText, Loader2 } from "lucide-react";
+import {
+  ArrowRight,
+  FileSpreadsheet,
+  FileText,
+  Loader2,
+} from "@/components/icons";
 import { toast } from "sonner";
 
 import { HeroStat } from "@/components/shared/hero-stat";
@@ -158,13 +163,15 @@ export function ExportScreen({
                 className={cn(
                   "rounded-card pressable flex flex-col items-start gap-1 p-3 text-left",
                   "duration-[120ms] transition-[box-shadow,border-color] motion-reduce:transition-none",
-                  active ? "accent-sm bg-surface" : "bg-surface border",
+                  active
+                    ? "bg-accent-soft border-accent border"
+                    : "bg-surface border",
                 )}
               >
                 <span
                   className={cn(
                     "rounded-control text-text flex size-9 items-center justify-center",
-                    active ? "bg-tint-peri" : "bg-surface-muted",
+                    active ? "bg-surface-muted" : "bg-surface-muted",
                   )}
                 >
                   <Icon className="size-[18px]" aria-hidden="true" />

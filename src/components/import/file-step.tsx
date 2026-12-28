@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { FileUp } from "lucide-react";
+import { FileUp } from "@/components/icons";
 
 import { Card } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
@@ -63,7 +63,7 @@ export function FileStep({
   return (
     <Card
       className={cn(
-        "flex flex-col items-center gap-3 border-dashed px-4 py-6 text-center",
+        "flex flex-col items-center gap-3 border border-dashed px-4 py-6 text-center",
         over && "bg-surface-muted",
       )}
     >
@@ -85,8 +85,8 @@ export function FileStep({
             {fileName ?? "A CSV from your bank or another app"}
           </p>
           <p className="text-text-secondary text-xs">
-            Up to 2 MB. It is read on this device, and nothing is sent until
-            you import.
+            Up to 2 MB. It is read on this device, and nothing is sent until you
+            import.
           </p>
         </div>
 

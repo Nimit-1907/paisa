@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight } from "@/components/icons";
 
 import { Amount } from "@/components/shared/amount";
 import { HeroSplit, HeroStat } from "@/components/shared/hero-stat";
@@ -45,7 +45,7 @@ export function FilteredHero({
         income > 0n && expense > 0n ? (
           <>
             <HeroSplit
-              tint="bg-tint-mint"
+              tint="bg-income-soft"
               icon={<ArrowDownLeft className="size-3.5" />}
               label="Income"
               value={
@@ -55,7 +55,7 @@ export function FilteredHero({
               }
             />
             <HeroSplit
-              tint="bg-tint-rose"
+              tint="bg-expense-soft"
               icon={<ArrowUpRight className="size-3.5" />}
               label="Spent"
               value={

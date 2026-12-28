@@ -5,8 +5,8 @@ import {
   Wallet,
   Smartphone,
   Zap,
-  type LucideIcon,
-} from "lucide-react";
+  type Icon,
+} from "@/components/icons";
 
 /**
  * What the public pages say, as data.
@@ -30,7 +30,7 @@ export type Feature = {
   /** A `bg-tint-*` class: the grid uses the app's own eight. */
   tint: string;
   id: FeatureId;
-  icon: LucideIcon;
+  icon: Icon;
   title: string;
   body: string;
 };

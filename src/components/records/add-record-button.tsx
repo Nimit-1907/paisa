@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/icons";
 
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
 import { Button } from "@/components/ui/button";

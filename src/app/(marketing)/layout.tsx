@@ -1,6 +1,5 @@
+import { BrandMark } from "@/components/shared/brand-mark";
 import Link from "next/link";
-
-import { IndianRupee } from "lucide-react";
 
 import { SkipLink } from "@/components/layout/skip-link";
 import { SITE } from "@/lib/site";
@@ -33,9 +32,7 @@ export default function MarketingLayout({
             href="/"
             className=" flex min-h-11 items-center gap-2 rounded-control "
           >
-            <span className="bg-ink text-on-ink flex size-8 items-center justify-center rounded-control">
-              <IndianRupee className="size-4" aria-hidden="true" />
-            </span>
+            <BrandMark />
             <span className="font-semibold tracking-tight">{SITE.name}</span>
           </Link>
 
@@ -54,7 +51,7 @@ export default function MarketingLayout({
               <li>
                 <Link
                   href="/login"
-                  className="bg-ink text-on-ink hoverable:bg-ink/90 pressable ml-1 flex min-h-11 items-center rounded-control px-4 text-sm font-semibold"
+                  className="bg-accent text-on-accent hoverable:bg-accent/90 pressable ml-1 flex min-h-11 items-center rounded-control px-4 text-sm font-semibold"
                 >
                   Log in
                 </Link>

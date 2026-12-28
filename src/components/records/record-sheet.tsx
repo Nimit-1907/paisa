@@ -10,7 +10,7 @@ import {
   Trash2,
   TriangleAlert,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 import { toast } from "sonner";
 
 import type { SavedTransaction } from "@/actions/transactions";
@@ -916,7 +916,7 @@ export function RecordSheet({
           */
             <p
               role="status"
-              className="bg-tint-butter text-text rounded-control flex shrink-0 items-start gap-2 px-3 py-2 text-xs font-medium"
+              className="bg-warning-soft text-text rounded-control flex shrink-0 items-start gap-2 px-3 py-2 text-xs font-medium"
             >
               <TriangleAlert
                 className="mt-0.5 size-3.5 shrink-0"

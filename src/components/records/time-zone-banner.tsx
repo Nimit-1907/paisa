@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Globe2 } from "lucide-react";
+import { Globe2 } from "@/components/icons";
 import { toast } from "sonner";
 
 import { setTimeZone } from "@/actions/profile";
@@ -81,10 +81,13 @@ export function TimeZoneBanner({ saved }: { saved: string }) {
   return (
     <section
       aria-label="Time zone"
-      className="bg-surface border-hairline rounded-card flex flex-col gap-3 border p-3 sm:flex-row sm:items-center"
+      className="bg-surface border-hairline rounded-card flex flex-col gap-3 p-3 sm:flex-row sm:items-center"
     >
       <div className="flex min-w-0 flex-1 items-start gap-2.5">
-        <Globe2 className="text-text mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <Globe2
+          className="text-text mt-0.5 size-4 shrink-0"
+          aria-hidden="true"
+        />
         <p className="text-text text-sm">
           This device is on {here.city} time ({here.offset}). Your records
           follow {there.city} time ({there.offset}).
