@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "@/components/icons";
 import { toast } from "sonner";
 
 import { createInvestment, updateInvestment } from "@/actions/investments";
@@ -393,7 +393,7 @@ export function InvestmentSheet({
                       "pressable flex h-11 items-center rounded-full px-3.5 text-sm font-semibold",
                       "duration-[120ms] transition-[background-color,box-shadow,border-color] motion-reduce:transition-none",
                       active
-                        ? "accent-sm bg-surface text-text"
+                        ? "bg-accent text-on-accent"
                         : "bg-surface-muted text-text-secondary hoverable:bg-hairline border border-transparent",
                     )}
                   >

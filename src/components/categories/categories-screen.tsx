@@ -11,7 +11,7 @@ import {
   GripVertical,
   Plus,
   Tags,
-} from "lucide-react";
+} from "@/components/icons";
 import { toast } from "sonner";
 
 import { reorderCategories } from "@/actions/categories";
@@ -161,7 +161,7 @@ export function CategoriesScreen({
                 );
                 router.refresh();
               }}
-              className="bg-surface divide-hairline divide-y overflow-hidden rounded-card border"
+              className="bg-surface divide-hairline divide-y overflow-hidden rounded-card"
               renderItem={(category, { handleProps, isDragging }) => (
                 <div
                   className={cn(
@@ -189,7 +189,7 @@ export function CategoriesScreen({
                     <button
                       type="button"
                       onClick={() => openEdit(category)}
-                      className="bg-surface hoverable:bg-surface-muted rounded-card pressable flex w-full flex-col items-center gap-1.5 border px-1 py-3 transition-colors"
+                      className="bg-surface hoverable:bg-surface-muted rounded-card pressable flex w-full flex-col items-center gap-1.5 px-1 py-3 transition-colors"
                     >
                       <CategoryBadge category={category} size="lg" />
                       {/* Two lines, hyphenated, rather than "Entertain…". */}

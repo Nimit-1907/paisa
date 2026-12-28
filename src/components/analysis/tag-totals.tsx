@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ChevronRight, Tag } from "lucide-react";
+import { ChevronRight, Tag } from "@/components/icons";
 
 import { Amount } from "@/components/shared/amount";
 import { SectionHeader } from "@/components/shared/section-header";

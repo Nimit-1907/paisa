@@ -15,7 +15,7 @@ import {
   RotateCcw,
   SkipForward,
   Trash2,
-} from "lucide-react";
+} from "@/components/icons";
 import { toast } from "sonner";
 
 import {
@@ -37,7 +37,6 @@ import { ListRow } from "@/components/shared/list-row";
 import { Pill } from "@/components/shared/pill";
 import { SectionHeader } from "@/components/shared/section-header";
 import { Card, ListCard } from "@/components/shared/surface";
-import { tintBackground } from "@/components/shared/tile";
 import { Button } from "@/components/ui/button";
 import { useFormatMoney } from "@/components/profile-provider";
 import {
@@ -180,13 +179,13 @@ export function InvestmentDetail({
           <>
             <HeroSplit
               icon={<ArrowDownLeft className="size-3.5" aria-hidden="true" />}
-              tint="bg-tint-mint"
+              tint="bg-income-soft"
               label="Invested"
               value={<Amount value={BigInt(invested)} />}
             />
             <HeroSplit
               icon={<ArrowUpRight className="size-3.5" aria-hidden="true" />}
-              tint="bg-tint-peach"
+              tint="bg-surface-muted"
               label="Redeemed"
               value={<Amount value={BigInt(redeemed)} />}
             />
@@ -378,13 +377,6 @@ export function InvestmentDetail({
             <Row label="Goal">
               {goal ? (
                 <span className="flex items-center justify-end gap-1.5">
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "border-ink size-3 rounded-[4px] border",
-                      tintBackground(goal.tint),
-                    )}
-                  />
                   {goal.name}
                 </span>
               ) : (
@@ -431,8 +423,8 @@ export function InvestmentDetail({
                         className={cn(
                           "rounded-control text-text flex size-9 items-center justify-center",
                           entry.type === "invest"
-                            ? "bg-tint-mint"
-                            : "bg-tint-peach",
+                            ? "bg-income-soft"
+                            : "bg-surface-muted",
                         )}
                       >
                         {entry.type === "invest" ? (

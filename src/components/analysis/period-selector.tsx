@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import { CalendarRange, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarRange, ChevronLeft, ChevronRight } from "@/components/icons";
 
 import {
   ResponsiveSheet,

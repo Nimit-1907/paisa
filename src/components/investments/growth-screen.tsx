@@ -4,7 +4,7 @@ import * as React from "react";
 
 import Link from "next/link";
 
-import { PauseCircle, TrendingUp } from "lucide-react";
+import { PauseCircle, TrendingUp } from "@/components/icons";
 
 import { NewInvestmentButton } from "@/components/investments/new-investment-button";
 import { useFormatMoney } from "@/components/profile-provider";
@@ -14,7 +14,7 @@ import { HeroStat } from "@/components/shared/hero-stat";
 import { SectionHeader } from "@/components/shared/section-header";
 import { SegmentedControl } from "@/components/shared/segmented-control";
 import { Card, ListCard } from "@/components/shared/surface";
-import { Tile, tintBackground } from "@/components/shared/tile";
+import { Tile } from "@/components/shared/tile";
 import {
   CADENCE_LABELS,
   type Horizon,
@@ -24,7 +24,6 @@ import {
   KIND_META,
   projectContributions,
 } from "@/lib/investments";
-import { cn } from "@/lib/utils";
 import { dateFormat } from "@/lib/date-format";
 
 /**
@@ -101,13 +100,6 @@ export function GrowthScreen({
                     href={`/investments/goals/${row.goal?.id ?? "none"}`}
                     className="hoverable:bg-surface-muted flex min-h-16 items-center gap-3 px-3 py-2"
                   >
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "border-ink size-3 shrink-0 rounded-[4px] border",
-                        tintBackground(row.goal?.tint ?? "neutral"),
-                      )}
-                    />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold">
                         {row.goal?.name ?? "No goal"}

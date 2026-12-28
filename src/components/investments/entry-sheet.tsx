@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "@/components/icons";
 import { toast } from "sonner";
 
 import { createEntry, updateEntry } from "@/actions/investments";
@@ -221,7 +221,7 @@ export function EntrySheet({
         {overdraws ? (
           <p
             role="status"
-            className="bg-tint-butter text-text rounded-control px-3 py-2 text-sm"
+            className="bg-warning-soft text-text rounded-control px-3 py-2 text-sm"
           >
             This takes out more than the{" "}
             {formatMoney(BigInt(Math.max(0, before)))} still in. Fine if it

@@ -4,7 +4,13 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Archive, ArchiveRestore, Loader2, Merge, Trash2 } from "lucide-react";
+import {
+  Archive,
+  ArchiveRestore,
+  Loader2,
+  Merge,
+  Trash2,
+} from "@/components/icons";
 import { toast } from "sonner";
 
 import {
@@ -14,8 +20,7 @@ import {
   updateCategory,
 } from "@/actions/categories";
 import type { CategoryView } from "@/components/categories/types";
-import { Tile, tintBackground } from "@/components/shared/tile";
-import { TintPicker } from "@/components/shared/tint-picker";
+import { Tile } from "@/components/shared/tile";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { MergeCategorySheet } from "@/components/categories/merge-category-sheet";
 import { IconPicker } from "@/components/shared/icon-picker";
@@ -167,17 +172,8 @@ export function CategoryFormSheet({
           </div>
 
           <div className="space-y-1.5">
-            <Label>Colour</Label>
-            <TintPicker value={tint} onChange={setTint} />
-          </div>
-
-          <div className="space-y-1.5">
             <Label>Icon</Label>
-            <IconPicker
-              value={icon}
-              onChange={setIcon}
-              tintClass={tintBackground(tint)}
-            />
+            <IconPicker value={icon} onChange={setIcon} />
           </div>
 
           {error && !field ? (

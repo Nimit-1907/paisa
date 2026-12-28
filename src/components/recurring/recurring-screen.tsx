@@ -9,7 +9,7 @@ import {
   Check,
   CalendarRange,
   EllipsisVertical,
-  type LucideIcon,
+  type Icon,
   Pause,
   Pencil,
   Play,
@@ -17,7 +17,7 @@ import {
   Repeat,
   SkipForward,
   Trash2,
-} from "lucide-react";
+} from "@/components/icons";
 import { Amount } from "@/components/shared/amount";
 import { EmptyState } from "@/components/shared/empty-state";
 import { HeroSplit, HeroStat } from "@/components/shared/hero-stat";
@@ -187,13 +187,13 @@ export function RecurringScreen({
           <>
             <HeroSplit
               icon={<CalendarDays className="size-3.5" aria-hidden="true" />}
-              tint="bg-tint-sky"
+              tint="bg-surface-muted"
               label="Per week"
               value={<Amount value={totals.weekly} signDisplay="never" whole />}
             />
             <HeroSplit
               icon={<CalendarRange className="size-3.5" aria-hidden="true" />}
-              tint="bg-tint-lilac"
+              tint="bg-surface-muted"
               label="Per year"
               value={<Amount value={totals.yearly} signDisplay="never" whole />}
             />
@@ -444,7 +444,7 @@ function MenuItem({
   onSelect,
   variant,
 }: {
-  icon: LucideIcon;
+  icon: Icon;
   label: string;
   onSelect: () => void;
   variant?: "default" | "destructive";

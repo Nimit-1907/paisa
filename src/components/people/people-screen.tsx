@@ -1,7 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { ArrowDownLeft, ArrowUpRight, HandCoins, Plus } from "lucide-react";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  HandCoins,
+  Plus,
+} from "@/components/icons";
 
 import {
   type AccountChoice,
@@ -150,7 +155,7 @@ export function PeopleScreen({
         split={
           <>
             <HeroSplit
-              tint="bg-tint-mint"
+              tint="bg-income-soft"
               icon={<ArrowDownLeft className="size-3.5" />}
               label="Owed to you"
               value={
@@ -160,7 +165,7 @@ export function PeopleScreen({
               }
             />
             <HeroSplit
-              tint="bg-tint-rose"
+              tint="bg-expense-soft"
               icon={<ArrowUpRight className="size-3.5" />}
               label="You owe"
               value={

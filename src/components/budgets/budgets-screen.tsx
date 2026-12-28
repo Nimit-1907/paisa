@@ -4,7 +4,14 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Check, ChevronRight, Copy, Gauge, Plus, Target } from "lucide-react";
+import {
+  Check,
+  ChevronRight,
+  Copy,
+  Gauge,
+  Plus,
+  Target,
+} from "@/components/icons";
 import { toast } from "sonner";
 
 import { copyLastMonthBudgets } from "@/actions/budgets";

@@ -12,7 +12,7 @@ import {
   GripVertical,
   Plus,
   Wallet,
-} from "lucide-react";
+} from "@/components/icons";
 import { toast } from "sonner";
 
 import { reorderAccounts } from "@/actions/accounts";
@@ -224,7 +224,7 @@ export function AccountsScreen({
             }
           />
 
-          <div className="bg-surface rounded-card overflow-hidden border">
+          <div className="bg-surface rounded-card overflow-hidden">
             <SortableList
               items={active}
               getId={(account) => account.id}
@@ -283,7 +283,7 @@ export function AccountsScreen({
           </button>
 
           {showArchived ? (
-            <ul className="bg-surface divide-hairline rounded-card mt-1.5 divide-y overflow-hidden border">
+            <ul className="bg-surface divide-hairline rounded-card mt-1.5 divide-y overflow-hidden">
               {archived.map((account) => (
                 <li key={account.id}>
                   <AccountRow
@@ -324,9 +324,13 @@ function NetWorthParts({
   people: bigint;
 }) {
   const rows: { label: string; value: bigint; tint: string }[] = [
-    { label: "Accounts", value: accounts, tint: "bg-tint-mint" },
-    { label: "Investments, at cost", value: invested, tint: "bg-tint-peri" },
-    { label: "Cards and loans", value: owed, tint: "bg-tint-rose" },
+    { label: "Accounts", value: accounts, tint: "bg-income-soft" },
+    {
+      label: "Investments, at cost",
+      value: invested,
+      tint: "bg-surface-muted",
+    },
+    { label: "Cards and loans", value: owed, tint: "bg-expense-soft" },
   ];
   // Only once there is any: a fourth row of ₹0 for someone who has never
   // lent anything is noise.
@@ -334,7 +338,7 @@ function NetWorthParts({
     rows.push({
       label: "Lent and borrowed",
       value: people,
-      tint: "bg-tint-butter",
+      tint: "bg-warning-soft",
     });
   }
   return (

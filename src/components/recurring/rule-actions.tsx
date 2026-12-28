@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Pause, Pencil, Play, SkipForward, Trash2 } from "lucide-react";
+import { Pause, Pencil, Play, SkipForward, Trash2 } from "@/components/icons";
 
 import { DeleteRuleDialog } from "@/components/recurring/delete-rule-dialog";
 import { RuleSheet } from "@/components/recurring/rule-sheet";

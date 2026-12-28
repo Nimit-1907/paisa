@@ -4,14 +4,13 @@ import * as React from "react";
 
 import Link from "next/link";
 
-import { Plus, Target } from "lucide-react";
+import { Plus, Target } from "@/components/icons";
 
 import { GoalSheet } from "@/components/investments/goal-sheet";
 import { useFormatMoney } from "@/components/profile-provider";
 import { Amount } from "@/components/shared/amount";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ProgressBar } from "@/components/shared/progress-bar";
-import { tintBackground } from "@/components/shared/tile";
 import { Button } from "@/components/ui/button";
 import {
   type GoalTotal,
@@ -97,19 +96,12 @@ function GoalCard({ row }: { row: GoalTotal }) {
     <Link
       href={`/investments/goals/${row.goal?.id ?? "none"}`}
       className={cn(
-        "bg-surface rounded-card pressable hoverable:bg-surface-muted flex flex-col gap-2.5 border p-4",
-        unassigned && "border-dashed",
+        "bg-surface rounded-card pressable hoverable:bg-surface-muted flex flex-col gap-2.5 p-4",
+        unassigned && "border border-dashed",
       )}
     >
       <span className="flex min-w-0 items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-2">
-          <span
-            aria-hidden="true"
-            className={cn(
-              "border-ink size-3 shrink-0 rounded-[4px] border",
-              tintBackground(row.goal?.tint ?? "neutral"),
-            )}
-          />
           <span className="truncate text-sm font-semibold">{name}</span>
         </span>
         <span className="text-text-secondary shrink-0 text-xs">
@@ -117,7 +109,7 @@ function GoalCard({ row }: { row: GoalTotal }) {
         </span>
       </span>
 
-      <span className="text-xl font-bold">
+      <span className="text-xl font-semibold">
         <Amount value={BigInt(row.net)} whole />
       </span>
 

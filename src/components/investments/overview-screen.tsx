@@ -9,7 +9,7 @@ import {
   Layers,
   Target,
   TrendingUp,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { ComingUpList } from "@/components/investments/coming-up";
 import { NewInvestmentButton } from "@/components/investments/new-investment-button";
@@ -73,13 +73,13 @@ export function OverviewScreen({
           <>
             <HeroSplit
               icon={<ArrowDownLeft className="size-3.5" aria-hidden="true" />}
-              tint="bg-tint-mint"
+              tint="bg-income-soft"
               label="Invested"
               value={<Amount value={BigInt(totals.invested)} whole />}
             />
             <HeroSplit
               icon={<ArrowUpRight className="size-3.5" aria-hidden="true" />}
-              tint="bg-tint-peach"
+              tint="bg-surface-muted"
               label="Redeemed"
               value={<Amount value={BigInt(totals.redeemed)} whole />}
             />
@@ -106,14 +106,14 @@ export function OverviewScreen({
           <JumpRow
             href="/investments/holdings"
             icon={<Layers className="size-4" aria-hidden="true" />}
-            tint="bg-tint-lilac"
+            tint="bg-surface-muted"
             title="Holdings"
             detail={`${totals.count} open${closed > 0 ? `, ${closed} closed` : ""}, by kind`}
           />
           <JumpRow
             href="/investments/goals"
             icon={<Target className="size-4" aria-hidden="true" />}
-            tint="bg-tint-peri"
+            tint="bg-surface-muted"
             title="Goals"
             detail={
               goals.length === 0
@@ -124,7 +124,7 @@ export function OverviewScreen({
           <JumpRow
             href="/investments/growth"
             icon={<TrendingUp className="size-4" aria-hidden="true" />}
-            tint="bg-tint-mint"
+            tint="bg-income-soft"
             title="Growth"
             detail={
               fiveYears.added > 0

@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Check, Loader2, Trash2 } from "lucide-react";
+import { Check, Loader2, Trash2 } from "@/components/icons";
 import { toast } from "sonner";
 
 import { deleteBudget, setBudget } from "@/actions/budgets";

@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Check, Loader2, Trash2 } from "lucide-react";
+import { Check, Loader2, Trash2 } from "@/components/icons";
 import { toast } from "sonner";
 
 import { createGoal, deleteGoal, updateGoal } from "@/actions/investments";
@@ -17,7 +17,6 @@ import {
   SheetBody,
   SheetFooter,
 } from "@/components/shared/responsive-sheet";
-import { TintPicker } from "@/components/shared/tint-picker";
 import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
@@ -175,8 +174,6 @@ export function GoalSheet({
               />
             )}
           </FormRow>
-
-          <TintPicker value={tint} onChange={setTint} />
 
           <FormRow
             id="goal-target"

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Layers } from "lucide-react";
+import { Layers } from "@/components/icons";
 
 import { InvestmentList } from "@/components/investments/investment-list";
 import { NewInvestmentButton } from "@/components/investments/new-investment-button";

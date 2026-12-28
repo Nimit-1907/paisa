@@ -4,7 +4,7 @@ import * as React from "react";
 
 import Link from "next/link";
 
-import { ChevronRight, X } from "lucide-react";
+import { ChevronRight, X } from "@/components/icons";
 
 import { Amount } from "@/components/shared/amount";
 import { Card } from "@/components/shared/surface";

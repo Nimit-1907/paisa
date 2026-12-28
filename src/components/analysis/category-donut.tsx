@@ -4,7 +4,7 @@ import * as React from "react";
 
 import Link from "next/link";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/icons";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
 import {
@@ -139,7 +139,7 @@ export function CategoryDonut({
           <span className="text-text-secondary text-xs">
             {kind === "income" ? "Earned" : "Spent"}
           </span>
-          <span className="font-display max-w-[9rem] truncate text-xl tracking-[-0.02em] tabular-nums">
+          <span className="font-extrabold max-w-[9rem] truncate text-xl tracking-[-0.02em] tabular-nums">
             {formatCompact(totalMinor, {
               symbol: currency.symbol,
               decimals: currency.decimals,

@@ -43,7 +43,7 @@ export function InvestmentsTabs() {
               "rounded-segment pressable flex h-11 items-center justify-center text-[13px] font-semibold",
               "duration-[220ms] transition-[background-color,box-shadow,border-color] motion-reduce:transition-none",
               current
-                ? "bg-surface accent-sm text-text"
+                ? "bg-accent text-on-accent"
                 : "text-text-secondary border border-transparent",
             )}
           >

@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import { ChartPie } from "lucide-react";
+import { ChartPie } from "@/components/icons";
 
 import {
   type BalanceAccount,

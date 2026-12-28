@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
  * expense, which is the one chart that is about the difference between them.
  */
 export const CHART_COLORS = {
-  ink: "var(--ink)",
+  ink: "var(--accent)",
   muted: "var(--bar-muted)",
   income: "var(--income)",
   expense: "var(--expense)",

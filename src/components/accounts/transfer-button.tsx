@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight } from "lucide-react";
+import { ArrowLeftRight } from "@/components/icons";
 
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
 import { Button } from "@/components/ui/button";

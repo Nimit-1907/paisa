@@ -1,6 +1,11 @@
 "use client";
 
-import { CalendarDays, Tag, TrendingDown, TrendingUp } from "lucide-react";
+import {
+  CalendarDays,
+  Tag,
+  TrendingDown,
+  TrendingUp,
+} from "@/components/icons";
 
 import { useFormatMoney } from "@/components/profile-provider";
 import { Amount } from "@/components/shared/amount";

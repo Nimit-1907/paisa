@@ -4,14 +4,13 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/icons";
 import { toast } from "sonner";
 
 import { createAccount, updateAccount } from "@/actions/accounts";
 import type { AccountView } from "@/components/accounts/types";
 import { useCurrency, useFormatMoney } from "@/components/profile-provider";
-import { Tile, tintBackground } from "@/components/shared/tile";
-import { TintPicker } from "@/components/shared/tint-picker";
+import { Tile } from "@/components/shared/tile";
 import { IconPicker } from "@/components/shared/icon-picker";
 import {
   ResponsiveSheet,
@@ -242,7 +241,7 @@ export function AccountFormSheet({
                     "pressable flex h-11 items-center rounded-full px-3.5 text-sm font-semibold",
                     "duration-[120ms] transition-[background-color,box-shadow,border-color] motion-reduce:transition-none",
                     active
-                      ? "accent-sm bg-surface text-text"
+                      ? "bg-accent text-on-accent"
                       : "bg-surface-muted text-text-secondary hoverable:bg-hairline border border-transparent",
                   )}
                 >
@@ -254,17 +253,12 @@ export function AccountFormSheet({
         </div>
 
         <div className="space-y-1.5">
-          <Label>Icon and colour</Label>
+          <Label>Icon</Label>
           <div className="flex items-center gap-3">
             {/* The tile exactly as the lists will draw it. */}
             <Tile tint={tint} icon={icon} size="lg" />
-            <TintPicker value={tint} onChange={setTint} className="flex-1" />
           </div>
-          <IconPicker
-            value={icon}
-            onChange={setIcon}
-            tintClass={tintBackground(tint)}
-          />
+          <IconPicker value={icon} onChange={setIcon} />
         </div>
 
         <FormRow

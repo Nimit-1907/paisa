@@ -139,7 +139,7 @@ export function SpendingCalendar({
                   : shade >= 0
                     ? LEVELS[kind][shade]
                     : "bg-surface-muted",
-                day === today && "ring-ink ring-2",
+                day === today && "ring-accent ring-2",
               )}
             >
               {Number(day.slice(8, 10))}

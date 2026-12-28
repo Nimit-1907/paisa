@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/icons";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -142,7 +142,7 @@ function Choice({
         active
           ? destructive
             ? "border-destructive bg-destructive/5"
-            : "border-ink bg-surface-muted"
+            : "border-accent bg-surface-muted"
           : "hoverable:bg-surface-muted",
       )}
     >

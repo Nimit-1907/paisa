@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Check, Loader2, Plus, Trash2 } from "lucide-react";
+import { Check, Loader2, Plus, Trash2 } from "@/components/icons";
 import { toast } from "sonner";
 
 import {
@@ -195,7 +195,7 @@ export function PersonSheet({
       }
     >
       <SheetBody>
-        <p className="font-display text-3xl tracking-[-0.03em]">
+        <p className="font-extrabold text-3xl tracking-[-0.03em]">
           <span
             className={
               owed < 0n ? "text-expense" : owed > 0n ? "text-income" : undefined
