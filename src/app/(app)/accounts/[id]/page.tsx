@@ -90,6 +90,9 @@ export default async function AccountDetailPage({
     initialBalance: account.initial_balance.toString(),
     balance: balance.toString(),
     includeInTotal: account.include_in_total,
+    creditLimit:
+      account.credit_limit === null ? null : String(account.credit_limit),
+    dueDay: account.due_day,
     archived: account.archived,
     usageCount,
   };

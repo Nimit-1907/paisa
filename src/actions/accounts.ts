@@ -16,6 +16,7 @@ import {
   type AccountFormInput,
   type UpdateAccountInput,
   accountIdSchema,
+  adjustBalanceSchema,
   archiveAccountSchema,
   createAccountSchema,
   reorderSchema,
@@ -54,6 +55,33 @@ async function parseBalance(
   return { ok: true, minor };
 }
 
+/**
+ * A card's limit and due day, or nulls for any other type: the database
+ * refuses them on anything but a card, and a type changed away from card
+ * must let go of them.
+ */
+async function parseCardFields(input: {
+  type: string;
+  creditLimit?: string;
+  dueDay?: number | null;
+}): Promise<
+  | { ok: true; credit_limit: number | null; due_day: number | null }
+  | { ok: false; error: string }
+> {
+  if (input.type !== "card") {
+    return { ok: true, credit_limit: null, due_day: null };
+  }
+  const text = input.creditLimit?.trim() ?? "";
+  if (!text) return { ok: true, credit_limit: null, due_day: input.dueDay ?? null };
+
+  const currency = currencyOf(await getProfile());
+  const minor = tryToMinor(text, currency.decimals);
+  if (minor === null || minor <= 0n) {
+    return { ok: false, error: "A credit limit has to be more than zero." };
+  }
+  return { ok: true, credit_limit: toDb(minor), due_day: input.dueDay ?? null };
+}
+
 export async function createAccount(
   input: AccountFormInput,
 ): Promise<ActionResult<{ id: string }>> {
@@ -62,6 +90,8 @@ export async function createAccount(
 
   const balance = await parseBalance(parsed.data.initialBalance);
   if (!balance.ok) return fail(balance.error, "initialBalance");
+  const card = await parseCardFields(parsed.data);
+  if (!card.ok) return fail(card.error, "creditLimit");
 
   const supabase = await createClient();
 
@@ -87,6 +117,8 @@ export async function createAccount(
       tint: parsed.data.tint,
       initial_balance: toDb(balance.minor),
       include_in_total: parsed.data.includeInTotal,
+      credit_limit: card.credit_limit,
+      due_day: card.due_day,
       sort_order: (last?.sort_order ?? -1) + 1,
     })
     .select("id")
@@ -106,6 +138,8 @@ export async function updateAccount(
 
   const balance = await parseBalance(parsed.data.initialBalance);
   if (!balance.ok) return fail(balance.error, "initialBalance");
+  const card = await parseCardFields(parsed.data);
+  if (!card.ok) return fail(card.error, "creditLimit");
 
   const supabase = await createClient();
 
@@ -121,6 +155,8 @@ export async function updateAccount(
       tint: parsed.data.tint,
       initial_balance: toDb(balance.minor),
       include_in_total: parsed.data.includeInTotal,
+      credit_limit: card.credit_limit,
+      due_day: card.due_day,
     })
     .eq("id", parsed.data.id)
     .eq("user_id", user.id)
@@ -257,4 +293,39 @@ export async function reorderAccounts(
 
   revalidateAccounts();
   return ok(undefined);
+}
+
+/**
+ * Brings an account to the balance the bank shows, by logging one record for
+ * the difference rather than editing the opening balance (which would
+ * quietly move every balance before today).
+ */
+export async function adjustAccountBalance(input: {
+  id: string;
+  target: string;
+}): Promise<ActionResult<{ difference: string }>> {
+  const parsed = parseInput(adjustBalanceSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const currency = currencyOf(await getProfile());
+  const target = tryToMinor(parsed.data.target, currency.decimals);
+  if (target === null) return fail("That is not an amount.", "target");
+
+  const supabase = await createClient();
+  const user = await requireUser(supabase);
+  if (!user.ok) return user;
+
+  const { data, error } = await supabase.rpc("adjust_account_balance", {
+    p_account_id: parsed.data.id,
+    p_target: toDb(target),
+  });
+
+  if (error) {
+    if (error.code === "P0002") return fail("That account no longer exists.");
+    return failFromDb(error, "Could not adjust the balance.");
+  }
+
+  revalidateAccounts(parsed.data.id);
+  revalidatePath("/categories");
+  return ok({ difference: String(data ?? 0) });
 }

@@ -10,6 +10,7 @@ export const ACCOUNT_TYPES = [
   "savings",
   "wallet",
   "other",
+  "loan",
 ] as const;
 
 export const ACCOUNT_TYPE_LABELS: Record<
@@ -22,6 +23,7 @@ export const ACCOUNT_TYPE_LABELS: Record<
   savings: "Savings",
   wallet: "Wallet",
   other: "Other",
+  loan: "Loan",
 };
 
 const name = z
@@ -51,6 +53,21 @@ export const accountFormSchema = z.object({
   // Text until the server knows the currency's exponent; toMinor does the rest.
   initialBalance: z.string().trim().max(20, "That is a very large number."),
   includeInTotal: z.boolean(),
+  /** Cards only: decimal text, empty for none. */
+  creditLimit: z
+    .string()
+    .trim()
+    .max(20, "That is a very large number.")
+    .optional(),
+  /** Cards only: the day the bill falls due, or null. */
+  dueDay: z.number().int().min(1).max(31).nullable().optional(),
+});
+
+/** Bring an account to the balance the bank shows. */
+export const adjustBalanceSchema = z.object({
+  id: z.string().uuid(),
+  /** Decimal text, may be below zero (a card). */
+  target: z.string().trim().min(1, "Enter what the bank shows."),
 });
 
 export const createAccountSchema = accountFormSchema;

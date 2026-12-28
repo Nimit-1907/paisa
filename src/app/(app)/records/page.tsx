@@ -17,7 +17,8 @@ import {
 } from "@/lib/queries/transactions";
 import { rangeLabel } from "@/lib/records-window";
 import { cycleBounds, cycleDayNumber } from "@/lib/cycle";
-import { dueSoon } from "@/lib/due-soon";
+import { type DueRule, dueSoon } from "@/lib/due-soon";
+import { nextDueDate } from "@/lib/card-due";
 import { getRecurringRules } from "@/lib/queries/recurring";
 import { expenseThrough } from "@/lib/month-trend";
 import { localToday } from "@/lib/recurring-check";
@@ -160,7 +161,11 @@ export default async function RecordsPage({
         monthNav={{ ...month, startDay }}
         startDay={startDay}
         range={range}
-        due={rules ? dueSoon(rules, today) : null}
+        due={
+          rules
+            ? dueSoon([...rules, ...cardBills(accounts, today)], today)
+            : null
+        }
         totals={{
           income: totals.income.toString(),
           expense: totals.expense.toString(),
@@ -169,4 +174,35 @@ export default async function RecordsPage({
       />
     </PageShell>
   );
+}
+
+/**
+ * Card bills as the due line counts them: what each card owes, due on its
+ * next due day. Cards with no due day, or nothing owed, have no bill.
+ */
+function cardBills(
+  accounts: {
+    name: string;
+    type: string;
+    due_day: number | null;
+    balance: string | null;
+  }[],
+  today: string,
+): DueRule[] {
+  return accounts
+    .filter(
+      (account) =>
+        account.type === "card" &&
+        account.due_day !== null &&
+        account.balance !== null &&
+        BigInt(account.balance) < 0n,
+    )
+    .map((account) => ({
+      type: "expense" as const,
+      amount: (-BigInt(account.balance!)).toString(),
+      note: `${account.name} bill`,
+      categoryName: null,
+      active: true,
+      dueOn: nextDueDate(account.due_day!, today),
+    }));
 }

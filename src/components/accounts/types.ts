@@ -17,6 +17,10 @@ export type AccountView = {
   initialBalance: string;
   balance: string;
   includeInTotal: boolean;
+  /** Cards only: minor units as text, or null. */
+  creditLimit: string | null;
+  /** Cards only: the day the bill falls due, or null. */
+  dueDay: number | null;
   archived: boolean;
   usageCount: number;
 };

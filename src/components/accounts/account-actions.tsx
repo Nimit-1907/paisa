@@ -9,12 +9,14 @@ import {
   ArchiveRestore,
   EllipsisVertical,
   Pencil,
+  Scale,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import { deleteAccount, setAccountArchived } from "@/actions/accounts";
 import { AccountFormSheet } from "@/components/accounts/account-form-sheet";
+import { AdjustBalanceSheet } from "@/components/accounts/adjust-balance-sheet";
 import type { AccountView } from "@/components/accounts/types";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -59,6 +61,7 @@ export function AccountMenu({
   const router = useRouter();
   const [dialog, setDialog] = React.useState<Dialog | null>(null);
   const [working, setWorking] = React.useState(false);
+  const [adjusting, setAdjusting] = React.useState(false);
 
   // Kept while the dialog animates closed, so its words do not change
   // under the user on the way out.
@@ -135,6 +138,13 @@ export function AccountMenu({
             Edit
           </DropdownMenuItem>
 
+          {account.archived ? null : (
+            <DropdownMenuItem onSelect={() => setAdjusting(true)}>
+              <Scale aria-hidden="true" />
+              Adjust balance
+            </DropdownMenuItem>
+          )}
+
           {account.archived ? (
             <DropdownMenuItem onSelect={() => void setArchived(false)}>
               <ArchiveRestore aria-hidden="true" />
@@ -160,6 +170,12 @@ export function AccountMenu({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <AdjustBalanceSheet
+        open={adjusting}
+        onOpenChange={setAdjusting}
+        account={account}
+      />
 
       {which === "archive" ? (
         <ConfirmDialog

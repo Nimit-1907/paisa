@@ -13,7 +13,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(15);
+select plan(16);
 
 -- ------------------------------------------------------------- fixtures ----
 
@@ -38,6 +38,10 @@ set local request.jwt.claims =
 insert into public.accounts (id, user_id, name, type, initial_balance)
 values ('c0ffee00-0000-4000-8000-000000000010',
         'c0ffee00-0000-4000-8000-000000000001', 'Bank', 'bank', 500000);
+
+insert into public.accounts (id, user_id, name, type, initial_balance, credit_limit)
+values ('c0ffee00-0000-4000-8000-000000000011',
+        'c0ffee00-0000-4000-8000-000000000001', 'Card', 'card', 0, 10000000);
 
 -- ₹1,250.00 and ₹12.50: one that divides cleanly and one that does not.
 insert into public.transactions (
@@ -194,6 +198,13 @@ select is(
     where investment_id = 'c0ffee00-0000-4000-8000-000000000031'),
   251::bigint,
   '…and the reference price, rounded like an amount'
+);
+
+select is(
+  (select credit_limit from public.accounts
+    where id = 'c0ffee00-0000-4000-8000-000000000011'),
+  100000::bigint,
+  '…and a card''s credit limit'
 );
 
 -- Nothing may become zero: the amount CHECK refuses it, and an amount of

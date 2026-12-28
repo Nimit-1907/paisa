@@ -26,6 +26,8 @@ import { SectionHeader } from "@/components/shared/section-header";
 import { DragHandle, SortableList } from "@/components/shared/sortable-list";
 import { Button } from "@/components/ui/button";
 import { ACCOUNT_TYPE_LABELS } from "@/lib/schemas/accounts";
+import { nextDueDate } from "@/lib/card-due";
+import { dateFormat } from "@/lib/date-format";
 import { cn } from "@/lib/utils";
 import { Tile } from "@/components/shared/tile";
 
@@ -36,7 +38,17 @@ import { Tile } from "@/components/shared/tile";
  * a reorder inside a group rebuilds the whole sequence, so two accounts can
  * never end up claiming the same slot.
  */
-export function AccountsScreen({ accounts }: { accounts: AccountView[] }) {
+export function AccountsScreen({
+  accounts,
+  invested,
+  today,
+}: {
+  accounts: AccountView[];
+  /** Open investments at cost, minor units as text. */
+  invested: string;
+  /** Today where the user is, `yyyy-mm-dd`, for card due dates. */
+  today: string;
+}) {
   const router = useRouter();
 
   const [formOpen, setFormOpen] = React.useState(false);
@@ -88,12 +100,22 @@ export function AccountsScreen({ accounts }: { accounts: AccountView[] }) {
 
   const included = active.filter((account) => account.includeInTotal).length;
   const excluded = active.length - included;
-  // Balance crosses the RSC boundary as text, like every amount does.
-  const netWorth = active.reduce(
-    (sum, account) => sum + BigInt(account.balance),
-    0n,
-  );
+  // Net worth: every active account, investments at cost, less what cards
+  // and loans owe. Balance crosses the RSC boundary as text.
+  const owes = (account: AccountView) =>
+    account.type === "card" || account.type === "loan";
+  const inAccounts = active
+    .filter((account) => !owes(account))
+    .reduce((sum, account) => sum + BigInt(account.balance), 0n);
+  const owed = active
+    .filter(owes)
+    .reduce((sum, account) => sum + BigInt(account.balance), 0n);
+  const investedTotal = BigInt(invested);
+  const netWorth = inAccounts + investedTotal + owed;
   const shown = showNetWorth ? netWorth : total;
+  // Worth a second figure whenever it says something the total does not.
+  const netWorthDiffers =
+    excluded > 0 || investedTotal !== 0n || active.some(owes);
 
   return (
     <div className="space-y-4">
@@ -116,13 +138,13 @@ export function AccountsScreen({ accounts }: { accounts: AccountView[] }) {
         }
         helper={
           showNetWorth
-            ? `Every account, including the ${excluded} left out of your total`
+            ? "What you have, less what you owe"
             : `Across ${included} of ${active.length} ${
                 active.length === 1 ? "account" : "accounts"
               }`
         }
         trend={
-          excluded > 0 ? (
+          netWorthDiffers ? (
             <Button
               variant="secondary"
               size="touch"
@@ -134,7 +156,15 @@ export function AccountsScreen({ accounts }: { accounts: AccountView[] }) {
             </Button>
           ) : null
         }
-      />
+      >
+        {showNetWorth ? (
+          <NetWorthParts
+            accounts={inAccounts}
+            invested={investedTotal}
+            owed={owed}
+          />
+        ) : null}
+      </HeroStat>
 
       {active.length === 0 ? (
         <EmptyState
@@ -207,6 +237,7 @@ export function AccountsScreen({ accounts }: { accounts: AccountView[] }) {
               renderItem={(account, { handleProps, isDragging }) => (
                 <AccountRow
                   account={account}
+                  today={today}
                   isDragging={isDragging}
                   handleProps={reordering ? handleProps : undefined}
                   onEdit={() => openEdit(account)}
@@ -252,6 +283,7 @@ export function AccountsScreen({ accounts }: { accounts: AccountView[] }) {
                 <li key={account.id}>
                   <AccountRow
                     account={account}
+                    today={today}
                     onEdit={() => openEdit(account)}
                   />
                 </li>
@@ -270,13 +302,61 @@ export function AccountsScreen({ accounts }: { accounts: AccountView[] }) {
   );
 }
 
+/**
+ * Net worth's three parts, under the figure: accounts, investments at cost,
+ * and what cards and loans owe.
+ */
+function NetWorthParts({
+  accounts,
+  invested,
+  owed,
+}: {
+  accounts: bigint;
+  invested: bigint;
+  owed: bigint;
+}) {
+  const rows: { label: string; value: bigint; tint: string }[] = [
+    { label: "Accounts", value: accounts, tint: "bg-tint-mint" },
+    { label: "Investments, at cost", value: invested, tint: "bg-tint-peri" },
+    { label: "Cards and loans", value: owed, tint: "bg-tint-rose" },
+  ];
+  return (
+    <dl className="mt-3 space-y-1.5 text-sm">
+      {rows.map((row) => (
+        <div
+          key={row.label}
+          className="flex items-center justify-between gap-3"
+        >
+          <dt className="text-text-secondary flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className={cn("size-2.5 rounded-[3px] border", row.tint)}
+            />
+            {row.label}
+          </dt>
+          <dd
+            className={cn(
+              "amount font-semibold",
+              row.value < 0n ? "text-expense" : "text-text",
+            )}
+          >
+            <Amount value={row.value} whole />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function AccountRow({
   account,
+  today,
   handleProps,
   isDragging,
   onEdit,
 }: {
   account: AccountView;
+  today: string;
   handleProps?: React.HTMLAttributes<HTMLElement>;
   isDragging?: boolean;
   onEdit: () => void;
@@ -287,8 +367,12 @@ function AccountRow({
   // The type is left out when the name already says it: an account called
   // "Cash" of type Cash would otherwise read "Cash" twice.
   const typeLabel = ACCOUNT_TYPE_LABELS[account.type];
+  // A card with a limit or a due day says so on its own line, which already
+  // reads as a card: the type would only crowd it.
+  const cardLine =
+    account.type === "card" && (account.creditLimit || account.dueDay);
   const subtitle = [
-    typeLabel.toLowerCase() === account.name.trim().toLowerCase()
+    cardLine || typeLabel.toLowerCase() === account.name.trim().toLowerCase()
       ? null
       : typeLabel,
     account.archived ? "Archived" : null,
@@ -327,6 +411,20 @@ function AccountRow({
               {subtitle}
             </span>
           ) : null}
+          {cardLine ? (
+            <span className="text-text-secondary block text-xs">
+              {account.creditLimit ? (
+                <>
+                  <Amount value={balance < 0n ? -balance : 0n} whole /> of{" "}
+                  <Amount value={BigInt(account.creditLimit)} whole />
+                </>
+              ) : null}
+              {account.creditLimit && account.dueDay ? " · " : null}
+              {account.dueDay
+                ? `due ${shortDay(nextDueDate(account.dueDay, today))}`
+                : null}
+            </span>
+          ) : null}
         </span>
 
         <span
@@ -343,3 +441,14 @@ function AccountRow({
     </div>
   );
 }
+
+/** "2 Jan". */
+function shortDay(day: string): string {
+  return SHORT_DAY.format(new Date(`${day}T00:00:00Z`));
+}
+
+const SHORT_DAY = dateFormat({
+  timeZone: "UTC",
+  day: "numeric",
+  month: "short",
+});

@@ -23,6 +23,12 @@ import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
 import { AmountInput } from "@/components/shared/amount-input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { DEFAULT_TINT, type TintKey, isTint } from "@/lib/tokens";
 import { ACCOUNT_TYPE_ICONS, DEFAULT_ACCOUNT_ICON } from "@/lib/icons";
@@ -61,6 +67,8 @@ export function AccountFormSheet({
   const [tint, setTint] = React.useState<TintKey>(DEFAULT_TINT);
   const [initialBalance, setInitialBalance] = React.useState("");
   const [includeInTotal, setIncludeInTotal] = React.useState(true);
+  const [creditLimit, setCreditLimit] = React.useState("");
+  const [dueDay, setDueDay] = React.useState<number | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [field, setField] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
@@ -82,20 +90,36 @@ export function AccountFormSheet({
     );
     setInitialBalance(
       account
-        ? minorToAmountText(account.initialBalance, currency.decimals, {
-            keepSign: true,
-          })
+        ? // A loan is typed as what is owed, a positive number; it is stored
+          // below zero, like a card's balance.
+          account.type === "loan"
+          ? minorToAmountText(
+              (-BigInt(account.initialBalance)).toString(),
+              currency.decimals,
+            )
+          : minorToAmountText(account.initialBalance, currency.decimals, {
+              keepSign: true,
+            })
         : "",
     );
+    setCreditLimit(
+      account?.creditLimit
+        ? minorToAmountText(account.creditLimit, currency.decimals)
+        : "",
+    );
+    setDueDay(account?.dueDay ?? null);
     setIncludeInTotal(account?.includeInTotal ?? true);
     setError(null);
     setField(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, accountId, currency.decimals]);
 
-  const parsedBalance = initialBalance.trim()
+  const typed = initialBalance.trim()
     ? tryToMinor(initialBalance, currency.decimals)
     : 0n;
+  // What will be stored: a loan's "amount owed" is a balance below zero.
+  const parsedBalance =
+    typed !== null && type === "loan" ? -(typed < 0n ? -typed : typed) : typed;
 
   async function save() {
     setSaving(true);
@@ -108,8 +132,15 @@ export function AccountFormSheet({
         type,
         icon,
         tint,
-        initialBalance,
+        initialBalance:
+          type === "loan" && parsedBalance !== null
+            ? minorToAmountText(parsedBalance.toString(), currency.decimals, {
+                keepSign: true,
+              })
+            : initialBalance,
         includeInTotal,
+        creditLimit: type === "card" ? creditLimit : undefined,
+        dueDay: type === "card" ? dueDay : null,
       };
 
       const result = account
@@ -186,6 +217,20 @@ export function AccountFormSheet({
                   role="radio"
                   aria-checked={active}
                   onClick={() => {
+                    // A loan's field is what is owed, typed positive; every
+                    // other type's is a signed balance. Moving between them
+                    // keeps the same debt rather than flipping it into money.
+                    if (type === "loan" && value !== "loan") {
+                      setInitialBalance((text) =>
+                        text.trim() && !text.trim().startsWith("-")
+                          ? `-${text.trim()}`
+                          : text,
+                      );
+                    } else if (type !== "loan" && value === "loan") {
+                      setInitialBalance((text) =>
+                        text.trim().replace(/^-/, ""),
+                      );
+                    }
                     setType(value);
                     // Only follow the type if the user has not chosen an icon
                     // of their own.
@@ -224,7 +269,7 @@ export function AccountFormSheet({
 
         <FormRow
           id="account-balance"
-          label="Opening balance"
+          label={type === "loan" ? "Amount owed" : "Opening balance"}
           error={field === "initialBalance" ? (error ?? undefined) : undefined}
           hint={
             parsedBalance !== null
@@ -237,12 +282,52 @@ export function AccountFormSheet({
               {...props}
               value={initialBalance}
               onChange={setInitialBalance}
-              // A credit card starts below zero.
-              allowNegative
+              // A credit card starts below zero; a loan is typed as owed.
+              allowNegative={type !== "loan"}
               placeholder="0"
             />
           )}
         </FormRow>
+
+        {type === "card" ? (
+          <div className="grid grid-cols-2 gap-3">
+            <FormRow
+              id="account-limit"
+              label="Credit limit"
+              error={field === "creditLimit" ? (error ?? undefined) : undefined}
+            >
+              {(props) => (
+                <AmountInput
+                  {...props}
+                  value={creditLimit}
+                  onChange={setCreditLimit}
+                  placeholder="None"
+                />
+              )}
+            </FormRow>
+            <div className="space-y-1.5">
+              <Label htmlFor="account-due-day">Bill due on</Label>
+              <Select
+                value={dueDay === null ? "none" : String(dueDay)}
+                onValueChange={(next) =>
+                  setDueDay(next === "none" ? null : Number(next))
+                }
+              >
+                <SelectTrigger id="account-due-day">
+                  {dueDay === null ? "Not set" : `The ${dueDayLabel(dueDay)}`}
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Not set</SelectItem>
+                  {DUE_DAYS.map((day) => (
+                    <SelectItem key={day} value={String(day)}>
+                      The {dueDayLabel(day)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        ) : null}
 
         <div className="flex items-center justify-between gap-3 rounded-control border px-3 py-2.5">
           <div className="min-w-0">
@@ -295,4 +380,13 @@ export function AccountFormSheet({
       </SheetFooter>
     </ResponsiveSheet>
   );
+}
+
+const DUE_DAYS = Array.from({ length: 31 }, (_, index) => index + 1);
+
+/** "1st", "22nd", "31st". */
+function dueDayLabel(day: number): string {
+  const tens = day % 100;
+  if (tens >= 11 && tens <= 13) return `${day}th`;
+  return `${day}${["th", "st", "nd", "rd"][day % 10] ?? "th"}`;
 }

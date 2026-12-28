@@ -37,6 +37,8 @@ export type Database = {
       accounts: {
         Row: {
           archived: boolean
+          credit_limit: number | null
+          due_day: number | null
           created_at: string
           icon: string | null
           id: string
@@ -51,6 +53,8 @@ export type Database = {
         }
         Insert: {
           archived?: boolean
+          credit_limit?: number | null
+          due_day?: number | null
           created_at?: string
           icon?: string | null
           id?: string
@@ -65,6 +69,8 @@ export type Database = {
         }
         Update: {
           archived?: boolean
+          credit_limit?: number | null
+          due_day?: number | null
           created_at?: string
           icon?: string | null
           id?: string
@@ -785,6 +791,10 @@ export type Database = {
           money_in: number
         }[]
       }
+      adjust_account_balance: {
+        Args: { p_account_id: string; p_target: number }
+        Returns: number
+      }
       assert_bucket: {
         Args: { p_bucket: string; p_from: string; p_to: string }
         Returns: undefined
@@ -1075,7 +1085,14 @@ export type Database = {
       }
     }
     Enums: {
-      account_type: "cash" | "bank" | "card" | "savings" | "wallet" | "other"
+      account_type:
+        | "cash"
+        | "bank"
+        | "card"
+        | "savings"
+        | "wallet"
+        | "other"
+        | "loan"
       category_kind: "income" | "expense"
       investment_entry_type: "invest" | "redeem"
       investment_kind:
@@ -1210,7 +1227,7 @@ export const Constants = {
   },
   public: {
     Enums: {
-      account_type: ["cash", "bank", "card", "savings", "wallet", "other"],
+      account_type: ["cash", "bank", "card", "savings", "wallet", "other", "loan"],
       category_kind: ["income", "expense"],
       investment_entry_type: ["invest", "redeem"],
       investment_kind: [

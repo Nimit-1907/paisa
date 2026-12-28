@@ -145,4 +145,5 @@ export const ACCOUNT_TYPE_ICONS: Record<string, IconName> = {
   savings: "PiggyBank",
   wallet: "Smartphone",
   other: "Coins",
+  loan: "HandCoins",
 };
