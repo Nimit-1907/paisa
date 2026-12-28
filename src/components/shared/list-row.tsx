@@ -4,7 +4,7 @@ import * as React from "react";
 
 import Link from "next/link";
 
-import type { LucideIcon } from "lucide-react";
+import type { Icon } from "@/components/icons";
 
 import {
   ContextMenu,
@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 /** One thing a row can do to itself. */
 export type RowAction = {
   label: string;
-  icon: LucideIcon;
+  icon: Icon;
   onAction: () => void;
   tone?: "default" | "destructive";
 };
@@ -190,7 +190,7 @@ export function ListRow({
   const body = (
     <span
       className={cn(
-        "flex w-full items-center gap-3 px-3 text-left",
+        "flex w-full items-center gap-3 text-left",
         dense ? "min-h-14 py-1.5" : "min-h-16 py-2",
       )}
     >
@@ -198,11 +198,11 @@ export function ListRow({
 
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
-          <span className="truncate text-sm font-semibold">{title}</span>
+          <span className="truncate text-base font-semibold">{title}</span>
           {titleBadge}
         </span>
         {subtitle ? (
-          <span className="text-text-secondary flex items-center gap-1 truncate text-xs">
+          <span className="text-text-secondary flex items-center gap-1 truncate text-sm">
             {subtitle}
           </span>
         ) : null}
@@ -211,10 +211,10 @@ export function ListRow({
       {trailing || trailingMeta ? (
         <span className="shrink-0 text-right">
           {trailing ? (
-            <span className="block text-sm font-semibold">{trailing}</span>
+            <span className="block text-base font-semibold">{trailing}</span>
           ) : null}
           {trailingMeta ? (
-            <span className="text-text-secondary mt-0.5 block text-xs">
+            <span className="text-text-secondary mt-0.5 block text-sm">
               {trailingMeta}
             </span>
           ) : null}
@@ -224,12 +224,12 @@ export function ListRow({
   );
 
   const interactiveClass = cn(
-    "hoverable:bg-surface-muted  block w-full text-left   ",
+    "hoverable:bg-surface block w-full text-left   ",
     // Colour only, never a transform: a row that shrinks under the thumb
     // drags the whole list with it.
     "duration-[120ms] ease-[cubic-bezier(0.2,0,0,1)] transition-colors motion-reduce:transition-none",
-    "active:bg-surface-muted",
-    selected && "bg-surface-muted hoverable:bg-surface-muted",
+    "active:bg-surface",
+    selected && "bg-accent-soft hoverable:bg-accent-soft",
     // The accent, washing out over 1.8s: it leads the eye to the new row
     // without asking anything of it, and leaves no colour behind. A
     // keyframe rather than a class that is later removed, because a
@@ -269,7 +269,9 @@ export function ListRow({
     );
 
   const row = (
-    <div className={cn("bg-surface group relative overflow-hidden", className)}>
+    <div
+      className={cn("bg-background group relative overflow-hidden", className)}
+    >
       {/*
         No swipe layers behind a row that is still being saved.
 
@@ -302,7 +304,7 @@ export function ListRow({
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerCancel}
         className={cn(
-          "bg-surface relative transition-transform",
+          "bg-background relative transition-transform",
           drag.current && "transition-none",
           pending && "opacity-60",
         )}
@@ -406,8 +408,8 @@ function SwipeAction({
       className={cn(
         "flex w-[88px] flex-col items-center justify-center gap-0.5 text-xs font-semibold",
         action.tone === "destructive"
-          ? "bg-tint-rose text-expense"
-          : "bg-accent text-text",
+          ? "bg-expense-soft text-expense"
+          : "bg-accent-soft text-accent",
       )}
     >
       <Icon className="size-5" aria-hidden="true" />

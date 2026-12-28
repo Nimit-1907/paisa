@@ -1,18 +1,20 @@
 "use client";
 
+import { BrandMark } from "@/components/shared/brand-mark";
+import * as React from "react";
 import Link from "next/link";
 
 import { NavIcon } from "@/components/layout/link-pending";
 import { usePathname } from "next/navigation";
 
-import { IndianRupee, type LucideIcon, Plus } from "lucide-react";
+import { type Icon, Plus } from "@/components/icons";
 
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
 import { Button } from "@/components/ui/button";
 
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
-  MORE_ITEMS,
+  MORE_GROUPS,
   NAV_ITEMS,
   isNavItemActive,
   isPathActive,
@@ -28,7 +30,7 @@ function SidebarLink({
 }: {
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: Icon;
   active: boolean;
   /** `true` for the primary screens: see the note on the dock's links. */
   prefetch?: true;
@@ -42,8 +44,8 @@ function SidebarLink({
         className={cn(
           "rounded-control relative isolate flex min-h-11 items-center gap-3 px-3 text-sm font-semibold transition-colors",
           active
-            ? "bg-sidebar-accent text-sidebar-accent-foreground"
-            : "text-text-secondary hoverable:bg-sidebar-accent/50 hoverable:text-sidebar-foreground",
+            ? "bg-accent-soft text-accent"
+            : "text-text-secondary hoverable:bg-surface hoverable:text-text",
         )}
       >
         <NavIcon icon={Icon} className="size-[18px] shrink-0" />
@@ -59,15 +61,10 @@ export function SidebarNav() {
   const sheet = useRecordSheet();
 
   return (
-    <aside className="bg-sidebar text-sidebar-foreground fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r lg:flex">
-      <div className="flex items-center gap-2 px-5 py-6">
-        <span className="bg-ink text-on-ink flex size-9 items-center justify-center rounded-control">
-          <IndianRupee className="size-5" aria-hidden="true" />
-        </span>
-        <div className="leading-tight">
-          <p className="font-semibold tracking-tight">Paisa</p>
-          <p className="text-text-secondary text-xs">Expense tracker</p>
-        </div>
+    <aside className="bg-background text-text fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r lg:flex">
+      <div className="flex items-center gap-2 px-5 py-5">
+        <BrandMark />
+        <p className="text-xl font-extrabold tracking-tight">Paisa</p>
       </div>
 
       {/*
@@ -78,7 +75,7 @@ export function SidebarNav() {
       */}
       <div className="px-3 pb-3">
         <Button
-          variant="accent"
+          variant="default"
           size="touch"
           className="w-full"
           onClick={() => sheet.openAdd()}
@@ -89,9 +86,9 @@ export function SidebarNav() {
         </Button>
       </div>
 
-      <nav aria-label="Main" className="flex-1 px-3">
+      <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-3">
         <ul className="space-y-1">
-          {NAV_ITEMS.map((item) => (
+          {NAV_ITEMS.filter((item) => item.href !== "/more").map((item) => (
             <SidebarLink
               key={item.href}
               href={item.href}
@@ -105,20 +102,24 @@ export function SidebarNav() {
           ))}
         </ul>
 
-        <p className="text-text-secondary mt-6 px-3 text-xs font-semibold ">
-          Manage
-        </p>
-        <ul className="mt-1 space-y-1">
-          {MORE_ITEMS.filter((item) => !item.href.includes("#")).map((item) => (
-            <SidebarLink
-              key={item.href}
-              href={item.href}
-              label={item.label}
-              icon={item.icon}
-              active={isPathActive(item.href, pathname)}
-            />
-          ))}
-        </ul>
+        {MORE_GROUPS.map((group) => (
+          <React.Fragment key={group.title}>
+            <h2 className="text-text-secondary mt-4 mb-1 px-3 text-sm font-semibold">
+              {group.title}
+            </h2>
+            <ul className="space-y-0.5">
+              {group.items.map((item) => (
+                <SidebarLink
+                  key={item.href}
+                  href={item.href}
+                  label={item.label}
+                  icon={item.icon}
+                  active={isGroupItemActive(item.href, pathname)}
+                />
+              ))}
+            </ul>
+          </React.Fragment>
+        ))}
       </nav>
 
       <div className="border-t p-3">
@@ -126,4 +127,15 @@ export function SidebarNav() {
       </div>
     </aside>
   );
+}
+
+/**
+ * Goals lives under /investments in the URL and under Plan in the list, so
+ * the longer path wins: on a goal, Goals is lit and Investments is not.
+ */
+function isGroupItemActive(href: string, pathname: string): boolean {
+  if (href === "/investments" && isPathActive("/investments/goals", pathname)) {
+    return false;
+  }
+  return isPathActive(href, pathname);
 }

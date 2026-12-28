@@ -23,7 +23,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
         // field on an iPad, a touch screen, 36px tall and 14px, which iOS
         // zooms the page into on focus.
         "bg-surface rounded-control h-11 w-full min-w-0 border px-3 py-1 text-base",
-        "placeholder:text-text-secondary transition-colors focus-visible:border-ink",
+        "placeholder:text-text-secondary transition-colors focus-visible:border-accent",
         "file:text-text file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-semibold",
         "disabled:bg-surface-muted disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
         "aria-invalid:border-expense",

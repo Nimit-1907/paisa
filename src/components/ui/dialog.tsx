@@ -5,7 +5,7 @@ import { cn } from "cn";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
 import { Button } from "@/components/ui/button";
-import { XIcon } from "lucide-react";
+import { X as XIcon } from "@/components/icons";
 
 function Dialog({
   ...props
@@ -129,7 +129,7 @@ function DialogTitle({
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "font-display text-lg leading-tight tracking-[-0.02em]",
+        "font-extrabold text-lg leading-tight tracking-[-0.02em]",
         className,
       )}
       {...props}

@@ -1,9 +1,9 @@
-import type { LucideIcon } from "lucide-react";
+import type { Icon } from "@/components/icons";
 
 import { cn } from "@/lib/utils";
 
 type EmptyStateProps = {
-  icon: LucideIcon;
+  icon: Icon;
   title: string;
   description: string;
   /** Primary call to action, every empty state should offer the next step. */
@@ -21,7 +21,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "border-hairline bg-surface rounded-card flex flex-col items-center border border-dashed px-6 py-12 text-center",
+        "flex flex-col items-center px-6 py-12 text-center",
         className,
       )}
     >

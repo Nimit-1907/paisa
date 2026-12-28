@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/components/icons";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -152,7 +152,7 @@ export function MonthSwitcher({
                   className={cn(
                     "rounded-control h-11 text-sm font-semibold transition-colors disabled:opacity-40",
                     active
-                      ? "bg-ink text-on-ink"
+                      ? "bg-accent text-on-accent"
                       : "hoverable:bg-surface-muted",
                   )}
                 >

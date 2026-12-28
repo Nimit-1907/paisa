@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ChevronLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/icons";
 
 import {
   HeaderLogo,
@@ -82,7 +82,7 @@ export function PageHeader({
               aria-label={back.label}
               className="text-text hoverable:bg-surface-muted rounded-control -ml-2 flex size-11 shrink-0 items-center justify-center"
             >
-              <ChevronLeft className="size-5" aria-hidden="true" />
+              <ArrowLeft className="size-5" aria-hidden="true" />
             </Link>
           ) : (
             <HeaderLogo />
@@ -95,15 +95,13 @@ export function PageHeader({
                 and up to two lines rather than being cut to "HDFC Sa…". */}
             <h1
               className={cn(
-                "font-display leading-tight tracking-[-0.03em]",
-                back
-                  ? "line-clamp-2 text-xl break-words sm:text-2xl"
-                  : "truncate text-2xl sm:text-[28px]",
+                "leading-tight font-extrabold tracking-[-0.015em]",
+                back ? "line-clamp-2 text-xl break-words" : "truncate text-xl",
               )}
             >
               {title}
             </h1>
-            <p className="text-text-secondary line-clamp-2 text-xs sm:text-sm">
+            <p className="text-text-secondary line-clamp-2 text-sm">
               {description}
             </p>
           </div>

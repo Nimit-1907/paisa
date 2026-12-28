@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Delete } from "lucide-react";
+import { Delete } from "@/components/icons";
 
 import { useHaptic } from "@/components/profile-provider";
 import { type AmountKey, pressKey } from "@/lib/amount";
@@ -142,7 +142,7 @@ export function AmountKeypad({
           }}
           className={cn(
             PRESSABLE,
-            "bg-ink text-on-ink rounded-control row-span-2 text-base font-semibold",
+            "bg-accent text-on-accent rounded-control row-span-2 text-base font-semibold",
           )}
         >
           Done
@@ -167,7 +167,7 @@ export function AmountKeypad({
 const KEY = cn(
   PRESSABLE,
   "rounded-control flex items-center justify-center border select-none",
-  "font-display text-2xl tabular-nums tracking-[-0.03em]",
+  "font-extrabold text-2xl tabular-nums tracking-[-0.03em]",
   // Tall enough for a thumb at 44px, and taller when the screen has room:
   // a 4×4 pad at 56px is the whole bottom third of an 844px phone.
   "h-[clamp(44px,6.6dvh,56px)]",

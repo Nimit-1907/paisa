@@ -3,12 +3,12 @@
 import { useTheme } from "next-themes";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import {
-  CircleCheckIcon,
-  InfoIcon,
-  Loader2Icon,
-  OctagonXIcon,
-  TriangleAlertIcon,
-} from "lucide-react";
+  CheckCircle2 as CircleCheckIcon,
+  Info as InfoIcon,
+  Loader2 as Loader2Icon,
+  OctagonX as OctagonXIcon,
+  TriangleAlert as TriangleAlertIcon,
+} from "@/components/icons";
 
 /**
  * Toasts, in the Phase 14 language.
@@ -35,7 +35,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         // app puts an icon on. The toast is the only confirmation a save
         // gets, so its one piece of colour is worth drawing properly.
         success: (
-          <span className="bg-tint-mint text-text flex size-6 shrink-0 items-center justify-center rounded-[9px]">
+          <span className="bg-income-soft text-text flex size-6 shrink-0 items-center justify-center rounded-[9px]">
             <CircleCheckIcon className="size-3.5" />
           </span>
         ),
@@ -60,7 +60,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           // it is an ink pill rather than a link, the same shape as the
           // primary button everywhere else.
           actionButton:
-            "bg-ink! text-on-ink! rounded-control! h-8! px-3! text-xs! font-semibold!",
+            "bg-accent! text-on-accent! rounded-control! h-8! px-3! text-xs! font-semibold!",
           cancelButton:
             "bg-surface-muted! text-text! rounded-full! h-8! px-3! text-xs! font-semibold!",
         },

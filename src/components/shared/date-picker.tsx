@@ -2,7 +2,12 @@
 
 import * as React from "react";
 
-import { CalendarClock, CalendarDays, Clock, Keyboard } from "lucide-react";
+import {
+  CalendarClock,
+  CalendarDays,
+  Clock,
+  Keyboard,
+} from "@/components/icons";
 import { Popover as PopoverPrimitive, Slot } from "radix-ui";
 
 import { useTimeZone } from "@/components/profile-provider";
@@ -118,7 +123,7 @@ function focusCalendar(event: Event) {
 /** The shell every input in the panel shares: 44px, the control radius. */
 const FIELD = cn(
   "bg-surface rounded-control flex h-11 items-center border",
-  "has-[input:focus-visible]:outline-ink has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2",
+  "has-[input:focus-visible]:outline-accent has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2",
 );
 
 /**
@@ -468,7 +473,7 @@ function PanelFigure({
     <p
       aria-live="polite"
       className={cn(
-        "font-display flex h-11 items-center truncate text-[26px] leading-none tracking-[-0.02em]",
+        "font-extrabold flex h-11 items-center truncate text-[26px] leading-none tracking-[-0.02em]",
         muted ? "text-text-secondary" : "text-text",
       )}
     >
@@ -1082,7 +1087,7 @@ export function RangePresetPills({
               "pressable flex h-11 items-center rounded-full px-3 text-[13px] font-semibold",
               "duration-[120ms] transition-[background-color,box-shadow,border-color] motion-reduce:transition-none",
               active
-                ? "accent-sm bg-surface text-text"
+                ? "bg-accent text-on-accent"
                 : "bg-surface-muted text-text-secondary hoverable:bg-hairline border border-transparent",
             )}
           >

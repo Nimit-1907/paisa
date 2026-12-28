@@ -35,10 +35,9 @@ export function SegmentedControl<T extends string>({
       role="radiogroup"
       aria-label={label}
       className={cn(
-        "bg-surface-muted rounded-control grid gap-1 p-1",
+        "-m-0.5 flex gap-2 overflow-x-auto p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
       )}
-      style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}
     >
       {options.map((option) => {
         const active = option.value === value;
@@ -54,11 +53,10 @@ export function SegmentedControl<T extends string>({
               // 44px, not the 32 the reference draws. This is a control a
               // thumb hits on the screen it is used most (the add sheet),
               // and CLAUDE.md's floor is not negotiable against a mockup.
-              "rounded-segment pressable flex h-11 items-center justify-center text-[13px] font-semibold",
-              "duration-[220ms] transition-[background-color,box-shadow,border-color] motion-reduce:transition-none",
+              "rounded-segment pressable flex h-11 shrink-0 items-center justify-center px-3.5 text-sm font-semibold",
               active
-                ? "bg-surface accent-sm text-text"
-                : "text-text-secondary border border-transparent",
+                ? "bg-accent text-on-accent"
+                : "bg-surface text-text hoverable:bg-surface-muted",
             )}
           >
             {option.label}

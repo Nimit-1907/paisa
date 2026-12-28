@@ -1,6 +1,6 @@
 "use client";
 
-import { RotateCcw, TriangleAlert } from "lucide-react";
+import { RotateCcw, TriangleAlert } from "@/components/icons";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -39,7 +39,7 @@ export function ErrorState({
         className,
       )}
     >
-      <span className="bg-tint-rose text-expense rounded-card mb-4 flex size-12 items-center justify-center">
+      <span className="bg-expense-soft text-expense rounded-card mb-4 flex size-12 items-center justify-center">
         <TriangleAlert className="size-6" aria-hidden="true" />
       </span>
       <h2 className="text-base font-semibold">{title}</h2>

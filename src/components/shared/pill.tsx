@@ -1,4 +1,4 @@
-import { TINT_BG, type TintKey } from "@/lib/tokens";
+import { type TintKey } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 
 /**
@@ -11,11 +11,11 @@ import { cn } from "@/lib/utils";
  */
 
 const TONE: Record<string, string> = {
-  income: "bg-tint-mint text-income",
-  expense: "bg-tint-rose text-expense",
-  transfer: "bg-tint-sky text-transfer",
-  warning: "bg-tint-butter text-text",
-  accent: "bg-tint-peri text-text",
+  income: "bg-income-soft text-income",
+  expense: "bg-expense-soft text-expense",
+  transfer: "bg-surface-muted text-text-secondary",
+  warning: "bg-warning-soft text-warning",
+  accent: "bg-accent-soft text-accent",
   quiet: "bg-surface-muted text-text-secondary",
 };
 
@@ -44,7 +44,6 @@ export function Pill({
 }
 
 export function TintPill({
-  tint,
   className,
   children,
 }: {
@@ -56,7 +55,7 @@ export function TintPill({
     <span
       className={cn(
         "text-text inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-[3px] text-xs font-semibold",
-        TINT_BG[tint],
+        "bg-surface-muted",
         className,
       )}
     >

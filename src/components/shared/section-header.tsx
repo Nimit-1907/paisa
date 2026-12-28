@@ -34,7 +34,7 @@ export function SectionHeader({
       <div className="min-w-0">
         {/* 14px/600, sentence case. Phase 14 removes labels
             everywhere, a row of small-caps headings reads as filing. */}
-        <h2 className="text-text flex items-baseline gap-1.5 text-sm font-semibold">
+        <h2 className="text-text flex items-baseline gap-1.5 text-base font-semibold">
           {title}
           {count !== undefined ? (
             <span className="text-text-secondary text-xs font-medium">
@@ -43,14 +43,14 @@ export function SectionHeader({
           ) : null}
         </h2>
         {description ? (
-          <p className="text-text-secondary mt-0.5 text-xs">{description}</p>
+          <p className="text-text-secondary mt-0.5 text-sm">{description}</p>
         ) : null}
       </div>
 
       {action ? (
         <Link
           href={action.href}
-          className="text-text-secondary hoverable:text-text rounded-control -mr-1 shrink-0 px-1 py-1 text-xs font-semibold"
+          className="text-accent rounded-control relative shrink-0 text-sm font-semibold after:absolute after:-inset-x-2 after:-inset-y-3"
         >
           {action.label}
         </Link>

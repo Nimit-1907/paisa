@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
  * the screen adds, bars, a progress track, and finally an optional split
  * row divided by hairlines.
  *
- * The number is `font-display` at 42px, which is the one place besides the
+ * The number is `font-extrabold` at 42px, which is the one place besides the
  * page title that Bricolage appears. A screen with two of these has two
  * focal points and therefore none, so `HeroCard` carries the accent and
  * every screen uses exactly one.
@@ -63,27 +63,27 @@ export function HeroStat({
       // edge and its hairline has to reach both sides.
       className={cn("p-0", className)}
     >
-      <div className="px-4 pt-3.5 pb-3">
+      <div className={flat ? "p-4" : undefined}>
         <div className="flex items-start justify-between gap-3">
-          <div id={labelId} className="text-text-secondary min-w-0 text-[13px]">
-            {label}
-          </div>
+          <p className="min-w-0">
+            <span className="mr-2 text-[40px] leading-[1.15] font-semibold tracking-[-0.025em]">
+              {value}
+            </span>
+            <span id={labelId} className="text-text-secondary text-lg">
+              {label}
+            </span>
+          </p>
           {trend}
         </div>
-
-        <p className="font-display mt-0.5 text-[42px] leading-[1.05] tracking-[-0.03em]">
-          {value}
-        </p>
-
         {helper ? (
-          <p className="text-text-secondary mt-1 text-xs">{helper}</p>
+          <p className="text-text-secondary mt-1 text-sm">{helper}</p>
         ) : null}
 
         {children}
       </div>
 
       {split ? (
-        <div className="divide-hairline grid grid-cols-2 divide-x border-t">
+        <div className="bg-surface rounded-card mt-4 grid grid-cols-2">
           {split}
         </div>
       ) : null}
@@ -113,11 +113,11 @@ export function HeroSplit({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-center gap-2.5 px-3 py-2.5", className)}>
+    <div className={cn("flex items-center gap-3 p-4", className)}>
       <span
         aria-hidden="true"
         className={cn(
-          "text-text flex size-7 shrink-0 items-center justify-center rounded-[9px]",
+          "text-text flex size-9 shrink-0 items-center justify-center rounded-control",
           tint,
         )}
       >
@@ -125,10 +125,8 @@ export function HeroSplit({
       </span>
 
       <span className="min-w-0">
-        <span className="text-text-secondary block text-xs">{label}</span>
-        <span className="block truncate text-[13px] font-semibold">
-          {value}
-        </span>
+        <span className="text-text-secondary block text-sm">{label}</span>
+        <span className="block truncate text-base font-semibold">{value}</span>
       </span>
     </div>
   );

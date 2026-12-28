@@ -69,13 +69,15 @@ export function TilePicker({
             className={cn(
               "rounded-control pressable flex min-h-[72px] flex-col items-center justify-center gap-1.5 px-1 py-2",
               "duration-[120ms] transition-[border-color,box-shadow] motion-reduce:transition-none",
-              active ? "accent-sm bg-surface" : "border border-transparent",
+              active
+                ? "bg-accent-soft border-accent border"
+                : "bg-surface border border-transparent",
             )}
           >
             <Tile tint={option.tint} icon={option.icon} size="md" />
             {/* Two lines before an ellipsis: "HDFC Savings" cut to "HDFC
                 Sav…" left four accounts that all began the same way. */}
-            <span className="text-text line-clamp-2 w-full text-center text-xs leading-tight font-medium break-words">
+            <span className="text-text line-clamp-2 w-full text-center text-sm leading-tight font-medium break-words">
               {option.name}
             </span>
           </button>
@@ -110,11 +112,11 @@ export function TileCell({
     >
       <span
         aria-hidden="true"
-        className="bg-tint-neutral text-text rounded-control flex size-9 shrink-0 items-center justify-center"
+        className="bg-surface-muted text-text rounded-control flex size-9 shrink-0 items-center justify-center"
       >
         <Icon className="size-[18px]" />
       </span>
-      <span className="text-text w-full truncate text-center text-xs font-medium">
+      <span className="text-text w-full truncate text-center text-sm font-medium">
         {label}
       </span>
     </button>

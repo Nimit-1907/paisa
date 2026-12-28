@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 
 import { TINT_BG, TINT_KEYS, type TintKey } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
@@ -69,7 +69,7 @@ export function TintPicker({
               "rounded-control pressable flex size-11 items-center justify-center",
               "duration-[120ms] transition-[box-shadow,border-color] motion-reduce:transition-none",
               TINT_BG[tint],
-              active ? "accent-sm" : "border border-transparent",
+              active ? "border-accent border-2" : "border border-transparent",
             )}
           >
             {active ? (

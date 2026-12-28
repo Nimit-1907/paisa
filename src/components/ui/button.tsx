@@ -30,13 +30,14 @@ const buttonVariants = cva(
          * two different kinds of control rather than a pair. Ink against a
          * surface is emphasis enough, and the shape now says only "button".
          */
-        default: "bg-ink text-on-ink rounded-control hoverable:opacity-90",
+        default:
+          "bg-accent text-on-accent rounded-control hoverable:opacity-90",
         /** The bold variant of primary, for a dock or a tile. */
-        accent: "bg-accent text-text accent-sm rounded-control",
+        accent: "bg-accent text-on-accent rounded-control hoverable:opacity-90",
         secondary:
-          "bg-surface text-text rounded-control border hoverable:bg-surface-muted",
+          "bg-surface-muted text-text rounded-control hoverable:opacity-80",
         outline:
-          "bg-surface text-text rounded-control border hoverable:bg-surface-muted",
+          "bg-surface-muted text-text rounded-control hoverable:opacity-80",
         ghost:
           "text-text rounded-control border border-transparent hoverable:bg-surface-muted",
         /**
@@ -46,7 +47,7 @@ const buttonVariants = cva(
          * every use of it is behind a confirmation anyway.
          */
         destructive:
-          "bg-surface text-expense rounded-control border hoverable:bg-tint-rose",
+          "text-expense bg-expense-soft rounded-control hoverable:opacity-80",
         link: "text-text rounded-control underline underline-offset-4",
       },
       size: {

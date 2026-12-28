@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { MoreHorizontal } from "lucide-react";
+import { Ellipsis as MoreHorizontal } from "@/components/icons";
 
 import { DynamicIcon } from "@/components/shared/dynamic-icon";
 import { FieldCard } from "@/components/shared/field-card";
@@ -80,7 +80,7 @@ export function AccountSelect({
                 PRESSABLE,
                 " relative flex h-11 items-center gap-2 rounded-control border px-3 text-sm font-semibold  ",
                 active
-                  ? "border-ink ring-primary bg-surface-muted ring-1"
+                  ? "border-accent ring-primary bg-surface-muted ring-1"
                   : "text-text-secondary hoverable:bg-surface-muted",
               )}
             >
@@ -161,9 +161,7 @@ export function CategoryGrid({
           <span />
         )}
         {hint ? (
-          <span className="text-text-secondary truncate text-xs">
-            {hint}
-          </span>
+          <span className="text-text-secondary truncate text-xs">{hint}</span>
         ) : null}
       </div>
 

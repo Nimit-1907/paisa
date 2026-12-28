@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "@/components/icons";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -58,7 +58,7 @@ export function Stepper({
         aria-label={label}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="bg-surface rounded-control h-11 min-w-0 flex-1 border px-2 text-center text-base font-semibold tabular-nums focus-visible:border-ink"
+        className="bg-surface rounded-control h-11 min-w-0 flex-1 border px-2 text-center text-base font-semibold tabular-nums focus-visible:border-accent"
       />
 
       <Button

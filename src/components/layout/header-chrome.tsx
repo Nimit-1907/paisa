@@ -1,8 +1,9 @@
 "use client";
 
+import { BrandMark } from "@/components/shared/brand-mark";
 import Link from "next/link";
 
-import { IndianRupee, Search, User } from "lucide-react";
+import { Search, User } from "@/components/icons";
 
 import { useDisplayName } from "@/components/profile-provider";
 import { Button } from "@/components/ui/button";
@@ -24,9 +25,7 @@ export function HeaderLogo() {
       aria-label="Paisa, go to records"
       className="pressable -ml-1 flex size-11 shrink-0 items-center justify-center lg:hidden"
     >
-      <span className="bg-ink text-on-ink rounded-control flex size-9 items-center justify-center">
-        <IndianRupee className="size-4" aria-hidden="true" />
-      </span>
+      <BrandMark />
     </Link>
   );
 }
@@ -91,7 +90,7 @@ export function HeaderProfile() {
           ? `${initials}. Your profile and settings`
           : "Your profile and settings"
       }
-      className="bg-tint-lilac text-text border-ink pressable flex size-11 shrink-0 items-center justify-center rounded-full border-[1.5px] text-xs font-bold"
+      className="bg-accent-soft text-accent pressable flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
     >
       {initials ? (
         <span aria-hidden="true">{initials}</span>

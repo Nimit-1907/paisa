@@ -23,7 +23,7 @@ import {
   TrendingUp,
   Upload,
   Wallet,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
 import { useSavedTheme } from "@/components/theme-sync";

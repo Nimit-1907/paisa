@@ -27,7 +27,7 @@ export function Card({
   children: React.ReactNode;
 } & React.HTMLAttributes<HTMLElement>) {
   return (
-    <Tag className={cn("bg-surface rounded-card border", className)} {...rest}>
+    <Tag className={cn("bg-surface rounded-card", className)} {...rest}>
       {children}
     </Tag>
   );
@@ -50,14 +50,7 @@ export function ListCard({
   children: React.ReactNode;
 }) {
   return (
-    <Tag
-      className={cn(
-        "bg-surface rounded-card divide-hairline divide-y overflow-hidden border",
-        className,
-      )}
-    >
-      {children}
-    </Tag>
+    <Tag className={cn("divide-hairline divide-y", className)}>{children}</Tag>
   );
 }
 
@@ -93,11 +86,7 @@ export function HeroCard({
 } & React.HTMLAttributes<HTMLElement>) {
   return (
     <Tag
-      className={cn(
-        "bg-surface rounded-hero p-4",
-        flat ? "border" : "accent-lg mr-1",
-        className,
-      )}
+      className={cn(flat ? "bg-surface rounded-hero p-4" : "py-1", className)}
       {...rest}
     >
       {children}

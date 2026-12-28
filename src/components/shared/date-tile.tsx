@@ -41,14 +41,14 @@ export function DateTile({
       className={cn(
         "rounded-control text-text flex shrink-0 flex-col items-center justify-center leading-none",
         box,
-        day ? "bg-tint-peri" : "bg-tint-neutral",
+        day ? "bg-surface-muted" : "bg-surface-muted",
         dimmed && "opacity-50",
         className,
       )}
     >
       {day ? (
         <>
-          <span className="text-[13px] font-bold">
+          <span className="text-[13px] font-semibold">
             {Number(day.slice(8, 10))}
           </span>
           <span className="mt-0.5 text-[10px] font-semibold tracking-wide uppercase">

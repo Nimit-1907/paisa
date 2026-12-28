@@ -47,7 +47,6 @@ export function ProgressBar({
     pace === null
       ? percent >= 80 && percent <= 100
       : percent > pace && percent <= 100;
-  const onTrack = pace !== null && !over && !close;
   const tick = pace !== null && pace > 0 && pace < 100 ? pace : null;
 
   return (
@@ -58,7 +57,7 @@ export function ProgressBar({
       aria-valuemin={0}
       aria-valuemax={100}
       className={cn(
-        "bg-surface-muted relative h-2 overflow-hidden rounded-full",
+        "bg-bar-muted relative h-2 overflow-hidden rounded-full",
         className,
       )}
     >
@@ -66,13 +65,7 @@ export function ProgressBar({
         className={cn(
           "h-full rounded-full",
           "duration-500 ease-out transition-[width] motion-reduce:transition-none",
-          over
-            ? "bg-tint-rose border-ink border"
-            : close
-              ? "bg-tint-butter border-ink border"
-              : onTrack
-                ? "bg-income"
-                : "bg-ink",
+          over ? "bg-expense" : close ? "bg-bar-warning" : "bg-accent",
         )}
         style={{ width: `${width}%` }}
       />

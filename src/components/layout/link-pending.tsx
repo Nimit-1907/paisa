@@ -2,7 +2,7 @@
 
 import { useLinkStatus } from "next/link";
 
-import type { LucideIcon } from "lucide-react";
+import type { Icon } from "@/components/icons";
 
 import { cn } from "@/lib/utils";
 
@@ -18,7 +18,7 @@ export function NavIcon({
   icon: Icon,
   className,
 }: {
-  icon: LucideIcon;
+  icon: Icon;
   className?: string;
 }) {
   const { pending } = useLinkStatus();

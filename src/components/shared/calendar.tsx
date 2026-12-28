@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "@/components/icons";
 
 import { useWeekStart } from "@/components/profile-provider";
 import { Button } from "@/components/ui/button";
@@ -244,7 +244,7 @@ export function Calendar({
           onClick={() => setView(view === "days" ? "months" : "days")}
           className={cn(
             "rounded-control hoverable:bg-surface-muted flex h-11 min-w-0 items-center gap-1 px-2 text-[15px] font-semibold",
-            "focus-visible:outline-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-1",
+            "focus-visible:outline-accent outline-none focus-visible:outline-2 focus-visible:outline-offset-1",
           )}
         >
           <span aria-live="polite" className="truncate">
@@ -418,15 +418,15 @@ function DayCell({
         onClick={onChoose}
         className={cn(
           "rounded-control relative mx-auto flex size-11 max-w-full items-center justify-center text-sm font-medium tabular-nums",
-          "focus-visible:outline-ink focus-visible:outline-2 focus-visible:outline-offset-1",
+          "focus-visible:outline-accent focus-visible:outline-2 focus-visible:outline-offset-1",
           "disabled:pointer-events-none disabled:opacity-35",
           "duration-[80ms] transition-colors motion-reduce:transition-none",
           isEnd
-            ? "bg-ink text-on-ink font-semibold"
+            ? "bg-accent text-on-accent font-semibold"
             : cn(
                 "hoverable:bg-hairline",
                 outside ? "text-text-secondary" : "text-text",
-                today && "ring-ink font-semibold ring-[1.5px] ring-inset",
+                today && "ring-accent font-semibold ring-[1.5px] ring-inset",
               ),
         )}
       >
@@ -479,10 +479,10 @@ function MonthGrid({
               "rounded-control flex h-12 items-center justify-center text-sm font-medium",
               "disabled:pointer-events-none disabled:opacity-35",
               chosen
-                ? "bg-ink text-on-ink font-semibold"
+                ? "bg-accent text-on-accent font-semibold"
                 : cn(
                     "hoverable:bg-hairline",
-                    current && "border-ink border-[1.5px] font-semibold",
+                    current && "border-accent border-2 font-semibold",
                   ),
             )}
           >

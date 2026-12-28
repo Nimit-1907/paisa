@@ -15,7 +15,6 @@ import { cn } from "@/lib/utils";
 export function IconPicker({
   value,
   onChange,
-  tintClass,
   label = "Icon",
   className,
 }: {
@@ -27,7 +26,6 @@ export function IconPicker({
    * A `bg-tint-*` class, not a hex: Phase 14's eight tints are classes, and
    * a hex handed to an inline style could not follow the theme.
    */
-  tintClass?: string;
   label?: string;
   className?: string;
 }) {
@@ -55,7 +53,7 @@ export function IconPicker({
             className={cn(
               "rounded-control flex size-11 items-center justify-center transition-colors",
               active
-                ? cn("text-text accent-sm", tintClass ?? "bg-tint-neutral")
+                ? "bg-accent text-on-accent"
                 : "text-text-secondary hoverable:bg-surface hoverable:text-text",
             )}
           >

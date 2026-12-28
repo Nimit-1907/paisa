@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 
 import { PRESSABLE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -41,7 +41,7 @@ export function TagChips({
               PRESSABLE,
               "flex h-11 max-w-full items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold disabled:opacity-50",
               on
-                ? "accent-sm bg-surface text-text"
+                ? "bg-accent text-on-accent"
                 : "bg-surface-muted text-text-secondary border-transparent",
             )}
           >

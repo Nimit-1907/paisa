@@ -30,7 +30,7 @@ export function ListScreenSkeleton() {
         </div>
 
         {/* The summary card: label, the month's number, the two figures. */}
-        <div className="bg-surface space-y-2 rounded-card border px-4 py-3">
+        <div className="bg-surface space-y-2 rounded-card px-4 py-3">
           <Skeleton className="h-3 w-24" />
           <Skeleton className="h-8 w-40" />
           <Skeleton className="h-3 w-48" />
@@ -44,7 +44,7 @@ export function ListScreenSkeleton() {
         {[0, 1].map((group) => (
           <div key={group} className="space-y-1.5">
             <Skeleton className="ml-1 h-3 w-28" />
-            <div className="bg-surface divide-hairline divide-y rounded-card border">
+            <div className="bg-surface divide-hairline divide-y rounded-card">
               {[0, 1, 2].map((row) => (
                 <div
                   key={row}

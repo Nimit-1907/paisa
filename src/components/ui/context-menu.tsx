@@ -70,7 +70,7 @@ function ContextMenuItem({
         "data-highlighted:bg-surface-muted data-highlighted:text-text",
         "[&_svg]:size-4 [&_svg]:shrink-0",
         tone === "destructive"
-          ? "text-expense data-highlighted:bg-tint-rose"
+          ? "text-expense data-highlighted:bg-expense-soft"
           : "text-text",
         className,
       )}

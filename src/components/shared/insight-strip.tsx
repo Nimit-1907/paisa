@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "@/components/icons";
 
 import { cn } from "@/lib/utils";
 
@@ -26,7 +26,7 @@ export function InsightStrip({
   return (
     <p
       className={cn(
-        "bg-tint-peri text-text flex items-start gap-2 rounded-[14px] px-3 py-2.5 text-[13px] font-medium",
+        "bg-accent-soft text-accent flex items-start gap-2 rounded-[14px] px-3 py-2.5 text-[13px] font-medium",
         className,
       )}
     >
