@@ -34,10 +34,13 @@ import {
 } from "@/lib/recent-searches";
 import { cn } from "@/lib/utils";
 import { dateFormat } from "@/lib/date-format";
+import { REASON_LABEL, type SearchReason } from "@/lib/search-query";
 
 type Results = {
   term: string;
   rows: TransactionRow[];
+  /** What each row was found by, keyed by id. */
+  reasons: Record<string, SearchReason>;
   /** Every match, which can be more than the rows shown. */
   matchCount: number;
   hasMore: boolean;
@@ -201,6 +204,7 @@ export function SearchOverlay({
         setResults({
           term: trimmed,
           rows: result.data.rows,
+          reasons: result.data.reasons,
           matchCount: result.data.matchCount,
           hasMore: result.data.hasMore,
           income: BigInt(result.data.income),
@@ -454,7 +458,7 @@ function SearchResults({
       <EmptyState
         icon={Search}
         title="Nothing matches that"
-        description={`No record's note contains “${results.term}”. Try a shorter word, or part of one.`}
+        description={`No record has “${results.term}” in its note, category, account or amount. Try a shorter word, or part of one.`}
         action={
           <Button variant="outline" size="touch" onClick={onClear}>
             Clear search
@@ -553,7 +557,7 @@ function SearchResults({
                       ? "Transfer"
                       : (record.categoryName ?? "Uncategorised"))
                   }
-                  subtitle={`${dayLabel(record.occurredAt, timeZone)} · ${
+                  subtitle={`${reasonPrefix(results.reasons[record.id])}${dayLabel(record.occurredAt, timeZone)} · ${
                     record.type === "transfer"
                       ? `${record.accountName} → ${record.toAccountName ?? ""}`
                       : record.accountName
@@ -590,6 +594,17 @@ function SearchResults({
       ))}
     </div>
   );
+}
+
+/**
+ * "By category · ", what a row was found by, ahead of its date. Left out
+ * for a note match: the note is the title, so that one is plain to see. On
+ * the second line rather than beside the title, which at 360px would cut
+ * the title short.
+ */
+function reasonPrefix(reason: SearchReason | undefined): string {
+  if (!reason || reason === "note") return "";
+  return `By ${REASON_LABEL[reason].toLowerCase()} · `;
 }
 
 /** "9 Nov", enough to place a row inside its month. */

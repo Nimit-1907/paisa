@@ -3,6 +3,11 @@ import "server-only";
 import { localToInstant, monthRange } from "@/lib/dates";
 import { fromDb, toDb, tryToMinor } from "@/lib/money";
 import type { TransactionFilters } from "@/lib/schemas/transactions";
+import {
+  type SearchReason,
+  isSearchReason,
+  searchAmount,
+} from "@/lib/search-query";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
@@ -224,6 +229,8 @@ export const SEARCH_LIMIT = 100;
 
 export type SearchResult = {
   rows: TransactionRow[];
+  /** What each row was found by, keyed by its id. */
+  reasons: Record<string, SearchReason>;
   /** How many records match, which can be more than `rows.length`. */
   matchCount: number;
   /** True when the limit was hit and there is more behind it. */
@@ -234,7 +241,11 @@ export type SearchResult = {
 };
 
 /**
- * Every record whose note matches, newest first, across every month.
+ * Every record matching a search, newest first, across every month.
+ *
+ * A match is the exact amount (when the term is only a number), the note,
+ * the category's name or either account's name, decided once in the
+ * database by search_reason(), which the totals use too.
  *
  * Deliberately not month-scoped, unlike {@link getMonthTransactions}. The
  * month is how this app is *read*, the switcher, the card, the totals, but
@@ -245,43 +256,75 @@ export type SearchResult = {
  * is a search term that is not narrow enough, and saying so is more useful
  * than an infinite scroll through three years of groceries.
  */
-export async function searchTransactions(term: string): Promise<SearchResult> {
+export async function searchTransactions(
+  term: string,
+  decimals: number,
+): Promise<SearchResult> {
   const trimmed = term.trim();
   if (!trimmed) {
-    return { rows: [], matchCount: 0, hasMore: false, income: 0n, expense: 0n };
+    return {
+      rows: [],
+      reasons: {},
+      matchCount: 0,
+      hasMore: false,
+      income: 0n,
+      expense: 0n,
+    };
   }
 
   const supabase = await createClient();
 
   // Escape the wildcards a user can type, so they search literally. Done
-  // once, here, and handed to the totals function as well, two copies of
-  // this would be two opinions about what a literal `%` means. The pg_trgm
-  // GIN index on note is what keeps both halves fast.
+  // once, here, and handed to both functions, two copies of this would be
+  // two opinions about what a literal `%` means.
   const pattern = trimmed.replace(/[%_\\]/g, (match) => `\\${match}`);
+  const minor = searchAmount(trimmed, decimals);
+  const amount = minor === null ? undefined : toDb(minor);
 
   // The rows are capped; the totals are not. Summing the hundred rows that
   // came back and calling it the total is wrong by whatever is behind the
   // cap, and wrong in the direction that reassures.
-  const [page, totals] = await Promise.all([
+  const [matches, totals] = await Promise.all([
+    supabase.rpc("search_matches", {
+      p_pattern: pattern,
+      p_amount: amount,
+      p_limit: SEARCH_LIMIT + 1,
+    }),
     supabase
-      .from("transactions")
-      .select(SELECT)
-      .ilike("note", `%${pattern}%`)
-      .order("occurred_at", { ascending: false })
-      .order("id", { ascending: false })
-      .range(0, SEARCH_LIMIT),
-    supabase.rpc("search_totals", { p_pattern: pattern }).maybeSingle(),
+      .rpc("search_totals", { p_pattern: pattern, p_amount: amount })
+      .maybeSingle(),
   ]);
 
-  if (page.error) throw new Error(page.error.message);
+  if (matches.error) throw new Error(matches.error.message);
   if (totals.error) throw new Error(totals.error.message);
 
-  const joined = page.data as unknown as JoinedRow[];
-  const hasMore = joined.length > SEARCH_LIMIT;
+  const hasMore = matches.data.length > SEARCH_LIMIT;
+  const found = matches.data.slice(0, SEARCH_LIMIT);
+  const reasons: Record<string, SearchReason> = {};
+  for (const match of found) {
+    if (isSearchReason(match.reason)) reasons[match.id] = match.reason;
+  }
+
+  let rows: TransactionRow[] = [];
+  if (found.length) {
+    const page = await supabase
+      .from("transactions")
+      .select(SELECT)
+      .in(
+        "id",
+        found.map((match) => match.id),
+      )
+      .order("occurred_at", { ascending: false })
+      .order("id", { ascending: false });
+
+    if (page.error) throw new Error(page.error.message);
+    rows = (page.data as unknown as JoinedRow[]).map(toRow);
+  }
 
   return {
-    rows: joined.slice(0, SEARCH_LIMIT).map(toRow),
-    matchCount: totals.data?.match_count ?? joined.length,
+    rows,
+    reasons,
+    matchCount: totals.data?.match_count ?? rows.length,
     hasMore,
     // A transfer counts for neither: it moves money between the user's own
     // accounts, and counting it would make a search for "transfer" look

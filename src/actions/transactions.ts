@@ -338,6 +338,8 @@ export async function loadMoreTransactions(input: {
 /** What a search returns, with the amounts as strings for the client. */
 export type SearchPayload = {
   rows: Awaited<ReturnType<typeof searchTransactions>>["rows"];
+  /** What each row was found by: amount, note, category or account. */
+  reasons: Awaited<ReturnType<typeof searchTransactions>>["reasons"];
   /** How many match in all, which can be more than `rows.length`. */
   matchCount: number;
   hasMore: boolean;
@@ -363,10 +365,12 @@ export async function searchRecords(input: {
   if (!user.ok) return user;
 
   try {
-    const result = await searchTransactions(parsed.data.term);
+    const { decimals } = currencyOf(await getProfile());
+    const result = await searchTransactions(parsed.data.term, decimals);
 
     return ok({
       rows: result.rows,
+      reasons: result.reasons,
       matchCount: result.matchCount,
       hasMore: result.hasMore,
       income: result.income.toString(),

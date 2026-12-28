@@ -19,6 +19,7 @@ import {
   Sun,
   Tags,
   Target,
+  TrendingUp,
   Upload,
   Wallet,
 } from "lucide-react";
@@ -106,6 +107,7 @@ export function CommandPalette({
             { href: "/analysis", label: "Analysis", icon: ChartPie },
             { href: "/budgets", label: "Budgets", icon: Target },
             { href: "/accounts", label: "Accounts", icon: Wallet },
+            { href: "/investments", label: "Investments", icon: TrendingUp },
             { href: "/categories", label: "Categories", icon: Tags },
             { href: "/recurring", label: "Recurring", icon: Repeat },
             { href: "/import", label: "Import", icon: Upload },
