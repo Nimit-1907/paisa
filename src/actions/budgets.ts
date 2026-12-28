@@ -62,6 +62,7 @@ export async function setBudget(
     p_amount: toDb(minor),
     p_apply_forward: parsed.data.applyForward,
     p_horizon: APPLY_FORWARD_MONTHS,
+    p_rollover: parsed.data.rollover,
   });
 
   if (error) {

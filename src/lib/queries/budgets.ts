@@ -10,9 +10,19 @@ export type BudgetLine = {
   icon: string | null;
   /** One of the eight Phase 14 tint keys. */
   tint: string | null;
-  /** Minor units as text, an RSC payload cannot carry a BigInt. */
+  /**
+   * The limit this month, minor units as text (an RSC payload cannot carry
+   * a BigInt): the amount set, plus or minus what earlier months rolled
+   * into it, never below zero.
+   */
   budget: string;
   spent: string;
+  /** The amount as set, which the sheet edits. */
+  base: string;
+  /** What earlier months rolled in: above zero left, below zero overspent. */
+  carry: string;
+  /** Whether this month's leftover rolls into the next. */
+  rollover: boolean;
 };
 
 export type BudgetMonth = {
@@ -93,12 +103,19 @@ export async function getBudgetMonth({
     month === 1 ? 12 : month - 1,
   );
 
-  const [budgets, summary, limit, recurring, previousBudgets, previousLimit] =
-    await Promise.all([
+  const [
+    budgets,
+    summary,
+    limit,
+    recurring,
+    previousBudgets,
+    previousLimit,
+    carries,
+  ] = await Promise.all([
       supabase
         .from("budgets")
         .select(
-          "category_id, amount, category:categories(name, icon, tint, archived)",
+          "category_id, amount, rollover, category:categories(name, icon, tint, archived)",
         )
         .eq("month", start),
       supabase.rpc("month_summary", { p_month: start }).maybeSingle(),
@@ -121,6 +138,7 @@ export async function getBudgetMonth({
         .from("month_budgets")
         .select("id", { count: "exact", head: true })
         .eq("month", previous),
+      supabase.rpc("budget_carry", { p_month: start }),
     ]);
 
   if (budgets.error) throw new Error(budgets.error.message);
@@ -129,6 +147,11 @@ export async function getBudgetMonth({
   if (recurring.error) throw new Error(recurring.error.message);
   if (previousBudgets.error) throw new Error(previousBudgets.error.message);
   if (previousLimit.error) throw new Error(previousLimit.error.message);
+  if (carries.error) throw new Error(carries.error.message);
+
+  const carryByCategory = new Map(
+    carries.data.map((row) => [row.category_id, fromDb(row.carry)]),
+  );
 
   const spentByCategory = new Map<string, bigint>();
 
@@ -139,6 +162,7 @@ export async function getBudgetMonth({
   type BudgetRow = {
     category_id: string;
     amount: number;
+    rollover: boolean;
     category: {
       name: string;
       icon: string | null;
@@ -151,7 +175,9 @@ export async function getBudgetMonth({
   let totalSpent = 0n;
 
   const decorated = (budgets.data as unknown as BudgetRow[]).map((row) => {
-    const amount = fromDb(row.amount);
+    const base = fromDb(row.amount);
+    const carry = carryByCategory.get(row.category_id) ?? 0n;
+    const amount = base + carry > 0n ? base + carry : 0n;
     const spent = spentByCategory.get(row.category_id) ?? 0n;
 
     totalBudget += amount;
@@ -168,6 +194,9 @@ export async function getBudgetMonth({
         tint: (row.category?.tint as string | null) ?? null,
         budget: amount.toString(),
         spent: spent.toString(),
+        base: base.toString(),
+        carry: carry.toString(),
+        rollover: row.rollover,
       },
     };
   });

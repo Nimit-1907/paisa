@@ -22,6 +22,8 @@ export const setBudgetSchema = z.object({
   amount: z.string().trim().min(1, "Enter an amount."),
   /** Carry the same amount into the months after this one. */
   applyForward: z.boolean().default(false),
+  /** What the month leaves, or overspends, moves next month's limit. */
+  rollover: z.boolean().default(false),
 });
 
 export const deleteBudgetSchema = z.object({

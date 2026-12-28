@@ -37,6 +37,8 @@ export type BudgetDraft = {
   categoryId: string;
   /** Minor units as text; empty when there is no budget yet. */
   amount: string;
+  /** Whether this month's budget rolls over. */
+  rollover?: boolean;
 };
 
 /**
@@ -73,6 +75,7 @@ export function BudgetSheet({
   const [categoryId, setCategoryId] = React.useState("");
   const [amount, setAmount] = React.useState("");
   const [applyForward, setApplyForward] = React.useState(false);
+  const [rollover, setRollover] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [errorField, setErrorField] = React.useState<string | null>(null);
@@ -120,6 +123,7 @@ export function BudgetSheet({
       draft?.amount ? minorToAmountText(draft.amount, currency.decimals) : "",
     );
     setApplyForward(false);
+    setRollover(draft?.rollover ?? false);
     setError(null);
     setErrorField(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -136,6 +140,7 @@ export function BudgetSheet({
         month,
         amount,
         applyForward,
+        rollover,
       });
 
       if (!result.ok) {
@@ -222,7 +227,9 @@ export function BudgetSheet({
                   key={suggestion.label}
                   type="button"
                   onClick={() =>
-                    setAmount(minorToAmountText(suggestion.minor, currency.decimals))
+                    setAmount(
+                      minorToAmountText(suggestion.minor, currency.decimals),
+                    )
                   }
                   className={cn(
                     PRESSABLE,
@@ -255,6 +262,24 @@ export function BudgetSheet({
           invalid={errorField === "amount"}
           error={errorField === "amount" ? (error ?? undefined) : undefined}
         />
+
+        <label className="hoverable:bg-surface-muted flex min-h-11 cursor-pointer items-start gap-3 rounded-control border p-3 transition-colors">
+          <input
+            type="checkbox"
+            checked={rollover}
+            onChange={(event) => setRollover(event.target.checked)}
+            className="accent-primary mt-0.5 size-5 shrink-0"
+          />
+          <span className="min-w-0">
+            <span className="text-sm font-semibold">
+              Roll over what is left
+            </span>
+            <span className="text-text-secondary mt-0.5 block text-xs">
+              What this month leaves is added to next month&apos;s limit, and an
+              overspend is taken off it.
+            </span>
+          </span>
+        </label>
 
         <label className="hoverable:bg-surface-muted flex min-h-11 cursor-pointer items-start gap-3 rounded-control border p-3 transition-colors">
           <input

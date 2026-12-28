@@ -31,7 +31,16 @@ export function budgetAlert({
   daysLeft: number | null;
   money: FormatMoneyOptions;
 }): string | null {
-  if (budget <= 0n || amount <= 0n) return null;
+  if (amount <= 0n) return null;
+
+  // A budget rolled down to nothing by earlier overspending (no budget at
+  // all never gets here: the caller stops first). The first spend against
+  // it is over, and says so once, like any other crossing.
+  if (budget <= 0n) {
+    if (spentAfter - amount > 0n) return null;
+    const over = formatMoney(spentAfter, { ...money, whole: true });
+    return `${category} has nothing left this month after earlier overspending. This puts it ${over} over.`;
+  }
 
   const before = spentAfter - amount;
   const limit = formatMoney(budget, { ...money, whole: true });

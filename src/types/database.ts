@@ -166,6 +166,7 @@ export type Database = {
           month: string
           updated_at: string
           user_id: string
+          rollover: boolean
         }
         Insert: {
           amount: number
@@ -175,6 +176,7 @@ export type Database = {
           month: string
           updated_at?: string
           user_id: string
+          rollover?: boolean
         }
         Update: {
           amount?: number
@@ -184,6 +186,7 @@ export type Database = {
           month?: string
           updated_at?: string
           user_id?: string
+          rollover?: boolean
         }
         Relationships: [
           {
@@ -982,6 +985,10 @@ export type Database = {
       }
     }
     Functions: {
+      budget_carry: {
+        Args: { p_category_id?: string; p_month: string }
+        Returns: { carry: number; category_id: string }[]
+      }
       merge_categories: { Args: { p_from: string; p_into: string }; Returns: Json }
       delete_transactions: { Args: { p_ids: string[] }; Returns: Json }
       move_transactions: {
@@ -1315,6 +1322,7 @@ export type Database = {
           p_category_id: string
           p_apply_forward?: boolean
           p_horizon?: number
+          p_rollover?: boolean
         }
         Returns: number
       }

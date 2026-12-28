@@ -47,6 +47,14 @@ describe("budgetAlert", () => {
     ).toBe("Food is at 84% of its ₹6,000 budget. ₹960 left.");
   });
 
+  it("says so once when a budget rolled down to nothing is spent from", () => {
+    expect(
+      budgetAlert({ ...base, budget: 0n, spentAfter: 42000n, amount: 42000n }),
+    ).toBe(
+      "Food has nothing left this month after earlier overspending. This puts it ₹420 over.",
+    );
+  });
+
   it("is quiet with no budget", () => {
     expect(
       budgetAlert({ ...base, budget: 0n, spentAfter: 504000n, amount: 42000n }),

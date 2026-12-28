@@ -99,8 +99,8 @@ export function BudgetsScreen({
   // disagree with Records in silence.
   const unbudgeted = limited ? 0n : BigInt(data.monthExpense) - totalSpent;
 
-  function openFor(categoryId: string, amount = "") {
-    setDraft({ categoryId, amount });
+  function openFor(categoryId: string, amount = "", rollover = false) {
+    setDraft({ categoryId, amount, rollover });
     setSheetOpen(true);
   }
 
@@ -339,7 +339,9 @@ export function BudgetsScreen({
                 <BudgetRow
                   line={line}
                   pace={data.pace}
-                  onOpen={() => openFor(line.categoryId, line.budget)}
+                  onOpen={() =>
+                    openFor(line.categoryId, line.base, line.rollover)
+                  }
                 />
               </li>
             ))}
@@ -426,9 +428,13 @@ function BudgetRow({
 }) {
   const budget = BigInt(line.budget);
   const spent = BigInt(line.spent);
-  const tone = budgetTone(spent, budget);
+  const carry = BigInt(line.carry);
+  // A budget rolled down to nothing by last month's overspend: anything
+  // spent is over it. The shared helpers read a zero as "no budget".
+  const emptied = budget === 0n && spent > 0n;
+  const tone = emptied ? "over" : budgetTone(spent, budget);
   const over = spent - budget;
-  const percent = budgetPercent(spent, budget);
+  const percent = emptied ? 100 : budgetPercent(spent, budget);
   const ahead =
     pace !== null && pace < 100 && tone !== "over" && percent > pace;
 
@@ -480,6 +486,18 @@ function BudgetRow({
             </>
           )}
         </span>
+
+        {carry !== 0n ? (
+          <span className="text-text-secondary block text-xs">
+            {carry > 0n ? "Includes " : "Less "}
+            <Amount
+              value={carry > 0n ? carry : -carry}
+              signDisplay="never"
+              whole
+            />
+            {carry > 0n ? " rolled over" : " carried over from overspending"}
+          </span>
+        ) : null}
       </span>
     </button>
   );
