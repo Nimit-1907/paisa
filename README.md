@@ -689,7 +689,7 @@ Nothing here is tied to a local stack beyond the values in `.env.local`:
    confirmation links will be rejected.
 4. `npm run build` and serve with `npm start` (any Node host) — the service
    worker is written to `public/sw.js` as part of the build.
-5. On Vercel, `vercel.json` runs the server in Tokyo (`hnd1`), because the
+5. On Vercel, `vercel.json` runs the server in Mumbai (`bom1`), because the
    production database is there. A page makes several queries one after the
    other, so keep the two together: if the database moves, change this too.
 6. Optional: schedule the recurring catch-up in Postgres instead of letting
