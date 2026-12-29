@@ -38,7 +38,7 @@ const SCREENS = [
   { path: "/lent-borrowed", ready: "Lent and borrowed" },
   { path: "/groups", ready: "Groups" },
   { path: "/review", ready: "To review" },
-  { path: "/review/setup", ready: "SMS forwarding" },
+  { path: "/review/setup", ready: "Bank SMS" },
   { path: "/payees", ready: "Payees" },
   { path: "/categories", ready: "Categories" },
   { path: "/more", ready: "More" },

@@ -5,7 +5,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { SmsSetup } from "@/components/review/sms-setup";
 import { getSmsSetup } from "@/lib/queries/sms";
 
-export const metadata: Metadata = { title: "SMS forwarding" };
+export const metadata: Metadata = { title: "Bank SMS" };
 
 export default async function SmsSetupPage() {
   const setup = await getSmsSetup();
@@ -14,8 +14,8 @@ export default async function SmsSetupPage() {
     <PageShell>
       <PageHeader
         back={{ href: "/review", label: "To review" }}
-        title="SMS forwarding"
-        description="Bank SMS land in To review"
+        title="Bank SMS"
+        description="How they reach To review"
       />
       <SmsSetup token={setup.token} lastReceivedAt={setup.lastReceivedAt} />
     </PageShell>

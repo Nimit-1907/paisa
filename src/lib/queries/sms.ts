@@ -154,14 +154,3 @@ export async function getSmsSetup(): Promise<{
   if (linkError) throw new Error(linkError.message);
   return { token, lastReceivedAt: link?.last_received_at ?? null };
 }
-
-/** Whether the phone has ever got a message through, without making a link. */
-export async function getSmsEverReceived(): Promise<boolean> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("sms_links")
-    .select("last_received_at")
-    .maybeSingle();
-  if (error) throw new Error(error.message);
-  return Boolean(data?.last_received_at);
-}

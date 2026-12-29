@@ -107,3 +107,32 @@ test("a forwarded bank SMS waits for review and becomes a record", async ({
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByRole("article", { name: PAYEE })).toBeVisible();
 });
+
+test("a bank SMS shared or pasted into Paisa waits in To review", async ({
+  page,
+}) => {
+  await signIn(page, "/records");
+
+  // Shared from Messages: the share sheet lands on /share with the text.
+  await page.goto(`/share?text=${encodeURIComponent(sms("55.00", "33"))}`);
+  await page.waitForURL(/\/review$/);
+  await expect(page.getByText("Added to To review")).toBeVisible();
+  await expect(
+    page.getByRole("article", { name: PAYEE }).filter({ hasText: "₹55" }),
+  ).toBeVisible();
+
+  // A payment app's receipt, with no account in it, still opens Add Record.
+  await page.goto(`/share?text=${encodeURIComponent("Paid ₹75 to E2E Kiosk")}`);
+  await page.waitForURL(/\/records/);
+
+  // Pasted, the way on an iPhone or a computer.
+  await page.goto("/review");
+  await page.getByRole("button", { name: "Paste an SMS" }).click();
+  const sheet = page.getByRole("dialog", { name: "Paste a bank SMS" });
+  await sheet.getByLabel(/The SMS/).fill(sms("66.00", "44"));
+  await sheet.getByRole("button", { name: "Add to To review" }).click();
+  await expect(page.getByText("Added to To review")).toBeVisible();
+  await expect(
+    page.getByRole("article", { name: PAYEE }).filter({ hasText: "₹66" }),
+  ).toBeVisible();
+});

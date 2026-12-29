@@ -4,13 +4,21 @@ import * as React from "react";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Loader2, MessageSquare, Pencil, X } from "@/components/icons";
+import {
+  Check,
+  Copy,
+  Loader2,
+  MessageSquare,
+  Pencil,
+  X,
+} from "@/components/icons";
 import { toast } from "sonner";
 
 import {
   addSampleSms,
   approveSms,
   dismissSms,
+  queueSharedSms,
   restoreSms,
 } from "@/actions/sms";
 import { useCurrency, useTimeZone } from "@/components/profile-provider";
@@ -86,13 +94,10 @@ export function ReviewScreen({
   items,
   accounts,
   categories,
-  everReceived,
 }: {
   items: SmsItem[];
   accounts: AccountChoice[];
   categories: CategoryOption[];
-  /** The phone has sent at least one: the setup works. */
-  everReceived: boolean;
 }) {
   const router = useRouter();
   const currency = useCurrency();
@@ -101,6 +106,7 @@ export function ReviewScreen({
   const [busy, setBusy] = React.useState<string | null>(null);
   const [editing, setEditing] = React.useState<SmsItem | null>(null);
   const [sampling, startSampling] = React.useTransition();
+  const [pasting, setPasting] = React.useState(false);
 
   const day = React.useMemo(
     () => dateFormat({ timeZone, day: "numeric", month: "short" }),
@@ -189,38 +195,57 @@ export function ReviewScreen({
     });
   }
 
+  const pasteSheet = (
+    <PasteSheet
+      open={pasting}
+      onOpenChange={setPasting}
+      onAdded={() => router.refresh()}
+    />
+  );
+
   if (shown.length === 0) {
     return (
-      <EmptyState
-        icon={MessageSquare}
-        title="Nothing to review"
-        description={
-          everReceived
-            ? "New bank SMS will show up here as your phone forwards them."
-            : "Set your phone to forward bank SMS here, and each one waits for your OK before it becomes a record."
-        }
-        action={
-          everReceived ? (
-            <Button
-              variant="outline"
-              size="touch"
-              onClick={addSample}
-              disabled={sampling}
-            >
-              Add a sample message
+      <>
+        <EmptyState
+          icon={MessageSquare}
+          title="Nothing to review"
+          description="Share a bank SMS to Paisa, or copy one and paste it here. Each waits for your OK before it becomes a record."
+          action={
+            <Button size="touch" onClick={() => setPasting(true)}>
+              <Copy className="size-4" aria-hidden="true" />
+              Paste an SMS
             </Button>
-          ) : (
-            <Button asChild size="touch">
-              <Link href="/review/setup">Set up SMS forwarding</Link>
-            </Button>
-          )
-        }
-      />
+          }
+        />
+        <div className="flex flex-wrap justify-center gap-x-2">
+          <Button asChild variant="ghost" size="touch">
+            <Link href="/review/setup">How to add bank SMS</Link>
+          </Button>
+          <Button
+            variant="ghost"
+            size="touch"
+            onClick={addSample}
+            disabled={sampling}
+          >
+            Try a sample
+          </Button>
+        </div>
+        {pasteSheet}
+      </>
     );
   }
 
   return (
     <div className="space-y-3">
+      <Button
+        variant="outline"
+        size="touch"
+        className="w-full"
+        onClick={() => setPasting(true)}
+      >
+        <Copy className="size-4" aria-hidden="true" />
+        Paste an SMS
+      </Button>
       <ul className="space-y-3" aria-label="Payments to review">
         {shown.map((item) => {
           const draft = draftOf(item, currency.decimals);
@@ -342,7 +367,7 @@ export function ReviewScreen({
 
       <div className="flex flex-wrap justify-center gap-x-4">
         <Button asChild variant="ghost" size="touch">
-          <Link href="/review/setup">SMS forwarding setup</Link>
+          <Link href="/review/setup">How to add bank SMS</Link>
         </Button>
       </div>
 
@@ -357,7 +382,100 @@ export function ReviewScreen({
           if (await approve(item, draft)) setEditing(null);
         }}
       />
+      {pasteSheet}
     </div>
+  );
+}
+
+/**
+ * A bank SMS copied from Messages, pasted here: the way in on an iPhone,
+ * which offers no web app in its share list, and on a computer.
+ */
+function PasteSheet({
+  open,
+  onOpenChange,
+  onAdded,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onAdded: () => void;
+}) {
+  const [text, setText] = React.useState("");
+  const [error, setError] = React.useState<string | null>(null);
+  const [saving, startSaving] = React.useTransition();
+
+  React.useEffect(() => {
+    if (open) {
+      setText("");
+      setError(null);
+    }
+  }, [open]);
+
+  return (
+    <ResponsiveSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Paste a bank SMS"
+      description="Long-press the SMS in Messages, tap Copy, then paste it here."
+    >
+      <SheetBody>
+        <FormRow
+          id="sms-paste"
+          label="The SMS"
+          required
+          error={error ?? undefined}
+        >
+          {(props) => (
+            <textarea
+              {...props}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              rows={5}
+              maxLength={2000}
+              placeholder="Rs.450.00 debited from A/c XX4821…"
+              className="bg-surface rounded-control placeholder:text-text-secondary focus-visible:border-accent aria-invalid:border-expense block min-h-28 w-full resize-y border px-3 py-2.5 text-base"
+            />
+          )}
+        </FormRow>
+      </SheetBody>
+      <SheetFooter>
+        <Button
+          variant="outline"
+          size="touch"
+          className="flex-1"
+          onClick={() => onOpenChange(false)}
+        >
+          Cancel
+        </Button>
+        <Button
+          size="touch"
+          className="flex-1"
+          disabled={saving || text.trim() === ""}
+          onClick={() =>
+            startSaving(async () => {
+              setError(null);
+              const result = await queueSharedSms({ text });
+              if (!result.ok) {
+                setError(result.error);
+                return;
+              }
+              toast.success(
+                result.data.duplicate
+                  ? "That SMS is already here"
+                  : "Added to To review",
+              );
+              onOpenChange(false);
+              onAdded();
+            })
+          }
+        >
+          {saving ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : null}
+          Add to To review
+        </Button>
+      </SheetFooter>
+    </ResponsiveSheet>
   );
 }
 

@@ -6,16 +6,15 @@ import { ReviewScreen } from "@/components/review/review-screen";
 import { toCategoryOptions } from "@/lib/entry-options";
 import { getActiveAccounts } from "@/lib/queries/accounts";
 import { getActiveCategories } from "@/lib/queries/categories";
-import { getPendingSms, getSmsEverReceived } from "@/lib/queries/sms";
+import { getPendingSms } from "@/lib/queries/sms";
 
 export const metadata: Metadata = { title: "To review" };
 
 export default async function ReviewPage() {
-  const [items, accounts, categories, everReceived] = await Promise.all([
+  const [items, accounts, categories] = await Promise.all([
     getPendingSms(),
     getActiveAccounts().then((result) => result.rows),
     getActiveCategories(),
-    getSmsEverReceived(),
   ]);
 
   return (
@@ -32,7 +31,6 @@ export default async function ReviewPage() {
           name: account.name,
         }))}
         categories={toCategoryOptions(categories)}
-        everReceived={everReceived}
       />
     </PageShell>
   );
