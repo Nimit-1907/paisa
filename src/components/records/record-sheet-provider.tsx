@@ -272,7 +272,7 @@ export function RecordSheetProvider({
 
       const undo = { label: "Undo", onClick: () => void undoSaved(saved) };
 
-      // Save & new says it itself, beside the amount, with the same Undo. A
+      // Save & new says it itself, beside the amount, with its Undo. A
       // toast as well only for what that line does not say.
       if (context.another && !first && !alert) return result;
 
@@ -290,7 +290,9 @@ export function RecordSheetProvider({
         // When this save took its category past 80% or 100% of its
         // budget, that is said too.
         description: alert ?? undefined,
-        action: undo,
+        // After Save & new the sheet has the Undo: two could each delete the
+        // same record, and only its own puts the entry back.
+        action: context.another ? undefined : undo,
       });
 
       return result;

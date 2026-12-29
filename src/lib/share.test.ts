@@ -89,6 +89,13 @@ describe("sharedDraft", () => {
     });
   });
 
+  it("uses the date and time the text gives", () => {
+    expect(
+      sharedDraft("Paid ₹450 to Asha Test on 16 Nov 2026, 7:42 pm", options)
+        .occurredAtLocal,
+    ).toBe("2026-11-16T19:42");
+  });
+
   it("caps a long shared text at a note's 500 characters", () => {
     expect(sharedDraft("x".repeat(900), options).note).toHaveLength(500);
   });

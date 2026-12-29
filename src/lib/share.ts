@@ -1,6 +1,7 @@
 import type { RecordDraft } from "@/components/records/record-sheet";
 import { parseAmount } from "@/lib/amount";
 import { instantToLocal } from "@/lib/dates";
+import { notAfter, readWhen } from "@/lib/receipt/parse";
 
 /**
  * A payment, read from text another app shared into Paisa: a UPI SMS, or
@@ -91,7 +92,7 @@ export function sharedDraft(
     toAccountId: null,
     categoryId: null,
     note: read ? payment.note : text.trim().slice(0, 500) || null,
-    occurredAtLocal: instantToLocal(now, timeZone),
+    occurredAtLocal: notAfter(readWhen(text), instantToLocal(now, timeZone)),
     recurringRuleId: null,
   };
 }

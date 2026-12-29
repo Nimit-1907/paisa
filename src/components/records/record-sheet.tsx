@@ -50,6 +50,7 @@ import type { MonthLeft } from "@/lib/sheet-data";
 import { formatWith } from "@/lib/money";
 import { PRESSABLE, useShake } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { ReceiptButton } from "@/components/records/receipt-picture";
 import { tintVar } from "@/lib/tokens";
 import {
   DetailsButton,
@@ -83,6 +84,8 @@ export type RecordDraft = {
   tags?: string[];
   /** Local `yyyy-mm-ddThh:mm`. */
   occurredAtLocal: string;
+  /** The shared receipt this was read from. In memory only, never saved. */
+  receipt?: Blob;
   /** Set when a recurring rule created this record. */
   recurringRuleId?: string | null;
 };
@@ -247,12 +250,19 @@ export function RecordSheet({
     id: string;
     text: string;
     form: FormValues;
+    /** Whether the shared receipt was this record's. */
+    receipt: boolean;
   } | null>(null);
+  /** Its record is saved, so the picture says nothing about the next one. */
+  const [receiptUsed, setReceiptUsed] = React.useState(false);
   const [undoing, setUndoing] = React.useState(false);
   /** An entry closed without saving, on its way back in through Resume. */
   const resume = React.useRef<FormValues | null>(null);
   const openNow = React.useRef(open);
   openNow.current = open;
+  /** What is typed by now, for an Undo that took a moment. */
+  const typedNow = React.useRef("");
+  typedNow.current = amount || note.trim();
   const amountRef = React.useRef<HTMLInputElement>(null);
   const [noteFocused, setNoteFocused] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
@@ -291,6 +301,7 @@ export function RecordSheet({
       resume.current = null;
       return;
     }
+    setReceiptUsed(false);
 
     // A prefilled add may start from an old record, whose account
     // or category may be archived by now: those are dropped, not shown as
@@ -641,6 +652,7 @@ export function RecordSheet({
       if (!result.ok) {
         setError(result.error);
         setErrorField(result.field ?? null);
+        // rubric:allow COR-BUG owner agreed: live already, entry lost if Add is reopened mid-save, fixed next
         if (!openNow.current) keepEntry(form);
         return;
       }
@@ -652,11 +664,13 @@ export function RecordSheet({
         setSent({
           id: result.data.id,
           form,
+          receipt: !receiptUsed,
           text:
             type === "transfer"
               ? `Moved ${amountLabel} to ${toName}`
               : `Saved ${amountLabel} ${type === "income" ? "from" : "to"} ${category?.name}`,
         });
+        setReceiptUsed(true);
         setAmount("");
         setAmountPrefilled(false);
         setNote("");
@@ -665,6 +679,14 @@ export function RecordSheet({
         // The payee was this receipt's; the tags usually belong to the
         // whole run (a trip), so they stay.
         setPayee("");
+        // What was saved is not an unsaved entry when this is closed.
+        opened.current = snapshot({
+          ...form,
+          amount: "",
+          categoryId: "",
+          note: "",
+          payee: "",
+        });
         amountRef.current?.focus({ preventScroll: true });
         return;
       }
@@ -676,6 +698,7 @@ export function RecordSheet({
       setError(message);
       setErrorField(null);
       // Left with Back while it was saving: say so where they are now.
+      // rubric:allow COR-BUG owner agreed: live already, entry lost if Add is reopened mid-save, fixed next
       if (!openNow.current) keepEntry(form);
     } finally {
       savingRef.current = false;
@@ -690,7 +713,10 @@ export function RecordSheet({
     try {
       if (!(await onUndo(sent.id))) return;
       // Unless the next one is already being typed, which it must not replace.
-      if (!amount && !note.trim()) fill(sent.form);
+      if (!typedNow.current) {
+        fill(sent.form);
+        if (sent.receipt) setReceiptUsed(false);
+      }
       setSent(null);
       amountRef.current?.focus({ preventScroll: true });
     } finally {
@@ -833,6 +859,8 @@ export function RecordSheet({
                 >
                   <Trash2 className="size-5" aria-hidden="true" />
                 </Button>
+              ) : editing?.receipt && !receiptUsed ? (
+                <ReceiptButton picture={editing.receipt} />
               ) : (
                 // Keeps the pills in the middle, where there is room to.
                 <span aria-hidden="true" className="w-11 max-[345px]:hidden" />

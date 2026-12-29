@@ -16,14 +16,19 @@ import type { Page } from "@playwright/test";
 export const DEMO_EMAIL = process.env.E2E_DEMO_EMAIL ?? "demo@example.com";
 export const DEMO_PASSWORD = process.env.E2E_DEMO_PASSWORD ?? "password123";
 
-export async function signIn(page: Page, landOn = "/records") {
-  await page.goto("/login");
+/** Until React is attached: a tap before that only clears the form. */
+export async function signInFormReady(page: Page) {
   await page.waitForFunction(() => {
     const node = document.querySelector("button");
     return node
       ? Object.keys(node).some((key) => key.startsWith("__reactFiber$"))
       : false;
   });
+}
+
+export async function signIn(page: Page, landOn = "/records") {
+  await page.goto("/login");
+  await signInFormReady(page);
 
   await page.getByLabel("Email").fill(DEMO_EMAIL);
   await page.getByLabel("Password", { exact: true }).fill(DEMO_PASSWORD);

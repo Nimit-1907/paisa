@@ -135,6 +135,33 @@ test("a bill is marked paid from Home, and Undo brings it back", async ({
     .toBe(before);
 });
 
+test("a bill just paid cannot be paid again while Home catches up", async ({
+  page,
+}) => {
+  const list = page.getByRole("region", { name: "Coming up" });
+  const pay = list.getByRole("button", { name: /^Mark paid/ });
+  const label = (await pay.first().getAttribute("aria-label"))!;
+  const unpaid = await pay.count();
+
+  // A slow phone: the refreshed Home arrives late.
+  await page.route("**/home*", async (route) => {
+    if (route.request().method() === "GET") {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+    await route.continue();
+  });
+  await pay.first().click();
+  await expect(page.getByText("Paid early")).toBeVisible();
+  await expect(list.getByRole("status")).toHaveText("Paid", { timeout: 1000 });
+  await expect(list.getByRole("button", { name: label })).toHaveCount(0);
+
+  // Once it has caught up, Undo brings the bill back.
+  await expect(list.getByRole("status")).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(list.getByRole("button", { name: label })).toBeVisible();
+  await expect(pay).toHaveCount(unpaid);
+});
+
 test("a category opens on its largest spends", async ({ page }) => {
   const went = page.getByRole("region", { name: "Where it went" });
   const first = went.getByRole("button").first();

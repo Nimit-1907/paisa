@@ -1,7 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import { demoClient } from "./cleanup";
+import { drawReceipt, sharePicture } from "./receipt";
 import { signIn } from "./sign-in";
 
 /*
@@ -19,13 +20,7 @@ async function removeLock() {
   if (error) throw new Error(`app lock cleanup: ${error.message}`);
 }
 
-test.beforeAll(removeLock);
-test.afterAll(removeLock);
-
-test("the app lock asks for the PIN and locks itself when idle", async ({
-  page,
-  context,
-}) => {
+async function turnOnLock(page: Page) {
   await signIn(page, "/settings");
 
   await page.getByRole("button", { name: "Turn on" }).click();
@@ -33,6 +28,27 @@ test("the app lock asks for the PIN and locks itself when idle", async ({
   await page.getByLabel("Repeat the PIN").fill(PIN);
   await page.getByRole("button", { name: "Turn on app lock" }).click();
   await expect(page.getByText(/Your 4-digit PIN is asked for/)).toBeVisible();
+}
+
+/** With taps, as on a phone: the pad has to answer them. */
+async function tapPin(page: Page) {
+  for (const digit of PIN) {
+    await page
+      .getByRole("group", { name: "PIN keypad" })
+      .getByRole("button", { name: digit, exact: true })
+      .click({ timeout: 5000 });
+  }
+  await expect(page.getByText("Paisa is locked")).toBeHidden();
+}
+
+test.beforeEach(removeLock);
+test.afterAll(removeLock);
+
+test("the app lock asks for the PIN and locks itself when idle", async ({
+  page,
+  context,
+}) => {
+  await turnOnLock(page);
 
   // A new tab asks, even though this browser is unlocked.
   const tab = await context.newPage();
@@ -66,8 +82,12 @@ test("the app lock asks for the PIN and locks itself when idle", async ({
   await tab.clock.fastForward("05:30");
   await expect(tab.getByText("Paisa is locked")).toBeVisible();
 
-  const response = await tab.request.get("/api/backup");
-  expect(response.status()).toBe(423);
+  // Told as the cover comes down, so it can be a moment behind it.
+  await expect
+    .poll(async () => (await tab.request.get("/api/backup")).status(), {
+      timeout: 3000,
+    })
+    .toBe(423);
 
   await tab.reload();
   await expect(tab.getByText("Paisa is locked")).toBeVisible();
@@ -76,4 +96,31 @@ test("the app lock asks for the PIN and locks itself when idle", async ({
 
   await tab.keyboard.type(PIN);
   await expect(tab.locator("#main")).toBeVisible();
+});
+
+test("a shared receipt waits behind the lock, and is read after the PIN", async ({
+  page,
+  context,
+  browser,
+}) => {
+  await turnOnLock(page);
+  const picture = await drawReceipt(browser);
+
+  const tab = await context.newPage();
+  await tab.goto("/home");
+  await expect(tab.getByText("Paisa is locked")).toBeVisible();
+  await sharePicture(tab, picture);
+  await tab.waitForURL(/\/share\?receipt=1/);
+  await expect(tab.getByText("Paisa is locked")).toBeVisible();
+
+  // Given time to take the picture, it has not.
+  await tab.waitForTimeout(2000);
+  expect(
+    await tab.evaluate(
+      async () => (await (await caches.open("paisa-share")).keys()).length,
+    ),
+  ).toBe(1);
+
+  await tapPin(tab);
+  await expect(tab.getByLabel("Amount")).toHaveValue("450", { timeout: 15000 });
 });

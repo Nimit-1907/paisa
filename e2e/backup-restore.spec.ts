@@ -48,7 +48,7 @@ test("a backup, and a restore that only adds", async ({ page }) => {
   await restore();
   await expect(
     page.getByText(
-      "Nothing was missing: everything in that backup is already here.",
+      "Nothing was missing: everything in that backup is already here",
     ),
   ).toBeVisible();
 
@@ -62,7 +62,7 @@ test("a backup, and a restore that only adds", async ({ page }) => {
     expect(removed.error).toBeNull();
 
     await restore();
-    await expect(page.getByText("Restored 1 record.")).toBeVisible();
+    await expect(page.getByText("Restored 1 record")).toBeVisible();
 
     const back = await supabase
       .from("transactions")

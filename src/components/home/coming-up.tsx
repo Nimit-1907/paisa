@@ -43,14 +43,16 @@ export function ComingUp({
     if (result.made) landing.saved(result.made);
   }
 
-  // An Undo brings the bill back under the same key, unpaid.
+  // Paid stays up until the refresh has taken the bill away, and is then
+  // forgotten, so an Undo brings the bill back under the same key, unpaid.
   const present = bills.map((bill) => bill.key).join(" ");
   React.useEffect(() => {
+    const shown = present.split(" ");
     setPaid((keys) => {
-      const left = keys.filter((key) => !present.split(" ").includes(key));
+      const left = keys.filter((key) => shown.includes(key));
       return left.length === keys.length ? keys : left;
     });
-  }, [present, paid]);
+  }, [present]);
 
   return (
     <section aria-label="Coming up">

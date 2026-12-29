@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
+import { useUnlocked } from "@/components/app-lock/use-unlocked";
 import { useCurrency, useTimeZone } from "@/components/profile-provider";
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
 import { PageShell } from "@/components/layout/page-shell";
@@ -22,9 +23,10 @@ export function ShareLanding({ text }: { text: string }) {
   const timeZone = useTimeZone();
   const router = useRouter();
   const opened = React.useRef(false);
+  const unlocked = useUnlocked();
 
   React.useEffect(() => {
-    if (opened.current || !sheet.ready) return;
+    if (opened.current || !sheet.ready || !unlocked) return;
     opened.current = true;
     router.replace("/records");
     sheet.openFilled(
@@ -34,7 +36,7 @@ export function ShareLanding({ text }: { text: string }) {
         now: new Date(),
       }),
     );
-  }, [sheet, text, currency.decimals, timeZone, router]);
+  }, [sheet, unlocked, text, currency.decimals, timeZone, router]);
 
   return (
     <PageShell>
