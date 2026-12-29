@@ -113,9 +113,12 @@ export function ActivityScreen({
   const name = MONTH.format(new Date(Date.UTC(year, month - 1, 1)));
   const filtered = filterCount > 0 || Boolean(filters.types?.length);
 
-  /** What the search field holds, or null while the month is showing. */
-  const [finding, setFinding] = React.useState<string | null>(() =>
-    params.get("search") === "1" ? (params.get("term") ?? "") : null,
+  /**
+   * What the search was opened on, or null while the month is showing. An
+   * object, so asking for the same term again is asked again.
+   */
+  const [finding, setFinding] = React.useState<{ term: string } | null>(() =>
+    params.get("search") === "1" ? { term: params.get("term") ?? "" } : null,
   );
   const [filtersOpen, setFiltersOpen] = React.useState(false);
   const [moveOpen, setMoveOpen] = React.useState(false);
@@ -159,7 +162,11 @@ export function ActivityScreen({
     const add = params.get("add") === "1";
     const search = params.get("search") === "1";
     if (!add && !search) return;
-    if (search) setFinding(params.get("term") ?? "");
+    if (search) {
+      const term = params.get("term") ?? "";
+      // On arrival it is already open on this one: not searched twice.
+      setFinding((now) => (now?.term === term ? now : { term }));
+    }
     if (add) sheet.openAdd();
     const rest = new URLSearchParams(params.toString());
     for (const key of ["add", "search", "term"]) rest.delete(key);
@@ -183,7 +190,7 @@ export function ActivityScreen({
   }, [searching]);
   function find(term: string) {
     left.current = searching ? left.current : window.scrollY;
-    setFinding(term);
+    setFinding({ term });
     if (searching) window.scrollTo({ top: 0, behavior: "instant" });
   }
 

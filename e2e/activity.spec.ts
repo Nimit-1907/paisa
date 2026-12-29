@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { deleteDemoRows, demoClient } from "./cleanup";
 import { signIn } from "./sign-in";
 
 /*
@@ -75,6 +76,55 @@ test("the bars work from the keyboard, and the arrows do not change month", asyn
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(month);
 });
 
+test("a day before the month's first record goes to the oldest one", async ({
+  page,
+}) => {
+  const note = "E2E first on the fifth";
+  const supabase = await demoClient();
+  try {
+    const { data: account } = await supabase
+      .from("accounts")
+      .select("id, user_id")
+      .eq("archived", false)
+      .limit(1)
+      .single();
+    const { data: category } = await supabase
+      .from("categories")
+      .select("id")
+      .eq("kind", "expense")
+      .limit(1)
+      .single();
+    // A record a day from the 5th to the 28th, in a month with nothing else.
+    const { error } = await supabase.from("transactions").insert(
+      Array.from({ length: 24 }, (_, index) => ({
+        user_id: account!.user_id,
+        type: "expense",
+        amount: 1000,
+        account_id: account!.id,
+        category_id: category!.id,
+        note,
+        occurred_at: `2021-03-${String(index + 5).padStart(2, "0")}T06:00:00Z`,
+      })),
+    );
+    expect(error).toBeNull();
+
+    await page.goto("/records?m=2021-03");
+    await expect(page.locator('[data-day="2021-03-28"]')).toBeVisible();
+    await expect(async () => {
+      await strip(page).focus();
+      await page.keyboard.press("Home");
+      await expect(strip(page)).toHaveAttribute("aria-valuenow", "1", {
+        timeout: 500,
+      });
+    }).toPass();
+    await expect(page.locator('[data-day="2021-03-05"]')).toBeInViewport();
+  } finally {
+    await deleteDemoRows([
+      { table: "transactions", column: "note", pattern: note },
+    ]);
+  }
+});
+
 test("a total narrows the list to its kind, and says the same figure", async ({
   page,
 }) => {
@@ -142,6 +192,58 @@ test("a record says every time it happened, and leads to them all", async ({
   await page.goBack();
   await expect(found).toHaveCount(0);
   await expect(days(page).first()).toBeVisible();
+});
+
+test("all its times can be asked for again after another search", async ({
+  page,
+}) => {
+  const field = page.getByRole("search").getByRole("searchbox");
+  const all = page
+    .getByRole("dialog")
+    .getByRole("button", { name: /^All \d+ times/ });
+  await page.getByText("Netflix").first().click();
+  await all.click();
+  await expect(field).toHaveValue(/Netflix/);
+  const name = await field.inputValue();
+
+  // Another search that finds the same record.
+  await field.fill("netfl");
+  await expect(page.getByText(/times since/)).toBeVisible();
+  await page
+    .getByRole("search")
+    .getByRole("listitem")
+    .getByText("Netflix")
+    .first()
+    .click();
+  await all.click();
+  await expect(field).toHaveValue(name);
+});
+
+test("a typed line learns its category after a lost connection", async ({
+  page,
+}) => {
+  await page.goto("/records?search=1");
+  const field = page.getByRole("search").getByRole("searchbox");
+  await expect(page).toHaveURL(/\/records$/);
+
+  // The first thing an amount asks for is what earlier notes were.
+  let lost = 0;
+  await page.route(/\/records/, async (route) => {
+    if (route.request().method() !== "POST" || lost > 0) {
+      return route.fallback();
+    }
+    lost += 1;
+    await route.abort();
+  });
+  await field.fill("199 Netflix");
+  await expect.poll(() => lost).toBe(1);
+  await expect(page.getByText("Choose a category next")).toBeVisible();
+
+  await field.fill("");
+  await field.fill("199 Netflix");
+  await expect(
+    page.getByRole("search").getByRole("button", { name: "Save", exact: true }),
+  ).toBeVisible();
 });
 
 test("deleting puts the totals right at once, and Undo puts them back", async ({
