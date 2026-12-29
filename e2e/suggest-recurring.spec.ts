@@ -73,7 +73,7 @@ test("records that repeat are offered as rules", async ({ page }) => {
   await broadband.getByRole("button", { name: "Make it recurring" }).click();
   const sheet = page.getByRole("dialog", { name: "New recurring" });
   await expect(sheet.getByLabel("Note")).toHaveValue("Broadband, ACT Fibernet");
-  await sheet.getByRole("button", { name: "Create rule" }).click();
+  await sheet.getByRole("button", { name: "Add recurring" }).click();
   await expect(sheet).toBeHidden();
 
   // Now a rule, and no longer an offer.

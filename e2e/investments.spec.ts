@@ -225,7 +225,7 @@ test("an investment ledger: goals, a SIP that posts itself, a redemption and a p
   await comingUp.getByRole("link", { name: "Payout" }).click();
 
   await expect(sheet(page)).toBeVisible();
-  await expect(sheet(page).getByLabel("Amount received")).toHaveValue(/107/);
+  await expect(sheet(page).getByLabel("Amount received")).toHaveValue(/1,07,/);
   await sheet(page).getByRole("button", { name: "Save payout" }).click();
   await expect(page.getByText("Closed", { exact: true })).toBeVisible();
   await expect(

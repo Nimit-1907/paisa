@@ -71,7 +71,7 @@ export function PeopleSheet({
       open={open}
       onOpenChange={onOpenChange}
       title="People"
-      description="Everyone the bills are split between."
+      description="Everyone the bills are split between"
     >
       <SheetBody>
         <form

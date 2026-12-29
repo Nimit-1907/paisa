@@ -155,7 +155,7 @@ export function GoalSheet({
         open={open}
         onOpenChange={onOpenChange}
         title={goal ? "Edit goal" : "New goal"}
-        description="Group investments by what they are for."
+        description="Group investments by what they are for"
       >
         <SheetBody>
           <FormRow

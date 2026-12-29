@@ -70,7 +70,7 @@ export function CommandPalette({
       open={open}
       onOpenChange={onOpenChange}
       title="Search commands"
-      description="Jump to a screen or start something new."
+      description="Jump to a screen or start something new"
     >
       <CommandInput placeholder="Jump to, or start something…" />
       <CommandList>

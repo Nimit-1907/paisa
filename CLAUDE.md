@@ -159,6 +159,9 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   other amount field (`AmountDisplay`, `AmountInput`) docks it up from the
   bottom while focused on a touch screen, with Done. A physical keyboard
   still types into any amount field.
+  `AmountInput` is drawn with its commas (2,14,000) and holds plain digits.
+- A sheet's description is one sentence with no full stop. Two sentences keep
+  theirs.
 - A required field is marked with `*` on its label (and `aria-required`);
   an optional one is marked with nothing. No field is labelled "Optional".
 - Selects are `src/components/ui/select.tsx`, never a native `<select>`:

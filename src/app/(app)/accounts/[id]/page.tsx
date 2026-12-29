@@ -145,7 +145,7 @@ export default async function AccountDetailPage({
           <EmptyState
             icon={Receipt}
             title="Nothing here yet"
-            description="Records booked against this account will show up here."
+            description="Records in this account show up here."
             action={<AddRecordButton />}
           />
         ) : (

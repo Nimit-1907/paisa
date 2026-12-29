@@ -142,7 +142,26 @@ test("signup, onboarding, records, budget, recurring, analysis, export", async (
     await page.getByRole("button", { name: "Continue" }).click();
 
     await page.getByLabel("Account name").fill("Cash");
+    // The keys stay down until the amount is tapped: they would cover the
+    // buttons of a step that can be finished without typing.
+    await expect(page.getByRole("group", { name: "Keypad" })).toBeHidden();
     await page.getByLabel("Opening balance").fill("5000");
+    await expect(page.getByLabel("Opening balance")).toHaveValue("5,000");
+    // With the keys up, one tap on a button is enough. The page used to move
+    // as they closed, and the tap missed.
+    if (await page.getByRole("group", { name: "Keypad" }).isVisible()) {
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      const box = await page
+        .getByRole("button", { name: "Add a bank account" })
+        .boundingBox();
+      if (!box) throw new Error("no bank button");
+      await page.touchscreen.tap(
+        box.x + box.width / 2,
+        box.y + box.height / 2,
+      );
+      await expect(page.getByLabel("Balance right now")).toBeVisible();
+      await page.getByRole("button", { name: "Remove" }).click();
+    }
     await closeDockedKeypad(page);
     await page.getByRole("button", { name: "Start tracking" }).click();
 
@@ -256,7 +275,7 @@ test("signup, onboarding, records, budget, recurring, analysis, export", async (
     await sheet(page).getByLabel("Note", { exact: true }).fill(RENT_NOTE);
 
     // Monthly, starting today, are the defaults.
-    await sheet(page).getByRole("button", { name: "Create rule" }).click();
+    await sheet(page).getByRole("button", { name: "Add recurring" }).click();
     await expect(sheet(page)).toBeHidden();
 
     await expect(page.getByText(RENT_NOTE).first()).toBeVisible();

@@ -453,7 +453,7 @@ function PasteSheet({
       open={open}
       onOpenChange={onOpenChange}
       title="Paste a bank SMS"
-      description="Long-press the SMS in Messages, tap Copy, then paste it here."
+      description="Long-press the SMS in Messages, tap Copy, then paste it here"
     >
       <SheetBody>
         <FormRow
@@ -559,7 +559,7 @@ function ReviewSheet({
         if (!next) onClose();
       }}
       title={item?.payee ? `Check ${item.payee}` : "Fill in this payment"}
-      description="It becomes a record when you approve it."
+      description="It becomes a record when you approve it"
     >
       {item && draft ? (
         <>

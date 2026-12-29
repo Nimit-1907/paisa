@@ -198,7 +198,7 @@ export function BillSheet({
       open={open}
       onOpenChange={onOpenChange}
       title={editing ? "Change the bill" : "Add a bill"}
-      description="Who paid, and who it was for."
+      description="Who paid, and who it was for"
     >
       <SheetBody>
         <FormRow

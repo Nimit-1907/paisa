@@ -223,14 +223,14 @@ export function RuleSheet({
       }
 
       if (rule) {
-        toast.success("Rule saved. Future occurrences updated.");
+        toast.success("Changes saved");
       } else {
         const posted =
           "created" in result.data ? Number(result.data.created) : 0;
         toast.success(
           posted > 0
-            ? `Rule created. ${posted} due ${posted === 1 ? "record was" : "records were"} added.`
-            : "Rule created.",
+            ? `Recurring added, with ${posted} due ${posted === 1 ? "record" : "records"}`
+            : "Recurring added",
         );
       }
       onOpenChange(false);
@@ -260,8 +260,8 @@ export function RuleSheet({
       title={rule ? "Edit recurring" : "New recurring"}
       description={
         rule
-          ? "Changes apply to future occurrences only."
-          : "Added automatically on each due date."
+          ? "Changes apply to future occurrences only"
+          : "Added automatically on each due date"
       }
     >
       <SheetBody>
@@ -428,7 +428,7 @@ export function RuleSheet({
           ) : (
             <Check className="size-4" aria-hidden="true" />
           )}
-          {rule ? "Save rule" : "Create rule"}
+          {rule ? "Save changes" : "Add recurring"}
         </Button>
       </SheetFooter>
     </ResponsiveSheet>

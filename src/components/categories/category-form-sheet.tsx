@@ -139,7 +139,7 @@ export function CategoryFormSheet({
         description={
           category
             ? undefined
-            : `A new ${kind === "income" ? "income" : "expense"} category.`
+            : `A new ${kind === "income" ? "income" : "expense"} category`
         }
       >
         <SheetBody>

@@ -112,7 +112,7 @@ export function PayoutSheet({
       title="Record payout"
       description={
         investment.maturityDate
-          ? `${investment.name} matures on ${formatDay(investment.maturityDate)}.`
+          ? `${investment.name} matures on ${formatDay(investment.maturityDate)}`
           : investment.name
       }
     >

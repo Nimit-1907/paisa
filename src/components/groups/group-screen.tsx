@@ -583,11 +583,11 @@ function ItemSheet({
         item?.kind === "bill"
           ? `${who(members.get(item.bill.paidBy))} paid on ${dayOf(item.bill.spentOn)}, split ${
               item.bill.split === "equal" ? "equally" : "by amount"
-            }.`
+            }`
           : item
             ? `${who(members.get(item.settlement.fromMember))} paid ${who(
                 members.get(item.settlement.toMember),
-              )} on ${dayOf(item.settlement.settledOn)}.`
+              )} on ${dayOf(item.settlement.settledOn)}`
             : undefined
       }
     >

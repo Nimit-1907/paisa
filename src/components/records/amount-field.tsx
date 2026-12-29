@@ -197,7 +197,7 @@ export function AmountDisplay({
       )}
     >
       <span className={cn("amount-unit", value && !onHero && toneClass)}>
-        {onHero ? "" : tone === "income" ? "+" : tone === "expense" ? "−" : ""}
+        {!onHero && tone === "income" ? "+" : ""}
         {currency.symbol}
       </span>
       <span

@@ -363,6 +363,10 @@ function scrollParent(node: HTMLElement): HTMLElement {
   return document.scrollingElement as HTMLElement;
 }
 
+/** Long enough for the click that closed the pad to land first. */
+const GIVE_BACK_AFTER = 300;
+let givingBack: (() => void) | null = null;
+
 /**
  * Keeps a field above the docked pad while it is open.
  *
@@ -371,6 +375,10 @@ function scrollParent(node: HTMLElement): HTMLElement {
  * sheet whose content ends just under the field cannot scroll far enough.
  * So the scrolling container gets room at the bottom the height of the pad,
  * then scrolls the field above it, and gives the room back on close.
+ *
+ * Not at once, though. A tap on a button takes focus from the field before
+ * the click lands, and giving the room back in between moved the page: the
+ * button slid out from under the finger and the tap was lost.
  */
 export function useKeepAboveKeypad(
   field: React.RefObject<HTMLElement | null>,
@@ -385,6 +393,8 @@ export function useKeepAboveKeypad(
     const frame = window.requestAnimationFrame(() => {
       const pad = document.querySelector<HTMLElement>("[data-docked-keypad]");
       if (!pad) return;
+      // Room the last field has yet to give back is not this one's to keep.
+      givingBack?.();
 
       // Where the pad will rest, not where its slide-in has got to: it sits
       // on the bottom of the screen, so its top is its height up from there.
@@ -406,7 +416,14 @@ export function useKeepAboveKeypad(
 
     return () => {
       window.cancelAnimationFrame(frame);
-      restore?.();
+      if (!restore) return;
+      const giveBack = restore;
+      const timer = window.setTimeout(() => givingBack?.(), GIVE_BACK_AFTER);
+      givingBack = () => {
+        window.clearTimeout(timer);
+        givingBack = null;
+        giveBack();
+      };
     };
   }, [field, open]);
 }

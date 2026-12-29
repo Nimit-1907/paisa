@@ -175,14 +175,15 @@ export function AccountFormSheet({
       title={account ? "Edit account" : "New account"}
       description={
         account
-          ? "Changing the opening balance moves every balance that follows it."
-          : "Cash, a bank account, a card or a wallet: anything money sits in."
+          ? "Changing the opening balance moves every balance that follows it"
+          : "Cash, a bank account, a card or a wallet: anything money sits in"
       }
     >
       <SheetBody>
         <FormRow
           id="account-name"
           label="Name"
+          required
           error={field === "name" ? (error ?? undefined) : undefined}
         >
           {(props) => (

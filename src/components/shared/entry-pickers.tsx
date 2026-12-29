@@ -12,7 +12,6 @@ import {
   SelectItem,
   SelectTrigger,
 } from "@/components/ui/select";
-import { Tile } from "@/components/shared/tile";
 import { Label } from "@/components/ui/label";
 import { PRESSABLE } from "@/lib/motion";
 import { SegmentedControl } from "@/components/shared/segmented-control";
@@ -80,14 +79,14 @@ export function AccountSelect({
               onClick={() => onChange(account.id)}
               className={cn(
                 PRESSABLE,
-                " relative flex h-11 items-center gap-2 rounded-control border px-3 text-sm font-semibold  ",
+                "rounded-segment flex h-11 max-w-full items-center gap-2 px-3.5 text-sm font-semibold",
                 active
-                  ? "border-accent ring-primary bg-surface-muted ring-1"
-                  : "text-text-secondary hoverable:bg-surface-muted",
+                  ? "chosen"
+                  : "bg-surface text-text hoverable:bg-surface-muted",
               )}
             >
-              <Tile tint={account.tint} icon={account.icon} size="sm" />
-              {account.name}
+              <DynamicIcon name={account.icon} className="size-4 shrink-0" />
+              <span className="truncate">{account.name}</span>
             </button>
           );
         })}

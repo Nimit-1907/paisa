@@ -133,7 +133,7 @@ export function DebtEntrySheet({
       open={open}
       onOpenChange={onOpenChange}
       title={direction === "lent" ? "Money you lent" : "Money you borrowed"}
-      description="It moves through one of your accounts, so its balance stays right."
+      description="It moves through one of your accounts, so its balance stays right"
     >
       <SheetBody>
         <SegmentedControl

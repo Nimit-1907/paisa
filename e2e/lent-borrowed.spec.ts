@@ -56,7 +56,7 @@ async function clear(page: Page, who: string) {
     await expect(deletes).toHaveCount(left - 1);
   }
   await expect(deletes).toHaveCount(0);
-  await expect(sheet).toContainText("All settled.");
+  await expect(sheet).toContainText("All settled");
   await page.keyboard.press("Escape");
 }
 

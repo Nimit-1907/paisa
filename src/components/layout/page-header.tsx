@@ -31,10 +31,24 @@ export function PageHeader({
   const long = title.length > (back ? 9 : 18);
   // "Lent and borrowed" fits at full size on all but the narrowest phones.
   const fairlyLong = !long && title.length > 13;
+  // Longer than two lines beside the buttons hold, so it takes a row of its
+  // own under them. A name is never cut on the screen that is about it.
+  const ownRow = Boolean(back) && title.length > 22;
+
   return (
     <header className="pt-safe">
-      <div className="flex min-h-16 items-center justify-between gap-1 py-2 lg:pt-5">
-        <div className="flex min-w-0 items-center gap-1">
+      <div
+        className={cn(
+          "flex min-h-16 items-center justify-between gap-1 py-2 lg:pt-5",
+          ownRow && "max-lg:flex-wrap",
+        )}
+      >
+        <div
+          className={cn(
+            "flex min-w-0 items-center gap-1",
+            ownRow && "max-lg:contents",
+          )}
+        >
           {back ? (
             <Link
               href={back.href}
@@ -45,10 +59,16 @@ export function PageHeader({
             </Link>
           ) : null}
 
-          <div className="min-w-0">
+          <div
+            className={cn(
+              "min-w-0",
+              ownRow && "max-lg:order-last max-lg:basis-full",
+            )}
+          >
             <h1
               className={cn(
-                "line-clamp-2 pb-0.5 text-[28px] leading-8 font-extrabold tracking-[-0.02em] break-words",
+                "pb-0.5 text-[28px] leading-8 font-extrabold tracking-[-0.02em] break-words",
+                !back && "line-clamp-2",
                 long && "max-lg:text-xl max-lg:leading-6",
                 fairlyLong && "max-[385px]:text-2xl max-[385px]:leading-8",
               )}

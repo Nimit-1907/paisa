@@ -178,6 +178,8 @@ export function minorToAmountText(
  * does for the rupee.
  */
 export function groupAmountText(text: string, indian: boolean): string {
+  if (text.startsWith("-")) return `-${groupAmountText(text.slice(1), indian)}`;
+
   const point = text.indexOf(".");
   const whole = point === -1 ? text : text.slice(0, point);
   const rest = point === -1 ? "" : text.slice(point);
@@ -236,4 +238,38 @@ export function parseAmount(text: string, decimals: number): AmountResult {
   }
 
   return { ok: true, minor };
+}
+
+/**
+ * What a grouped field ("12,302") holds after an edit, and where the caret
+ * goes, counted in characters that are not commas.
+ *
+ * Deleting only a comma would put it straight back and look like a dead key,
+ * so it takes the digit beside it as well.
+ */
+export function editGrouped(
+  text: string,
+  caret: number,
+  shown: string,
+  forward = false,
+): { text: string; kept: number } {
+  const kept = text.slice(0, caret).replace(/,/g, "").length;
+  const bare = text.replace(/,/g, "");
+  const onlyComma =
+    text.length === shown.length - 1 && bare === shown.replace(/,/g, "");
+
+  if (!onlyComma) return { text: bare, kept };
+  const at = forward ? kept : Math.max(0, kept - 1);
+  return { text: bare.slice(0, at) + bare.slice(at + 1), kept: at };
+}
+
+/** Where a caret with `kept` characters before it sits in a grouped text. */
+export function caretInGrouped(shown: string, kept: number): number {
+  let seen = 0;
+  let index = 0;
+  while (index < shown.length && seen < kept) {
+    if (shown[index] !== ",") seen += 1;
+    index += 1;
+  }
+  return index;
 }

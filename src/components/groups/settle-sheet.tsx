@@ -157,7 +157,7 @@ export function SettleSheet({
       open={open}
       onOpenChange={onOpenChange}
       title="Settle up"
-      description="Money one person paid another."
+      description="Money one person paid another"
     >
       <SheetBody>
         <div className="grid grid-cols-2 gap-3">

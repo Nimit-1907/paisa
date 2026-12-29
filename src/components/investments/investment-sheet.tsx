@@ -326,7 +326,7 @@ export function InvestmentSheet({
       description={
         editing
           ? "Changes apply from the next instalment. Past entries stay."
-          : "Track what goes in and what comes out."
+          : "Track what goes in and what comes out"
       }
     >
       <SheetBody>

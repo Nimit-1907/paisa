@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  caretInGrouped,
+  editGrouped,
   amountKeyFor,
   cleanAmount,
   groupAmountText,
@@ -191,5 +193,35 @@ describe("groupAmountText", () => {
     expect(groupAmountText("450.", true)).toBe("450.");
     expect(groupAmountText("0.", true)).toBe("0.");
     expect(groupAmountText("", true)).toBe("");
+  });
+
+  it("keeps a minus out of the grouping", () => {
+    expect(groupAmountText("-123", true)).toBe("-123");
+    expect(groupAmountText("-142500.5", true)).toBe("-1,42,500.5");
+  });
+});
+
+describe("editing a grouped amount", () => {
+  it("keeps the caret beside the digit just typed", () => {
+    // 12,302 with a 9 typed after the 1.
+    const edit = editGrouped("192,302", 2, "12,302");
+    expect(edit).toEqual({ text: "192302", kept: 2 });
+    expect(caretInGrouped("1,92,302", edit.kept)).toBe(3);
+  });
+
+  it("takes the digit too when only a comma is deleted", () => {
+    // Backspace just after the comma, then Delete just before it.
+    expect(editGrouped("12302", 2, "12,302")).toEqual({
+      text: "1302",
+      kept: 1,
+    });
+    expect(editGrouped("12302", 2, "12,302", true)).toEqual({
+      text: "1202",
+      kept: 2,
+    });
+  });
+
+  it("drops the commas of a paste", () => {
+    expect(editGrouped("2,14,000", 8, "")).toEqual({ text: "214000", kept: 6 });
   });
 });

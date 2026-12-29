@@ -188,10 +188,10 @@ export function PersonSheet({
       title={person.name}
       description={
         owed > 0n
-          ? "Owes you money."
+          ? "Owes you money"
           : owed < 0n
-            ? "You owe them money."
-            : "All settled."
+            ? "You owe them money"
+            : "All settled"
       }
     >
       <SheetBody>

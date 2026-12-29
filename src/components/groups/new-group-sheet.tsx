@@ -96,7 +96,7 @@ export function NewGroupSheet({
       open={open}
       onOpenChange={onOpenChange}
       title="New group"
-      description="A trip, a flat, a dinner: whoever shares the bills."
+      description="A trip, a flat, a dinner: whoever shares the bills"
     >
       <SheetBody>
         <FormRow

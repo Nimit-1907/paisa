@@ -112,6 +112,7 @@ export function ChangePasswordCard() {
           <FormRow
             id="new-password"
             label="New password"
+            required
             hint="At least 8 characters"
             error={fieldError("newPassword")}
           >
@@ -128,6 +129,7 @@ export function ChangePasswordCard() {
           <FormRow
             id="confirm-password"
             label="Repeat new password"
+            required
             error={fieldError("confirmPassword")}
           >
             {(props) => (

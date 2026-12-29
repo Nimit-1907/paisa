@@ -2,19 +2,12 @@
 
 import * as React from "react";
 
-import {
-  ArrowLeft,
-  Check,
-  Landmark,
-  Loader2,
-  Plus,
-  Search,
-  Wallet,
-} from "@/components/icons";
+import { ArrowLeft, Check, Loader2, Plus, Search } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { completeOnboarding, startTracking } from "@/actions/profile";
 import { StickyActionBar } from "@/components/shared/sticky-action-bar";
+import { Tile } from "@/components/shared/tile";
 import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
@@ -27,6 +20,9 @@ import {
 import { formatWith, tryToMinor } from "@/lib/money";
 import { deviceTimeZone } from "@/lib/time-zones";
 import { cn } from "@/lib/utils";
+
+/** The size `PageHeader` gives a title. */
+const TITLE = "text-[28px] leading-8 font-extrabold tracking-[-0.02em]";
 
 const STEPS = ["You", "Currency", "Account"] as const;
 
@@ -179,41 +175,44 @@ export function OnboardingFlow({
 
       <div className="flex flex-1 flex-col justify-center pb-6">
         {step === 0 ? (
-          <section className="space-y-6">
+          <section className="space-y-4">
             <header>
-              <h1 className="font-extrabold text-3xl tracking-tight">
-                First, your name
-              </h1>
-              <p className="text-text-secondary mt-1.5 text-sm">
-                Only used to greet you. Nobody else sees it.
+              <h1 className={TITLE}>First, your name</h1>
+              <p className="text-text-secondary mt-1 text-sm">
+                You can change it later in Settings
               </p>
             </header>
 
-            <FormRow
-              id="displayName"
-              label="Your name"
-              error={
-                errorField === "displayName" ? (error ?? undefined) : undefined
-              }
-            >
-              {(field) => (
-                <Input
-                  {...field}
-                  value={displayName}
-                  onChange={(event) => setDisplayName(event.target.value)}
-                  autoComplete="name"
-                  // eslint-disable-next-line jsx-a11y/no-autofocus -- this step has just replaced the one before it, so focus has to land somewhere.
-                  autoFocus
-                  placeholder="Aarav"
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      event.preventDefault();
-                      next();
-                    }
-                  }}
-                />
-              )}
-            </FormRow>
+            <div className="panel rounded-card p-4">
+              <FormRow
+                id="displayName"
+                label="Your name"
+                required
+                error={
+                  errorField === "displayName"
+                    ? (error ?? undefined)
+                    : undefined
+                }
+              >
+                {(field) => (
+                  <Input
+                    {...field}
+                    value={displayName}
+                    onChange={(event) => setDisplayName(event.target.value)}
+                    autoComplete="name"
+                    // eslint-disable-next-line jsx-a11y/no-autofocus -- this step has just replaced the one before it, so focus has to land somewhere.
+                    autoFocus
+                    placeholder="Aarav"
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        next();
+                      }
+                    }}
+                  />
+                )}
+              </FormRow>
+            </div>
           </section>
         ) : null}
 
@@ -222,28 +221,21 @@ export function OnboardingFlow({
         ) : null}
 
         {step === 2 ? (
-          <section className="space-y-6">
+          <section className="space-y-4">
             <header>
-              <h1 className="font-extrabold text-3xl tracking-tight">
-                Your first account
-              </h1>
-              <p className="text-text-secondary mt-1.5 text-sm">
-                Every record is booked against an account. You can add banks,
-                cards and wallets later.
+              <h1 className={TITLE}>Where is your money now?</h1>
+              <p className="text-text-secondary mt-1 text-sm">
+                Start with your cash. You can add banks, cards and wallets later
               </p>
             </header>
 
-            <div className="bg-surface space-y-4 rounded-card p-4">
+            <div className="panel space-y-4 rounded-card p-4">
               <div className="flex items-center gap-3">
-                <span className="bg-accent-soft text-accent flex size-10 items-center justify-center rounded-control">
-                  <Wallet className="size-5" aria-hidden="true" />
-                </span>
+                <Tile icon="Wallet" />
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold">
-                    Created for you at signup
-                  </p>
+                  <p className="text-sm font-semibold">Your first account</p>
                   <p className="text-text-secondary text-sm">
-                    Rename it or set what is in it right now.
+                    Put in what you have, or leave it at 0
                   </p>
                 </div>
               </div>
@@ -269,14 +261,7 @@ export function OnboardingFlow({
                 }
                 hint={
                   openingMinor !== null
-                    ? `Starts at ${formatWith(
-                        {
-                          code: currency.code,
-                          symbol: currency.symbol,
-                          decimals: currency.decimals,
-                        },
-                        openingMinor,
-                      )}`
+                    ? `Starts at ${formatWith(currency, openingMinor)}`
                     : undefined
                 }
               >
@@ -286,8 +271,9 @@ export function OnboardingFlow({
                     value={openingBalance}
                     onChange={setOpeningBalance}
                     allowNegative
-                    // eslint-disable-next-line jsx-a11y/no-autofocus -- the account name above is already filled in, so this is the one empty field on a step that has just replaced the one before it.
-                    autoFocus
+                    // No autofocus: the number keys would cover the buttons
+                    // of a step that can be finished without typing.
+                    currency={currency}
                     placeholder="0"
                   />
                 )}
@@ -302,15 +288,13 @@ export function OnboardingFlow({
             that makes setup feel longer than it is.
           */}
             {wantsBank ? (
-              <div className="bg-surface rounded-card space-y-4 p-4">
+              <div className="panel rounded-card space-y-4 p-4">
                 <div className="flex items-center gap-3">
-                  <span className="bg-accent-soft text-accent rounded-control flex size-10 items-center justify-center">
-                    <Landmark className="size-5" aria-hidden="true" />
-                  </span>
+                  <Tile icon="Landmark" />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold">Bank account</p>
                     <p className="text-text-secondary text-sm">
-                      Transfers between this and your cash are not spending.
+                      Moving money to and from cash is not spending
                     </p>
                   </div>
                   <Button
@@ -360,6 +344,7 @@ export function OnboardingFlow({
                       value={bankBalance}
                       onChange={setBankBalance}
                       allowNegative
+                      currency={currency}
                       placeholder="0"
                     />
                   )}
@@ -369,7 +354,7 @@ export function OnboardingFlow({
               <Button
                 type="button"
                 variant="outline"
-                size="touch"
+                size="main"
                 className="w-full"
                 onClick={() => setWantsBank(true)}
               >
@@ -386,9 +371,7 @@ export function OnboardingFlow({
               <Check className="size-7" aria-hidden="true" />
             </span>
 
-            <h2 className="font-extrabold text-3xl tracking-tight">
-              You are set up, {displayName.trim()}.
-            </h2>
+            <h2 className={TITLE}>You are set up, {displayName.trim()}</h2>
 
             <p className="text-text-secondary mt-2 text-sm">
               Tracking in {currency.name} ({currency.symbol}), starting with{" "}
@@ -397,7 +380,6 @@ export function OnboardingFlow({
               {wantsBank && bankName.trim()
                 ? `${accountName.trim() || "your first account"} and ${bankName.trim()}`
                 : accountName.trim() || "your first account"}
-              .
             </p>
 
             <div className="pb-safe mt-8">
@@ -409,7 +391,7 @@ export function OnboardingFlow({
               is the whole point of the app.
             */}
               <form action={startTracking}>
-                <Button type="submit" size="touch" className="w-full">
+                <Button type="submit" size="main" className="w-full">
                   Add your first expense
                 </Button>
               </form>
@@ -424,7 +406,7 @@ export function OnboardingFlow({
             <Button
               type="button"
               variant="outline"
-              size="touch"
+              size="main"
               onClick={back}
               disabled={saving}
             >
@@ -434,18 +416,13 @@ export function OnboardingFlow({
           ) : null}
 
           {step < 2 ? (
-            <Button
-              type="button"
-              size="touch"
-              className="flex-1"
-              onClick={next}
-            >
+            <Button type="button" size="main" className="flex-1" onClick={next}>
               Continue
             </Button>
           ) : (
             <Button
               type="button"
-              size="touch"
+              size="main"
               className="flex-1"
               onClick={finish}
               disabled={saving}
@@ -480,14 +457,11 @@ function CurrencyStep({
   const results = React.useMemo(() => searchCurrencies(query), [query]);
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <header>
-        <h1 className="font-extrabold text-3xl tracking-tight">
-          Which currency?
-        </h1>
-        <p className="text-text-secondary mt-1.5 text-sm">
-          Sets the symbol and the decimal places every amount is shown with.
-          Changeable later in Settings.
+        <h1 className={TITLE}>Which currency?</h1>
+        <p className="text-text-secondary mt-1 text-sm">
+          You can change it later in Settings
         </p>
       </header>
 
@@ -499,74 +473,69 @@ function CurrencyStep({
         hiding the thing the step is for in order to offer a search nobody
         asked for yet.
       */}
-      <div className="relative">
-        <Search
-          className="text-text-secondary pointer-events-none absolute inset-y-0 left-3 my-auto size-4"
-          aria-hidden="true"
-        />
-        <Input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search rupee, USD, €…"
-          aria-label="Search currencies"
-          className="pl-9"
-        />
-      </div>
+      <div className="panel rounded-card space-y-2 p-2">
+        <div className="relative">
+          <Search
+            className="text-text-secondary pointer-events-none absolute inset-y-0 left-3 my-auto size-4"
+            aria-hidden="true"
+          />
+          <Input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Rupee, USD, €…"
+            aria-label="Search currencies"
+            className="pl-9"
+          />
+        </div>
 
-      <div
-        className="bg-surface divide-hairline max-h-[45dvh] divide-y overflow-y-auto overscroll-contain rounded-card"
-        role="radiogroup"
-        aria-label="Currency"
-      >
-        {results.map((currency) => {
-          const active = currency.code === selected.code;
+        <div
+          className="max-h-[45dvh] overflow-y-auto overscroll-contain"
+          role="radiogroup"
+          aria-label="Currency"
+        >
+          {results.map((currency) => {
+            const active = currency.code === selected.code;
 
-          return (
-            <button
-              key={currency.code}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              onClick={() => onSelect(currency)}
-              className={cn(
-                "flex min-h-14 w-full items-center gap-3 px-4 text-left",
-                "duration-[120ms] transition-[background-color,box-shadow,border-color] motion-reduce:transition-none",
-                // The chosen row carries the ink edge every other selected
-                // thing in this app does, not just a change of background.
-                active
-                  ? "bg-accent-soft border-accent border relative z-10"
-                  : "hoverable:bg-surface-muted border border-transparent",
-              )}
-            >
-              <span className="amount text-text-secondary w-9 shrink-0 text-base">
-                {currency.symbol}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold">
-                  {currency.name}
+            return (
+              <button
+                key={currency.code}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => onSelect(currency)}
+                className={cn(
+                  "rounded-control flex min-h-14 w-full items-center gap-3 px-3 text-left",
+                  "duration-[120ms] transition-[background-color,box-shadow,border-color] motion-reduce:transition-none",
+                  active ? "chosen" : "text-text hoverable:bg-surface",
+                )}
+              >
+                <span className="amount text-text-secondary w-9 shrink-0 text-base">
+                  {currency.symbol}
                 </span>
-                <span className="text-text-secondary block text-sm">
-                  {currency.code},{" "}
-                  {currency.decimals === 0
-                    ? "no decimals"
-                    : `${currency.decimals} decimals`}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold">
+                    {currency.name}
+                  </span>
+                  <span className="text-text-secondary block text-sm">
+                    {currency.code},{" "}
+                    {currency.decimals === 0
+                      ? "no decimals"
+                      : `${currency.decimals} decimals`}
+                  </span>
                 </span>
-              </span>
-              {active ? (
-                <Check
-                  className="text-text size-5 shrink-0"
-                  aria-hidden="true"
-                />
-              ) : null}
-            </button>
-          );
-        })}
+                {active ? (
+                  <Check className="size-5 shrink-0" aria-hidden="true" />
+                ) : null}
+              </button>
+            );
+          })}
 
-        {results.length === 0 ? (
-          <p className="text-text-secondary px-4 py-8 text-center text-sm">
-            No currency matches “{query}”.
-          </p>
-        ) : null}
+          {results.length === 0 ? (
+            <p className="text-text-secondary px-4 py-8 text-center text-sm">
+              No currency matches “{query}”.
+            </p>
+          ) : null}
+        </div>
       </div>
     </section>
   );

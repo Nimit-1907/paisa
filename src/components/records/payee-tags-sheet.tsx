@@ -133,10 +133,10 @@ export function PayeeTagsSheet({
       title={type === "transfer" ? "Tags" : "Payee and tags"}
       description={
         type === "transfer"
-          ? "Anything this belongs to across categories."
+          ? "Anything this belongs to across categories"
           : type === "income"
-            ? "Who paid you, and anything this belongs to across categories."
-            : "Who was paid, and anything this belongs to across categories."
+            ? "Who paid you, and anything this belongs to across categories"
+            : "Who was paid, and anything this belongs to across categories"
       }
     >
       <SheetBody>

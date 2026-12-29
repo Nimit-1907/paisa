@@ -146,7 +146,7 @@ export function FiltersSheet({
       open={open}
       onOpenChange={onOpenChange}
       title="Filter"
-      description="Dates show that range instead of the month."
+      description="Dates show that range instead of the month"
     >
       <SheetBody>
         {onSelect ? (
