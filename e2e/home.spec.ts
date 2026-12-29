@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { signIn } from "./sign-in";
 
@@ -10,47 +10,50 @@ test.beforeEach(async ({ page }) => {
   await signIn(page, "/home");
 });
 
+/** The balance under the card. It is the first row that leads to Accounts. */
+const available = (page: Page) =>
+  page.getByRole("main").getByRole("link", { name: /available/ });
+/** What the violet card leads with, on an account that has a budget. */
+const card = (page: Page) =>
+  page.getByRole("region", { name: /^Left (to spend|in budgets)$/ });
+const figure = async (part: Locator) =>
+  /₹[\d,]+/.exec((await part.innerText()).replace(/\s/g, ""))![0];
+
 test("opens on the month, and steps back to one that says it is past", async ({
   page,
 }) => {
   await expect(page).toHaveURL(/\/home$/);
-  const balance = page.getByRole("region", { name: "Available balance" });
-  await expect(balance).toContainText("Right now");
-  await expect(balance).toContainText("available");
+  await expect(card(page)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Coming up" })).toBeVisible();
   // Nothing to step forward to from the month you are in.
   await expect(page.getByRole("link", { name: "Next month" })).toHaveCount(0);
 
   await page.getByRole("link", { name: "Previous month" }).click();
   await page.waitForURL(/\/home\?m=/);
   // The balance is still today's, so it has to say so.
-  await expect(balance).toContainText("Right now, not in");
+  await expect(available(page)).toContainText("available today");
+  // Neither paying nor adding belongs to a month that is over.
+  await expect(page.getByRole("region", { name: "Coming up" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Add again" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Next month" })).toBeVisible();
 });
 
 test("agrees with Accounts about the balance", async ({ page }) => {
-  const figure = page
-    .getByRole("region", { name: "Available balance" })
-    .locator("p")
-    .nth(1);
-  const home = /₹[\d,.]+/.exec((await figure.innerText()).replace(/\s/g, ""));
-  expect(home).not.toBeNull();
-
+  const home = await figure(available(page));
   await page.goto("/accounts");
   const accounts = page.getByRole("region", { name: /total balance/i });
   await expect(accounts).toBeVisible();
-  expect((await accounts.innerText()).replace(/\s/g, "")).toContain(home![0]);
+  expect((await accounts.innerText()).replace(/\s/g, "")).toContain(home);
 });
 
 test("agrees with Budgets on what is left, and Activity never says left", async ({
   page,
 }) => {
-  const text = async (part: ReturnType<typeof page.getByRole>) =>
+  const text = async (part: Locator) =>
     (await part.innerText()).replace(/\s+/g, " ");
   const left = /₹\s?[\d,.]+ left (to spend|in budgets)/;
 
-  const home = left.exec(
-    await text(page.getByRole("link", { name: /left (to spend|in budgets)/i })),
-  );
+  const home = left.exec(await text(card(page)));
   expect(home).not.toBeNull();
 
   await page.goto("/budgets");
@@ -66,14 +69,91 @@ test("agrees with Budgets on what is left, and Activity never says left", async 
   expect(await text(month)).not.toMatch(/left/i);
 });
 
-test("counts the same bills as Activity", async ({ page }) => {
-  const bills = /(\d+ bills|\S.*) due (today|tomorrow|next \w+|by \w+|\w+)/;
-  const due = page.locator('main a[href="/recurring"]');
-  const home = bills.exec(await due.innerText());
-  expect(home).not.toBeNull();
+test("has every bill Activity says is due", async ({ page }) => {
+  const list = page.getByRole("region", { name: "Coming up" });
+  const bills = await list.getByRole("listitem").count();
+  const names = await list.innerText();
 
   await page.goto("/records");
-  await expect(due).toContainText(home![0]);
+  const due = page.locator('main a[href="/recurring"]');
+  const said = await due.innerText();
+  const several = /(\d+) bills due/.exec(said);
+  if (several) expect(bills).toBeGreaterThanOrEqual(Number(several[1]));
+  else expect(names).toContain(/^(.*) due /.exec(said)![1]);
+});
+
+test("Add again saves in one tap, and Undo takes it back", async ({ page }) => {
+  const before = await figure(available(page));
+  const again = page
+    .getByRole("region", { name: "Add again" })
+    .getByRole("button")
+    .first();
+  await again.click();
+
+  await expect(page.getByText("Expense saved")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect.poll(() => figure(available(page))).not.toBe(before);
+
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(() => figure(available(page))).toBe(before);
+});
+
+test("a bill is marked paid from Home, and Undo brings it back", async ({
+  page,
+}) => {
+  const list = page.getByRole("region", { name: "Coming up" });
+  const before = (await list.innerText()).replace(/\s+/g, " ");
+  const pay = list.getByRole("button", { name: /^Mark paid/ });
+  const label = (await pay.first().getAttribute("aria-label"))!;
+  const unpaid = await pay.count();
+
+  await pay.first().click();
+  await expect(page.getByText("Paid early")).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+
+  await expect(list.getByRole("button", { name: label })).toBeVisible();
+  await expect(pay).toHaveCount(unpaid);
+  await expect
+    .poll(async () => (await list.innerText()).replace(/\s+/g, " "))
+    .toBe(before);
+});
+
+test("a category opens on its largest spends", async ({ page }) => {
+  const went = page.getByRole("region", { name: "Where it went" });
+  const first = went.getByRole("button").first();
+  const spends = went.getByRole("list", { name: /^Largest in / });
+  await expect(spends).toHaveCount(0);
+  await first.click();
+  await expect(first).toHaveAttribute("aria-expanded", "true");
+  await expect(spends.getByRole("listitem").first()).toContainText("₹");
+  await first.click();
+  await expect(spends).toHaveCount(0);
+});
+
+test("the day under the bars opens that day in Activity", async ({ page }) => {
+  await page.getByRole("slider", { name: "Spending by day" }).focus();
+  await page.keyboard.press("Home");
+  await card(page).getByRole("link").click();
+  await page.waitForURL(/\/records\?from=(\d{4}-\d{2}-\d{2})&to=\1$/);
+});
+
+test("the first bill can be paid without scrolling, and nothing slides the page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 411, height: 709 });
+  const pay = page.getByRole("button", { name: /^Mark paid/ }).first();
+  const bar = page.getByRole("navigation", { name: "Main" });
+  const button = (await pay.boundingBox())!;
+  expect(button.y + button.height).toBeLessThanOrEqual(
+    (await bar.boundingBox())!.y,
+  );
+
+  await page.setViewportSize({ width: 360, height: 640 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
 });
 
 test("reads any day of the month from the keyboard", async ({ page }) => {

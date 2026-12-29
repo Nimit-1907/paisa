@@ -11,6 +11,8 @@ export type RibbonDay = {
   /** Minor units as text: the props cross to a client component. */
   everyday: string;
   bills: string;
+  /** A bill was paid on this day, or is due on it. */
+  due: boolean;
   /** Not lived yet, on the running month. */
   ahead: boolean;
 };
@@ -18,10 +20,13 @@ export type RibbonDay = {
 export function monthRibbon({
   days,
   bills,
+  dueOn = [],
   today,
 }: {
   days: readonly { on: string; expense: string }[];
   bills: readonly { on: string; amount: string }[];
+  /** The days bills are still to come. */
+  dueOn?: readonly string[];
   today: string;
 }): RibbonDay[] {
   const billsOn = new Map<string, bigint>();
@@ -36,59 +41,49 @@ export function monthRibbon({
       on: day.on,
       everyday: (everyday > 0n ? everyday : 0n).toString(),
       bills: posted.toString(),
+      due: posted > 0n || dueOn.includes(day.on),
       ahead: day.on > today,
     };
   });
 }
 
-/**
- * What a day may cost and still end the month inside the budget, once the
- * bills are set aside. Null when there is no budget to speak of, or when
- * the bills alone use it up: a line at zero would call every day too much.
- *
- * Null too when only some categories have a budget. The bars hold spending
- * in every category, and a line drawn from Food alone would put an ordinary
- * day of anything else far over it.
- */
-export function dailyBudget({
-  wholeMonth,
-  budget,
-  commitments,
-  days,
-}: {
-  /** The budget is a limit on the month, not a sum of category budgets. */
-  wholeMonth: boolean;
-  budget: bigint;
-  /** Bills posted this month plus the ones still due. */
-  commitments: bigint;
-  days: number;
-}): bigint | null {
-  if (!wholeMonth || budget <= 0n || days <= 0) return null;
-  const free = budget - commitments;
-  return free > 0n ? free / BigInt(days) : null;
-}
+/** How tall an ordinary day may get. A cut bar goes on to the top. */
+const FULL = 82;
+/** A day that cost nothing, or is still to come: a mark, not a gap. */
+const REST = 5;
 
 /**
- * Bar heights as whole percents.
+ * Bar heights as percents, and which days are cut short.
  *
- * The scale is an ordinary busy day, the 85th percentile of the days that
- * cost anything, not the single biggest: rent typed in by hand is no rule's
- * bill, and one such day would press the other thirty flat. It is drawn at
- * full height instead.
+ * The scale is set by an ordinary day, the median of the days that cost
+ * anything, not by the biggest: rent typed in by hand is no rule's bill, and
+ * one such day would press the other thirty flat. A day past the scale is
+ * drawn to the top with a break in it, so it never passes for one that fits.
+ *
+ * `line` is what a day may still cost, and is left out when no day comes
+ * near it: making room for it would flatten the bars it is there to judge.
  */
 export function ribbonHeights(
   ribbon: readonly RibbonDay[],
   line: bigint | null,
-): { bars: number[]; line: number | null } {
-  const values = ribbon.map((day) => Number(day.everyday));
+): { bars: { height: number; cut: boolean }[]; line: number | null } {
+  const values = ribbon.map((day) => (day.ahead ? 0 : Number(day.everyday)));
   const spent = values.filter((value) => value > 0).sort((a, b) => a - b);
-  const ordinary =
-    spent[Math.min(Math.floor(spent.length * 0.85), spent.length - 1)] ?? 1;
-  const top = Math.max(1, ordinary, line === null ? 0 : Number(line) * 1.4);
+  const middle = spent[Math.floor(spent.length / 2)] ?? 0;
+  const safe = line === null ? 0 : Number(line);
+  const top = Math.max(
+    1,
+    Math.min(
+      spent.at(-1) ?? 0,
+      Math.max(middle * 5, Math.min(safe * 1.7, middle * 8)),
+    ),
+  );
   return {
     bars: values.map((value) =>
-      value > 0 ? Math.min(100, Math.max(6, Math.round((value / top) * 100))) : 0,
+      value > top
+        ? { height: 100, cut: true }
+        : { height: Math.max(REST, (value / top) * FULL), cut: false },
     ),
-    line: line === null ? null : Math.round((Number(line) / top) * 100),
+    line: safe > 0 && safe <= top ? (safe / top) * FULL : null,
   };
 }

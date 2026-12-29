@@ -1,33 +1,42 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { HomeQuickAdds, HomeRecords } from "@/components/home/home-lists";
-import { MonthRibbon } from "@/components/home/month-ribbon";
+import { AddAgain } from "@/components/home/add-again";
+import { ComingUp } from "@/components/home/coming-up";
+import { FirstRecord } from "@/components/home/first-record";
+import { HomeRecords } from "@/components/home/home-records";
+import { Landing } from "@/components/home/landing";
+import { MonthCard } from "@/components/home/month-card";
+import { RollingAmount } from "@/components/home/rolling-amount";
+import { WhereItWent } from "@/components/home/where-it-went";
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  CalendarClock,
   ChevronLeft,
   ChevronRight,
   ReceiptText,
-  TriangleAlert,
+  Target,
+  Wallet,
 } from "@/components/icons";
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
 import { Amount } from "@/components/shared/amount";
 import { EmptyState } from "@/components/shared/empty-state";
-import { ProgressBar } from "@/components/shared/progress-bar";
 import { SectionHeader } from "@/components/shared/section-header";
 import { Button } from "@/components/ui/button";
 import { budgetLeftLabel, monthOutlook } from "@/lib/budget-outlook";
+import { shownTints } from "@/lib/category-tints";
+import { comingUp } from "@/lib/coming-up";
 import { cycleBounds, cycleDayNumber } from "@/lib/cycle";
-import { cardBills, debtsDue, dueSoon, dueText } from "@/lib/due-soon";
+import { cardBills, debtsDue } from "@/lib/due-soon";
 import { getMonthContext } from "@/lib/month-param";
-import { dailyBudget, monthRibbon } from "@/lib/month-ribbon";
+import { monthRibbon } from "@/lib/month-ribbon";
 import { comparedWith, expenseThrough } from "@/lib/month-trend";
+import { getProfile } from "@/lib/profile";
 import { getAccountsOverview, getQuickAdds } from "@/lib/queries/accounts";
 import { getSpendingByCategory } from "@/lib/queries/analysis";
 import { getBudgetMonth } from "@/lib/queries/budgets";
+import { getActiveCategories } from "@/lib/queries/categories";
 import { getPeople } from "@/lib/queries/people";
 import { getRecurringRules } from "@/lib/queries/recurring";
 import {
@@ -35,6 +44,7 @@ import {
   getMonthDays,
   getMonthSummary,
   getMonthTransactions,
+  getTopSpends,
 } from "@/lib/queries/transactions";
 import { localToday } from "@/lib/recurring-check";
 import { readAgain } from "@/lib/read-again";
@@ -78,9 +88,11 @@ export default async function HomePage({
     budget,
     rules,
     people,
-    categories,
+    spending,
     records,
     quickAdds,
+    ownCategories,
+    profile,
   ] = await Promise.all([
     readAgain(() => getAccountsOverview()),
     readAgain(() => getMonthSummary(year, number)),
@@ -98,7 +110,19 @@ export default async function HomePage({
     ),
     readAgain(() => getRecurringRules()),
     readAgain(() => getPeople()),
-    readAgain(() => getSpendingByCategory(bounds.startsOn, bounds.endsOn)),
+    readAgain(async () => {
+      const top = (
+        await getSpendingByCategory(bounds.startsOn, bounds.endsOn)
+      ).slice(0, 4);
+      const spends = await getTopSpends({
+        categoryIds: top.map((category) => category.categoryId),
+        year,
+        month: number,
+        timeZone,
+        startDay,
+      });
+      return { top, spends };
+    }),
     readAgain(() =>
       getMonthTransactions({
         year,
@@ -106,40 +130,21 @@ export default async function HomePage({
         timeZone,
         decimals: currency.decimals,
         startDay,
-        limit: 4,
+        limit: 3,
       }),
     ),
     running ? readAgain(getQuickAdds) : Promise.resolve([]),
+    readAgain(() => getActiveCategories("expense")),
+    getProfile(),
   ]);
 
-  const { total: available, count: counted } = spendable(
+  const { total: available } = spendable(
     accounts.map((account) => ({
       archived: account.archived,
       includeInTotal: account.include_in_total,
       balance: account.balance,
     })),
   );
-
-  const due = running
-    ? dueSoon(
-        [
-          ...rules,
-          ...cardBills(
-            accounts
-              .filter((account) => !account.archived)
-              .map((account) => ({
-                name: account.name,
-                type: account.type,
-                due_day: account.due_day,
-                balance: account.balance.toString(),
-              })),
-            today,
-          ),
-          ...debtsDue(people),
-        ],
-        today,
-      )
-    : null;
 
   const limit = BigInt(budget.scope.budget);
   const used = BigInt(budget.scope.spent);
@@ -155,20 +160,41 @@ export default async function HomePage({
         startDay,
       })
     : null;
-  const line = dailyBudget({
-    wholeMonth: budget.scope.limited,
-    budget: limit,
-    commitments:
-      BigInt(budget.recurringSpent) + BigInt(outlook?.billsDue ?? "0"),
-    days: bounds.days,
-  });
-  const over = budget.lines
-    .map((entry) => ({
-      name: entry.name,
-      by: BigInt(entry.spent) - BigInt(entry.budget),
-    }))
-    .filter((entry) => entry.by > 0n)
-    .sort((a, b) => (b.by > a.by ? 1 : -1))[0];
+  const perDay = BigInt(outlook?.perDay ?? "0");
+  // Against Food's budget alone, every other purchase would look too much.
+  const line = budget.scope.limited && perDay > 0n ? perDay.toString() : null;
+
+  const coming = running
+    ? comingUp({
+        rules,
+        others: [
+          ...accounts
+            .filter((account) => !account.archived)
+            .flatMap((account) =>
+              cardBills(
+                [
+                  {
+                    name: account.name,
+                    type: account.type,
+                    due_day: account.due_day,
+                    balance: account.balance.toString(),
+                  },
+                ],
+                today,
+              ).map((bill) => ({
+                ...bill,
+                href: `/accounts/${account.id}`,
+              })),
+            ),
+          ...debtsDue(people).map((debt) => ({
+            ...debt,
+            href: "/lent-borrowed",
+          })),
+        ],
+        today,
+        endsOn: bounds.endsOn,
+      })
+    : null;
 
   const previous = expenseThrough(
     previousDays,
@@ -177,17 +203,78 @@ export default async function HomePage({
   );
   const change = summary.expense - previous;
   const name = monthName(year, number);
-  const top = categories.slice(0, 3);
-  const biggest = BigInt(top[0]?.total ?? "0");
-  const daysLeft = budget.daysLeft;
+  const daysAfter = Math.max(0, budget.daysLeft - 1);
+
+  // A category is one colour on the whole page, and the one Add Record has.
+  const tints = shownTints(ownCategories);
+  const painted = <T extends string | null>(id: string | null, own: T) =>
+    (id ? tints.get(id) : undefined) ?? own;
+
+  const nothing = records.rows.length === 0;
+  const firstRun =
+    running &&
+    nothing &&
+    previousDays.every((day) => day.expense === "0") &&
+    profile?.first_record_seen === false;
+
+  const hasBudget = limit > 0n;
+  const card = hasBudget
+    ? {
+        label: running ? budgetLeftLabel(budget.scope.limited) : "Budget",
+        figure: (left < 0n ? -left : left).toString(),
+        words:
+          left < 0n
+            ? "over budget"
+            : running
+              ? budgetLeftLabel(budget.scope.limited).toLowerCase()
+              : "under budget",
+        over: left < 0n,
+        note: budgetNote(),
+      }
+    : {
+        label: "Available balance",
+        figure: available.toString(),
+        words: running ? "available" : "available today",
+        isBalance: true,
+      };
+
+  function budgetNote() {
+    if (!running) {
+      const percent = Number((used * 100n) / limit);
+      return left < 0n
+        ? `${percent - 100 || "Under 1"}% more than the budget`
+        : `${100 - percent}% of the budget kept`;
+    }
+    if (left < 0n) {
+      const due = BigInt(outlook?.billsDue ?? "0");
+      return due > 0n ? (
+        <>
+          <Amount value={due} whole /> in bills still to pay
+        </>
+      ) : (
+        "All bills are paid"
+      );
+    }
+    if (perDay === 0n) return "Nothing spare once bills are paid";
+    return (
+      <>
+        <b className="font-semibold">
+          <Amount value={perDay} whole /> a day
+        </b>{" "}
+        is safe, bills set aside
+      </>
+    );
+  }
 
   return (
     <PageShell width="wide" className="lg:max-w-[1040px]">
       <PageHeader
         title={name}
+        large
+        className="mb-0 lg:pt-5"
         description={
           running
-            ? `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`
+            ? `${daysAfter} ${daysAfter === 1 ? "day" : "days"} left`
             : String(year)
         }
         actions={
@@ -214,223 +301,196 @@ export default async function HomePage({
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-6">
-        <div className="min-w-0 space-y-4">
-          <section
-            aria-label="Available balance"
-            className="bg-hero text-on-hero rounded-hero p-5"
-          >
-            <p className="text-sm">
-              {running ? "Right now" : `Right now, not in ${name}`}
-            </p>
-            <p className="text-[40px] leading-[1.15] font-semibold tracking-[-0.025em] break-words">
-              <Amount value={available} whole />{" "}
-              <span className="text-lg font-medium tracking-normal">
-                available
-              </span>
-            </p>
-            <p className="mt-1 text-sm">
-              In {counted} {counted === 1 ? "account" : "accounts"}
-            </p>
-            <MonthRibbon
+      <Landing rows={records.rows}>
+        <div className="grid lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-10">
+          <div className="min-w-0">
+            <MonthCard
               key={key(year, number)}
-              ribbon={monthRibbon({ days, bills, today })}
-              line={line?.toString() ?? null}
+              {...card}
+              ribbon={
+                firstRun
+                  ? null
+                  : monthRibbon({
+                      days,
+                      bills,
+                      dueOn: coming?.days,
+                      today,
+                    })
+              }
+              line={line}
               today={today}
             />
-          </section>
 
-          <Link
-            href={running ? "/budgets" : `/budgets?m=${key(year, number)}`}
-            className="bg-surface rounded-card hoverable:bg-surface-muted block p-4"
-          >
-            {limit > 0n ? (
-              <>
-                <span className="flex items-center justify-between gap-3">
-                  <span className="min-w-0">
-                    <span
-                      className={`text-[28px] leading-tight font-semibold tracking-[-0.02em] ${left < 0n ? "text-expense" : ""}`}
-                    >
-                      <Amount value={left < 0n ? -left : left} whole />
-                    </span>{" "}
-                    <span className="text-text-secondary ml-1">
-                      {left < 0n
-                        ? "over budget"
-                        : running
-                          ? budgetLeftLabel(budget.scope.limited).toLowerCase()
-                          : "under budget"}
-                    </span>
-                  </span>
-                  <ChevronRight
-                    className="text-text-secondary size-5 shrink-0"
-                    aria-hidden="true"
-                  />
-                </span>
-                <ProgressBar
-                  className="mt-3"
-                  percent={Number((used * 1000n) / limit) / 10}
-                  label={`${name} budget used`}
-                />
-                {outlook?.perDay && BigInt(outlook.perDay) > 0n ? (
-                  <span className="text-text-secondary mt-3 block text-sm">
-                    About <Amount value={BigInt(outlook.perDay)} whole /> a day
-                    is safe, with this month&rsquo;s bills set aside.
-                  </span>
-                ) : null}
-                {over ? (
-                  <span className="text-expense mt-2 flex items-center gap-1.5 text-sm font-semibold">
-                    <TriangleAlert
-                      className="size-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span className="min-w-0 truncate">{over.name}</span>
-                    <span className="shrink-0">
-                      {running ? "is" : "went"} <Amount value={over.by} whole />{" "}
-                      over
-                    </span>
-                  </span>
-                ) : null}
-              </>
-            ) : (
-              <span className="flex items-center justify-between gap-3">
-                <span>
-                  <span className="block font-semibold">
-                    Set a budget for {name}
-                  </span>
-                  <span className="text-text-secondary block text-sm">
-                    See what is left, and what a day can cost.
+            {hasBudget ? (
+              <Link
+                href="/accounts"
+                className="flex min-h-[52px] items-center gap-2.5 border-b px-1"
+              >
+                <Wallet className="size-[22px] shrink-0" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span data-home-balance="" className="font-semibold">
+                    <RollingAmount value={available.toString()} />
+                  </span>{" "}
+                  <span className="text-text-secondary">
+                    {running ? "available" : "available today"}
                   </span>
                 </span>
                 <ChevronRight
-                  className="text-text-secondary size-5 shrink-0"
+                  className="text-text-secondary size-[18px] shrink-0"
                   aria-hidden="true"
                 />
-              </span>
+              </Link>
+            ) : firstRun ? null : (
+              <Link
+                href={running ? "/budgets" : `/budgets?m=${key(year, number)}`}
+                className="flex min-h-[52px] items-center gap-2.5 border-b px-1"
+              >
+                <Target className="size-[22px] shrink-0" aria-hidden="true" />
+                <span className="min-w-0 flex-1 font-semibold">
+                  Set a budget for {name}
+                </span>
+                <ChevronRight
+                  className="text-text-secondary size-[18px] shrink-0"
+                  aria-hidden="true"
+                />
+              </Link>
             )}
-          </Link>
 
-          <dl className="bg-surface rounded-card grid grid-cols-2 gap-4 p-4">
-            {[
-              {
-                label: "Received",
-                value: summary.income,
-                icon: ArrowDownLeft,
-              },
-              { label: "Spent", value: summary.expense, icon: ArrowUpRight },
-            ].map(({ label, value, icon: Icon }) => (
-              <div key={label} className="min-w-0">
-                <dt className="text-text-secondary flex items-center gap-1.5 text-sm">
-                  <Icon className="size-4" aria-hidden="true" />
-                  {label}
-                </dt>
-                <dd className="mt-0.5 truncate text-xl font-semibold">
-                  <Amount value={value} whole />
-                </dd>
+            {firstRun ? <FirstRecord /> : null}
+
+            {quickAdds.length > 0 && !firstRun ? (
+              <div className="mt-3.5">
+                <AddAgain
+                  quickAdds={quickAdds.map((quick) => ({
+                    ...quick,
+                    tint: painted(quick.categoryId, quick.tint),
+                  }))}
+                />
               </div>
-            ))}
-          </dl>
+            ) : null}
 
-          {due ? (
-            <Link
-              href="/recurring"
-              className="bg-surface rounded-card hoverable:bg-surface-muted flex min-h-16 items-center gap-3 px-4 py-3"
-            >
-              <span className="bg-surface-muted rounded-control flex size-10 shrink-0 items-center justify-center">
-                <CalendarClock className="size-5" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold">
-                  {dueText(due, today)}
-                </span>
-                <span className="text-text-secondary block text-sm">
-                  <Amount value={BigInt(due.total)} whole />{" "}
-                  {due.count === 1 ? "to pay" : "in all"}
-                </span>
-              </span>
-              <ChevronRight
-                className="text-text-secondary size-5 shrink-0"
-                aria-hidden="true"
-              />
-            </Link>
-          ) : null}
+            {coming && coming.bills.length > 0 ? (
+              <div className="mt-6">
+                <ComingUp
+                  bills={coming.bills}
+                  total={coming.total}
+                  setAside={hasBudget && coming.total === outlook?.billsDue}
+                  today={today}
+                />
+              </div>
+            ) : null}
+          </div>
 
-          <HomeQuickAdds quickAdds={quickAdds} />
-        </div>
-
-        <div className="min-w-0 space-y-6">
-          {top.length > 0 ? (
-            <section aria-label="Where it went" className="space-y-3">
-              <SectionHeader
-                title="Where it went"
-                action={{ href: "/analysis", label: "Insights" }}
-              />
-              <div className="bg-surface rounded-card space-y-4 p-4">
+          {firstRun ? null : (
+            <div className="min-w-0">
+              <section aria-label="Where it went" className="mt-6 lg:mt-0">
+                <SectionHeader large title="Where it went" />
                 {previous > 0n ? (
-                  <p className="font-semibold">
+                  <p className="text-text-secondary -mt-1.5">
                     {change === 0n ? (
-                      "The same as"
+                      "The same as "
                     ) : (
                       <>
-                        <Amount value={change < 0n ? -change : change} whole />{" "}
-                        {change > 0n ? "more" : "less"} than
+                        <b className="text-text font-semibold">
+                          <Amount
+                            value={change < 0n ? -change : change}
+                            whole
+                          />{" "}
+                          {change > 0n ? "more" : "less"}
+                        </b>{" "}
+                        than{" "}
                       </>
-                    )}{" "}
-                    {comparedWith(year, number, today, startDay)}
+                    )}
+                    {comparedWith(year, number, today, startDay, true)}
                   </p>
                 ) : null}
-                <ul className="space-y-3">
-                  {top.map((category) => (
-                    <li key={category.categoryId}>
-                      <span className="flex justify-between gap-3">
-                        <span className="min-w-0 truncate font-semibold">
-                          {category.name}
-                        </span>
-                        <span className="shrink-0 font-semibold">
-                          <Amount value={BigInt(category.total)} whole />
-                        </span>
-                      </span>
-                      <span
+                <dl className="mt-3 grid grid-cols-2 border-y">
+                  <div className="min-w-0 px-1 py-3.5">
+                    <dt className="text-text-secondary flex items-center gap-1.5 text-sm">
+                      <ArrowDownLeft
+                        className="size-[18px]"
                         aria-hidden="true"
-                        className="bg-bar-muted mt-2 block h-2 overflow-hidden rounded-full"
-                      >
-                        <span
-                          className="bg-accent block h-full rounded-full"
-                          style={{
-                            width: `${biggest > 0n ? Number((BigInt(category.total) * 100n) / biggest) : 0}%`,
-                          }}
-                        />
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </section>
-          ) : null}
+                      />
+                      Received
+                    </dt>
+                    <dd className="truncate text-xl font-semibold">
+                      <RollingAmount value={summary.income.toString()} />
+                    </dd>
+                  </div>
+                  <div className="min-w-0 border-l py-3.5 pr-1 pl-[18px]">
+                    <dt className="text-text-secondary flex items-center gap-1.5 text-sm">
+                      <ArrowUpRight
+                        className="size-[18px]"
+                        aria-hidden="true"
+                      />
+                      Spent
+                    </dt>
+                    <dd className="truncate text-xl font-semibold">
+                      <RollingAmount value={summary.expense.toString()} />
+                    </dd>
+                    {hasBudget && budget.scope.limited ? (
+                      <dd className="text-text-secondary text-sm">
+                        of <Amount value={limit} whole />
+                      </dd>
+                    ) : null}
+                  </div>
+                </dl>
+                <div className="mt-3">
+                  {spending.top.length > 0 ? (
+                    <WhereItWent
+                      key={key(year, number)}
+                      categories={spending.top.map((category) => ({
+                        ...category,
+                        tint: painted(category.categoryId, category.tint),
+                      }))}
+                      spends={spending.spends}
+                      today={today}
+                    />
+                  ) : (
+                    <p className="text-text-secondary">
+                      {running
+                        ? "Nothing spent yet this month."
+                        : `Nothing spent in ${name}.`}
+                    </p>
+                  )}
+                </div>
+              </section>
 
-          <section aria-label="Recent records" className="space-y-1">
-            <SectionHeader
-              title={running ? "Recent" : `Last records of ${name}`}
-              action={{
-                href: running ? "/records" : `/records?m=${key(year, number)}`,
-                label: "All activity",
-              }}
-            />
-            {records.rows.length > 0 ? (
-              <HomeRecords rows={records.rows} />
-            ) : (
-              <EmptyState
-                icon={ReceiptText}
-                title={running ? "No records yet" : `Nothing in ${name}`}
-                description={
-                  running
-                    ? "Add what you spend or earn with the plus button, and it shows up here."
-                    : "Nothing was recorded in this month."
-                }
-              />
-            )}
-          </section>
+              <section aria-label="Recent records" className="mt-3">
+                <SectionHeader
+                  large
+                  title={running ? "Recent" : `Last records of ${name}`}
+                  action={{
+                    href: running
+                      ? "/records"
+                      : `/records?m=${key(year, number)}`,
+                    label: "All activity",
+                  }}
+                />
+                {nothing ? (
+                  <EmptyState
+                    icon={ReceiptText}
+                    title={running ? "No records yet" : `Nothing in ${name}`}
+                    description={
+                      running
+                        ? "Add what you spend or earn with the plus button, and it shows up here."
+                        : "Nothing was recorded in this month."
+                    }
+                  />
+                ) : (
+                  <HomeRecords
+                    rows={records.rows.map((row) => ({
+                      ...row,
+                      categoryTint: painted(row.categoryId, row.categoryTint),
+                    }))}
+                    today={today}
+                  />
+                )}
+              </section>
+            </div>
+          )}
         </div>
-      </div>
+      </Landing>
     </PageShell>
   );
 }

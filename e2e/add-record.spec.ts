@@ -130,10 +130,10 @@ test("Save & new saves, says so, and Undo gives the entry back", async ({
 test("a double tap on Save is one record, and Home follows it", async ({
   page,
 }) => {
-  const balance = page.getByRole("region", { name: "Available balance" });
+  const balance = page.getByRole("link", { name: /available$/ });
   // The figure as it is drawn: the exact one is beside it for a screen reader.
   const read = async () => {
-    const text = await balance.locator("p").nth(1).innerText();
+    const text = await balance.innerText();
     return Number(/₹\s?([\d,]+)/.exec(text)![1]!.replaceAll(",", ""));
   };
   const before = await read();

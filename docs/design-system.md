@@ -18,7 +18,7 @@ that say what it is: "₹5,496 left to spend". No label above it to match up,
 no box around it. The size is the emphasis.
 
 **One accent, and it means something.** Violet is *selected* or *do this*. It
-fills one block of colour on a signature screen: the balance on Home, the
+fills one block of colour on a signature screen: what is left on Home, the
 amount on Add Record. Green, red
 and amber are kept for how the money is doing and never appear alone: there is
 always an icon or a word beside them. Spending is plain text, because
@@ -41,7 +41,7 @@ shadow means the thing floats, and only the bar and Add do.
 | `text-secondary` | `#5f5a72` | `#a9a3ba` | |
 | `accent` | `#6548f0` | `#a796ff` | selected, primary, fills |
 | `accent-soft` | `#eeebff` | `#2a2350` | the current tab, highlights |
-| `hero` | `#6548f0` | `#2b2362` | Home's balance, Add Record's head |
+| `hero` | `#6548f0` | `#2b2362` | Home's card, Add Record's head |
 | `hero-top` | `#6f52fa` | `#4a3aa6` | the light end of `bg-hero-glow` |
 | `hero-bottom` | `#4a2fd0` | `#271f5c` | its dark end |
 | `income` | `#08704b` | `#5ad19c` | money in |
@@ -49,7 +49,7 @@ shadow means the thing floats, and only the bar and Add do.
 | `warning` | `#8a5000` | `#f2ba57` | nearly used, as text |
 | `bar-warning` | `#e0a030` | `#f2ba57` | nearly used, as a bar |
 
-**Radii:** hero 20, card 16, toast 14, control 12, segment 22, dock 32, sheet
+**Radii:** hero 24, card 16, toast 14, control 12, segment 22, dock 32, sheet
 24, dialog 20.
 
 **Type:** Manrope at 500, 600 and 800. 12 for tab labels and chart ticks, 14
@@ -68,14 +68,16 @@ the same component, so there is one place to change it.
 
 ## 4. The month ribbon
 
-Home's own piece. One bar a day of everyday spending; what a recurring rule
-posted is taken out and marked with a dot, because rent is not a choice made
-on the 1st. The dashed line is what a day may cost, and it is drawn only when
-there is a limit on the whole month: against Food's budget alone, every other
-purchase would look like overspending. The scale is an ordinary busy day, so
-one very large one does not press the rest flat.
+Home's own piece, inside its violet card. One bar a day of everyday spending;
+what a recurring rule posted is taken out and marked with a dot, because rent
+is not a choice made on the 1st. A day a bill is still to come on has the dot
+too. The scale is an ordinary day, so a very large one is cut with a slanted
+break instead of pressing the rest flat. The dashed line is what a day may
+still cost, the same figure as the sentence above it. It is drawn only with a
+limit on the whole month, and only when some day comes near it.
 
-It is a slider: tap, drag, or the arrow keys.
+It is a slider: tap, drag, or the arrow keys. The line under it opens that day
+in Activity.
 
 ## 5. Motion
 
@@ -86,14 +88,16 @@ stops under `prefers-reduced-motion`.
 ## 6. The sixteen tints
 
 Accounts, categories and goals store one, and exports carry it. Only Add
-Record's category choices paint them: there the same seven sit in the same
-places every time, and the colour is what the thumb learns. Down a list they
-said nothing the icon did not, so `Tile` stays neutral.
+Record's category choices and Home paint them (`<Tile tinted>` there): the
+same few categories come back every day, and the colour is how they are found.
+Down a long list they said nothing the icon did not, so `Tile` stays neutral.
 
-`tile-tint` draws one: the tint, with the icon in the same hue. No two on the
-screen share a colour (`distinctTints`).
+`tile-tint` draws one: the tint, with the icon in the same hue. No two of the
+choices share a colour (`distinctTints`), and Home gives a category the colour
+it has on Add Record (`lib/category-tints.ts`).
 
-## 7. Save on Add Record
+## 7. Add and Save
 
 `bg-cta-glow`, the head's violet at both ends of the screen and the same in
-both themes. No other button has it.
+both themes. The buttons that add and save a record have it: the round Add,
+the sidebar's Add record, and Save. No other button does.

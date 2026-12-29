@@ -16,10 +16,7 @@ import type { ActionResult } from "@/lib/action-result";
 import type { EntryDefaults, QuickAdd } from "@/lib/queries/accounts";
 import { useCurrency } from "@/components/profile-provider";
 import { AmountDisplay } from "@/components/records/amount-field";
-import {
-  CategoryChoices,
-  shownTints,
-} from "@/components/records/category-choices";
+import { CategoryChoices } from "@/components/records/category-choices";
 import { DynamicIcon } from "@/components/shared/dynamic-icon";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { AmountKeypad } from "@/components/shared/amount-keypad";
@@ -34,7 +31,8 @@ import {
 import { Button } from "@/components/ui/button";
 import type { TransactionType } from "@/lib/schemas/transactions";
 import { minorToAmountText, parseAmount } from "@/lib/amount";
-import { withoutInactive } from "@/lib/record-draft";
+import { shownTints } from "@/lib/category-tints";
+import { quickAddValues, withoutInactive } from "@/lib/record-draft";
 import { useHold } from "@/hooks/use-hold";
 import {
   chooseFrom,
@@ -724,17 +722,7 @@ export function RecordSheet({
     setSaving(true);
     try {
       const result = await onSubmit(
-        {
-          type: "expense",
-          amount: minorToAmountText(quick.amount, currency.decimals),
-          accountId: quick.accountId,
-          toAccountId: null,
-          categoryId: quick.categoryId,
-          note: quick.note,
-          payee: null,
-          tags: [],
-          occurredAt: nowLocal(timeZone),
-        },
+        quickAddValues(quick, currency.decimals, timeZone),
         { editingId: null },
       );
       if (!result.ok) {

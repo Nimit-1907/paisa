@@ -1,5 +1,7 @@
-import { instantToLocal } from "@/lib/dates";
+import { minorToAmountText } from "@/lib/amount";
+import { instantToLocal, nowLocal } from "@/lib/dates";
 import type { RecordDraft } from "@/components/records/record-sheet";
+import type { QuickAdd } from "@/lib/queries/accounts";
 import type { TransactionRow } from "@/lib/queries/transactions";
 
 /**
@@ -72,5 +74,24 @@ export function withoutInactive<
     accountId: open(draft.accountId, active.accountIds) ?? "",
     toAccountId: open(draft.toAccountId, active.accountIds),
     categoryId: open(draft.categoryId, active.categoryIds),
+  };
+}
+
+/** A usual spend as Save takes it, dated now. */
+export function quickAddValues(
+  quick: QuickAdd,
+  decimals: number,
+  timeZone: string,
+) {
+  return {
+    type: "expense" as const,
+    amount: minorToAmountText(quick.amount, decimals),
+    accountId: quick.accountId,
+    toAccountId: null,
+    categoryId: quick.categoryId,
+    note: quick.note,
+    payee: null,
+    tags: [],
+    occurredAt: nowLocal(timeZone),
   };
 }

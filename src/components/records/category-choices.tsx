@@ -3,21 +3,9 @@
 import { DynamicIcon } from "@/components/shared/dynamic-icon";
 import type { CategoryOption } from "@/components/shared/entry-pickers";
 import { CategoryPicker } from "@/components/shared/picker-button";
-import { distinctTints, tintVar } from "@/lib/tokens";
+import { shownCategories, shownTints } from "@/lib/category-tints";
+import { tintVar } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
-
-/** Two rows of four, the last one All. */
-const SHOWN = 7;
-
-const shownOf = (categories: CategoryOption[]) =>
-  categories.length > SHOWN + 1 ? categories.slice(0, SHOWN) : categories;
-
-/** The colour each category on the screen has there, by id. */
-export function shownTints(categories: CategoryOption[]) {
-  const shown = shownOf(categories);
-  const tints = distinctTints(shown.map((category) => category.tint));
-  return new Map(shown.map((category, index) => [category.id, tints[index]]));
-}
 
 /**
  * Category in one tap: the first seven, then All.
@@ -45,8 +33,8 @@ export function CategoryChoices({
   shaking?: boolean;
 }) {
   // Eight fit exactly, and an All that opens the same eight says nothing.
-  const all = categories.length > SHOWN + 1;
-  const shown = shownOf(categories);
+  const shown = shownCategories(categories);
+  const all = shown.length < categories.length;
   const tints = shownTints(categories);
 
   return (

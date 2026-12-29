@@ -77,7 +77,7 @@ export function SidebarNav() {
         <Button
           variant="default"
           size="touch"
-          className="w-full"
+          className="bg-cta-glow text-on-cta h-13 w-full text-base"
           onClick={() => sheet.openAdd()}
           disabled={!sheet.ready}
         >

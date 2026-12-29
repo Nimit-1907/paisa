@@ -62,6 +62,16 @@ describe("comparedWith", () => {
     expect(comparedWith(2026, 12, "2027-01-05", 20)).toBe("20 Nov–6 Dec");
     expect(comparedWith(2026, 12, "2026-12-20", 20)).toBe("20 Nov");
   });
+
+  it("can be read in a sentence", () => {
+    expect(comparedWith(2026, 12, "2026-12-18", 1, true)).toBe(
+      "1 to 18 November",
+    );
+    expect(comparedWith(2026, 12, "2027-01-05", 20, true)).toBe(
+      "20 November to 6 December",
+    );
+    expect(comparedWith(2026, 10, "2026-11-17", 1, true)).toBe("September");
+  });
 });
 
 describe("spentLabel", () => {

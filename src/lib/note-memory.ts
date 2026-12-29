@@ -75,3 +75,21 @@ export function usualNote(notes: (string | null)[]): string | null {
   }
   return null;
 }
+
+/**
+ * One shortcut per thing. Chai at ₹15, ₹20 and ₹30 is three habits to the
+ * database and one to the person, and it would push out everything else, so
+ * only the price paid most often stays. The list arrives most used first.
+ */
+export function onePerNote<
+  T extends { note: string | null; categoryId: string },
+>(quickAdds: T[]): T[] {
+  const seen = new Set<string>();
+  return quickAdds.filter((quick) => {
+    if (!quick.note) return true;
+    const key = `${quick.categoryId} ${quick.note.trim().toLowerCase()}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}

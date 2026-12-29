@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dailyBudget, monthRibbon, ribbonHeights } from "./month-ribbon";
+import { monthRibbon, ribbonHeights } from "./month-ribbon";
 
 const DAYS = [
   { on: "2026-12-01", expense: "1860000" },
@@ -19,6 +19,7 @@ describe("monthRibbon", () => {
       on: "2026-12-01",
       everyday: "60000",
       bills: "1800000",
+      due: true,
       ahead: false,
     });
   });
@@ -56,52 +57,53 @@ describe("monthRibbon", () => {
   });
 });
 
-describe("dailyBudget", () => {
-  const month = { wholeMonth: true, commitments: 3100000n, days: 31 };
-
-  it("spreads what is left after bills over the whole month", () => {
-    expect(dailyBudget({ ...month, budget: 6200000n })).toBe(100000n);
-  });
-
-  it("is nothing without a budget, or when bills use it all", () => {
-    expect(dailyBudget({ ...month, budget: 0n })).toBeNull();
-    expect(dailyBudget({ ...month, budget: 3100000n })).toBeNull();
-  });
-
-  it("is nothing when only some categories have a budget", () => {
-    expect(
-      dailyBudget({ ...month, wholeMonth: false, budget: 6200000n }),
-    ).toBeNull();
+describe("a bill's dot", () => {
+  it("marks a day a bill is still to come on", () => {
+    const ribbon = monthRibbon({
+      days: DAYS,
+      bills: [],
+      dueOn: ["2026-12-03"],
+      today: "2026-12-02",
+    });
+    expect(ribbon.map((day) => day.due)).toEqual([false, false, true]);
   });
 });
 
 describe("ribbonHeights", () => {
-  const ribbon = monthRibbon({ days: DAYS, bills: [], today: "2026-12-03" });
-
-  it("fills the height with the biggest day and keeps a small one visible", () => {
-    expect(ribbonHeights(ribbon, null)).toEqual({
-      bars: [100, 6, 0],
-      line: null,
-    });
-  });
-
-  it("does not let one huge day flatten the rest", () => {
-    const days = Array.from({ length: 10 }, (_, index) => ({
+  /** One bar for each amount, all of them lived. */
+  const month = (...amounts: number[]) =>
+    amounts.map((amount, index) => ({
       on: `2026-12-${String(index + 1).padStart(2, "0")}`,
-      expense: index === 0 ? "2200000" : "50000",
+      everyday: String(amount),
+      bills: "0",
+      due: false,
+      ahead: false,
     }));
-    const { bars } = ribbonHeights(
-      monthRibbon({ days, bills: [], today: "2026-12-10" }),
-      null,
-    );
-    expect(bars[0]).toBe(100);
-    expect(bars[5]).toBe(100);
+
+  it("cuts one huge day instead of flattening the rest", () => {
+    const { bars } = ribbonHeights(month(2200000, 50000, 40000, 50000), null);
+    expect(bars[0]).toEqual({ height: 100, cut: true });
+    expect(bars[1]!.height).toBeGreaterThan(15);
+    expect(bars[1]!.cut).toBe(false);
   });
 
-  it("leaves room above the line when every day is under it", () => {
-    const quiet = ribbon.slice(1);
-    const { bars, line } = ribbonHeights(quiet, 100000n);
-    expect(line).toBe(71);
-    expect(bars[0]).toBeLessThan(line!);
+  it("never draws a day that fits as tall as one that does not", () => {
+    const { bars } = ribbonHeights(month(50000, 40000), null);
+    expect(bars.every((bar) => !bar.cut && bar.height < 100)).toBe(true);
+  });
+
+  it("leaves a mark for a day that cost nothing", () => {
+    expect(ribbonHeights(month(0, 50000), null).bars[0]!.height).toBe(5);
+    expect(ribbonHeights(month(0, 0), null).bars[0]!.height).toBe(5);
+  });
+
+  it("draws the daily line on the bars' own scale", () => {
+    const { bars, line } = ribbonHeights(month(100000, 60000), 100000n);
+    expect(line).toBeCloseTo(bars[0]!.height);
+  });
+
+  it("leaves the line out when no day comes near it", () => {
+    expect(ribbonHeights(month(5000, 4000), 500000n).line).toBeNull();
+    expect(ribbonHeights(month(), 500000n).line).toBeNull();
   });
 });

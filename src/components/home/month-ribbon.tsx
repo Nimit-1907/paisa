@@ -2,18 +2,17 @@
 
 import * as React from "react";
 
-import { Amount } from "@/components/shared/amount";
+import Link from "next/link";
+
+import { ChevronRight } from "@/components/icons";
 import { useFormatMoney } from "@/components/profile-provider";
-import { dateFormat } from "@/lib/date-format";
+import { Amount } from "@/components/shared/amount";
+import { dayName } from "@/lib/day-name";
 import { type RibbonDay, ribbonHeights } from "@/lib/month-ribbon";
 import { cn } from "@/lib/utils";
 
-const LONG_DAY = dateFormat({
-  timeZone: "UTC",
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-});
+/** The bars grow when the month is changed, never on the first page. */
+let shownBefore = false;
 
 /**
  * One bar per day, read by tapping, dragging or the arrow keys.
@@ -27,7 +26,7 @@ export function MonthRibbon({
   today,
 }: {
   ribbon: RibbonDay[];
-  /** What a day may cost and stay in budget, minor units, or null. */
+  /** What a day may still cost and stay in budget, minor units, or null. */
   line: string | null;
   today: string;
 }) {
@@ -36,17 +35,33 @@ export function MonthRibbon({
   const lived = Math.max(1, ribbon.filter((day) => !day.ahead).length);
   const [picked, setPicked] = React.useState<number | null>(null);
   const selected = Math.min(picked ?? lived - 1, lived - 1);
+
+  React.useLayoutEffect(() => {
+    const first = !shownBefore;
+    shownBefore = true;
+    if (
+      first ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    track.current?.querySelectorAll("[data-ribbon-day]").forEach((bar, at) =>
+      bar.animate([{ height: "5%" }, {}], {
+        duration: 550,
+        delay: at * 14,
+        easing: "cubic-bezier(.3,1.5,.5,1)",
+        fill: "backwards",
+      }),
+    );
+  }, []);
+
   const day = ribbon[selected];
   if (!day) return null;
 
   const heights = ribbonHeights(ribbon, line === null ? null : BigInt(line));
-  const name =
-    day.on === today
-      ? "Today"
-      : LONG_DAY.format(new Date(`${day.on}T00:00:00Z`));
+  const name = dayName(day.on, today);
   const everyday = BigInt(day.everyday);
   const bills = BigInt(day.bills);
-  const hasBills = ribbon.some((entry) => entry.bills !== "0");
 
   const spoken = [
     everyday > 0n ? `${formatMoney(everyday)} spent` : null,
@@ -75,7 +90,7 @@ export function MonthRibbon({
   }
 
   return (
-    <div className="mt-6">
+    <div>
       <div
         ref={track}
         role="slider"
@@ -95,67 +110,73 @@ export function MonthRibbon({
             pickAt(event.clientX);
           }
         }}
-        className="focus-visible:outline-on-hero relative flex h-16 cursor-pointer touch-pan-y items-end gap-[3px] rounded-[6px]"
+        className="focus-visible:outline-on-hero relative mt-[22px] flex h-[76px] cursor-pointer touch-pan-y items-end gap-[3px] rounded-[6px] lg:h-[120px]"
       >
+        {ribbon.map((entry, index) => {
+          const bar = heights.bars[index]!;
+          return (
+            <span
+              key={entry.on}
+              data-ribbon-day={entry.on}
+              className={cn(
+                "relative min-h-1 flex-1 rounded-[4px] transition-[height,background-color] duration-500 motion-reduce:transition-none",
+                entry.ahead
+                  ? "bg-on-hero/22"
+                  : index === selected
+                    ? "bg-on-hero"
+                    : "bg-on-hero/55",
+              )}
+              style={{ height: `${bar.height}%` }}
+            >
+              {/* Taller than the card has room for: a break says so. */}
+              {bar.cut ? (
+                <span className="bg-hero absolute -inset-x-px top-[9px] h-1 -skew-y-[18deg]" />
+              ) : null}
+              {entry.due ? (
+                <span className="bg-on-hero absolute -top-[9px] left-1/2 size-[5px] -translate-x-1/2 rounded-full" />
+              ) : null}
+            </span>
+          );
+        })}
         {heights.line !== null ? (
           <span
             aria-hidden="true"
-            className="border-on-hero pointer-events-none absolute inset-x-0 border-t border-dashed opacity-60"
+            className="border-on-hero/70 pointer-events-none absolute inset-x-0 border-t-[1.5px] border-dashed"
             style={{ bottom: `${heights.line}%` }}
-          />
-        ) : null}
-        {ribbon.map((entry, index) => (
-          <span
-            key={entry.on}
-            className={cn(
-              "bg-on-hero relative min-h-[3px] flex-1 rounded-[2px]",
-              entry.ahead
-                ? "opacity-25"
-                : index === selected
-                  ? "opacity-100"
-                  : "opacity-60",
-            )}
-            style={{ height: `${heights.bars[index]}%` }}
           >
-            {entry.bills !== "0" ? (
-              <span className="bg-on-hero absolute -top-2 left-1/2 size-1 -translate-x-1/2 rounded-full" />
-            ) : null}
+            <span className="bg-hero-bottom absolute right-0 bottom-1 rounded-[6px] px-[5px] text-xs leading-4 font-semibold">
+              <Amount value={BigInt(line!)} whole /> a day
+            </span>
           </span>
-        ))}
+        ) : null}
       </div>
-      <p className="mt-3 flex justify-between gap-3 text-sm">
-        <span>{name}</span>
-        <span className="text-right font-semibold">
-          {everyday > 0n ? (
-            <>
-              <Amount value={everyday} whole /> spent
-            </>
-          ) : null}
-          {everyday > 0n && bills > 0n ? " + " : null}
-          {bills > 0n ? (
-            <>
-              <Amount value={bills} whole /> in bills
-            </>
-          ) : null}
-          {everyday === 0n && bills === 0n ? "Nothing spent" : null}
+
+      <Link
+        href={`/records?from=${day.on}&to=${day.on}`}
+        className="focus-visible:outline-on-hero rounded-control mt-1 flex min-h-11 items-center justify-between gap-3 text-sm"
+      >
+        <span className="shrink-0">{name}</span>
+        <span className="flex min-w-0 items-center text-right font-semibold">
+          <span>
+            {everyday > 0n ? (
+              <>
+                <Amount value={everyday} whole /> spent
+              </>
+            ) : null}
+            {everyday > 0n && bills > 0n ? " + " : null}
+            {bills > 0n ? (
+              <>
+                <Amount value={bills} whole /> in bills
+              </>
+            ) : null}
+            {everyday === 0n && bills === 0n ? "Nothing spent" : null}
+          </span>
+          <ChevronRight
+            className="ml-0.5 size-[18px] shrink-0"
+            aria-hidden="true"
+          />
         </span>
-      </p>
-      {heights.line !== null || hasBills ? (
-        <p aria-hidden="true" className="mt-1.5 flex gap-4 text-sm">
-          {heights.line !== null ? (
-            <span className="flex items-center gap-1.5">
-              <span className="border-on-hero w-3.5 border-t border-dashed" />
-              Daily budget
-            </span>
-          ) : null}
-          {hasBills ? (
-            <span className="flex items-center gap-1.5">
-              <span className="bg-on-hero size-1 rounded-full" />
-              Bill day
-            </span>
-          ) : null}
-        </p>
-      ) : null}
+      </Link>
     </div>
   );
 }

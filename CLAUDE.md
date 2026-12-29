@@ -66,11 +66,14 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   URLs are older than the names: Activity is `/records`, Insights is
   `/analysis`. `src/lib/nav.ts` is the one list behind the bar, the
   sidebar, More and the command palette.
-- Home (`/home`) is where a signed-in user lands: available balance with the
-  month ribbon, what is left to spend, received and spent, bills due, the
-  usual adds, where it went, and the last few records. It adds no number of
-  its own: `spendable`, `monthOutlook` and `dueSoon` are shared with
-  Accounts, Budgets and Activity, so no two screens can disagree.
+- Home (`/home`) is where a signed-in user lands. One violet card says what
+  is left to spend, what a day may cost and the month as bars; with no budget
+  it says the balance instead. Under it: the balance, Add again (one tap
+  saves, with Undo), Coming up (Mark paid for a recurring bill), Where it
+  went and Recent. It adds no number of its own: `spendable`, `monthOutlook`
+  and the rules behind `dueSoon` are shared with Accounts, Budgets and
+  Activity, so no two screens can disagree. A saved amount flies into its
+  day's bar (`home/landing.tsx`); nothing else on the screen moves unasked.
 - Forms open as bottom sheets (vaul) on mobile, centered dialogs on desktop.
   Add Record is the exception: full screen on phones (`FullScreenSheet`).
   Its head is the violet: the type pills, a large centred amount, one line
@@ -145,7 +148,7 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   The images that cannot read a variable (the manifest, `themeColor`, the OG
   card, the splash and the app icons) take the hex from `src/lib/brand.ts`,
   or write it out.
-- Radii come from the family: `hero` 20, `card` 16, `toast` 14, `control` 12,
+- Radii come from the family: `hero` 24, `card` 16, `toast` 14, `control` 12,
   `segment` 22 (pills), `dock` 32, `sheet` 24, `dialog` 20. There is nothing
   else; `rounded-lg`/`rounded-xl` belong to no size here.
 - Depth, gradients, blur and filled colour are allowed where they serve the

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { type NoteMemory, usualNote } from "@/lib/note-memory";
+import { type NoteMemory, onePerNote, usualNote } from "@/lib/note-memory";
 import { localToInstant } from "@/lib/dates";
 import { type LastAccounts, NO_LAST_ACCOUNTS } from "@/lib/entry-account";
 import { fromDb } from "@/lib/money";
@@ -444,19 +444,21 @@ export async function getQuickAdds(): Promise<QuickAdd[]> {
     .limit(300);
   if (notesError) console.error("[records]", notesError.message);
 
-  return quickAdds.map((quick) => ({
-    ...quick,
-    note: usualNote(
-      (recent ?? [])
-        .filter(
-          (row) =>
-            row.category_id === quick.categoryId &&
-            row.account_id === quick.accountId &&
-            fromDb(row.amount).toString() === quick.amount,
-        )
-        .map((row) => row.note),
-    ),
-  }));
+  return onePerNote(
+    quickAdds.map((quick) => ({
+      ...quick,
+      note: usualNote(
+        (recent ?? [])
+          .filter(
+            (row) =>
+              row.category_id === quick.categoryId &&
+              row.account_id === quick.accountId &&
+              fromDb(row.amount).toString() === quick.amount,
+          )
+          .map((row) => row.note),
+      ),
+    })),
+  );
 }
 
 /**

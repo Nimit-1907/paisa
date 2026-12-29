@@ -117,25 +117,27 @@ export function useRuleActions() {
    *
    * Undo deletes the record it made; the database then puts that day back
    * on the rule's schedule (20261118120000_paid_early_undo.sql), so a
-   * mistaken tap costs nothing.
+   * mistaken tap costs nothing. Answers null when nothing was paid.
    */
   const payNow = React.useCallback(
-    async (rule: RecurringRule) => {
-      if (!rule.dueOn) return;
+    async (
+      rule: Pick<RecurringRule, "id" | "dueOn">,
+    ): Promise<{ made: string | null } | null> => {
+      if (!rule.dueOn) return null;
       setPending(true);
 
       try {
         const result = await payOccurrenceNow({ id: rule.id, on: rule.dueOn });
         if (!result.ok) {
           toast.error(result.error);
-          return;
+          return null;
         }
 
         const made = result.data.transactionId;
         if (!made) {
           toast.success("That one was already added");
           router.refresh();
-          return;
+          return { made: null };
         }
 
         toast.success("Paid early", {
@@ -158,9 +160,11 @@ export function useRuleActions() {
           },
         });
         router.refresh();
+        return { made };
       } catch (thrown) {
         console.error("[recurring]", thrown);
         toast.error("Could not add that record. Check your connection.");
+        return null;
       } finally {
         setPending(false);
       }

@@ -5,6 +5,7 @@ import {
   type NoteMemory,
   rememberedCategory,
   usualNote,
+  onePerNote,
 } from "./note-memory";
 
 const memory: NoteMemory[] = [
@@ -57,5 +58,32 @@ describe("what a repeated spend is called", () => {
     expect(usualNote(["Dinner", "Lunch"])).toBeNull();
     expect(usualNote([null, null, "Chai"])).toBeNull();
     expect(usualNote([])).toBeNull();
+  });
+});
+
+describe("onePerNote", () => {
+  const chip = (note: string | null, amount: string, categoryId = "food") => ({
+    note,
+    amount,
+    categoryId,
+  });
+
+  it("keeps one chai, at the price paid most", () => {
+    const kept = onePerNote([
+      chip("Chai", "2000"),
+      chip("chai ", "1500"),
+      chip("Auto", "8000", "travel"),
+    ]);
+    expect(kept.map((quick) => quick.amount)).toEqual(["2000", "8000"]);
+  });
+
+  it("leaves chips with no name of their own, and the same word elsewhere", () => {
+    const all = [
+      chip(null, "2000"),
+      chip(null, "1500"),
+      chip("Gift", "100"),
+      chip("Gift", "100", "family"),
+    ];
+    expect(onePerNote(all)).toEqual(all);
   });
 });
