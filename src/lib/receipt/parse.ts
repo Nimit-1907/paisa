@@ -1,6 +1,7 @@
 import type { RecordDraft } from "@/components/records/record-sheet";
 import { parseAmount } from "@/lib/amount";
 import { instantToLocal, localToInstant } from "@/lib/dates";
+import { bankIn } from "./banks";
 
 /** What the reader saw on a receipt, by the part of the picture it was in. */
 export type ReceiptReading = {
@@ -15,6 +16,9 @@ export type ReceiptReading = {
   redHeader: boolean;
 };
 
+/** The person's own bank account or card, as a receipt prints it. */
+export type ReceiptCard = { last4: string | null; bank: string | null };
+
 export type Receipt = {
   status: "paid" | "failed" | "pending";
   type: "expense" | "income";
@@ -23,12 +27,17 @@ export type Receipt = {
   name: string | null;
   /** Local `yyyy-mm-ddThh:mm`, as printed. */
   at: string | null;
+  /** What it was paid from, or came into. Null when it does not say. */
+  card: ReceiptCard | null;
 };
 
 const MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
 const DAY = /\b(\d{1,2})\s+([a-z]{3})[a-z]*\.?,?\s+(\d{4})\b/i;
+const MONTH_FIRST = /\b([a-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})\b/i;
+const NUMBERS = /\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b/;
 // "pmon": the reader often closes the gap in "pm on".
-const TIME = /\b(\d{1,2}):(\d{2})\s*([ap])\.?m(?:on)?\b/i;
+const TIME = /\b(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap])\.?m(?:on)?\b/i;
+const TIME_24 = /\b([01]?\d|2[0-3]):([0-5]\d)(?![\d:]*\s*[ap]\.?m)/i;
 /** Plain digits, or grouped the Indian or the Western way. */
 const WELL_FORMED =
   /^(?:[1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+|[1-9]\d?(?:,\d{2})*,\d{3}|0(?=\.))(?:\.\d{1,2})?$/;
@@ -49,34 +58,148 @@ export function agreedAmount(amounts: (string | null)[]): string | null {
   return only.replace(/,/g, "");
 }
 
-/** "09:18 pm on 28 Dec 2026", either way round, as a local date and time. */
-export function readWhen(text: string): string | null {
-  const day = DAY.exec(text);
+const two = (value: number | string | undefined) =>
+  String(value).padStart(2, "0");
+
+/** The first day printed, `yyyy-mm-dd`, and the line it is on. */
+function readDay(text: string): { day: string; line: string } | null {
+  for (const line of text.split("\n")) {
+    const named = DAY.exec(line);
+    const first = MONTH_FIRST.exec(line);
+    const numbers = NUMBERS.exec(line);
+    const [date, name, year] = named
+      ? [named[1], named[2], named[3]]
+      : [first?.[2], first?.[1], first?.[3]];
+    const month = MONTHS.indexOf((name ?? "").toLowerCase()) + 1;
+    if (month > 0) return { day: `${year}-${two(month)}-${two(date)}`, line };
+    if (numbers) {
+      const [, d, m, y] = numbers;
+      return { day: `${y}-${two(m)}-${two(d)}`, line };
+    }
+  }
+  return null;
+}
+
+/**
+ * "09:18 pm on 28 Dec 2026", either way round, as a local date and time.
+ *
+ * Without am or pm only a time beside the day counts: the phone's own clock
+ * is on a screenshot too. A day alone is taken at midday, or at nothing when
+ * a time is `required`.
+ */
+export function readWhen(text: string, required = false): string | null {
+  const found = readDay(text);
+  if (!found) return null;
+
+  let clock = "12:00";
   const time = TIME.exec(text);
-  if (!day || !time) return null;
+  const time24 = TIME_24.exec(found.line);
+  if (time) {
+    const hour = Number(time[1]);
+    if (hour < 1 || hour > 12) return null;
+    const hour24 = (hour % 12) + (time[3]?.toLowerCase() === "p" ? 12 : 0);
+    clock = `${two(hour24)}:${time[2]}`;
+  } else if (time24) {
+    clock = `${two(time24[1])}:${time24[2]}`;
+  } else if (required) {
+    return null;
+  }
 
-  const month = MONTHS.indexOf((day[2] ?? "").toLowerCase()) + 1;
-  const hour = Number(time[1]);
-  if (month === 0 || hour < 1 || hour > 12) return null;
-
-  const hour24 = (hour % 12) + (time[3]?.toLowerCase() === "p" ? 12 : 0);
-  const two = (value: number | string | undefined) =>
-    String(value).padStart(2, "0");
-  const local = `${day[3]}-${two(month)}-${two(day[1])}T${two(hour24)}:${time[2]}`;
-
+  const local = `${found.day}T${clock}`;
   // Any zone will do: this only asks whether the day and time exist.
   return localToInstant(local, "UTC") ? local : null;
 }
 
 export function parseReceipt(reading: ReceiptReading): Receipt {
   const { header, body } = reading;
+  const type = cameIn(reading) ? "income" : "expense";
+  const amount = agreedAmount(reading.amounts);
   return {
     status: readStatus(reading),
-    type: cameIn(reading) ? "income" : "expense",
-    amount: agreedAmount(reading.amounts),
+    type,
+    amount,
     name: readName(reading.name),
-    at: readWhen(header) ?? readWhen(body),
+    at:
+      readWhen(header, true) ??
+      readWhen(body, true) ??
+      readWhen(header) ??
+      readWhen(body),
+    card: readCard(body, type, amount),
   };
+}
+
+const PAID_FROM =
+  /^\W*(?:debited from|paid (?:from|using|via)|from account|payment method)\b/i;
+const CAME_INTO = /^\W*(?:credited to|deposited (?:to|in|into))\b/i;
+/** Where the lines about that account end: the next thing on the receipt. */
+const NEXT_PART =
+  /^\W*(?:debited|credited|paid|received|sent|to|from|utr|upi|transaction|banking name)\b/i;
+/** "XXXXXX1234", "•••• 1234". */
+const MASKED = /[x*•·×.]{2,}[\s-]*(\d{4})(?!\d)/i;
+/** "State Bank of India 1234", and not "HDFC Bank ₹1500" or "1500.00". */
+const BANK_DIGITS =
+  /\bbank\b(?!.{0,12}\b(?:rs|inr)\b)[a-z\s().•·*-]{0,12}(\d{4})(?!\d|[.,]\d)/i;
+
+/**
+ * The digits after a bank's name, unless they could be the amount with its
+ * sign unread: that takes an amount which is certain, and different.
+ */
+function bankDigits(text: string, amount: string | null): string | null {
+  const digits = BANK_DIGITS.exec(text)?.[1] ?? null;
+  return amount && digits !== amount.split(".")[0] ? digits : null;
+}
+
+const TO = /^\W*(?:paid to|payment to|sent to|to)\b/i;
+const FROM = /^\W*(?:received from|from)\b/i;
+/** The outcome or the amount, which come after a person and not in between. */
+const PERSON_ENDS =
+  /\b(?:completed|success(?:ful)?)\b|^\W*(?:rs\.?\s*)?[\d,]+(?:\.\d{1,2})?\W*$/i;
+
+/** Whether the line after these is still about who was paid, or who paid. */
+function isTheirs(before: string[], type: Receipt["type"]): boolean {
+  const [them, me] = type === "income" ? [FROM, TO] : [TO, FROM];
+  for (const line of before.toReversed()) {
+    if (them.test(line)) return true;
+    if (me.test(line) || PERSON_ENDS.test(line) || readDay(line)) return false;
+  }
+  return false;
+}
+
+/**
+ * The person's own account on the receipt, never the other side's.
+ *
+ * By its label where there is one. Without, only a bank with its digits
+ * after it, and only when there is a single one of those.
+ */
+function readCard(
+  body: string,
+  type: Receipt["type"],
+  amount: string | null,
+): ReceiptCard | null {
+  const lines = body.split("\n");
+  const label = type === "income" ? CAME_INTO : PAID_FROM;
+  const at = lines.findIndex((line) => label.test(line));
+
+  if (at >= 0) {
+    const after = lines.slice(at + 1, at + 4);
+    const end = after.findIndex((line) => NEXT_PART.test(line));
+    const about = [lines[at], ...(end < 0 ? after : after.slice(0, end))].join(
+      "\n",
+    );
+    const last4 = MASKED.exec(about)?.[1] ?? bankDigits(about, amount);
+    const bank = bankIn(about);
+    return last4 || bank ? { last4, bank } : null;
+  }
+
+  const banks = lines.filter(
+    (line, index) =>
+      bankDigits(line, amount) !== null &&
+      !NEXT_PART.test(line) &&
+      !isTheirs(lines.slice(0, index), type),
+  );
+  const [only] = banks;
+  if (banks.length !== 1 || !only) return null;
+  return { last4: bankDigits(only, amount), bank: bankIn(only) };
 }
 
 // "Falled" and "Faiied" are how the reader sometimes sees Failed.
@@ -162,6 +285,7 @@ export function receiptDraft(
     note: receipt.name,
     occurredAtLocal: notAfter(receipt.at, instantToLocal(now, timeZone)),
     recurringRuleId: null,
+    card: receipt.card ?? undefined,
   };
 }
 

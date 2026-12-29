@@ -48,6 +48,21 @@ describe("readWhen", () => {
     expect(readWhen("12:05 pm on 01 Jan 2026")).toBe("2026-01-01T12:05");
   });
 
+  it("reads the other ways a date is printed", () => {
+    expect(readWhen("Dec 28, 2026 at 7:42 PM")).toBe("2026-12-28T19:42");
+    expect(readWhen("28/12/2026 07:42 pm")).toBe("2026-12-28T19:42");
+    expect(readWhen("28-12-2026, 19:42")).toBe("2026-12-28T19:42");
+    expect(readWhen("28 Dec 2026, 19:42:10")).toBe("2026-12-28T19:42");
+    expect(readWhen("28 Dec 2026, 7:42:10 PM")).toBe("2026-12-28T19:42");
+    // Not a time of day, and not half of one.
+    expect(readWhen("28 Dec 2026, 13:42:10 pm")).toBeNull();
+  });
+
+  it("takes midday for a day printed without a time", () => {
+    // The phone's own clock, on another line, is not the payment's.
+    expect(readWhen("9:41 83\n28 Dec 2026")).toBe("2026-12-28T12:00");
+  });
+
   it("refuses a day or a time that does not exist", () => {
     expect(readWhen("31 Feb 2026, 1:00 pm")).toBeNull();
     expect(readWhen("28 Dec 2026, 13:42 pm")).toBeNull();
@@ -71,6 +86,7 @@ describe("parseReceipt", () => {
       amount: "1200.50",
       name: "SHREE TEST STORES",
       at: "2026-12-28T21:18",
+      card: null,
     });
   });
 
@@ -192,9 +208,100 @@ describe("parseReceipt", () => {
     ).toBe("2026-12-28T19:42");
   });
 
+  it("takes a time from the body before midday for the header's day", () => {
+    const body = "28 Dec 2026, 7:42 pm";
+    const header = "Transaction Successful\n28 Dec 2026";
+    expect(parseReceipt({ ...paid, header, body }).at).toBe("2026-12-28T19:42");
+    expect(parseReceipt({ ...paid, header, body: "" }).at).toBe(
+      "2026-12-28T12:00",
+    );
+  });
+
   it("gives no name rather than an account number", () => {
     expect(parseReceipt({ ...paid, name: "XXXXXX1234" }).name).toBeNull();
     expect(parseReceipt({ ...paid, name: "" }).name).toBeNull();
+  });
+});
+
+describe("the bank or card on a receipt", () => {
+  const cardOf = (body: string, amounts: (string | null)[] = ["450"]) =>
+    parseReceipt({ header: "", body, name: "", amounts, redHeader: false })
+      .card;
+
+  it("reads the account a payment left", () => {
+    expect(
+      cardOf("Paid to\nASHA\nDebited from\nXXXXXX1234 ₹450\nUTR: 600000000000"),
+    ).toEqual({ last4: "1234", bank: null });
+    expect(cardOf("Debited from\nHDFC Bank\n•••• 1234")).toEqual({
+      last4: "1234",
+      bank: "HDFC",
+    });
+  });
+
+  it("does not take the other person's account for it", () => {
+    expect(
+      cardOf("Paid to\nASHA\nXXXXXX9999\nDebited from\nXXXXXX1234"),
+    ).toEqual({ last4: "1234", bank: null });
+    expect(cardOf("Paid to\nASHA\nXXXXXX9999")).toBeNull();
+    expect(cardOf("Debited from\nCredited to\nXXXXXX9999")).toBeNull();
+  });
+
+  it("reads the account money came into", () => {
+    expect(
+      cardOf("Received from\nASHA\nXXXXXX9999\nCredited to\nXXXXXX1234"),
+    ).toEqual({ last4: "1234", bank: null });
+  });
+
+  it("reads a bank and its digits printed without a label", () => {
+    expect(cardOf("Completed\nState Bank of India 1234\nTo: ASHA")).toEqual({
+      last4: "1234",
+      bank: "SBI",
+    });
+  });
+
+  it("does not take the amount beside a bank for its digits", () => {
+    const bankOnly = { last4: null, bank: "HDFC" };
+    for (const row of [
+      "HDFC Bank ₹1500",
+      "HDFC Bank Rs 1500",
+      "HDFC Bank 1500.00",
+    ]) {
+      expect(cardOf(`Debited from\n${row}`)).toEqual(bankOnly);
+      expect(cardOf(`Completed\n${row}`)).toBeNull();
+    }
+    // Its sign lost by the reader, or the amount not certain.
+    expect(cardOf("Debited from\nHDFC Bank 1500", ["1,500"])).toEqual(bankOnly);
+    expect(cardOf("Debited from\nHDFC Bank 1500", [null])).toEqual(bankOnly);
+    expect(cardOf("Debited from\nHDFC Bank 1234 ₹1500", ["1500"])).toEqual({
+      last4: "1234",
+      bank: "HDFC",
+    });
+  });
+
+  it("leaves a bank printed under the other person alone", () => {
+    for (const body of [
+      "Paid to\nASHA\nHDFC Bank 9999",
+      "Paid to\nASHA\nasha@example\nHDFC Bank 9999\n28 Dec 2026",
+      "To: ASHA\nHDFC Bank 9999",
+      "Received from\nASHA\nHDFC Bank 9999",
+      "You received ₹450\nFrom ASHA\nHDFC Bank 9999",
+    ]) {
+      expect(cardOf(body)).toBeNull();
+    }
+  });
+
+  it("takes one after the person's part has ended", () => {
+    const own = { last4: "1234", bank: "HDFC" };
+    expect(
+      cardOf("To ASHA\n₹450\nCompleted\n28 Dec 2026, 7:42 pm\nHDFC Bank 1234"),
+    ).toEqual(own);
+    expect(cardOf("To: ASHA\nFrom: DEMO\nHDFC Bank 1234")).toEqual(own);
+  });
+
+  it("gives nothing when two accounts could be the one", () => {
+    expect(cardOf("HDFC Bank 1234\nAxis Bank 5678")).toBeNull();
+    // Part of a longer number.
+    expect(cardOf("Debited from\nXXXXXX12345678")).toBeNull();
   });
 });
 
@@ -210,6 +317,7 @@ describe("receiptDraft", () => {
     amount: "1200.50",
     name: "Asha Test",
     at: "2025-12-28T21:18",
+    card: null,
   };
 
   it("fills a new record, keeping a date from another year", () => {
@@ -221,6 +329,16 @@ describe("receiptDraft", () => {
       categoryId: null,
       occurredAtLocal: "2025-12-28T21:18",
     });
+  });
+
+  it("says which card it was, digits or only a bank", () => {
+    for (const card of [
+      { last4: "1234", bank: null },
+      { last4: null, bank: "HDFC" },
+    ]) {
+      expect(receiptDraft({ ...receipt, card }, options).card).toEqual(card);
+    }
+    expect(receiptDraft(receipt, options).card).toBeUndefined();
   });
 
   it("uses now for a date in the future, or none", () => {
