@@ -52,8 +52,16 @@ test("records that repeat are offered as rules", async ({ page }) => {
     .filter({ hasText: "Gym membership" });
   await expect(gym).toContainText("Monthly, added 3 times");
 
+  // The row hides at once and the dismissal saves behind it: wait for the
+  // save to answer before reloading, or the reload can beat it.
+  const saved = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      response.request().headers()["next-action"] !== undefined,
+  );
   await gym.getByRole("button", { name: "Not a repeat" }).click();
   await expect(gym).toHaveCount(0);
+  await saved;
   await page.reload();
   await expect(
     page.getByRole("region", { name: "Looks like it repeats" }),
