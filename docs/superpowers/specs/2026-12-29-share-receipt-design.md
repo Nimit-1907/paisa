@@ -1,6 +1,7 @@
 # Share a payment receipt picture into Paisa
 
-Status: waiting for the owner's approval.
+Status: approved by the owner on 2026-12-29. Category while reading and the
+receipt picture were added the same day. The GPay reader test is still open.
 
 ## Why
 
@@ -19,7 +20,9 @@ registered for shared text only.
 - Paisa is in Android's share list for a picture, as well as for text.
 - A shared receipt opens Add Record with the type, amount, name (as the
   note), date and time. Account is the usual guess; the person picks the
-  category. Nothing is saved until Save.
+  category, and can do so while the receipt is being read.
+- A small picture of the receipt sits by the amount, to compare before
+  saving. Nothing is saved until Save.
 - The picture is read on the phone. It is not uploaded, kept or logged.
 - Text shares keep working, and now use the date in the text if it has one.
 
@@ -49,9 +52,14 @@ spotting a receipt shared twice.
    share replaces an unread one; one older than 10 minutes is discarded.
    Sign-in and app lock still come first, and the picture waits behind them.
 4. The reader (tesseract.js, English) loads only on this screen, from our
-   own domain. The screen says "Reading your receipt" and offers "Enter it
-   myself".
-5. A tested, pure parser turns the text into a draft, then Add Record opens.
+   own domain. The screen shows the picture, "Reading your receipt", the
+   usual categories to pick from, and "Enter it myself".
+5. A tested, pure parser turns the text into a draft, then Add Record opens
+   with the category already picked, if one was. If the receipt turns out to
+   be money received, an expense category is dropped.
+6. Add Record shows the small picture; tapping it shows it larger. It lives
+   in memory only and is gone when the sheet closes. Add Record must still
+   fit 360 by 640 without scrolling.
 
 If the worker is not there yet, the browser sends the share to the server.
 A small `/share/receive` route then passes text on, ignores any picture
@@ -69,6 +77,22 @@ for the person to type. A blank is better than a believable wrong number.
 A failed, cancelled or unpaid receipt is not filled in: the screen says the
 payment did not go through. An unreadable date falls back to now, and a
 future date is ignored. An unreadable picture still opens Add Record, empty.
+
+## What the tests showed (2026-12-29)
+
+- Plain reading often turns the rupee sign into a 2 or 3: 55 of 120 made-up
+  receipts came out wrong. With the sign cut off: 119 right, 1 blank, 0 wrong.
+- Six real PhonePe screenshots, dark theme: 6 of 6 amounts, dates and
+  statuses. The coloured header must be cropped and read on its own. Names
+  need stray characters from the profile icon removed and second lines joined.
+- Two real Paytm receipts were left blank, because a tick follows the amount.
+  Both also print the amount in words, which was read correctly.
+- Not tested yet: GPay, the picture PhonePe's Share Receipt makes, a light
+  theme, and speed on a phone.
+
+AboutMoney was watched handling a made-up receipt. It offers categories while
+reading, shows the picture, then saves by itself with a short Undo. Paisa
+takes the first two and not the third: the owner chose to keep Save.
 
 ## What changes
 
