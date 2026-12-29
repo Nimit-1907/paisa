@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { deleteDemoRows, demoClient } from "./cleanup";
 import { drawCentredReceipt, drawReceipt, sharePicture } from "./receipt";
 import { DEMO_EMAIL, DEMO_PASSWORD, signIn, signInFormReady } from "./sign-in";
 
@@ -59,8 +60,8 @@ test("the receipt sits by the amount, opens larger, and all of it fits a small p
   await sharePicture(page, await drawReceipt(browser));
   await expect(page.getByLabel("Amount")).toHaveValue("450");
 
-  // What the button says until a category is picked.
-  const save = page.getByRole("button", { name: "Choose a category" });
+  // What the button says until the rest is picked.
+  const save = page.getByRole("button", { name: /^Choose an? \w+$/ });
   await expect(save).toBeInViewport({ ratio: 1 });
   const overflows = await page
     .getByRole("dialog")
@@ -87,6 +88,99 @@ test("the receipt sits by the amount, opens larger, and all of it fits a small p
   await expect(page.getByRole("button", { name: /^Save & new/ })).toHaveCount(
     0,
   );
+});
+
+test("a new card is asked about once, then its receipts pick everything", async ({
+  page,
+  browser,
+}) => {
+  const bank = "E2E receipt bank";
+  const shop = "Zed Test Traders";
+  const tidy = () =>
+    deleteDemoRows([
+      { table: "transactions", column: "note", pattern: shop },
+      // What was learnt about its digits goes with the account.
+      { table: "accounts", column: "name", pattern: bank },
+    ]);
+  await tidy();
+  try {
+    const supabase = await demoClient();
+    const { data: user } = await supabase.auth.getUser();
+    const { error } = await supabase
+      .from("accounts")
+      .insert({ user_id: user.user!.id, name: bank, type: "bank" });
+    expect(error).toBeNull();
+
+    const receipt = { name: shop, digits: "7310" };
+    const dialog = page.getByRole("dialog");
+    await signIn(page);
+    await sharePicture(page, await drawReceipt(browser, receipt));
+    await expect(page.getByLabel("Amount")).toHaveValue("450");
+    await expect(page.getByText("Which account is ····7310?")).toBeVisible();
+    await page.getByRole("button", { name: "Choose an account" }).click();
+    await expect(dialog.getByText("Choose an account.")).toBeVisible();
+
+    await dialog.locator("#account").click();
+    await page.getByRole("dialog").last().getByText(bank).click();
+    await dialog.getByRole("button", { name: "Food", exact: true }).click();
+    const saved = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        (response.request().postData() ?? "").includes("7310"),
+    );
+    await page.getByRole("button", { name: "Save ₹450 to Food" }).click();
+    await expect(dialog).toHaveCount(0);
+    await saved;
+
+    // The same shop and card again: nothing left to choose.
+    await sharePicture(
+      page,
+      await drawReceipt(browser, {
+        ...receipt,
+        amount: "₹289.72",
+        when: "09:05 am on 27 Nov 2026",
+      }),
+    );
+    await expect(
+      page.getByRole("button", { name: "Save ₹289.72 to Food" }),
+    ).toBeVisible();
+    await expect(dialog.locator("#account")).toContainText(bank);
+    await expect(
+      page.getByRole("button", { name: /27 Nov.*9:05 am.*Date and time/i }),
+    ).toBeVisible();
+  } finally {
+    await tidy();
+  }
+});
+
+test("a bank Paisa cannot place is asked about, not guessed", async ({
+  page,
+  browser,
+}) => {
+  await signIn(page);
+  await sharePicture(page, await drawReceipt(browser, { bank: "IDBI Bank" }));
+  await expect(page.getByLabel("Amount")).toHaveValue("450");
+  await expect(page.getByText("Which IDBI account was it?")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Choose an account" }),
+  ).toBeVisible();
+});
+
+test("a well-known shop has its category the first time", async ({
+  page,
+  browser,
+}) => {
+  await signIn(page);
+  await sharePicture(
+    page,
+    await drawReceipt(browser, { name: "Rapido Test Rides", digits: "7311" }),
+  );
+  await expect(page.getByLabel("Amount")).toHaveValue("450");
+  await expect(
+    page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Transport", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
 });
 
 test("a light receipt with a large centred amount is read too", async ({

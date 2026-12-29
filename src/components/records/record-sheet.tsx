@@ -50,6 +50,8 @@ import type { MonthLeft } from "@/lib/sheet-data";
 import { formatWith } from "@/lib/money";
 import { PRESSABLE, useShake } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { rememberCard } from "@/actions/receipts";
+import type { ReceiptCard } from "@/lib/receipt/parse";
 import { ReceiptButton } from "@/components/records/receipt-picture";
 import { tintVar } from "@/lib/tokens";
 import {
@@ -86,6 +88,11 @@ export type RecordDraft = {
   occurredAtLocal: string;
   /** The shared receipt this was read from. In memory only, never saved. */
   receipt?: Blob;
+  /**
+   * The bank or card on that receipt. With no account it is one Paisa could
+   * not place: asked for, and its digits remembered once saved.
+   */
+  card?: ReceiptCard;
   /** Set when a recurring rule created this record. */
   recurringRuleId?: string | null;
 };
@@ -239,6 +246,8 @@ export function RecordSheet({
         toAccountId: source.toAccountId ?? "",
       };
     }
+    // Not the usual account: this one says it was paid from another.
+    if (source?.card) return { accountId: "", toAccountId: "" };
     return guessAccounts({
       type: forType,
       last: entryDefaults?.lastAccounts ?? NO_LAST_ACCOUNTS,
@@ -259,6 +268,8 @@ export function RecordSheet({
   const [shakingCategory, shakeCategory] = useShake();
   // The category came from the note, so another note may move it again.
   const [categoryGuessed, setCategoryGuessed] = React.useState(false);
+  /** The shared receipt's card, until the record it paid for is saved. */
+  const [card, setCard] = React.useState<ReceiptCard | null>(null);
   /** What Save & new just saved: said under the amount, with its Undo. */
   const [sent, setSent] = React.useState<{
     id: string;
@@ -316,6 +327,7 @@ export function RecordSheet({
     setDeleteOpen(false);
     setPayeeTagsOpen(false);
     setSent(null);
+    setCard(editing?.card ?? null);
 
     // Back to an entry that was closed: as it was left.
     if (resume.current) {
@@ -542,7 +554,16 @@ export function RecordSheet({
   const problem =
     error ??
     (amount && amount !== "." && !amountSum.ok ? amountSum.error : null);
-  const status = problem ? { tone: "warning" as const, text: problem } : effect;
+  const status = problem
+    ? { tone: "warning" as const, text: problem }
+    : card && !accountId
+      ? {
+          tone: "info" as const,
+          text: card.last4
+            ? `Which account is ····${card.last4}?`
+            : `Which ${card.bank} account was it?`,
+        }
+      : effect;
   // Until the next record has a category, so a wrong one is noticed while
   // Undo is still there. Typing its amount does not take the Undo away.
   const told =
@@ -561,9 +582,11 @@ export function RecordSheet({
     : minor <= 0n
       ? "Enter an amount"
       : !ready
-        ? type === "transfer" || !accountId
+        ? type === "transfer"
           ? "Choose the accounts"
-          : "Choose a category"
+          : !accountId
+            ? "Choose an account"
+            : "Choose a category"
         : type === "transfer"
           ? `Move ${amountLabel} to ${toName}`
           : `Save ${amountLabel} ${type === "income" ? "from" : "to"} ${category?.name}`;
@@ -717,6 +740,19 @@ export function RecordSheet({
         return;
       }
 
+      if (card?.last4 && type !== "transfer") {
+        // The next receipt from this card picks the account by itself.
+        rememberCard({ last4: card.last4, accountId })
+          .then((result) => {
+            // The record is saved, but the next receipt will ask again.
+            if (!result.ok) toast.info(result.error);
+          })
+          .catch((thrown: unknown) => {
+            console.error("[records] card", thrown);
+            toast.info("Saved, but could not remember that card");
+          });
+      }
+
       if (!onScreen()) return;
 
       if (andAnother) {
@@ -731,6 +767,7 @@ export function RecordSheet({
               ? `Moved ${amountLabel} to ${toName}`
               : `Saved ${amountLabel} ${type === "income" ? "from" : "to"} ${category?.name}`,
         });
+        setCard(null);
         setAmount("");
         setAmountPrefilled(false);
         setNote("");
@@ -895,7 +932,7 @@ export function RecordSheet({
                       last: entryDefaults?.lastAccounts ?? NO_LAST_ACCOUNTS,
                       activeAccountIds: accounts.map((option) => option.id),
                       current: { accountId, toAccountId: "" },
-                      chosenByHand: accountChosen,
+                      chosenByHand: accountChosen || card !== null,
                     });
                     setAccountId(moved.accountId);
                     setToAccountId(moved.toAccountId);

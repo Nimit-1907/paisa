@@ -25,6 +25,11 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   installed app downloads it once in the background (`share-worker.tsx`). The
   picture is never uploaded, saved or logged. Its files are copied to
   `public/ocr` by `scripts/copy-ocr.mjs` before dev and build.
+  From what it read, only the name and the card's last four digits are looked
+  up (`receiptHints`): the category that name had last, else a well-known
+  shop's (`lib/receipt/match.ts`), and the account those digits were saved to
+  before. A card not seen yet is asked about, never put on the usual account,
+  and remembered on Save in `sms_account_hints`, shared with bank SMS.
 - @react-pdf/renderer (PDF export)
 
 ## Engineering rules

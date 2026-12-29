@@ -13,6 +13,9 @@ export async function drawReceipt(
     account = "Debited from",
     name = "Asha Test Stores",
     amount = "₹450",
+    /** What the account is printed as: digits behind a mask, or a name. */
+    digits = "1234",
+    bank = "",
   } = {},
 ): Promise<Buffer> {
   const header = /fail/i.test(status) ? "#a00014" : "#0f7d32";
@@ -36,7 +39,7 @@ export async function drawReceipt(
         <div>T2600000000000000000000</div>
         <div style="font-size:11px;margin-top:12px">${account}</div>
         <div style="display:flex;margin-top:6px;padding-left:46px;font-size:14px">
-          <span style="flex:1">XXXXXX1234</span><span>${amount}</span></div>
+          <span style="flex:1">${bank || `XXXXXX${digits}`}</span><span>${amount}</span></div>
       </div>
     </body>`,
   );

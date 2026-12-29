@@ -19,7 +19,9 @@ import { ReceiptPicture } from "@/components/records/receipt-picture";
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
+import { receiptHints } from "@/actions/receipts";
 import { takeHeldReceipt } from "@/lib/receipt/held";
+import { matchAccount, shopCategory } from "@/lib/receipt/match";
 import { receiptDraft, type Receipt } from "@/lib/receipt/parse";
 import { readReceipt, UnreadablePicture } from "@/lib/receipt/read";
 import { readerReady } from "@/lib/receipt/reader-ready";
@@ -33,7 +35,31 @@ const NOTHING_READ: Receipt = {
   amount: null,
   name: null,
   at: null,
+  card: null,
 };
+
+type Hints = { categoryId: string | null; accountId: string | null };
+const NO_HINTS: Hints = { categoryId: null, accountId: null };
+/** What was chosen before is a convenience: the record does not wait on it. */
+const HINTS_WITHIN_MS = 4000;
+
+/** The category this name had last, and the account these digits are. */
+async function hintsFor(receipt: Receipt): Promise<Hints> {
+  const last4 = receipt.card?.last4 ?? null;
+  if (!receipt.name && !last4) return NO_HINTS;
+  try {
+    const result = await Promise.race([
+      receiptHints({ name: receipt.name, last4, type: receipt.type }),
+      new Promise<null>((resolve) =>
+        window.setTimeout(() => resolve(null), HINTS_WITHIN_MS),
+      ),
+    ]);
+    return result?.ok ? result.data : NO_HINTS;
+  } catch (thrown) {
+    console.error("[share] hints", thrown);
+    return NO_HINTS;
+  }
+}
 
 const STOPPED = {
   failed: {
@@ -57,8 +83,9 @@ const STOPPED = {
 /**
  * Reads a shared receipt on this device, then opens Add Record with it.
  *
- * The seconds it takes are used: the category is the one thing a receipt
- * cannot say, so it is asked for here. Nothing is saved until Save.
+ * The category is the one this name had last, or a well-known shop's, and
+ * one picked here while it reads wins over both. The account is the one its
+ * last digits were saved to before. Nothing is saved until Save.
  */
 export function ReceiptLanding({ again = false }: { again?: boolean }) {
   const sheet = useRecordSheet();
@@ -72,7 +99,19 @@ export function ReceiptLanding({ again = false }: { again?: boolean }) {
   const [firstTime, setFirstTime] = React.useState(false);
   const reading = React.useRef<AbortController | null>(null);
 
-  function openWith(receipt: Receipt, shown: Blob | null) {
+  function openWith(
+    receipt: Receipt,
+    shown: Blob | null,
+    hints: Hints = NO_HINTS,
+  ) {
+    const accounts = sheet.sheetData?.accounts ?? [];
+    const open = (sheet.sheetData?.categories ?? []).filter(
+      ({ kind }) => kind === receipt.type,
+    );
+    const guessed = open.some(({ id }) => id === hints.categoryId)
+      ? hints.categoryId
+      : shopCategory(receipt.name, open);
+
     router.replace("/records");
     sheet.openFilled({
       ...receiptDraft(receipt, {
@@ -81,7 +120,11 @@ export function ReceiptLanding({ again = false }: { again?: boolean }) {
         now: new Date(),
       }),
       // Picked from the expense categories: money that came in needs its own.
-      categoryId: receipt.type === "expense" ? categoryId || null : null,
+      categoryId: (receipt.type === "expense" && categoryId) || guessed,
+      accountId:
+        (receipt.card &&
+          matchAccount(receipt.card, accounts, hints.accountId)) ??
+        "",
       receipt: shown ?? undefined,
     });
   }
@@ -120,9 +163,13 @@ export function ReceiptLanding({ again = false }: { again?: boolean }) {
           setStage(receipt.status);
           return;
         }
-        openLatest.current(receipt, held);
+        const hints = await hintsFor(receipt);
+        if (controller.signal.aborted) return;
+        openLatest.current(receipt, held, hints);
         if (!receipt.amount) {
           toast.info("Could not read the amount. Type it in.");
+        } else if (!receipt.at) {
+          toast.info("Could not read the date, so it is set to now");
         }
       } catch (thrown) {
         if (controller.signal.aborted) return;

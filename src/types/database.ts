@@ -1476,6 +1476,10 @@ export type Database = {
         Returns: undefined
       }
       sms_link: { Args: { p_renew?: boolean }; Returns: string }
+      remember_account: {
+        Args: { p_account_id: string; p_last4: string }
+        Returns: undefined
+      }
       receive_sms: {
         Args: {
           p_amount?: string
