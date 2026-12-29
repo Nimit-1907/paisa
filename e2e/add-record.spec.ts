@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { deleteDemoRows } from "./cleanup";
 import { signIn } from "./sign-in";
 
 /**
@@ -127,6 +128,53 @@ test("Save & new saves, says so, and Undo gives the entry back", async ({
   ).toBeVisible();
 });
 
+test("leaving after Save & new does not say the saved one was not", async ({
+  page,
+}) => {
+  try {
+    await openAdd(page);
+    await sheet(page).getByRole("radio", { name: "Income" }).click();
+    await type(page, "5");
+    await page.getByLabel("Note", { exact: true }).fill("E2E run");
+    await categories(page).getByRole("button").first().click();
+    await saveNew(page).click();
+    await expect(status(page)).toContainText("Saved ₹5");
+
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(sheet(page)).toBeHidden();
+    // Time for the toast to have come, and less than it would stay.
+    await page.waitForTimeout(500);
+    await expect(page.getByText(/^Not saved/)).toHaveCount(0, {
+      timeout: 1000,
+    });
+  } finally {
+    await deleteDemoRows([
+      { table: "transactions", column: "note", pattern: "E2E run" },
+    ]);
+  }
+});
+
+test("an amount typed while Undo is working is not replaced", async ({
+  page,
+}) => {
+  await openAdd(page);
+  await type(page, "50");
+  await categories(page).getByRole("button").first().click();
+  await saveNew(page).click();
+  await expect(status(page)).toContainText("Saved ₹50");
+
+  await page.route("**/*", async (route) => {
+    if (route.request().method() === "POST") {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
+    await route.continue();
+  });
+  await sheet(page).getByRole("button", { name: /^Undo/ }).click();
+  await type(page, "7");
+  await expect(status(page)).not.toContainText("Saved ₹50");
+  await expect(amount(page)).toHaveValue("7");
+});
+
 test("a double tap on Save is one record, and Home follows it", async ({
   page,
 }) => {
@@ -183,6 +231,21 @@ test("a save that fails keeps the entry, even after leaving with Back", async ({
   held!();
   await page.getByRole("button", { name: "Resume" }).click();
   await expect(amount(page)).toHaveValue("60");
+});
+
+test("Save & new past a budget says so, with one Undo", async ({ page }) => {
+  await openAdd(page);
+  await type(page, "900000");
+  await categories(page).getByRole("button", { name: "Food" }).click();
+  await saveNew(page).click();
+  await expect(status(page)).toContainText("Saved ₹9,00,000");
+  await expect(page.getByText("Expense saved")).toBeVisible();
+
+  const undo = page.getByRole("button", { name: /^Undo/ });
+  const count = await undo.count();
+  await undo.first().click();
+  await expect(amount(page)).toHaveValue("900000");
+  expect(count).toBe(1);
 });
 
 test("a known note picks its category, until one is picked by hand", async ({

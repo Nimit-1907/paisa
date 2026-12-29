@@ -7,9 +7,45 @@ test("the install manifest offers Paisa as a share target", async ({
 }) => {
   const manifest = await (await request.get("/manifest.webmanifest")).json();
   expect(manifest.share_target).toMatchObject({
-    action: "/share",
-    method: "GET",
+    action: "/share/receive",
+    method: "POST",
+    enctype: "multipart/form-data",
+    params: { files: [{ name: "receipt", accept: ["image/*"] }] },
   });
+});
+
+test("without the worker, text goes on and a picture is asked for again", async ({
+  request,
+}) => {
+  const text = await request.post("/share/receive", {
+    multipart: { text: "Paid ₹120 to E2E" },
+    maxRedirects: 0,
+  });
+  expect(text.status()).toBe(303);
+  expect(text.headers().location).toMatch(/\/share\?text=Paid/);
+
+  const picture = await request.post("/share/receive", {
+    multipart: {
+      receipt: {
+        name: "r.png",
+        mimeType: "image/png",
+        buffer: Buffer.from("x"),
+      },
+    },
+    maxRedirects: 0,
+  });
+  expect(picture.status()).toBe(303);
+  expect(picture.headers().location).toMatch(/\/share\?again=1$/);
+});
+
+test("the worker receives shares and keeps no pages", async ({ page }) => {
+  await signIn(page);
+  const kept = await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    await fetch("/records");
+    return caches.keys();
+  });
+  expect(kept.filter((name) => name !== "paisa-share")).toEqual([]);
 });
 
 test("a shared payment opens Add Record filled in, and saves nothing by itself", async ({

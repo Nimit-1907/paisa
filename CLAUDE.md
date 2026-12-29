@@ -18,9 +18,12 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
 - next-themes (light/dark/system)
 - Typography: Manrope via next/font. Text people read is 14px or larger;
   12 is for tab labels and chart ticks only. Current scale: docs/design-system.md.
-- sonner (toasts). No service worker: Paisa is online only. The manifest
-  keeps it installable; `public/sw.js` only removes the worker older
-  versions installed.
+- sonner (toasts). Paisa is online only. The one service worker,
+  `public/sw.js`, receives what the phone's share sheet sends and holds a
+  shared receipt until `/share` reads it; it never caches a page or a file.
+- tesseract.js reads a shared receipt on the phone, only on `/share`. The
+  picture is never uploaded, saved or logged. Its files are copied to
+  `public/ocr` by `scripts/copy-ocr.mjs` before dev and build.
 - @react-pdf/renderer (PDF export)
 
 ## Engineering rules

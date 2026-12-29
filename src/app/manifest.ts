@@ -19,14 +19,17 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ["finance", "productivity"],
     // Paisa in the phone's share sheet (installed, Android): a UPI SMS or a
     // payment app's receipt shared here opens Add Record filled in.
-    // GET, because Paisa has no service worker to receive a POST.
+    // A POST, which is what can carry the picture: public/sw.js catches it.
     share_target: {
-      action: "/share",
-      method: "GET",
-      // The default for GET, written out because Chrome warns on every
-      // page load when it is left implicit.
-      enctype: "application/x-www-form-urlencoded",
-      params: { title: "title", text: "text", url: "url" },
+      action: "/share/receive",
+      method: "POST",
+      enctype: "multipart/form-data",
+      params: {
+        title: "title",
+        text: "text",
+        url: "url",
+        files: [{ name: "receipt", accept: ["image/*"] }],
+      },
     },
     icons: [
       {
