@@ -15,6 +15,9 @@ import { RecordSheetProvider } from "@/components/records/record-sheet-provider"
 import { InvestmentsDueToast } from "@/components/investments/investments-due-toast";
 import { RecurringCreatedToast } from "@/components/recurring/recurring-created-toast";
 import { getAppLockState } from "@/lib/app-lock";
+import { DEFAULT_START_DAY } from "@/lib/cycle";
+import { localToday } from "@/lib/dates";
+import { DEFAULT_TIME_ZONE } from "@/lib/month-param";
 import { toAccountOptions, toCategoryOptions } from "@/lib/entry-options";
 import {
   currencyOf,
@@ -25,11 +28,12 @@ import {
 import {
   getActiveAccounts,
   getEntryDefaults,
-  getNoteSuggestions,
+  getNoteMemory,
   getPayeeSuggestions,
   getTagNames,
   getQuickAdds,
 } from "@/lib/queries/accounts";
+import { getMonthLeft } from "@/lib/queries/budgets";
 import { getActiveCategories } from "@/lib/queries/categories";
 import { runDueRecurring } from "@/lib/recurring-check";
 import { EMPTY_SHEET_DATA, type SheetData } from "@/lib/sheet-data";
@@ -89,9 +93,13 @@ export default async function AppLayout({
     getActiveCategories(),
     getEntryDefaults(),
     getQuickAdds(),
-    getNoteSuggestions(),
+    getNoteMemory(),
     getPayeeSuggestions(),
     getTagNames(),
+    getMonthLeft(
+      localToday(profile?.timezone ?? DEFAULT_TIME_ZONE),
+      profile?.month_start_day ?? DEFAULT_START_DAY,
+    ),
   ])
     .then(
       ([
@@ -102,6 +110,7 @@ export default async function AppLayout({
         noteHints,
         payeeHints,
         tagNames,
+        monthLeft,
       ]) => ({
         // With balances: this is the list the transfer sheet picks From
         // from, and it warns when an account cannot cover the amount.
@@ -113,6 +122,7 @@ export default async function AppLayout({
         noteHints,
         payeeHints,
         tagNames,
+        monthLeft,
       }),
     )
     .catch((thrown: unknown) => {

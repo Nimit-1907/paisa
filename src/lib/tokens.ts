@@ -96,6 +96,8 @@ type Palette = {
   onAccent: string;
   accentSoft: string;
   hero: string;
+  heroTop: string;
+  heroBottom: string;
   onHero: string;
   dock: string;
   warning: string;
@@ -122,6 +124,8 @@ export const PALETTE: Record<Theme, Palette> = {
     onAccent: "#FFFFFF",
     accentSoft: "#EEEBFF",
     hero: "#6548F0",
+    heroTop: "#6F52FA",
+    heroBottom: "#4A2FD0",
     onHero: "#FFFFFF",
     dock: "#FFFFFF",
     warning: "#8A5000",
@@ -163,6 +167,8 @@ export const PALETTE: Record<Theme, Palette> = {
     onAccent: "#0E0C15",
     accentSoft: "#2A2350",
     hero: "#2B2362",
+    heroTop: "#4A3AA6",
+    heroBottom: "#271F5C",
     onHero: "#F2F0F7",
     dock: "#221E2D",
     warning: "#F2BA57",

@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { NoteMemory } from "@/lib/note-memory";
 import { localToInstant } from "@/lib/dates";
 import { type LastAccounts, NO_LAST_ACCOUNTS } from "@/lib/entry-account";
 import { fromDb } from "@/lib/money";
@@ -209,7 +210,7 @@ export async function getAccountTransactions(
           : null,
       categoryName: row.category?.name ?? null,
       categoryIcon: row.category?.icon ?? null,
-    categoryTint: (row.category?.tint as string | null) ?? null,
+      categoryTint: (row.category?.tint as string | null) ?? null,
     };
   });
 }
@@ -324,12 +325,7 @@ export async function getActiveAccounts() {
 /** The four buckets `entry_defaults()` sorts the day into. */
 export type PartOfDay = "morning" | "afternoon" | "evening" | "night";
 
-const PARTS_OF_DAY: PartOfDay[] = [
-  "morning",
-  "afternoon",
-  "evening",
-  "night",
-];
+const PARTS_OF_DAY: PartOfDay[] = ["morning", "afternoon", "evening", "night"];
 
 export type EntryDefaults = {
   /** Where a new record of each type starts: see `guessAccounts`. */
@@ -435,16 +431,17 @@ export async function getQuickAdds(): Promise<QuickAdd[]> {
 }
 
 /**
- * Notes this person has written before, most useful first.
+ * Notes this person has written before, most useful first, each with the
+ * category it had last.
  *
- * Feeds the datalist on the note field. A failure here costs a convenience
+ * Feeds the hints under the note, and the category a known note picks. A failure here costs a convenience
  * and nothing else, so it is logged and swallowed rather than taking the
  * whole sheet down with it, the same shape as `getQuickAdds`.
  */
-export async function getNoteSuggestions(): Promise<string[]> {
+export async function getNoteMemory(): Promise<NoteMemory[]> {
   const supabase = await createClient();
 
-  const { data, error } = await supabase.rpc("note_suggestions", {
+  const { data, error } = await supabase.rpc("note_memory", {
     p_limit: 50,
   });
 
@@ -453,7 +450,12 @@ export async function getNoteSuggestions(): Promise<string[]> {
     return [];
   }
 
-  return (data ?? []).map((row) => row.note);
+  return (data ?? []).map((row) => ({
+    note: row.note,
+    type: row.type,
+    // Null for a transfer, which the generator cannot know.
+    categoryId: row.category_id as string | null,
+  }));
 }
 
 /** Payees used in the last year, most used first: Add Record's hints. */
@@ -521,13 +523,17 @@ export async function getAccountOtherMovements(
   const [debts, entries] = await Promise.all([
     supabase
       .from("debt_movements")
-      .select("id, kind, amount, occurred_at, note, person_id, person:people(name)")
+      .select(
+        "id, kind, amount, occurred_at, note, person_id, person:people(name)",
+      )
       .eq("account_id", accountId)
       .order("occurred_at", { ascending: false })
       .limit(ACCOUNT_OTHER_SHOWN),
     supabase
       .from("investment_entries")
-      .select("id, type, amount, occurred_on, investment_id, investment:investments(name)")
+      .select(
+        "id, type, amount, occurred_on, investment_id, investment:investments(name)",
+      )
       .eq("account_id", accountId)
       .order("occurred_on", { ascending: false })
       .limit(ACCOUNT_OTHER_SHOWN),
@@ -536,15 +542,17 @@ export async function getAccountOtherMovements(
   if (debts.error) throw new Error(debts.error.message);
   if (entries.error) throw new Error(entries.error.message);
 
-  const fromDebts = (debts.data as unknown as {
-    id: string;
-    kind: string;
-    amount: number;
-    occurred_at: string;
-    note: string | null;
-    person_id: string | null;
-    person: { name: string } | null;
-  }[]).map((row) => {
+  const fromDebts = (
+    debts.data as unknown as {
+      id: string;
+      kind: string;
+      amount: number;
+      occurred_at: string;
+      note: string | null;
+      person_id: string | null;
+      person: { name: string } | null;
+    }[]
+  ).map((row) => {
     const amount = fromDb(row.amount);
     const into = row.kind === "borrowed" || row.kind === "got_back";
     // No person: a shared group's money, whose note says which bill.
@@ -568,14 +576,16 @@ export async function getAccountOtherMovements(
     };
   });
 
-  const fromEntries = (entries.data as unknown as {
-    id: string;
-    type: string;
-    amount: number;
-    occurred_on: string;
-    investment_id: string;
-    investment: { name: string } | null;
-  }[]).map((row) => {
+  const fromEntries = (
+    entries.data as unknown as {
+      id: string;
+      type: string;
+      amount: number;
+      occurred_on: string;
+      investment_id: string;
+      investment: { name: string } | null;
+    }[]
+  ).map((row) => {
     const amount = fromDb(row.amount);
     const name = row.investment?.name ?? "an investment";
     return {

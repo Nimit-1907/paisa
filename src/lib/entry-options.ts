@@ -16,6 +16,8 @@ type AccountRow = {
   name: string;
   icon: string | null;
   tint?: string | null;
+  /** Which kind of account, where the row carries it. */
+  type?: string | null;
   /** Present on the full account view; absent on a bare picker row. */
   balance?: bigint | string | null;
 };
@@ -48,6 +50,7 @@ export function toAccountOptions(
       withBalances && row.balance !== undefined && row.balance !== null
         ? row.balance.toString()
         : null,
+    owes: row.type === "card" || row.type === "loan",
   }));
 }
 

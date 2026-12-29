@@ -92,7 +92,7 @@ test("Add Record fits a 360 by 640 phone without scrolling", async ({
 }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await page.getByRole("button", { name: "Add record" }).click();
-  const save = page.getByRole("button", { name: "Save expense" });
+  const save = page.getByRole("button", { name: "Enter an amount" });
   await expect(save).toBeInViewport({ ratio: 1 });
 
   const { hidden, sideways } = await page.evaluate(() => {

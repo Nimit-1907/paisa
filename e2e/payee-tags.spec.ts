@@ -42,9 +42,9 @@ test("a payee and tags on a record", async ({ page }) => {
   await page.getByRole("button", { name: /Category, required/ }).click();
   await page.getByRole("radio", { name: "Food", exact: true }).click();
 
-  await page.getByRole("button", { name: "Payee and tags" }).click();
+  await page.getByRole("button", { name: "Details: payee and tags" }).click();
   const details = page.getByRole("dialog", { name: "Payee and tags" });
-  await details.getByLabel("Paid to or from").fill(PAYEE);
+  await details.getByLabel("Paid to").fill(PAYEE);
   for (const name of [TAG, OTHER]) {
     await details.getByLabel("New tag").fill(name);
     await details.getByRole("button", { name: "Add tag" }).click();
@@ -54,14 +54,14 @@ test("a payee and tags on a record", async ({ page }) => {
   ).toBeVisible();
   await details.getByRole("button", { name: "Use these" }).click();
   await expect(details).toBeHidden();
-  // The row under the note now says what was chosen.
+  // The button now says what was chosen.
   await expect(
-    page.getByRole("button", { name: `${PAYEE} · ${TAG} · ${OTHER}` }),
+    page.getByRole("button", { name: `Details added: ${PAYEE}, ${TAG}, ${OTHER}` }),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Save expense" }).click();
+  await page.getByRole("button", { name: "Save ₹640 to Food" }).click();
   await expect(
-    page.getByRole("button", { name: "Save expense" }),
+    page.getByRole("button", { name: "Save ₹640 to Food" }),
   ).toBeHidden();
 
   // With no note, the row is named by its payee.

@@ -19,7 +19,7 @@ import { PRESSABLE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /** A field with its label above, a pill, or the "All" tile of a strip. */
-type PickerLook = "field" | "chip" | "tile";
+type PickerLook = "field" | "chip" | "tile" | "card";
 
 /**
  * A labelled button that shows what was chosen and opens the choice.
@@ -35,6 +35,7 @@ export function PickerButton({
   invalid = false,
   required = false,
   look = "field",
+  detail,
   onClick,
 }: {
   id: string;
@@ -44,6 +45,8 @@ export function PickerButton({
   /** Marked with `*`, as every required field is; said as "required". */
   required?: boolean;
   look?: PickerLook;
+  /** Under the name on a `card`: the balance, and what it becomes. */
+  detail?: React.ReactNode;
   onClick: () => void;
 }) {
   const labelId = `${id}-label`;
@@ -61,12 +64,38 @@ export function PickerButton({
         onClick={onClick}
         className={cn(
           PRESSABLE,
-          "bg-surface hoverable:bg-surface-muted flex h-11 max-w-44 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold",
+          "bg-surface hoverable:bg-surface-muted rounded-control flex h-11 min-w-0 flex-1 items-center justify-center gap-2 px-2 text-sm font-semibold",
           invalid && "ring-expense ring-2",
         )}
       >
         <DynamicIcon name={chosen?.icon} className="size-4 shrink-0" />
         <span className="truncate">{chosen ? chosen.name : label}</span>
+      </button>
+    );
+  }
+
+  if (look === "card") {
+    return (
+      <button
+        type="button"
+        id={id}
+        aria-label={name}
+        aria-describedby={detail ? `${id}-detail` : undefined}
+        aria-haspopup="dialog"
+        onClick={onClick}
+        className={cn(
+          PRESSABLE,
+          "bg-surface hoverable:bg-surface-muted rounded-card flex min-h-[6.5rem] w-full min-w-0 flex-col justify-center p-3 text-left",
+          invalid && "ring-expense ring-2",
+        )}
+      >
+        <span className="text-text-secondary text-sm">{label}</span>
+        <span className="w-full truncate text-lg font-semibold">
+          {chosen ? chosen.name : "Choose"}
+        </span>
+        <span id={`${id}-detail`} className="flex w-full min-w-0 flex-col">
+          {detail}
+        </span>
       </button>
     );
   }
@@ -77,20 +106,36 @@ export function PickerButton({
         type="button"
         id={id}
         // Begins with the word that is drawn, so saying "All" finds it.
-        aria-label={`All categories. ${name}`}
+        aria-label={
+          chosen ? `${chosen.name}. All categories` : `All categories. ${name}`
+        }
         aria-haspopup="dialog"
         onClick={onClick}
-        className="pressable flex w-[72px] shrink-0 flex-col items-center gap-1 text-sm"
+        className="pressable flex min-w-0 flex-col items-center gap-0.5 text-sm"
       >
         <span
           className={cn(
-            "bg-surface-muted flex size-12 items-center justify-center rounded-full",
+            "flex size-11 items-center justify-center rounded-full",
+            chosen
+              ? "bg-accent text-on-accent ring-accent ring-offset-background ring-2 ring-offset-2"
+              : "bg-surface-muted",
             invalid && "ring-expense ring-2",
           )}
         >
-          <LayoutGrid className="size-[22px]" aria-hidden="true" />
+          {chosen ? (
+            <DynamicIcon name={chosen.icon} className="size-[22px]" />
+          ) : (
+            <LayoutGrid className="size-[22px]" aria-hidden="true" />
+          )}
         </span>
-        All
+        <span
+          className={cn(
+            "max-w-full truncate",
+            chosen ? "font-semibold" : "text-text-secondary",
+          )}
+        >
+          {chosen ? chosen.name : "All"}
+        </span>
       </button>
     );
   }
@@ -139,7 +184,9 @@ export function AccountPicker({
   onChange,
   invalid,
   look,
+  detail,
 }: {
+  detail?: React.ReactNode;
   id: string;
   label: string;
   accounts: AccountOption[];
@@ -160,6 +207,7 @@ export function AccountPicker({
         invalid={invalid}
         required
         look={look}
+        detail={detail}
         onClick={() => setOpen(true)}
       />
       <ResponsiveSheet
@@ -197,7 +245,10 @@ export function CategoryPicker({
   hint,
   invalid,
   look,
+  shownElsewhere = false,
 }: {
+  /** The chosen one is already drawn beside this button. */
+  shownElsewhere?: boolean;
   id: string;
   categories: CategoryOption[];
   value: string;
@@ -215,7 +266,7 @@ export function CategoryPicker({
       <PickerButton
         id={id}
         label="Category"
-        chosen={chosen}
+        chosen={shownElsewhere ? null : chosen}
         invalid={invalid}
         required
         look={look}

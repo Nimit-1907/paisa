@@ -5,6 +5,13 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
+ * Add Record on a phone turned on its side splits into two columns; on one
+ * too short for all of it, the whole screen scrolls and Save stays put.
+ */
+@custom-variant on-side (@media (orientation: landscape) and (max-height: 500px));
+@custom-variant too-short (@media (orientation: portrait) and (max-height: 629px));
+
+/*
  * `hoverable:`, hover styles, only where there is a pointer to hover with.
  *
  * Tailwind's built-in variant compiles to a bare `:hover`, and a touchscreen
@@ -162,6 +169,8 @@
   --on-accent: #ffffff;
   --accent-soft: #eeebff;
   --hero: #6548f0;
+  --hero-top: #6f52fa;
+  --hero-bottom: #4a2fd0;
   --background: #ffffff;
   --surface: #f6f5fa;
   --surface-muted: #eceaf4;
@@ -226,6 +235,8 @@
   --on-accent: #0e0c15;
   --accent-soft: #2a2350;
   --hero: #2b2362;
+  --hero-top: #4a3aa6;
+  --hero-bottom: #271f5c;
   --background: #0e0c15;
   --surface: #17141f;
   --surface-muted: #221e2d;
@@ -289,6 +300,17 @@
  */
 @utility pb-dock {
   padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+}
+
+/* The violet with light falling on it from the top left: Add Record's head. */
+@utility bg-hero-glow {
+  background-color: var(--hero);
+  background-image: radial-gradient(
+    120% 130% at 8% 0,
+    var(--hero-top),
+    var(--hero) 46%,
+    var(--hero-bottom)
+  );
 }
 
 /* A flat surface with a hairline: the default for everything else. */

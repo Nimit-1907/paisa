@@ -18,7 +18,8 @@ that say what it is: "₹5,496 left to spend". No label above it to match up,
 no box around it. The size is the emphasis.
 
 **One accent, and it means something.** Violet is *selected* or *do this*. It
-fills one block of colour in the whole app, the balance on Home. Green, red
+fills one block of colour on a signature screen: the balance on Home, the
+amount on Add Record. Green, red
 and amber are kept for how the money is doing and never appear alone: there is
 always an icon or a word beside them. Spending is plain text, because
 spending is the ordinary case and red is for going over.
@@ -40,7 +41,9 @@ shadow means the thing floats, and only the bar and Add do.
 | `text-secondary` | `#5f5a72` | `#a9a3ba` | |
 | `accent` | `#6548f0` | `#a796ff` | selected, primary, fills |
 | `accent-soft` | `#eeebff` | `#2a2350` | the current tab, highlights |
-| `hero` | `#6548f0` | `#2b2362` | Home's balance, nothing else |
+| `hero` | `#6548f0` | `#2b2362` | Home's balance, Add Record's head |
+| `hero-top` | `#6f52fa` | `#4a3aa6` | the light end of `bg-hero-glow` |
+| `hero-bottom` | `#4a2fd0` | `#271f5c` | its dark end |
 | `income` | `#08704b` | `#5ad19c` | money in |
 | `expense` | `#c2322b` | `#ff9186` | over, owed, destructive |
 | `warning` | `#8a5000` | `#f2ba57` | nearly used, as text |
@@ -80,8 +83,9 @@ It is a slider: tap, drag, or the arrow keys.
 once, a saved row washing with the accent. A press gives slightly. All of it
 stops under `prefers-reduced-motion`.
 
-## 6. Kept from before, unpainted
+## 6. The sixteen tints
 
-The sixteen tints. Accounts, categories and goals still store one, and exports
-still carry it. Nothing draws them: down a list they said nothing the icon did
-not.
+Accounts, categories and goals store one, and exports carry it. Only Add
+Record's category choices paint them: there the same seven sit in the same
+places every time, and the colour is what the thumb learns. Down a list they
+said nothing the icon did not, so `Tile` stays neutral.

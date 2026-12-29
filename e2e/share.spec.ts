@@ -31,7 +31,7 @@ test("a shared payment opens Add Record filled in, and saves nothing by itself",
   // Untouched, it closes without asking, and nothing was saved.
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
-  await expect(page.getByText("Discard changes?")).toHaveCount(0);
+  await expect(page.getByText("Your entry is kept")).toHaveCount(0);
   await expect(page.getByText("E2E Share Payee")).toHaveCount(0);
 });
 

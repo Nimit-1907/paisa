@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { Dialog as DialogPrimitive } from "radix-ui";
 
+import { BackLayers, useBackLayer } from "@/hooks/use-back-layer";
 import { useFocusReturn } from "@/components/shared/responsive-sheet";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +16,7 @@ import { cn } from "@/lib/utils";
  * drag handle and a backdrop strip above it spent height the keypad, the
  * pickers and the note all needed, and a drag-to-dismiss gesture over a
  * keypad is one slipped thumb from throwing a record away. Leaving is the
- * header's Cancel, Escape, or (on desktop) the backdrop.
+ * header's Cancel, Escape, the phone's Back, or (on desktop) the backdrop.
  *
  * The caller draws its own header row (Cancel and Save), so the title is
  * for assistive technology only.
@@ -39,6 +40,7 @@ export function FullScreenSheet({
   children: React.ReactNode;
 }) {
   useFocusReturn(open);
+  useBackLayer(open, () => onOpenChange(false), true);
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -69,7 +71,7 @@ export function FullScreenSheet({
           <DialogPrimitive.Description className="sr-only">
             {description ?? title}
           </DialogPrimitive.Description>
-          {children}
+          <BackLayers.Provider value={true}>{children}</BackLayers.Provider>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

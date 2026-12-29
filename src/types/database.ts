@@ -1546,6 +1546,15 @@ export type Database = {
           month_start: string
         }[]
       }
+      note_memory: {
+        Args: { p_limit?: number }
+        Returns: {
+          note: string
+          type: Database["public"]["Enums"]["transaction_type"]
+          category_id: string
+          used: number
+        }[]
+      }
       note_suggestions: {
         Args: { p_limit?: number }
         Returns: {

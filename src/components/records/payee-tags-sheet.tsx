@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { TagChips } from "@/components/shared/tag-chips";
 import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
+import type { TransactionType } from "@/lib/schemas/transactions";
 import { PRESSABLE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -19,11 +20,10 @@ import { cn } from "@/lib/utils";
 const MAX_TAGS = 10;
 
 /**
- * The quiet row under the note that opens the payee and tags: the Add
- * Record screen's layout stays as it is, and someone who never tags pays
- * one line of height for it.
+ * The button that opens the payee and tags. It says that something is in
+ * there, not what: three buttons share a 360px row.
  */
-export function PayeeTagsRow({
+export function DetailsButton({
   payee,
   tags,
   onOpen,
@@ -32,20 +32,24 @@ export function PayeeTagsRow({
   tags: string[];
   onOpen: () => void;
 }) {
-  const summary = [payee.trim(), ...tags].filter(Boolean).join(" · ");
+  const summary = [payee.trim(), ...tags].filter(Boolean).join(", ");
   return (
     <button
       type="button"
+      aria-haspopup="dialog"
+      aria-label={
+        summary ? `Details added: ${summary}` : "Details: payee and tags"
+      }
       onClick={onOpen}
       className={cn(
-        "pressable flex h-11 max-w-52 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold",
+        "rounded-control pressable flex h-11 min-w-0 flex-1 items-center justify-center gap-2 px-2 text-sm font-semibold",
         summary
           ? "bg-accent-soft text-accent"
           : "bg-surface hoverable:bg-surface-muted",
       )}
     >
       <Tag className="size-4 shrink-0" aria-hidden="true" />
-      <span className="min-w-0 truncate">{summary || "Payee and tags"}</span>
+      <span className="truncate">{summary ? "Details added" : "Details"}</span>
     </button>
   );
 }
@@ -64,8 +68,11 @@ export function PayeeTagsSheet({
   tags,
   payeeHints,
   tagNames,
+  type,
   onDone,
 }: {
+  /** A transfer pays nobody, so it has tags and no payee. */
+  type: TransactionType;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   payee: string;
@@ -125,41 +132,56 @@ export function PayeeTagsSheet({
     <ResponsiveSheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Payee and tags"
-      description="Who was paid, and anything this belongs to across categories."
+      title={type === "transfer" ? "Tags" : "Payee and tags"}
+      description={
+        type === "transfer"
+          ? "Anything this belongs to across categories."
+          : type === "income"
+            ? "Who paid you, and anything this belongs to across categories."
+            : "Who was paid, and anything this belongs to across categories."
+      }
     >
       <SheetBody>
-        <FormRow id="record-payee" label="Paid to or from">
-          {(props) => (
-            <div className="space-y-2">
-              <Input
-                {...props}
-                value={draftPayee}
-                onChange={(event) => setDraftPayee(event.target.value)}
-                placeholder="Swiggy, landlord, employer…"
-                maxLength={80}
-                autoComplete="off"
-              />
-              {payeeMatches.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5">
-                  {payeeMatches.map((hint) => (
-                    <button
-                      key={hint}
-                      type="button"
-                      onClick={() => setDraftPayee(hint)}
-                      className={cn(
-                        PRESSABLE,
-                        "bg-surface-muted hoverable:bg-hairline h-11 max-w-[16rem] truncate rounded-full px-3.5 text-sm",
-                      )}
-                    >
-                      {hint}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          )}
-        </FormRow>
+        {type === "transfer" ? null : (
+          <FormRow
+            id="record-payee"
+            label={type === "income" ? "Received from" : "Paid to"}
+          >
+            {(props) => (
+              <div className="space-y-2">
+                <Input
+                  {...props}
+                  value={draftPayee}
+                  onChange={(event) => setDraftPayee(event.target.value)}
+                  placeholder={
+                    type === "income"
+                      ? "Employer, client…"
+                      : "Swiggy, landlord…"
+                  }
+                  maxLength={80}
+                  autoComplete="off"
+                />
+                {payeeMatches.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {payeeMatches.map((hint) => (
+                      <button
+                        key={hint}
+                        type="button"
+                        onClick={() => setDraftPayee(hint)}
+                        className={cn(
+                          PRESSABLE,
+                          "bg-surface-muted hoverable:bg-hairline h-11 max-w-[16rem] truncate rounded-full px-3.5 text-sm",
+                        )}
+                      >
+                        {hint}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            )}
+          </FormRow>
+        )}
 
         <div className="space-y-2">
           <p className="text-sm font-medium">Tags</p>

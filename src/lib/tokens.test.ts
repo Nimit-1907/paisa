@@ -56,6 +56,11 @@ describe("text on the filled surfaces", () => {
   const PAIRS = [
     ["onAccent", "accent"],
     ["onHero", "hero"],
+    ["onHero", "heroTop"],
+    ["onHero", "heroBottom"],
+    // The chosen type pill and the warning pill, on the violet.
+    ["hero", "onHero"],
+    ["expense", "background"],
     ["accent", "accentSoft"],
     ["accent", "background"],
     ["accent", "surface"],

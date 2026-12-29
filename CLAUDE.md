@@ -16,10 +16,8 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   weight, and the names stored on accounts and categories map there.
 - react-hook-form + zod (forms & validation), date-fns (dates)
 - next-themes (light/dark/system)
-- Typography: one family, Manrope, via next/font, at 500, 600 and 800 and no
-  other weight. Sizes are 12, 14, 16, 18, 20, 28 and 40 (56 for the Add
-  Record amount). 12 is for tab labels and chart ticks only. 800 is for page
-  and sheet titles. See docs/design-system.md.
+- Typography: Manrope via next/font. Text people read is 14px or larger;
+  12 is for tab labels and chart ticks only. Current scale: docs/design-system.md.
 - sonner (toasts). No service worker: Paisa is online only. The manifest
   keeps it installable; `public/sw.js` only removes the worker older
   versions installed.
@@ -45,6 +43,15 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
 - Use optimistic UI (useOptimistic) for add/edit/delete of records.
 - Keep components small; colocate feature logic.
 
+## Design ambition
+- Home and Add Record are the signature screens. Each needs one memorable
+  idea.
+- Prototypes may break the visual rules below, but never the accessibility,
+  money or security rules. Once the user approves one, update the rules here
+  to match before building it.
+- Motion should explain a change: saving, switching month, a balance
+  updating. Keep it quick and respect `prefers-reduced-motion`.
+
 ## Mobile-first UX rules (non-negotiable)
 - Design at 360px first, then scale up. No horizontal scroll anywhere.
 - Viewport: width=device-width, initial-scale=1, viewport-fit=cover.
@@ -64,17 +71,23 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   usual adds, where it went, and the last few records. It adds no number of
   its own: `spendable`, `monthOutlook` and `dueSoon` are shared with
   Accounts, Budgets and Activity, so no two screens can disagree.
-- "Left" is the budget's word: Home and Budgets say it through
-  `budgetLeftLabel`, "left to spend" under a whole-month limit and "left in
-  budgets" when only some categories have one. Activity leads with what was
-  spent, never with income less spending. "Due soon" is `DUE_SOON_DAYS`, the
-  same seven days on Home, Activity and Recurring.
 - Forms open as bottom sheets (vaul) on mobile, centered dialogs on desktop.
-  Add Record is the exception: full screen on phones (`FullScreenSheet`),
-  the type pills in the header, then a large centred amount with the note
-  under it, a strip of category icons ending in All, one row of pills
-  (account, date, time, payee and tags), the keypad, and Save full width at
-  the bottom. It fits 360 by 640 without scrolling; e2e/home.spec.ts checks.
+  Add Record is the exception: full screen on phones (`FullScreenSheet`).
+  Its head is the violet: the type pills, a large centred amount, one line
+  saying what the record does, and the note. Under it the first seven
+  categories in the user's own order, never reordered, then All; one row of
+  three buttons (account, date with the time in its panel, details); the
+  keypad; and Save & new beside Save. It fits 360 by 640 without scrolling;
+  e2e/add-record.spec.ts holds that and the rules below.
+- That one line is `entryStatus` in `src/lib/entry-status.ts`. Errors and
+  warnings go there too, so nothing on the screen moves when one appears.
+- A note written before picks the category it had last (`note_memory`), until
+  one is picked by hand.
+- Add Record never asks before closing. What was typed is kept, and the
+  toast's Resume puts it back.
+- On Add Record the phone's Back closes the panel on top, then the screen,
+  never the app: `useBackLayer`. Each layer's history step is made by the
+  tap that opens it, because Chrome on Android skips steps no tap made.
 - Amounts are entered on the in-app keypad (`shared/amount-keypad.tsx`):
   digits, one point and ⌫, never a sum. Add Record shows it always; every
   other amount field (`AmountDisplay`, `AmountInput`) docks it up from the
@@ -95,17 +108,16 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   arrow keys), an optional `TimeInput` (digits plus AM/PM), and Today,
   Clear and Done. No native `type="date"`, `type="time"` or
   `datetime-local` anywhere, and no calendar drawn anywhere else.
-- Every screen's header is `PageHeader`, and it is the same everywhere: the
-  title with a one-line `description` (required, short enough to read whole
-  at 360px), the screen's one own action if it has one, search, and the
-  profile. A detail screen starts with its back link. Home's title is the
-  month, with arrows to step it.
+- `PageHeader` is the default header: title, one-line `description`, the
+  screen's own action, search and the profile. A screen may have its own
+  header if search and the profile stay reachable. A detail screen starts
+  with its back link. Home's title is the month, with arrows to step it.
 - Every button has the `control` radius, primary included. Pills are for
   choices: `SegmentedControl`, filters, suggestions, weekday pickers.
 - The currency symbol takes the figure's own colour and weight at 0.8 of
   its size, everywhere: `amount-unit` in globals.css, nothing per screen.
 - Empty states are `EmptyState` with an icon tile and, wherever there is a
-  next step, one action. Illustrations are for 404 only.
+  next step, one action.
 - Repeating records are made and managed on Recurring alone, through
   `RuleSheet` and `createRecurringRule`. Add Record takes one record and
   has no repeat option, and editing a record never edits its rule. A rule
@@ -123,27 +135,19 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
 - Accessible: semantic HTML, aria-labels on icon buttons, visible focus, AA contrast in both themes.
 - Default currency ₹ (INR), user-changeable.
 - Colour comes from tokens, never from a literal: `grep -rn "#" src/components`
-  must find nothing. The ground is white (near-black in dark), and there is
-  one accent, violet. It means *selected* or *do this*: the current tab, a
-  chosen pill, the main button, a progress fill. Green, red and amber say how
-  the money is doing (in, over, nearly used) and always sit beside an icon or
-  words. Spending itself is plain text: it is the ordinary case.
+  must find nothing. Violet is the main accent and means *selected* or *do
+  this*. Green, red and amber say how the money is doing (in, over, nearly
+  used) and always sit beside an icon or words.
   `src/lib/tokens.test.ts` checks every pair against AA in both themes.
   Text uses `text-text` and `text-text-secondary`.
   The images that cannot read a variable (the manifest, `themeColor`, the OG
   card, the splash and the app icons) take the hex from `src/lib/brand.ts`,
   or write it out.
-- Icon tiles are neutral. Accounts, categories and goals still store one of
-  the sixteen tints in `src/lib/tokens.ts`; nothing paints them and no form
-  asks for one. Do not bring them back as decoration.
 - Radii come from the family: `hero` 20, `card` 16, `toast` 14, `control` 12,
   `segment` 22 (pills), `dock` 32, `sheet` 24, `dialog` 20. There is nothing
   else; `rounded-lg`/`rounded-xl` belong to no size here.
-- Few boxes. A panel is `bg-surface` with no border; a list is rows on the
-  page with a hairline between them, never a card around them. The only
-  filled block of colour in the app is Home's hero (`bg-hero`).
-- `shadow-float` is the one shadow, for what floats: the bar and Add. No
-  glass, blur, noise or gradient. `pressable` is the press: a slight give.
+- Depth, gradients, blur and filled colour are allowed where they serve the
+  screen, as tokens, and never at the cost of AA contrast or smooth scrolling.
 - A screen leads with its figure as a sentence, the number and then the words
   that say what it is: "₹5,496 left to spend". `HeroStat` does this; its
   `label` is those words.
@@ -154,17 +158,14 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   toasts, aria-labels, chart tooltips.
 - Comparing categories is ranked bars (`CategoryBars`), largest first, the
   share written out. Not a donut: it needs a colour per slice and a key.
-  The first five show, and the rest open in place.
-- A chart says a thing once. On Insights a month's days are the calendar and
-  any other period's are bars, never both; spending is drawn in violet.
-- Screens are built from the shared components, not from fresh markup:
+- Reuse the shared components for controls and ordinary lists:
   `PageHeader`, `PageShell`, `HeroStat`, `SectionHeader`, `ListRow`, `Card`,
   `ListCard`, `HeroCard`, `Tile`, `TilePicker`, `FieldCard`,
   `SegmentedControl`, `ProgressBar`, `DatePicker`, `DateRangeField`,
   `Stepper`, `Pill`, `StickyActionBar`, `EmptyState`, `ErrorState`,
   `ConfirmDialog`, `BrandMark`, and the `Select` and dropdown-menu
   primitives. If a screen needs something one of these nearly does, change
-  the shared one.
+  the shared one. A signature screen may have its own layout and components.
 - How wide a screen is belongs to the screen: `<PageShell>` is 768px for
   anything you read down and `width="wide"` (1200px) for the bento grids on
   Analysis, Budgets and Accounts. The app shell sets no width.
