@@ -896,7 +896,11 @@ export function DateTimeRow({
               className="text-text-secondary size-4 shrink-0"
               aria-hidden="true"
             />
-            <span className="truncate">{dayLabel}</span>
+            {/* Today needs no date beside it, and without one the time
+                fits on the row. The accessible name keeps both. */}
+            <span className="truncate">
+              {day === today ? "Today" : dayLabel}
+            </span>
           </button>
         }
       >

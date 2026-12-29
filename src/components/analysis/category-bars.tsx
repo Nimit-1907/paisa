@@ -1,11 +1,17 @@
 "use client";
 
+import * as React from "react";
+
 import Link from "next/link";
 
 import { ChartCard } from "@/components/analysis/chart-shell";
 import { Amount } from "@/components/shared/amount";
 import { Tile } from "@/components/shared/tile";
+import { Button } from "@/components/ui/button";
 import type { CategorySlice } from "@/lib/queries/analysis";
+
+/** The ones that matter; the rest are behind Show all. */
+const SHOWN = 5;
 
 /**
  * Where it went, largest first.
@@ -34,6 +40,11 @@ export function CategoryBars({
   );
   const biggest = BigInt(ranked[0]?.total ?? "0");
 
+  const [all, setAll] = React.useState(false);
+  // One row behind a button would take the button's own height to hide.
+  const folds = ranked.length > SHOWN + 1;
+  const shown = folds && !all ? ranked.slice(0, SHOWN) : ranked;
+
   return (
     <ChartCard
       title={kind === "income" ? "Income by category" : "Spending by category"}
@@ -41,7 +52,7 @@ export function CategoryBars({
       className={className}
     >
       <ul className="divide-hairline divide-y">
-        {ranked.map((slice) => {
+        {shown.map((slice) => {
           const amount = BigInt(slice.total);
           return (
             <li key={slice.categoryId}>
@@ -56,7 +67,7 @@ export function CategoryBars({
                       {slice.name}
                     </span>
                     <span className="text-text-secondary shrink-0 text-sm tabular-nums">
-                      {whole > 0n ? Number((amount * 100n) / whole) : 0}%
+                      {shareText(amount, whole)}
                     </span>
                     <span className="shrink-0 font-semibold">
                       <Amount value={amount} signDisplay="never" />
@@ -79,6 +90,24 @@ export function CategoryBars({
           );
         })}
       </ul>
+      {folds ? (
+        <Button
+          variant="ghost"
+          size="touch"
+          className="mt-1 w-full"
+          aria-expanded={all}
+          onClick={() => setAll((open) => !open)}
+        >
+          {all ? "Show fewer" : `Show all ${ranked.length}`}
+        </Button>
+      ) : null}
     </ChartCard>
   );
+}
+
+/** "11%", or "<1%" for something small that is still not nothing. */
+function shareText(amount: bigint, whole: bigint): string {
+  if (whole <= 0n || amount <= 0n) return "0%";
+  const share = Number((amount * 100n) / whole);
+  return share === 0 ? "<1%" : `${share}%`;
 }

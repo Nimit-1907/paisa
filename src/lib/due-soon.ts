@@ -22,8 +22,11 @@ export type DueSoon = {
   only: string | null;
 };
 
-/** How far ahead the line on Records looks. */
-export const DUE_SOON_DAYS = 3;
+/**
+ * How far ahead "due soon" looks, on every screen that says it: Home,
+ * Activity and Recurring. One number, so they cannot count differently.
+ */
+export const DUE_SOON_DAYS = 7;
 
 /**
  * The expenses recurring rules will take in the next few days, for the one
@@ -31,18 +34,14 @@ export const DUE_SOON_DAYS = 3;
  * transfer moves money between the user's own accounts, so both are left
  * out. Null when nothing is due.
  */
-export function dueSoon(
-  rules: DueRule[],
-  today: string,
-  days = DUE_SOON_DAYS,
-): DueSoon | null {
+export function dueSoon(rules: DueRule[], today: string): DueSoon | null {
   const due = rules.filter(
     (rule) =>
       rule.active &&
       rule.type === "expense" &&
       rule.dueOn !== null &&
       dayDifference(today, rule.dueOn) >= 0 &&
-      dayDifference(today, rule.dueOn) <= days,
+      dayDifference(today, rule.dueOn) <= DUE_SOON_DAYS,
   );
   if (due.length === 0) return null;
 
@@ -61,12 +60,16 @@ export function dueSoon(
 
 const WEEKDAY = dateFormat({ timeZone: "UTC", weekday: "short" });
 
-/** "today", "tomorrow", or the weekday: the line only looks a few days out. */
+/**
+ * "today", "tomorrow", or the weekday. A week away is today's own weekday,
+ * so that one is "next Tue".
+ */
 export function dueWhen(day: string, today: string): string {
   const difference = dayDifference(today, day);
   if (difference <= 0) return "today";
   if (difference === 1) return "tomorrow";
-  return WEEKDAY.format(new Date(`${day}T00:00:00Z`));
+  const weekday = WEEKDAY.format(new Date(`${day}T00:00:00Z`));
+  return difference >= 7 ? `next ${weekday}` : weekday;
 }
 
 /**

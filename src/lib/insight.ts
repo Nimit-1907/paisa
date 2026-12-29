@@ -79,7 +79,10 @@ export function describeInsight(input: InsightInput): string | null {
   }
 
   if (change !== null) {
-    return `${opening}, about the same as ${before}.`;
+    // "the same as the same days" says one word twice.
+    return input.partial
+      ? `${opening}, level with ${before}.`
+      : `${opening}, about the same as ${before}.`;
   }
 
   const share = sharePercent(top.total, input.total);

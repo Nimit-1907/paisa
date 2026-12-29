@@ -19,7 +19,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ProgressBar } from "@/components/shared/progress-bar";
 import { SectionHeader } from "@/components/shared/section-header";
 import { Button } from "@/components/ui/button";
-import { monthOutlook } from "@/lib/budget-outlook";
+import { budgetLeftLabel, monthOutlook } from "@/lib/budget-outlook";
 import { cycleBounds, cycleDayNumber } from "@/lib/cycle";
 import { cardBills, debtsDue, dueSoon, dueText } from "@/lib/due-soon";
 import { getMonthContext } from "@/lib/month-param";
@@ -46,9 +46,6 @@ const MONTH = new Intl.DateTimeFormat("en-IN", {
   timeZone: "UTC",
   month: "long",
 });
-
-/** How far ahead "due this week" looks. */
-const DUE_DAYS = 7;
 
 const key = (year: number, month: number) =>
   `${year}-${String(month).padStart(2, "0")}`;
@@ -141,7 +138,6 @@ export default async function HomePage({
           ...debtsDue(people),
         ],
         today,
-        DUE_DAYS,
       )
     : null;
 
@@ -257,11 +253,11 @@ export default async function HomePage({
                     >
                       <Amount value={left < 0n ? -left : left} whole />
                     </span>{" "}
-                    <span className="text-text-secondary">
+                    <span className="text-text-secondary ml-1">
                       {left < 0n
                         ? "over budget"
                         : running
-                          ? "left to spend"
+                          ? budgetLeftLabel(budget.scope.limited).toLowerCase()
                           : "under budget"}
                     </span>
                   </span>
@@ -278,7 +274,7 @@ export default async function HomePage({
                 {outlook?.perDay && BigInt(outlook.perDay) > 0n ? (
                   <span className="text-text-secondary mt-3 block text-sm">
                     About <Amount value={BigInt(outlook.perDay)} whole /> a day
-                    is safe, with bills set aside.
+                    is safe, with this month&rsquo;s bills set aside.
                   </span>
                 ) : null}
                 {over ? (

@@ -208,7 +208,9 @@ export function RecordsScreen({
   const [loadingMore, setLoadingMore] = React.useState(false);
   const [filtersOpen, setFiltersOpen] = React.useState(false);
   /** The record whose detail sheet is open, by id. */
-  const [detailId, setDetailId] = React.useState<string | null>(null);
+  // Undefined until somebody opens or closes one: a wide screen then shows
+  // the newest record beside the list, rather than an empty panel.
+  const [chosenId, setDetailId] = React.useState<string | null | undefined>();
 
   // Ids the user has deleted, so a refresh that still carries them (or a
   // page loaded earlier) does not put them back.
@@ -687,6 +689,10 @@ export function RecordsScreen({
    * true now, and closes itself when the row is gone rather than showing a
    * record that no longer exists.
    */
+  const detailId =
+    chosenId === undefined && isDesktop
+      ? visible.find((row) => !row.id.startsWith("optimistic-"))?.id
+      : chosenId;
   const detail = detailId
     ? (visible.find((row) => row.id === detailId) ?? null)
     : null;
@@ -747,13 +753,10 @@ export function RecordsScreen({
      */
     if (percent > 200) {
       const times = Math.round(Number(current) / Number(previous));
-      return { better: false, text: `${times}× ${previousLabel}` };
+      return `${times}× ${previousLabel}`;
     }
 
-    return {
-      better: less,
-      text: `${Math.abs(percent)}% ${less ? "less" : "more"} than ${previousLabel}`,
-    };
+    return `${Math.abs(percent)}% ${less ? "less" : "more"} than ${previousLabel}`;
   }, [previousExpense, summary.expense, previousLabel]);
 
   /** A record as the sheet's draft. Shared by Edit and Log again. */
@@ -847,13 +850,7 @@ export function RecordsScreen({
               <MonthStrip
                 summary={
                   activeFilterCount > 0
-                    ? {
-                        income: totals.income,
-                        expense: totals.expense,
-                        net: (
-                          BigInt(totals.income) - BigInt(totals.expense)
-                        ).toString(),
-                      }
+                    ? { income: totals.income, expense: totals.expense }
                     : summary
                 }
               />
@@ -875,7 +872,6 @@ export function RecordsScreen({
                   summary={summary}
                   days={monthDays}
                   today={today}
-                  daysLeft={daysLeft}
                   trend={trend}
                   pastMonth={daysLeft > 0 ? null : monthName}
                   regret={regret}

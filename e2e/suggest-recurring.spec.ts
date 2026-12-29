@@ -36,6 +36,17 @@ test("records that repeat are offered as rules", async ({ page }) => {
   });
 
   const offers = page.getByRole("region", { name: "Looks like it repeats" });
+  // The rules come first, and the way to add one is on their heading.
+  await expect(
+    page
+      .getByRole("region", { name: "Due soon" })
+      .getByRole("button", { name: "New recurring" }),
+  ).toBeVisible();
+  await expect(page.locator("main section[aria-label]").last()).toHaveAttribute(
+    "aria-label",
+    /Looks like it repeats|Paused/,
+  );
+
   const gym = offers
     .getByRole("listitem")
     .filter({ hasText: "Gym membership" });

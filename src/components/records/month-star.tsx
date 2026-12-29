@@ -2,19 +2,11 @@
 
 import Link from "next/link";
 
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  ChevronRight,
-  ThumbsDown,
-  TrendingDown,
-  TrendingUp,
-} from "@/components/icons";
+import { ChevronRight, ThumbsDown } from "@/components/icons";
 
-import { leftLabel } from "@/lib/month-trend";
+import { spentLabel } from "@/lib/month-trend";
 import { Amount } from "@/components/shared/amount";
-import { HeroSplit, HeroStat } from "@/components/shared/hero-stat";
-import { Pill } from "@/components/shared/pill";
+import { HeroStat } from "@/components/shared/hero-stat";
 import { useCountUp } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -42,108 +34,51 @@ export function MonthStar({
   summary,
   days,
   today,
-  daysLeft,
   trend,
   pastMonth = null,
   regret = "0",
   regretHref,
-  flat = false,
 }: {
   summary: { income: string; expense: string; net: string };
   days: DaySpend[];
   /** Today where the user is, `yyyy-mm-dd`. Empty for a past month. */
   today: string;
-  /** Days remaining in the month, for the per-day line. 0 for a past one. */
-  daysLeft: number;
   /** "12% less than Oct", when there is a previous month to compare with. */
-  trend?: { text: string; better: boolean } | null;
+  trend?: string | null;
   /** "Jul" when the month is over, null while it is running. */
   pastMonth?: string | null;
   /** Minor units marked "not worth it" this month, as text. */
   regret?: string;
   /** Where the regret line goes: the list narrowed to regrets. */
   regretHref?: string;
-  /**
-   * Drops the accent for the one visit where the recap card is showing.
-   * Exactly one bold card per screen; two would be none.
-   */
-  flat?: boolean;
 }) {
+  const income = BigInt(summary.income);
   const net = BigInt(summary.net);
-  const shown = useCountUp(net < 0n ? -net : net);
+  const spent = useCountUp(BigInt(summary.expense));
 
   const amounts = days.map((day) => Number(BigInt(day.expense)));
   const scale = ordinaryPeak(amounts);
 
-  // Only while the month is still running, and only when there is something
-  // left: "₹0 a day for 0 days" is arithmetic, not help.
-  const perDay = daysLeft > 0 && net > 0n ? net / BigInt(daysLeft) : null;
-
   return (
     <HeroStat
-      flat={flat}
-      // Not "Left to spend": that is the Budgets figure, what is left of
-      // the limits. This one is income less spending, a different number,
-      // and the two screens disagreeing under one name read as a bug.
-      label={leftLabel(net < 0n, pastMonth)}
-      trend={
-        trend ? (
-          <Pill tone={trend.better ? "income" : "expense"}>
-            {trend.better ? (
-              <TrendingDown className="size-3" aria-hidden="true" />
-            ) : (
-              <TrendingUp className="size-3" aria-hidden="true" />
-            )}
-            {trend.text}
-          </Pill>
-        ) : null
-      }
-      value={
-        <span className={net < 0n ? "text-expense" : undefined}>
-          <Amount value={shown} signDisplay="never" whole />
-        </span>
-      }
+      // Spent, not "left". What is left to spend is the budget's figure, on
+      // Home and Budgets; this screen used to print income less spending
+      // under nearly the same words, and the two read as a contradiction.
+      label={spentLabel(pastMonth)}
+      value={<Amount value={spent} signDisplay="never" whole />}
       helper={
-        perDay ? (
-          <>
-            <Amount value={perDay} signDisplay="never" whole /> a day ·{" "}
-            {daysLeft} {daysLeft === 1 ? "day" : "days"} left
-          </>
-        ) : null
-      }
-      split={
         <>
-          <HeroSplit
-            tint="bg-surface-muted"
-            icon={<ArrowDownLeft className="size-3.5" />}
-            label="Income"
-            value={
-              <span className="text-income">
-                {/* No sign on nothing: "+₹0" is a gain of zero. */}
-                {BigInt(summary.income) > 0n ? "+" : null}
-                <Amount
-                  value={BigInt(summary.income)}
-                  signDisplay="never"
-                  whole
-                />
-              </span>
-            }
-          />
-          <HeroSplit
-            tint="bg-surface-muted"
-            icon={<ArrowUpRight className="size-3.5" />}
-            label="Spent"
-            value={
-              <span>
-                {BigInt(summary.expense) > 0n ? "−" : null}
-                <Amount
-                  value={BigInt(summary.expense)}
-                  signDisplay="never"
-                  whole
-                />
-              </span>
-            }
-          />
+          {income > 0n && net < 0n ? (
+            <span className="text-expense font-semibold">
+              <Amount value={-net} signDisplay="never" whole /> more than you
+              received
+            </span>
+          ) : (
+            <>
+              <Amount value={income} signDisplay="never" whole /> received
+            </>
+          )}
+          {trend ? <> · {trend}</> : null}
         </>
       }
     >

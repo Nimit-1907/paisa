@@ -51,6 +51,17 @@ describe("describeInsight", () => {
         topPrevious: 10_000n,
       }),
     ).toBe("Food is your biggest expense this month, about the same as last month.");
+    // Part-way through the month, without "the same as the same days".
+    expect(
+      describeInsight({
+        ...base,
+        partial: true,
+        top: { name: "Food", total: 10_200n },
+        topPrevious: 10_000n,
+      }),
+    ).toBe(
+      "Food is your biggest expense this month, level with the same days last month.",
+    );
   });
 
   it("falls back to a share when there is nothing to compare with", () => {

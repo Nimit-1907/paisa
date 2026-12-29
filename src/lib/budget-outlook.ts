@@ -5,6 +5,15 @@ import type { BudgetMonth } from "@/lib/queries/budgets";
 import type { RecurringRule } from "@/lib/recurring-rule";
 
 /**
+ * What the budget figure is called. With only some categories budgeted it is
+ * not what is left to spend, only what is left of those budgets, and Home
+ * and Budgets have to say so in the same words.
+ */
+export function budgetLeftLabel(wholeMonth: boolean): string {
+  return wholeMonth ? "Left to spend" : "Left in budgets";
+}
+
+/**
  * The running month, looked ahead: the bills still due, what is safe to
  * spend a day once they are set aside, and where the month ends at this
  * pace.

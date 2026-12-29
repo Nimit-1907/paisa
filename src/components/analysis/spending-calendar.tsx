@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ChartCard } from "@/components/analysis/chart-shell";
 import { useCurrency } from "@/components/profile-provider";
+import { Amount } from "@/components/shared/amount";
 import { dateFormat } from "@/lib/date-format";
 import { formatWith } from "@/lib/money";
 import type { Period } from "@/lib/period";
@@ -12,12 +13,13 @@ import { addDays, dayDifference, weekdayOf } from "@/lib/recurrence";
 import { cn } from "@/lib/utils";
 
 /**
- * Shades from nothing to the busiest ordinary day, all from the token.
- * Capped at half strength: in dark mode the money colours are light, and
+ * Violet for spending, which is the ordinary case and not a warning; green
+ * for income. Shades from nothing to the busiest ordinary day, all from the token.
+ * Capped at half strength: in dark mode both colours are light, and
  * past 50% the day's number on top of them falls under AA.
  */
 const LEVELS = {
-  expense: ["bg-expense/10", "bg-expense/20", "bg-expense/35", "bg-expense/50"],
+  expense: ["bg-accent/10", "bg-accent/20", "bg-accent/35", "bg-accent/50"],
   income: ["bg-income/10", "bg-income/20", "bg-income/35", "bg-income/50"],
 } as const;
 
@@ -93,6 +95,15 @@ export function SpendingCalendar({
     (_, index) => (weekStart + index) % 7,
   );
   const verb = kind === "income" ? "came in" : "spent";
+
+  // The calendar cannot say how much, so the biggest day is named under it.
+  const biggest = days.reduce<{ day: string; amount: bigint } | null>(
+    (top, day) => {
+      const amount = byDay.get(day) ?? 0n;
+      return amount > (top?.amount ?? 0n) ? { day, amount } : top;
+    },
+    null,
+  );
 
   return (
     <ChartCard
@@ -175,6 +186,14 @@ export function SpendingCalendar({
           );
         })}
       </div>
+      {biggest ? (
+        <p className="text-text-secondary mt-3 px-1 text-sm">
+          Biggest day: {dayLabel.format(new Date(`${biggest.day}T00:00:00Z`))},{" "}
+          <span className="text-text font-semibold">
+            <Amount value={biggest.amount} signDisplay="never" whole />
+          </span>
+        </p>
+      ) : null}
     </ChartCard>
   );
 }

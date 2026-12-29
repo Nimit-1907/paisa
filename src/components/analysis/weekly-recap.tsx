@@ -47,7 +47,7 @@ export function WeeklyRecapCard({ recap }: { recap: WeeklyRecap }) {
   const week = { kind: "week" as const, from: recap.from, to: recap.to };
 
   return (
-    <Card as="section" aria-label="Last week" className="space-y-1.5 p-4">
+    <Card as="section" aria-label="Last week" className="px-4 pt-3 pb-1">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h2 className="text-text-secondary text-sm font-semibold">
@@ -91,7 +91,7 @@ export function WeeklyRecapCard({ recap }: { recap: WeeklyRecap }) {
 
       <Link
         href={`/analysis?${new URLSearchParams(periodParams(week)).toString()}`}
-        className="text-text inline-flex min-h-11 items-center gap-1 text-sm font-semibold underline-offset-2 hover:underline"
+        className="text-accent inline-flex min-h-11 items-center gap-1 text-sm font-semibold underline-offset-2 hover:underline"
       >
         See last week
         <ChevronRight className="size-4" aria-hidden="true" />

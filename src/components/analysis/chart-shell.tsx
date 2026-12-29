@@ -23,15 +23,14 @@ import { cn } from "@/lib/utils";
  * gridline and axis label on this screen had quietly stopped being drawn.
  *
  * `ink` is what a chart uses for the series being read, and `muted` for the
- * ones beside it. That is the Part D rule for charts, and it is why the
- * money colours are only used where the two series are income *and*
- * expense, which is the one chart that is about the difference between them.
+ * ones beside it. That is the Part D rule for charts, and it is why
+ * spending is drawn in `ink`: it is the ordinary case, and red would call
+ * every ordinary day a problem. Income keeps its green.
  */
 export const CHART_COLORS = {
   ink: "var(--accent)",
   muted: "var(--bar-muted)",
   income: "var(--income)",
-  expense: "var(--expense)",
   grid: "var(--hairline)",
   axis: "var(--text-secondary)",
   surface: "var(--surface)",

@@ -81,7 +81,7 @@ export function MonthSwitcher({
   }, [isCurrent, step]);
 
   return (
-    <div className="-ml-2 flex items-center gap-0.5 pb-2">
+    <div className="-ml-2 flex items-center gap-0.5">
       <Button
         variant="ghost"
         size="icon-touch"

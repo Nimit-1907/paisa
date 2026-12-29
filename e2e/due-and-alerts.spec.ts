@@ -3,15 +3,17 @@ import { expect, test } from "@playwright/test";
 import { signIn } from "./sign-in";
 
 /*
- * The demo data has a weekly Metro top-up two days out, and Groceries at
+ * The demo data has a weekly Metro top-up and month-start bills, and Groceries at
  * ₹5,522 of a ₹7,000 budget: one ₹100 grocery run takes it past 80%.
  */
 
-test("a bill due in the next few days is one line that leads to Recurring", async ({
+test("bills due this week are one line that leads to Recurring", async ({
   page,
 }) => {
   await signIn(page);
-  const line = page.getByRole("link", { name: /Metro card top-up due/ });
+  const line = page.getByRole("link", {
+    name: /due (today|tomorrow|next|by|[A-Z])/,
+  });
   await expect(line).toBeVisible();
   await line.click();
   await expect(page).toHaveURL(/\/recurring$/);

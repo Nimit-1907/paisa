@@ -195,7 +195,7 @@ export function AccountsScreen({
           <SectionHeader
             title="Your accounts"
             count={active.length}
-            className="min-h-11 items-center px-1"
+            className="min-h-11 items-center"
             trailing={
               active.length > 1 ? (
                 <Button
