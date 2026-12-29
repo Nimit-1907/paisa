@@ -59,6 +59,8 @@ export function ComingUp({
       <SectionHeader
         large
         title="Coming up"
+        // The row runs off the side, so the title says how many there are.
+        count={`${bills.length} ${bills.length === 1 ? "bill" : "bills"}`}
         trailing={
           <span className="text-text-secondary text-sm">
             <Amount value={BigInt(total)} whole />{" "}
@@ -70,7 +72,7 @@ export function ComingUp({
         {bills.map((bill) => (
           <li
             key={bill.key}
-            className="bg-surface rounded-card flex w-[268px] shrink-0 snap-start items-center gap-2.5 py-[9px] pr-2.5 pl-3.5 lg:w-full"
+            className="bg-surface rounded-card flex w-[268px] shrink-0 snap-start items-center gap-2.5 py-2 pr-2 pl-4 lg:w-full"
           >
             <Link
               href={bill.href}
@@ -104,7 +106,7 @@ export function ComingUp({
                 disabled={pending}
                 aria-label={`Mark paid: ${bill.title}`}
                 onClick={(event) => void pay(bill, event.currentTarget)}
-                className="bg-background text-accent border-hairline rounded-control pressable hoverable:bg-surface-muted min-h-11 shrink-0 border px-3.5 text-sm font-semibold"
+                className="bg-accent-soft text-accent rounded-control pressable min-h-11 shrink-0 px-3 text-sm font-semibold"
               >
                 Mark paid
               </button>

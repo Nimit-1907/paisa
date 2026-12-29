@@ -189,10 +189,11 @@ export function DayStrip({
     <div
       ref={root}
       className={cn(
-        "bg-background sticky top-[env(safe-area-inset-top)] z-20 -mx-4 flex items-center gap-3 border-b px-4 pt-2 lg:mx-0 lg:px-0",
-        // The strip of page behind a phone's status bar.
-        "before:bg-background before:absolute before:inset-x-0 before:bottom-full before:h-[env(safe-area-inset-top)]",
-        stuck ? "border-hairline" : "border-transparent",
+        "panel sticky top-[env(safe-area-inset-top)] z-20 flex items-center gap-3 border-b px-4 pt-2",
+        // Stuck, it runs edge to edge, and behind a phone's status bar.
+        stuck
+          ? "border-hairline before:bg-panel -mx-4 before:absolute before:inset-x-0 before:bottom-full before:h-[env(safe-area-inset-top)] lg:mx-0"
+          : "rounded-t-card border-transparent",
       )}
     >
       <div

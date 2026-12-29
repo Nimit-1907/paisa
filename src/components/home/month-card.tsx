@@ -34,20 +34,20 @@ export function MonthCard({
   line: string | null;
   today: string;
 }) {
-  // Counted as it is drawn, symbol and commas included: past eight, 44px
+  // Counted as it is drawn, symbol and commas included: past eight, 40px
   // and its words do not share a line at 360px.
   const long = BigInt(figure) >= 10_000_000n;
   return (
     <section
       aria-label={label}
-      className="bg-hero-glow text-on-hero rounded-hero px-5 pt-[18px] pb-4"
+      className="bg-hero text-on-hero rounded-card px-4 pt-5 pb-2"
     >
       <p className="text-lg leading-[1.1] break-words">
         <span
           data-home-balance={isBalance ? "" : undefined}
           className={cn(
             "mr-[3px] font-semibold tracking-[-0.035em]",
-            long ? "text-[34px]" : "text-[44px]",
+            long ? "text-[34px]" : "text-[40px]",
           )}
         >
           <RollingAmount value={figure} />

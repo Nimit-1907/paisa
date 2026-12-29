@@ -50,6 +50,7 @@
   /* ── Surfaces ──────────────────────────────────────────────────────── */
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
+  --color-panel: var(--panel);
 
   /* ── Ink ───────────────────────────────────────────────────────────── */
 
@@ -71,7 +72,6 @@
   --color-on-accent: var(--on-accent);
   --color-accent-soft: var(--accent-soft);
   --color-hero: var(--hero);
-  --color-hero-bottom: var(--hero-bottom);
   --color-on-hero: var(--on-hero);
   --color-cta: var(--cta);
   --color-on-cta: var(--on-cta);
@@ -145,8 +145,8 @@
   /* The one shadow, for what floats: the tab bar, menus, the selection bar. */
   --shadow-float: 0 0 0 1px var(--hairline), 0 10px 30px rgb(22 19 31 / 0.12);
   --shadow-toast: var(--toast-shadow);
-  /* Under the round Add button: its own violet, spilled on the page. */
-  --shadow-cta: 0 10px 26px rgb(101 72 240 / 0.4);
+  /* Under the round Add button. */
+  --shadow-cta: 0 4px 16px rgb(22 19 31 / 0.16);
 
   /*
    * The label above a number, the size of text-xs: 11px read as fine print
@@ -198,17 +198,17 @@
   --on-accent: #ffffff;
   --accent-soft: #eeebff;
   --hero: #6548f0;
-  --hero-top: #6f52fa;
-  --hero-bottom: #4a2fd0;
   --cta: #6548f0;
-  --cta-top: #6f52fa;
-  --cta-bottom: #4a2fd0;
   --on-cta: #ffffff;
   /* The icon on a tint: the tint's own hue, this light. See tile-tint. */
   --tile-ink: 0.42;
   --background: #ffffff;
   --surface: #f6f5fa;
   --surface-muted: #eceaf4;
+  /* Home, Activity and Add Record: white cards on a soft page. */
+  --ground: #f4f3f8;
+  --panel: #ffffff;
+  --well: #f6f5fa;
 
   --foreground: #16131f;
   --text: #16131f;
@@ -280,13 +280,14 @@
   --on-hero: #f2f0f7;
   --on-accent: #0e0c15;
   --accent-soft: #2a2350;
-  --hero: #2b2362;
-  --hero-top: #4a3aa6;
-  --hero-bottom: #271f5c;
+  --hero: #3d3187;
   --tile-ink: 0.88;
   --background: #0e0c15;
   --surface: #17141f;
   --surface-muted: #221e2d;
+  --ground: #0e0c15;
+  --panel: #1a1724;
+  --well: #221e2d;
 
   --foreground: #f2f0f7;
   --text: #f2f0f7;
@@ -349,26 +350,21 @@
   padding-bottom: calc(5.75rem + max(1rem, env(safe-area-inset-bottom)));
 }
 
-/* The violet lit from the top left: Home's card and Add Record's head. */
-@utility bg-hero-glow {
-  background-color: var(--hero);
-  background-image: radial-gradient(
-    120% 130% at 8% 0,
-    var(--hero-top),
-    var(--hero) 46%,
-    var(--hero-bottom)
-  );
+/*
+ * A screen made of cards: the page is a soft grey and what sits on it is
+ * white. Both say so by moving the tokens under them, so a shared part is
+ * right on either without knowing where it is. On the ground a `surface` is
+ * a card; inside a `panel` the page colour is the card's own.
+ */
+@utility on-ground {
+  --background: var(--ground);
+  --surface: var(--panel);
+  background-color: var(--ground);
 }
-
-/* Add and Save: the same violet, the same in both themes. */
-@utility bg-cta-glow {
-  background-color: var(--cta);
-  background-image: radial-gradient(
-    120% 130% at 8% 0,
-    var(--cta-top),
-    var(--cta) 46%,
-    var(--cta-bottom)
-  );
+@utility panel {
+  --background: var(--panel);
+  --surface: var(--well);
+  background-color: var(--panel);
 }
 
 /*
@@ -576,4 +572,9 @@
   html {
     scroll-behavior: auto !important;
   }
+}
+
+/* The whole window, not only the column the screen is in. */
+body:has([data-ground]) {
+  background-color: var(--ground);
 }

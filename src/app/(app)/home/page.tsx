@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 
 import { AddAgain } from "@/components/home/add-again";
@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { budgetLeftLabel, monthOutlook } from "@/lib/budget-outlook";
 import { shownTints } from "@/lib/category-tints";
 import { comingUp } from "@/lib/coming-up";
+import { GROUND_BAR } from "@/lib/brand";
 import { cycleBounds, cycleDayNumber } from "@/lib/cycle";
 import { cardBills, debtsDue } from "@/lib/due-soon";
 import { getMonthContext } from "@/lib/month-param";
@@ -49,6 +50,8 @@ import {
 import { localToday } from "@/lib/recurring-check";
 import { readAgain } from "@/lib/read-again";
 import { spendable } from "@/lib/spendable";
+
+export const viewport: Viewport = { themeColor: GROUND_BAR };
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -267,7 +270,7 @@ export default async function HomePage({
   }
 
   return (
-    <PageShell width="wide" className="lg:max-w-[1040px]">
+    <PageShell ground width="wide" className="lg:max-w-[1040px]">
       <PageHeader
         title={name}
         large
@@ -324,7 +327,7 @@ export default async function HomePage({
             {hasBudget ? (
               <Link
                 href="/accounts"
-                className="flex min-h-[52px] items-center gap-2.5 border-b px-1"
+                className="panel rounded-card mt-2 flex min-h-14 items-center gap-2.5 px-4"
               >
                 <Wallet className="size-[22px] shrink-0" aria-hidden="true" />
                 <span className="min-w-0 flex-1">
@@ -343,7 +346,7 @@ export default async function HomePage({
             ) : firstRun ? null : (
               <Link
                 href={running ? "/budgets" : `/budgets?m=${key(year, number)}`}
-                className="flex min-h-[52px] items-center gap-2.5 border-b px-1"
+                className="panel rounded-card mt-2 flex min-h-14 items-center gap-2.5 px-4"
               >
                 <Target className="size-[22px] shrink-0" aria-hidden="true" />
                 <span className="min-w-0 flex-1 font-semibold">
@@ -359,7 +362,7 @@ export default async function HomePage({
             {firstRun ? <FirstRecord /> : null}
 
             {quickAdds.length > 0 && !firstRun ? (
-              <div className="mt-3.5">
+              <div className="mt-4">
                 <AddAgain
                   quickAdds={quickAdds.map((quick) => ({
                     ...quick,
@@ -370,7 +373,7 @@ export default async function HomePage({
             ) : null}
 
             {coming && coming.bills.length > 0 ? (
-              <div className="mt-6">
+              <div className="mt-4">
                 <ComingUp
                   bills={coming.bills}
                   total={coming.total}
@@ -383,80 +386,82 @@ export default async function HomePage({
 
           {firstRun ? null : (
             <div className="min-w-0">
-              <section aria-label="Where it went" className="mt-6 lg:mt-0">
+              <section aria-label="Where it went" className="mt-4 lg:mt-0">
                 <SectionHeader large title="Where it went" />
-                {previous > 0n ? (
-                  <p className="text-text-secondary -mt-1.5">
-                    {change === 0n ? (
-                      "The same as "
-                    ) : (
-                      <>
-                        <b className="text-text font-semibold">
-                          <Amount
-                            value={change < 0n ? -change : change}
-                            whole
-                          />{" "}
-                          {change > 0n ? "more" : "less"}
-                        </b>{" "}
-                        than{" "}
-                      </>
-                    )}
-                    {comparedWith(year, number, today, startDay, true)}
-                  </p>
-                ) : null}
-                <dl className="mt-3 grid grid-cols-2 border-y">
-                  <div className="min-w-0 px-1 py-3.5">
-                    <dt className="text-text-secondary flex items-center gap-1.5 text-sm">
-                      <ArrowDownLeft
-                        className="size-[18px]"
-                        aria-hidden="true"
-                      />
-                      Received
-                    </dt>
-                    <dd className="truncate text-xl font-semibold">
-                      <RollingAmount value={summary.income.toString()} />
-                    </dd>
-                  </div>
-                  <div className="min-w-0 border-l py-3.5 pr-1 pl-[18px]">
-                    <dt className="text-text-secondary flex items-center gap-1.5 text-sm">
-                      <ArrowUpRight
-                        className="size-[18px]"
-                        aria-hidden="true"
-                      />
-                      Spent
-                    </dt>
-                    <dd className="truncate text-xl font-semibold">
-                      <RollingAmount value={summary.expense.toString()} />
-                    </dd>
-                    {hasBudget && budget.scope.limited ? (
-                      <dd className="text-text-secondary text-sm">
-                        of <Amount value={limit} whole />
-                      </dd>
-                    ) : null}
-                  </div>
-                </dl>
-                <div className="mt-3">
-                  {spending.top.length > 0 ? (
-                    <WhereItWent
-                      key={key(year, number)}
-                      categories={spending.top.map((category) => ({
-                        ...category,
-                        tint: painted(category.categoryId, category.tint),
-                      }))}
-                      spends={spending.spends}
-                      today={today}
-                    />
-                  ) : (
-                    <p className="text-text-secondary">
-                      {running
-                        ? "Nothing spent yet this month."
-                        : `Nothing spent in ${name}.`}
+                <div className="panel rounded-card px-4 pt-3 pb-1">
+                  {previous > 0n ? (
+                    <p className="text-text-secondary text-sm">
+                      {change === 0n ? (
+                        "The same as "
+                      ) : (
+                        <>
+                          <b className="text-text font-semibold">
+                            <Amount
+                              value={change < 0n ? -change : change}
+                              whole
+                            />{" "}
+                            {change > 0n ? "more" : "less"}
+                          </b>{" "}
+                          than{" "}
+                        </>
+                      )}
+                      {comparedWith(year, number, today, startDay, true)}
                     </p>
-                  )}
+                  ) : null}
+                  <dl className="grid grid-cols-2 border-b">
+                    <div className="min-w-0 py-3 pr-2">
+                      <dt className="text-text-secondary flex items-center gap-1.5 text-sm">
+                        <ArrowDownLeft
+                          className="size-[18px]"
+                          aria-hidden="true"
+                        />
+                        Received
+                      </dt>
+                      <dd className="truncate text-xl font-semibold">
+                        <RollingAmount value={summary.income.toString()} />
+                      </dd>
+                    </div>
+                    <div className="min-w-0 py-3">
+                      <dt className="text-text-secondary flex items-center gap-1.5 text-sm">
+                        <ArrowUpRight
+                          className="size-[18px]"
+                          aria-hidden="true"
+                        />
+                        Spent
+                      </dt>
+                      <dd className="truncate text-xl font-semibold">
+                        <RollingAmount value={summary.expense.toString()} />
+                      </dd>
+                      {hasBudget && budget.scope.limited ? (
+                        <dd className="text-text-secondary text-sm">
+                          of <Amount value={limit} whole />
+                        </dd>
+                      ) : null}
+                    </div>
+                  </dl>
+                  <div>
+                    {spending.top.length > 0 ? (
+                      <WhereItWent
+                        key={key(year, number)}
+                        categories={spending.top.map((category) => ({
+                          ...category,
+                          tint: painted(category.categoryId, category.tint),
+                        }))}
+                        spends={spending.spends}
+                        today={today}
+                      />
+                    ) : (
+                      <p className="text-text-secondary py-3">
+                        {running
+                          ? "Nothing spent yet this month."
+                          : `Nothing spent in ${name}.`}
+                      </p>
+                    )}
+                  </div>
                 </div>
               </section>
 
-              <section aria-label="Recent records" className="mt-3">
+              <section aria-label="Recent records" className="mt-4">
                 <SectionHeader
                   large
                   title={running ? "Recent" : `Last records of ${name}`}

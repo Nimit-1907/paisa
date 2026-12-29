@@ -67,24 +67,30 @@ export function AmountKeypad({
       <div
         role="group"
         aria-label="Keypad"
-        className={cn("grid grid-cols-3 gap-x-1.5 gap-y-0.5", className)}
+        className={cn(
+          "grid grid-cols-3 gap-1.5 [@media(max-height:700px)]:gap-[3px]",
+          className,
+        )}
       >
         {(["7", "8", "9", "4", "5", "6", "1", "2", "3"] as const).map(
           (digit) => (
-            <Key key={digit} onPress={() => press(digit)}>
+            <Key key={digit} card onPress={() => press(digit)}>
               {digit}
             </Key>
           ),
         )}
         {point ? (
-          <Key onPress={() => press(".")} label="Decimal point">
+          <Key card onPress={() => press(".")} label="Decimal point">
             .
           </Key>
         ) : (
           <span aria-hidden="true" />
         )}
-        <Key onPress={() => press("0")}>0</Key>
+        <Key card onPress={() => press("0")}>
+          0
+        </Key>
         <BackspaceKey
+          card
           onPress={() => press("back")}
           onHold={() => press("clear")}
         />
@@ -214,13 +220,21 @@ const KEY = cn(
   // Tall enough for a thumb at 44px, and taller when the screen has room:
   // a 4×4 pad at 56px is the whole bottom third of an 844px phone.
   "h-[clamp(44px,6.6dvh,56px)]",
-  "active:bg-surface hoverable:bg-surface focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]",
+  "focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]",
 );
+
+/** On its own on the page, or a white key on Add Record's soft one. */
+const LOOK = {
+  plain: "text-text active:bg-surface hoverable:bg-surface",
+  muted: "bg-surface-muted text-text active:bg-surface hoverable:bg-surface",
+  card: "bg-surface text-text active:bg-accent-soft hoverable:bg-accent-soft",
+} as const;
 
 function Key({
   onPress,
   label,
   muted = false,
+  card = false,
   className,
   children,
 }: {
@@ -228,6 +242,7 @@ function Key({
   /** The accessible name, where the glyph is not one. */
   label?: string;
   muted?: boolean;
+  card?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -240,7 +255,7 @@ function Key({
       onClick={onPress}
       className={cn(
         KEY,
-        muted ? "bg-surface-muted text-text" : "text-text",
+        LOOK[card ? "card" : muted ? "muted" : "plain"],
         className,
       )}
     >
@@ -253,9 +268,11 @@ function Key({
 function BackspaceKey({
   onPress,
   onHold,
+  card = false,
 }: {
   onPress: () => void;
   onHold: () => void;
+  card?: boolean;
 }) {
   const hold = useHold(onHold);
 
@@ -276,7 +293,7 @@ function BackspaceKey({
         if (hold.wasHeld()) return;
         onPress();
       }}
-      className={cn(KEY, "text-text")}
+      className={cn(KEY, LOOK[card ? "card" : "plain"])}
     >
       <Delete className="size-[22px]" aria-hidden="true" />
     </button>

@@ -42,7 +42,7 @@ export function CategoryChoices({
       role="group"
       aria-label="Category"
       className={cn(
-        "grid shrink-0 grid-cols-4 gap-x-1 gap-y-2 py-1 [@media(max-height:700px)]:gap-y-1 [@media(max-height:700px)]:py-0.5",
+        "panel rounded-card on-side:flex-none grid shrink-0 grow grid-cols-4 content-evenly gap-x-1 gap-y-2 px-1 py-2 [@media(max-height:700px)]:gap-y-0.5 [@media(max-height:700px)]:py-1.5",
         shaking && "shake",
       )}
     >

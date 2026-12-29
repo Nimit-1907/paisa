@@ -21,8 +21,8 @@ export function SectionHeader({
   className,
 }: {
   title: string;
-  /** Shown beside the title when there is more than one thing. */
-  count?: number;
+  /** Beside the title when there is more than one thing: 3, or "3 bills". */
+  count?: number | string;
   description?: string;
   /** A "See all" style link. */
   action?: { href: string; label: string };
@@ -36,7 +36,7 @@ export function SectionHeader({
     <div
       className={cn(
         "flex justify-between gap-3",
-        large ? "min-h-11 items-center" : "items-baseline",
+        large ? "min-h-11 items-center px-1" : "items-baseline",
         className,
       )}
     >

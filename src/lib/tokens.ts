@@ -85,6 +85,10 @@ type Palette = {
   background: string;
   surface: string;
   surfaceMuted: string;
+  /** The soft page of a screen made of cards, a card on it, and a box in one. */
+  ground: string;
+  panel: string;
+  well: string;
   text: string;
   textSecondary: string;
   hairline: string;
@@ -96,11 +100,7 @@ type Palette = {
   onAccent: string;
   accentSoft: string;
   hero: string;
-  heroTop: string;
-  heroBottom: string;
   cta: string;
-  ctaTop: string;
-  ctaBottom: string;
   onCta: string;
   onHero: string;
   dock: string;
@@ -127,6 +127,9 @@ export const PALETTE: Record<Theme, Palette> = {
     background: "#FFFFFF",
     surface: "#F6F5FA",
     surfaceMuted: "#ECEAF4",
+    ground: "#F4F3F8",
+    panel: "#FFFFFF",
+    well: "#F6F5FA",
     text: "#16131F",
     textSecondary: "#5F5A72",
     hairline: "#E6E3EE",
@@ -138,11 +141,7 @@ export const PALETTE: Record<Theme, Palette> = {
     onAccent: "#FFFFFF",
     accentSoft: "#EEEBFF",
     hero: "#6548F0",
-    heroTop: "#6F52FA",
-    heroBottom: "#4A2FD0",
     cta: "#6548F0",
-    ctaTop: "#6F52FA",
-    ctaBottom: "#4A2FD0",
     onCta: "#FFFFFF",
     onHero: "#FFFFFF",
     dock: "#FFFFFF",
@@ -184,6 +183,9 @@ export const PALETTE: Record<Theme, Palette> = {
     background: "#0E0C15",
     surface: "#17141F",
     surfaceMuted: "#221E2D",
+    ground: "#0E0C15",
+    panel: "#1A1724",
+    well: "#221E2D",
     text: "#F2F0F7",
     textSecondary: "#A9A3BA",
     hairline: "#2D283A",
@@ -194,12 +196,8 @@ export const PALETTE: Record<Theme, Palette> = {
     accent: "#A796FF",
     onAccent: "#0E0C15",
     accentSoft: "#2A2350",
-    hero: "#2B2362",
-    heroTop: "#4A3AA6",
-    heroBottom: "#271F5C",
+    hero: "#3D3187",
     cta: "#6548F0",
-    ctaTop: "#6F52FA",
-    ctaBottom: "#4A2FD0",
     onCta: "#FFFFFF",
     onHero: "#F2F0F7",
     dock: "#221E2D",

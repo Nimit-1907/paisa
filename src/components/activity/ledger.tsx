@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 const MONTH = dateFormat({ timeZone: "UTC", month: "long", year: "numeric" });
 
 /**
- * The records as a ledger, the khata's layout: the date in a margin on the
+ * The records as a ledger, the khata's layout, a card a day: the date in a margin on the
  * left, everything from that day beside it. The date stays in view for as
  * long as its day does.
  */
@@ -47,18 +47,18 @@ export function Ledger({
         return (
           <React.Fragment key={day.key}>
             {newMonth ? (
-              <h2 className="border-b pt-5 pb-1.5 text-base font-semibold">
+              <h2 className="px-1 pt-5 pb-2 text-base font-semibold">
                 {MONTH.format(new Date(`${day.key.slice(0, 7)}-01T00:00:00Z`))}
               </h2>
             ) : null}
             <section
               data-day={day.key}
               aria-label={day.label}
-              className="grid grid-cols-[44px_minmax(0,1fr)] border-b"
+              className="panel rounded-card mb-1.5 grid grid-cols-[44px_minmax(0,1fr)] pr-4 pl-1"
             >
               <h2
                 className={cn(
-                  "sticky top-[calc(env(safe-area-inset-top)+var(--strip,0px))] min-h-16 self-start pt-[11px] pr-3 text-center leading-[1.1]",
+                  "sticky top-[calc(env(safe-area-inset-top)+var(--strip,0px))] min-h-14 self-start pt-2 pr-3 text-center leading-[1.1]",
                   now && "text-accent",
                 )}
               >

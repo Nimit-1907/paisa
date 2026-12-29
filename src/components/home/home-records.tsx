@@ -60,26 +60,30 @@ export function HomeRecords({
 
   return (
     <BackLayers.Provider value={true}>
-      {days.map((day) => (
-        <div key={day.on}>
-          <h3 className="text-text-secondary pt-2.5 pb-0.5 text-sm font-semibold">
-            {dayName(day.on, today)}
-          </h3>
-          <ListCard>
-            {day.rows.map((record) => (
-              <li key={record.id}>
-                <RecordRow
-                  record={record}
-                  highlight={record.id === sheet.lastSavedId}
-                  onOpen={() => setOpenId(record.id)}
-                  onEdit={() => edit(record)}
-                  onDelete={() => remove([record])}
-                />
-              </li>
-            ))}
-          </ListCard>
+      {shown.length > 0 ? (
+        <div className="panel rounded-card px-4 pb-1">
+          {days.map((day) => (
+            <div key={day.on}>
+              <h3 className="text-text-secondary pt-3 pb-0.5 text-sm font-semibold">
+                {dayName(day.on, today)}
+              </h3>
+              <ListCard>
+                {day.rows.map((record) => (
+                  <li key={record.id}>
+                    <RecordRow
+                      record={record}
+                      highlight={record.id === sheet.lastSavedId}
+                      onOpen={() => setOpenId(record.id)}
+                      onEdit={() => edit(record)}
+                      onDelete={() => remove([record])}
+                    />
+                  </li>
+                ))}
+              </ListCard>
+            </div>
+          ))}
         </div>
-      ))}
+      ) : null}
 
       <RecordDetail
         record={open}

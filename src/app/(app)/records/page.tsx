@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 import { ActivityScreen } from "@/components/activity/activity-screen";
 import { PageShell } from "@/components/layout/page-shell";
+import { GROUND_BAR } from "@/lib/brand";
 import { cycleBounds } from "@/lib/cycle";
 import { daysBetween } from "@/lib/day-bars";
 import { toAccountOptions, toCategoryOptions } from "@/lib/entry-options";
@@ -18,6 +19,8 @@ import { rangeLabel } from "@/lib/records-window";
 import { getPendingSmsCount } from "@/lib/queries/sms";
 import { localToday } from "@/lib/recurring-check";
 import { transactionFiltersSchema } from "@/lib/schemas/transactions";
+
+export const viewport: Viewport = { themeColor: GROUND_BAR };
 
 export const metadata: Metadata = { title: "Activity" };
 
@@ -81,7 +84,7 @@ export default async function RecordsPage({
 
   return (
     // Reading width, and on a wide screen room for the record panel too.
-    <PageShell className="lg:max-w-[1200px]">
+    <PageShell ground className="lg:max-w-[1200px]">
       <ActivityScreen
         bounds={{ ...month, startDay }}
         days={daysBetween(startsOn, endsOn)}

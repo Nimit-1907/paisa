@@ -52,6 +52,7 @@ import {
   type TransactionFilters,
 } from "@/lib/schemas/transactions";
 import { toast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
 
 const MONTH = dateFormat({ timeZone: "UTC", month: "long" });
 const KINDS: Kind[] = ["expense", "income", "transfer"];
@@ -335,6 +336,8 @@ export function ActivityScreen({
   const kind = types[0] ?? "expense";
   const previous = MONTH.format(new Date(Date.UTC(year, month - 2, 1)));
 
+  const strip = shown.length > 0 && !range;
+
   return (
     <BackLayers.Provider value={true}>
       <PullToRefresh onRefresh={list.refresh}>
@@ -385,8 +388,28 @@ export function ActivityScreen({
                   </div>
                 ) : null}
 
+                {/* One card: the month as bars, then what it came to. The bars
+                    stay when the rest has scrolled away. */}
+                {strip ? (
+                  <DayStrip
+                    key={monthKey}
+                    days={days}
+                    sums={live.days}
+                    kind={kind}
+                    today={today}
+                    list={ledger}
+                    onReach={list.reach}
+                    onSearch={() => find("")}
+                  />
+                ) : null}
+
                 {visible.length > 0 || filtered ? (
-                  <div className="pt-1">
+                  <div
+                    className={cn(
+                      "panel mb-2 px-2 pb-2",
+                      strip ? "rounded-b-card" : "rounded-card pt-2",
+                    )}
+                  >
                     <TotalsBar
                       totals={live.totals}
                       counts={live.counts}
@@ -403,19 +426,6 @@ export function ActivityScreen({
                       onClearAll={clearFilters}
                     />
                   </div>
-                ) : null}
-
-                {shown.length > 0 && !range ? (
-                  <DayStrip
-                    key={monthKey}
-                    days={days}
-                    sums={live.days}
-                    kind={kind}
-                    today={today}
-                    list={ledger}
-                    onReach={list.reach}
-                    onSearch={() => find("")}
-                  />
                 ) : null}
 
                 <div ref={ledger}>

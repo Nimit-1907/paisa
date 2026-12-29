@@ -21,16 +21,21 @@ import { cn } from "@/lib/utils";
  */
 export function PageShell({
   width = "reading",
+  ground = false,
   className,
   children,
 }: {
   width?: "reading" | "wide";
+  /** A soft page under white cards: Home and Activity. */
+  ground?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
     <div
+      data-ground={ground ? "" : undefined}
       className={cn(
+        ground && "on-ground",
         "mx-auto w-full px-4 lg:px-6",
         width === "reading" ? "max-w-3xl" : "max-w-[1200px]",
         className,

@@ -42,10 +42,8 @@ export function DetailsButton({
       }
       onClick={onOpen}
       className={cn(
-        "rounded-control pressable flex h-11 shrink-0 grow items-center justify-center gap-2 px-2 text-sm font-semibold",
-        summary
-          ? "bg-accent-soft text-accent"
-          : "bg-surface hoverable:bg-surface-muted",
+        "first:rounded-l-card last:rounded-r-card pressable flex h-12 shrink-0 grow [@media(max-height:700px)]:h-11 items-center justify-center gap-2 px-2 text-sm font-semibold",
+        summary ? "bg-accent-soft text-accent" : "hoverable:bg-surface",
       )}
     >
       <Tag className="size-4 shrink-0" aria-hidden="true" />

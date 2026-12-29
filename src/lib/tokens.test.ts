@@ -31,7 +31,14 @@ const THEMES: Theme[] = ["light", "dark"];
  * slightly nicer grey finds out immediately.
  */
 describe("every text colour on every surface", () => {
-  const SURFACES = ["background", "surface", "surfaceMuted"] as const;
+  const SURFACES = [
+    "background",
+    "surface",
+    "surfaceMuted",
+    "ground",
+    "panel",
+    "well",
+  ] as const;
   const TEXTS = [
     "text",
     "textSecondary",
@@ -57,11 +64,7 @@ describe("text on the filled surfaces", () => {
   const PAIRS = [
     ["onAccent", "accent"],
     ["onHero", "hero"],
-    ["onHero", "heroTop"],
-    ["onHero", "heroBottom"],
     ["onCta", "cta"],
-    ["onCta", "ctaTop"],
-    ["onCta", "ctaBottom"],
     // The chosen type pill and the warning pill, on the violet.
     ["hero", "onHero"],
     ["expense", "background"],
@@ -78,6 +81,9 @@ describe("text on the filled surfaces", () => {
     ["toastInfoInk", "toastInfo"],
     // The words under the day bars, and the day picked on them.
     ["accent", "surfaceMuted"],
+    ["accent", "ground"],
+    ["accent", "panel"],
+    ["accent", "well"],
     ["income", "incomeSoft"],
     ["expense", "expenseSoft"],
     ["warning", "warningSoft"],
@@ -187,6 +193,9 @@ describe("the CSS and this file agree", () => {
     ["background", "background"],
     ["surface", "surface"],
     ["surfaceMuted", "surface-muted"],
+    ["ground", "ground"],
+    ["panel", "panel"],
+    ["well", "well"],
     ["text", "text"],
     ["textSecondary", "text-secondary"],
     ["hairline", "hairline"],

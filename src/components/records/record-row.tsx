@@ -85,6 +85,7 @@ export function RecordRow({
   return (
     <ListRow
       wrap
+      dense
       inset={inset}
       pending={pending}
       highlight={highlight}
@@ -96,13 +97,12 @@ export function RecordRow({
         selecting && picked ? (
           <span
             aria-hidden="true"
-            className="bg-accent text-on-accent rounded-control flex size-11 items-center justify-center"
+            className="bg-accent text-on-accent rounded-control flex size-10 items-center justify-center"
           >
             <Check className="size-5" />
           </span>
         ) : (
           <Tile
-            size="lg"
             tinted
             tint={transfer ? null : record.categoryTint}
             icon={transfer ? "ArrowLeftRight" : record.categoryIcon}

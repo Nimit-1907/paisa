@@ -1009,7 +1009,7 @@ export function DateTimeButton({
           id={id}
           aria-label={`${dayLabel}, ${clockLabel(time)}. Date and time`}
           className={cn(
-            "bg-surface text-text hoverable:bg-surface-muted rounded-control pressable flex h-11 shrink-0 grow items-center justify-center gap-2 px-2 text-sm font-semibold",
+            "text-text hoverable:bg-surface first:rounded-l-card last:rounded-r-card pressable flex h-12 shrink-0 grow [@media(max-height:700px)]:h-11 items-center justify-center gap-2 px-2 text-sm font-semibold",
             "focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]",
             invalid && "ring-expense ring-2",
           )}

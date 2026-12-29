@@ -37,7 +37,7 @@ export function FirstRecord() {
         </p>
         <Button
           size="touch"
-          className="bg-cta-glow text-on-cta mt-[18px] h-13 px-6 text-base"
+          className="bg-cta text-on-cta mt-[18px] h-13 px-6 text-base"
           disabled={!sheet.ready}
           onClick={() => sheet.openAdd()}
         >

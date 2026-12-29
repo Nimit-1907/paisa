@@ -41,14 +41,9 @@ export function WhereItWent({
               aria-expanded={expanded}
               aria-controls={panel}
               onClick={() => setOpen(expanded ? null : category.categoryId)}
-              className="flex min-h-16 w-full items-center gap-3 py-2 text-left"
+              className="flex min-h-14 w-full items-center gap-3 py-2 text-left"
             >
-              <Tile
-                tinted
-                tint={category.tint}
-                icon={category.icon}
-                size="lg"
-              />
+              <Tile tinted tint={category.tint} icon={category.icon} />
               <span className="min-w-0 flex-1">
                 <span className="flex justify-between gap-2 font-semibold">
                   <span className="truncate">{category.name}</span>
@@ -58,7 +53,7 @@ export function WhereItWent({
                 </span>
                 <span
                   aria-hidden="true"
-                  className="bg-surface-muted mt-[7px] block h-2 overflow-hidden rounded-full"
+                  className="bg-surface-muted mt-2 block h-1 overflow-hidden rounded-full"
                 >
                   <span
                     className="bg-accent block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none"
@@ -78,7 +73,7 @@ export function WhereItWent({
               id={panel}
               hidden={!expanded}
               aria-label={`Largest in ${category.name}`}
-              className="bg-surface divide-hairline rounded-toast mb-2.5 ml-14 divide-y px-3.5 py-0.5"
+              className="bg-surface divide-hairline rounded-toast mb-2.5 ml-[52px] divide-y px-3.5 py-0.5"
             >
               {(spends[category.categoryId] ?? []).map((spend) => (
                 <li

@@ -175,6 +175,10 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   else; `rounded-lg`/`rounded-xl` belong to no size here.
 - Depth, gradients, blur and filled colour are allowed where they serve the
   screen, as tokens, and never at the cost of AA contrast or smooth scrolling.
+- Home, Activity and Add Record are white cards on a soft page
+  (`PageShell ground`, `panel rounded-card`), one card a group, 8px between
+  them, and flat violet. "Minimal" here means calmer and better grouped, with
+  nothing taken away. A screen being redesigned moves to this look.
 - A screen leads with its figure as a sentence, the number and then the words
   that say what it is: "₹5,496 left to spend". `HeroStat` does this; its
   `label` is those words.

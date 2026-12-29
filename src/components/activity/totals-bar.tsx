@@ -14,7 +14,7 @@ const KINDS: { kind: Kind; label: string }[] = [
 /**
  * What the month came to, and the way to see only one kind of it.
  *
- * One bar rather than a card and a row of filters: the figure somebody looks
+ * One row rather than a card and a row of filters: the figure somebody looks
  * at is the one they want to look into, so it is the button.
  */
 export function TotalsBar({
@@ -37,12 +37,11 @@ export function TotalsBar({
     <div
       role="group"
       aria-label="Show"
-      className="bg-surface rounded-card grid grid-cols-[repeat(3,minmax(0,1fr))_46px] p-1"
+      className="grid grid-cols-[repeat(3,minmax(0,1fr))_44px]"
     >
-      {KINDS.map(({ kind, label }, index) => {
+      {KINDS.map(({ kind, label }) => {
         const on = chosen.includes(kind);
         const amount = BigInt(totals[kind]);
-        const beside = on || chosen.includes(KINDS[index - 1]?.kind as Kind);
         return (
           <button
             key={kind}
@@ -51,15 +50,11 @@ export function TotalsBar({
             disabled={counts[kind] === 0 && !on}
             onClick={() => onChoose(kind)}
             className={cn(
-              "rounded-control relative min-h-[54px] py-1 pl-2.5 max-[340px]:pl-1.5 text-left leading-[1.25] transition-colors disabled:opacity-45",
-              on && "bg-background text-accent dark:bg-surface-muted shadow-sm",
-              // A hairline between two that are both off.
-              index > 0 &&
-                !beside &&
-                "before:bg-hairline before:absolute before:inset-y-3 before:left-0 before:w-px",
+              "rounded-control relative min-h-[52px] py-1 pl-2 max-[340px]:pl-1.5 text-left leading-[1.25] transition-colors disabled:opacity-45",
+              on && "bg-accent-soft text-accent",
             )}
           >
-            <span className="block text-lg leading-[1.25] font-semibold tracking-[-0.02em] whitespace-nowrap max-[340px]:text-base max-[340px]:leading-[22px]">
+            <span className="block text-base leading-6 font-semibold tracking-[-0.02em] whitespace-nowrap">
               <Amount
                 value={amount}
                 signDisplay="never"
@@ -86,10 +81,8 @@ export function TotalsBar({
         onClick={onFilter}
         aria-label={filters > 0 ? `Filter, ${filters} on` : "Filter"}
         className={cn(
-          "rounded-control relative flex items-center justify-center",
-          filters > 0
-            ? "bg-accent-soft text-accent"
-            : "before:bg-hairline before:absolute before:inset-y-3 before:left-0 before:w-px",
+          "rounded-control flex min-h-11 items-center justify-center self-center",
+          filters > 0 && "bg-accent-soft text-accent",
         )}
       >
         <SlidersHorizontal className="size-[22px]" aria-hidden="true" />

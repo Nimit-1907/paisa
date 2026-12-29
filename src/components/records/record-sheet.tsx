@@ -773,7 +773,7 @@ export function RecordSheet({
       title={editingId ? `Edit ${type}` : "Add record"}
       initialFocus={editingId ? undefined : amountRef}
       // The violet runs to the top edge, notch included.
-      className="overflow-hidden pt-0 lg:py-0"
+      className="on-ground overflow-hidden pt-0 lg:py-0"
     >
       {/*
         In the order a record is told: what kind, how much and for whom, on
@@ -788,7 +788,7 @@ export function RecordSheet({
       */}
       <div className="on-side:flex-row too-short:overflow-y-auto flex min-h-0 flex-1 flex-col">
         <div className="on-side:flex on-side:min-h-0 on-side:flex-1 on-side:flex-col on-side:overflow-y-auto contents">
-          <div className="bg-hero-glow text-on-hero rounded-b-sheet relative z-10 shrink-0 px-4 pt-[max(0.375rem,env(safe-area-inset-top))] pb-2 text-center [@media(max-height:700px)]:pb-1">
+          <div className="bg-hero text-on-hero rounded-b-sheet relative z-10 shrink-0 px-4 pt-[max(0.375rem,env(safe-area-inset-top))] pb-2 text-center [@media(max-height:700px)]:pb-1">
             <header className="-mx-2 flex min-h-11 items-center justify-between gap-1">
               <Button
                 variant="ghost"
@@ -972,7 +972,7 @@ export function RecordSheet({
             ) : null}
           </div>
 
-          <div className="on-side:flex-none on-side:gap-2 on-side:overflow-visible too-short:flex-none too-short:gap-2 too-short:overflow-visible flex min-h-0 flex-1 flex-col justify-evenly overflow-y-auto overscroll-contain px-4 py-1">
+          <div className="on-side:flex-none on-side:gap-2 on-side:overflow-visible too-short:flex-none too-short:gap-2 too-short:overflow-visible flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-4 py-2 [@media(max-height:700px)]:gap-1 [@media(max-height:700px)]:py-1">
             {!editing && quickAdds.length > 0 && type === "expense" ? (
               /*
                 The usual ones, where there is room for them: Home has them
@@ -1040,9 +1040,9 @@ export function RecordSheet({
                 />
                 <Button
                   type="button"
-                  variant="secondary"
+                  variant="ghost"
                   size="icon-touch"
-                  className="rounded-full"
+                  className="bg-surface rounded-full"
                   aria-label="Swap the two accounts"
                   disabled={!accountId || !toAccountId}
                   onClick={() => {
@@ -1086,7 +1086,7 @@ export function RecordSheet({
               />
             )}
 
-            <div className="flex shrink-0 gap-2">
+            <div className="panel rounded-card divide-hairline flex shrink-0 divide-x">
               {type === "transfer" ? null : (
                 <AccountPicker
                   id="account"
@@ -1134,7 +1134,7 @@ export function RecordSheet({
                 variant="secondary"
                 className={cn(
                   "h-13.5 w-[4.25rem] shrink-0 px-0 text-sm leading-tight whitespace-normal",
-                  ready && "bg-accent-soft text-accent",
+                  ready ? "bg-accent-soft text-accent" : "bg-surface",
                 )}
                 onClick={() => void save(true)}
                 disabled={saving}
@@ -1144,7 +1144,7 @@ export function RecordSheet({
               </Button>
             ) : null}
             <Button
-              className="bg-cta-glow text-on-cta h-13.5 min-w-0 flex-1 text-[17px]"
+              className="bg-cta text-on-cta h-13.5 min-w-0 flex-1 text-base"
               onClick={requestSave}
               disabled={saving}
             >

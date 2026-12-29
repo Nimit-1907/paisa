@@ -145,7 +145,7 @@ export function TypedRecord({
 
   return (
     <div>
-      <div className="bg-hero-glow text-on-hero rounded-control flex min-h-[68px] items-center gap-3 p-3">
+      <div className="bg-hero text-on-hero rounded-control flex min-h-[68px] items-center gap-3 p-3">
         <button
           type="button"
           onClick={typed.open}
@@ -176,7 +176,7 @@ export function TypedRecord({
             type="button"
             disabled={typed.saving}
             onClick={() => void typed.save()}
-            className="bg-on-hero text-hero-bottom rounded-control pressable min-h-12 shrink-0 px-[18px] text-base font-semibold disabled:opacity-70"
+            className="bg-on-hero text-hero rounded-control pressable min-h-12 shrink-0 px-[18px] text-base font-semibold disabled:opacity-70"
           >
             {typed.ready ? "Save" : "Next"}
           </button>

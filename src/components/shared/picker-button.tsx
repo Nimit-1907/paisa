@@ -64,7 +64,7 @@ export function PickerButton({
         onClick={onClick}
         className={cn(
           PRESSABLE,
-          "bg-surface hoverable:bg-surface-muted rounded-control flex h-11 min-w-0 flex-auto items-center justify-center gap-2 px-2 text-sm font-semibold",
+          "hoverable:bg-surface first:rounded-l-card last:rounded-r-card flex h-12 min-w-0 flex-auto [@media(max-height:700px)]:h-11 items-center justify-center gap-2 px-2 text-sm font-semibold",
           invalid && "ring-expense ring-2",
         )}
       >

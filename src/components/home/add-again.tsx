@@ -68,13 +68,13 @@ export function AddAgain({
               disabled={!sheet.ready}
               aria-busy={busy}
               onClick={(event) => void save(quick, event.currentTarget)}
-              className="bg-surface pressable hoverable:bg-surface-muted flex h-[52px] w-full items-center gap-2.5 rounded-full pr-4 pl-[7px] text-left"
+              className="bg-surface pressable hoverable:bg-surface-muted flex h-14 w-full items-center gap-2.5 rounded-full pr-4 pl-2 text-left"
             >
               <Tile
                 tinted
                 tint={quick.tint}
                 icon={quick.icon}
-                className="size-[38px] rounded-full"
+                className="size-10 rounded-full"
               />
               <span className="min-w-0 truncate">
                 <span className="font-semibold">

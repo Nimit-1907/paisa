@@ -41,7 +41,7 @@ export function Dock() {
         onClick={() => sheet.openAdd()}
         disabled={!sheet.ready}
         aria-label="Add record"
-        className="bg-cta-glow text-on-cta shadow-cta pressable pointer-events-auto flex size-[62px] shrink-0 items-center justify-center rounded-full"
+        className="bg-cta text-on-cta shadow-cta pressable pointer-events-auto flex size-[62px] shrink-0 items-center justify-center rounded-full"
       >
         <Plus className="size-7" aria-hidden="true" />
       </button>

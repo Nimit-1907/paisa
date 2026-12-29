@@ -24,9 +24,17 @@ and amber are kept for how the money is doing and never appear alone: there is
 always an icon or a word beside them. Spending is plain text, because
 spending is the ordinary case and red is for going over.
 
-**Few boxes.** Lists are rows on the page with a hairline between them. A
-panel is a soft fill with no border, for things that belong together. A
-shadow means the thing floats, and only the bar and Add do.
+**A card for each group.** Home, Activity and Add Record are white cards on a
+soft page: one card for what belongs together, 8px between cards, and rows
+inside one split by a hairline. Nothing else marks a group, so there is no box
+in a box and no shadow; a shadow means the thing floats, and only the bar and
+Add do. The other screens still have rows on a white page, and move over as
+each is redesigned.
+
+`PageShell ground` makes the page, `panel rounded-card` a card. Both move the
+tokens under them (`on-ground`, `panel` in globals.css), so a shared part is
+right in either place: on the ground `surface` is a white card, and inside a
+card `background` is the card.
 
 ## 2. Tokens
 
@@ -35,15 +43,16 @@ shadow means the thing floats, and only the bar and Add do.
 | `background` | `#ffffff` | `#0e0c15` | the page, sheets, dialogs |
 | `surface` | `#f6f5fa` | `#17141f` | panels, inputs, pills that are off |
 | `surface-muted` | `#eceaf4` | `#221e2d` | icon tiles, secondary buttons |
+| `ground` | `#f4f3f8` | `#0e0c15` | the soft page under cards |
+| `panel` | `#ffffff` | `#1a1724` | a card on it |
+| `well` | `#f6f5fa` | `#221e2d` | a box inside a card |
 | `hairline` | `#e6e3ee` | `#2d283a` | dividers |
 | `bar-muted` | `#ddd9ea` | `#322c42` | tracks, bars not being read |
 | `text` | `#16131f` | `#f2f0f7` | |
 | `text-secondary` | `#5f5a72` | `#a9a3ba` | |
 | `accent` | `#6548f0` | `#a796ff` | selected, primary, fills |
 | `accent-soft` | `#eeebff` | `#2a2350` | the current tab, highlights |
-| `hero` | `#6548f0` | `#2b2362` | Home's card, Add Record's head |
-| `hero-top` | `#6f52fa` | `#4a3aa6` | the light end of `bg-hero-glow` |
-| `hero-bottom` | `#4a2fd0` | `#271f5c` | its dark end |
+| `hero` | `#6548f0` | `#3d3187` | Home's card, Add Record's head, flat |
 | `income` | `#08704b` | `#5ad19c` | money in |
 | `expense` | `#c2322b` | `#ff9186` | over, owed, destructive |
 | `warning` | `#8a5000` | `#f2ba57` | nearly used, as text |
@@ -103,8 +112,7 @@ category the colour it has on Add Record (`lib/category-tints.ts`).
 
 ## 7. Add and Save
 
-`bg-cta-glow`, the head's violet at both ends of the screen and the same in
-both themes. The buttons that add and save a record have it: the round Add,
+`bg-cta`, flat violet and the same in both themes. The buttons that add and save a record have it: the round Add,
 the sidebar's Add record, and Save. No other button does.
 
 ## 8. Activity
@@ -113,14 +121,14 @@ The month is the title, and from the top each thing is the control for what is
 under it: the month chooses another month, a total narrows to its kind, a bar
 goes to its day. `src/components/activity/`.
 
-- **Totals** (`totals-bar`). Spent, Received, Transfers and the filter in one
-  bar. The chosen one is raised with a ×. The figures ignore the kind chosen,
+- **Totals** (`totals-bar`). Under the day bars, in the same card: Spent,
+  Received, Transfers and the filter. The chosen one is soft violet with a ×. The figures ignore the kind chosen,
   because each is still the way to the others.
 - **Day bars** (`day-strip`). One bar a day, a slider: tap, slide or the arrow
   keys. The scale is five ordinary days, and a day past that is cut with a
   slanted break. They stay at the top while the list scrolls, with search
   beside them. A finger that is only scrolling past moves nothing.
-- **The ledger** (`ledger`). The date in a 44px margin, in view for as long as
+- **The ledger** (`ledger`). A card a day. The date in a 44px margin, in view for as long as
   its day is.
 - **Search and add** (`find`). One field in the header's place. Words search
   every month and give a total, six months of bars and the records. An amount
