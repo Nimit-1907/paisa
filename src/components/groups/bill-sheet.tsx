@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Check, Loader2 } from "@/components/icons";
 import { toast } from "sonner";
 
-import { addBill } from "@/actions/groups";
+import { addBill, editBill } from "@/actions/groups";
 import {
   type MemberChoice,
   type Posting,
@@ -33,7 +33,8 @@ import {
   SelectItem,
   SelectTrigger,
 } from "@/components/ui/select";
-import { tryToMinor } from "@/lib/money";
+import { fromMinor, tryToMinor } from "@/lib/money";
+import type { GroupBill } from "@/lib/queries/groups";
 import { equalShares } from "@/lib/split";
 
 /**
@@ -43,6 +44,9 @@ import { equalShares } from "@/lib/split";
  * When you paid it and the group is in your currency, it can go in your own
  * records too: your share as an expense in a category, the rest as money
  * lent from the account, so your spending and your balance both stay right.
+ *
+ * With `editing`, it is that bill again, filled in, and saving changes it:
+ * what it put in your records before is taken back and posted as it now is.
  */
 export function BillSheet({
   open,
@@ -51,6 +55,7 @@ export function BillSheet({
   members,
   today,
   posting,
+  editing,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -58,6 +63,8 @@ export function BillSheet({
   members: MemberChoice[];
   today: string;
   posting: Posting;
+  /** A bill you added, to change. */
+  editing?: GroupBill | null;
 }) {
   const router = useRouter();
   const currency = useCurrency();
@@ -81,6 +88,25 @@ export function BillSheet({
 
   React.useEffect(() => {
     if (!open) return;
+    setError(null);
+    if (editing) {
+      const text = (minor: string) =>
+        plain(fromMinor(BigInt(minor), currency.decimals));
+      setAmount(text(editing.amount));
+      setNote(editing.note);
+      setSpentOn(editing.spentOn);
+      setPaidBy(editing.paidBy);
+      setSplit(editing.split);
+      setTicked(new Set(editing.shares.map((share) => share.memberId)));
+      setExact(
+        Object.fromEntries(
+          editing.shares.map((share) => [share.memberId, text(share.amount)]),
+        ),
+      );
+      setAccountId(posting.allowed ? (editing.posted?.accountId ?? "") : "");
+      setCategoryId(editing.posted?.categoryId ?? "");
+      return;
+    }
     setAmount("");
     setNote("");
     setSpentOn(today);
@@ -90,7 +116,6 @@ export function BillSheet({
     setExact({});
     setAccountId(posting.allowed ? (posting.accounts[0]?.id ?? "") : "");
     setCategoryId("");
-    setError(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -118,7 +143,7 @@ export function BillSheet({
     setSaving(true);
     setError(null);
     try {
-      const result = await addBill({
+      const bill = {
         groupId,
         note,
         amount,
@@ -134,13 +159,18 @@ export function BillSheet({
               })),
         accountId: posts ? accountId : undefined,
         categoryId: posts && myShare > 0n ? categoryId : undefined,
-      });
+      };
+      const result = editing
+        ? await editBill({ ...bill, billId: editing.id })
+        : await addBill(bill);
       if (!result.ok) {
         setError({ message: result.error, field: result.field });
         toast.error(result.error);
         return;
       }
-      toast.success(`${note.trim()} added`);
+      toast.success(
+        editing ? `${note.trim()} changed` : `${note.trim()} added`,
+      );
       onOpenChange(false);
       router.refresh();
     } catch {
@@ -167,7 +197,7 @@ export function BillSheet({
     <ResponsiveSheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Add a bill"
+      title={editing ? "Change the bill" : "Add a bill"}
       description="Who paid, and who it was for."
     >
       <SheetBody>
@@ -382,9 +412,14 @@ export function BillSheet({
           ) : (
             <Check className="size-4" aria-hidden="true" />
           )}
-          Save bill
+          {editing ? "Save changes" : "Save bill"}
         </Button>
       </SheetFooter>
     </ResponsiveSheet>
   );
+}
+
+/** "1250.00" as "1250": the field shows what was typed, not padding. */
+function plain(text: string): string {
+  return text.includes(".") ? text.replace(/\.?0+$/, "") : text;
 }

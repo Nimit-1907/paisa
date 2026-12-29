@@ -37,8 +37,10 @@ export type GroupBill = {
   paidBy: string;
   split: "equal" | "exact";
   shares: { memberId: string; amount: string }[];
-  /** You added it, so you may delete it. */
+  /** You added it, so you may change or delete it. */
   mine: boolean;
+  /** Where it went in your own records, if you added it to them. */
+  posted: { accountId: string; categoryId: string | null } | null;
   createdAt: string;
 };
 
@@ -124,7 +126,7 @@ export async function getGroup(id: string): Promise<GroupDetail | null> {
     supabase
       .from("split_bills")
       .select(
-        "id, user_id, paid_by, amount, note, spent_on, split, created_at, shares:split_shares(member_id, amount)",
+        "id, user_id, paid_by, amount, note, spent_on, split, created_at, expense_id, lent_id, shares:split_shares(member_id, amount)",
       )
       .eq("group_id", id)
       .order("spent_on", { ascending: false })
@@ -144,6 +146,46 @@ export async function getGroup(id: string): Promise<GroupDetail | null> {
 
   const me = members.data.find((row) => row.user_id === user.id);
   if (!me?.member_id) return null;
+
+  // Your own bills' postings, which only you can read: the account (and
+  // category, for your share) an edit starts from.
+  const mineBills = bills.data.filter((row) => row.user_id === user.id);
+  const expenseIds = mineBills.flatMap((row) =>
+    row.expense_id ? [row.expense_id] : [],
+  );
+  const lentIds = mineBills.flatMap((row) =>
+    row.lent_id ? [row.lent_id] : [],
+  );
+  const [expenses, lent] = await Promise.all([
+    expenseIds.length
+      ? supabase
+          .from("transactions")
+          .select("id, account_id, category_id")
+          .in("id", expenseIds)
+      : Promise.resolve({ data: [], error: null }),
+    lentIds.length
+      ? supabase
+          .from("debt_movements")
+          .select("id, account_id")
+          .in("id", lentIds)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (expenses.error) throw new Error(expenses.error.message);
+  if (lent.error) throw new Error(lent.error.message);
+  const expenseOf = new Map((expenses.data ?? []).map((row) => [row.id, row]));
+  const lentOf = new Map((lent.data ?? []).map((row) => [row.id, row]));
+
+  function postedOf(row: {
+    expense_id: string | null;
+    lent_id: string | null;
+  }) {
+    const expense = row.expense_id ? expenseOf.get(row.expense_id) : undefined;
+    if (expense?.account_id) {
+      return { accountId: expense.account_id, categoryId: expense.category_id };
+    }
+    const moved = row.lent_id ? lentOf.get(row.lent_id) : undefined;
+    return moved ? { accountId: moved.account_id, categoryId: null } : null;
+  }
 
   return {
     id: group.id,
@@ -178,6 +220,7 @@ export async function getGroup(id: string): Promise<GroupDetail | null> {
         amount: fromDb(share.amount).toString(),
       })),
       mine: row.user_id === user.id,
+      posted: row.user_id === user.id ? postedOf(row) : null,
       createdAt: row.created_at,
     })),
     settlements: settlements.data.map((row) => ({

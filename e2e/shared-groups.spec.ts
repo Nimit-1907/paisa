@@ -169,6 +169,29 @@ test("a group splits a bill, takes a member by link, and settles up", async ({
   ).toHaveCount(0);
   await expect(page.getByText("Ben paid you")).toBeVisible();
 
+  // The dinner was ₹1,200: changed from its sheet, the sums follow. Asha is
+  // owed ₹800 of it, less Ben's ₹300: ₹500.
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: "Dinner" })
+    .first()
+    .click();
+  await page
+    .getByRole("dialog", { name: "Dinner" })
+    .getByRole("button", { name: "Edit" })
+    .click();
+  const edit = page.getByRole("dialog", { name: "Change the bill" });
+  await expect(edit.getByLabel("What for")).toHaveValue("Dinner");
+  await edit.getByLabel("Amount").fill("1200");
+  // The docked keypad is up over the footer: Done puts it away, as a thumb would.
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(
+    edit.getByText(/Your share, ₹400(\.00)?, goes in as spending/),
+  ).toBeVisible();
+  await edit.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Dinner changed")).toBeVisible();
+  await expect(page.getByText(/₹500/).first()).toBeVisible();
+
   // The screen, in both themes, and the bill sheet open.
   for (const theme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: theme });

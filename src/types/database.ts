@@ -1334,6 +1334,21 @@ export type Database = {
         }
         Returns: string
       }
+      edit_split_bill: {
+        Args: {
+          p_account_id?: string
+          p_amount: number
+          p_bill: string
+          p_category_id?: string
+          p_note: string
+          p_occurred_at?: string
+          p_paid_by: string
+          p_shares: Json
+          p_spent_on: string
+          p_split: string
+        }
+        Returns: undefined
+      }
       delete_split_bill: {
         Args: { p_bill: string }
         Returns: undefined
