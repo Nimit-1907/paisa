@@ -42,6 +42,12 @@ export function FullScreenSheet({
   useFocusReturn(open);
   useBackLayer(open, () => onOpenChange(false), true);
 
+  /** When it last opened, on the clock events are stamped with. */
+  const openedAt = React.useRef(0);
+  React.useLayoutEffect(() => {
+    if (open) openedAt.current = performance.now();
+  }, [open]);
+
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -55,6 +61,13 @@ export function FullScreenSheet({
             if (!initialFocus?.current) return;
             event.preventDefault();
             initialFocus.current.focus({ preventScroll: true });
+          }}
+          // A tap on a toast's Resume while the sheet is still fading out
+          // opens it again, and then counts as a tap outside it.
+          onPointerDownOutside={(event) => {
+            if (event.detail.originalEvent.timeStamp < openedAt.current) {
+              event.preventDefault();
+            }
           }}
           className={cn(
             "bg-background text-text fixed inset-0 z-50 flex h-dvh flex-col outline-none",

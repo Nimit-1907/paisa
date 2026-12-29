@@ -311,6 +311,12 @@ export function RecordSheetProvider({
 
   submitRef.current = submit;
 
+  /** Back to a kept entry, and to what it was editing when it was left. */
+  const resume = React.useCallback((kept: RecordDraft | null) => {
+    setDraft(kept);
+    setOpen(true);
+  }, []);
+
   // A sheet opened while the pickers loaded, which then came back with no
   // account to book to: close it rather than leave an empty form open.
   React.useEffect(() => {
@@ -372,6 +378,7 @@ export function RecordSheetProvider({
           onSubmit={submit}
           onDelete={remove}
           onUndo={undoSaved}
+          onResume={resume}
           timeZone={timeZone}
         />
       </React.Suspense>

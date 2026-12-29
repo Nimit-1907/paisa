@@ -103,6 +103,17 @@ type FormValues = {
   occurredAt: string;
 };
 
+/** An entry that left the screen unsaved, with all it takes to go on. */
+type KeptEntry = {
+  form: FormValues;
+  /** What it was editing or copied from, so an edit stays that edit. */
+  draft: RecordDraft | null;
+  /** What it started as, so it still counts as changed. */
+  opened: string;
+  /** Why it was not saved. Null when it was closed by hand. */
+  failure: { error: string; field: string | null; what: string } | null;
+};
+
 const KEPT_TOAST = "record-kept";
 const STATUS_ID = "entry-status";
 
@@ -148,6 +159,7 @@ export function RecordSheet({
   onSubmit,
   onDelete,
   onUndo,
+  onResume,
   timeZone,
   entryDefaults,
   quickAdds = [],
@@ -171,6 +183,8 @@ export function RecordSheet({
   onDelete?: (id: string) => void | Promise<void>;
   /** Takes back a record Save & new just made. True when it is gone. */
   onUndo: (id: string) => Promise<boolean>;
+  /** Opens the sheet on what a kept entry was editing, or on nothing. */
+  onResume: (draft: RecordDraft | null) => void;
   timeZone: string;
   /** The account each type of record last used. */
   entryDefaults?: EntryDefaults;
@@ -253,7 +267,14 @@ export function RecordSheet({
   } | null>(null);
   const [undoing, setUndoing] = React.useState(false);
   /** An entry closed without saving, on its way back in through Resume. */
-  const resume = React.useRef<FormValues | null>(null);
+  const resume = React.useRef<KeptEntry | null>(null);
+  /** Failed while another entry was open: offered when that one closes. */
+  const failedMeanwhile = React.useRef<KeptEntry[]>([]);
+  /**
+   * The entry on screen, new each time the sheet opens. A save can outlive
+   * its entry (Back, then Add again), and must not touch the next one.
+   */
+  const entry = React.useRef({});
   const openNow = React.useRef(open);
   openNow.current = open;
   /** What is typed by now, for an Undo that took a moment. */
@@ -281,8 +302,14 @@ export function RecordSheet({
   // Keyed on the id rather than the object, so a refresh underneath does not
   // wipe what is being typed.
   React.useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      failedMeanwhile.current.splice(0).forEach(offerBack);
+      return;
+    }
     toast.dismiss(KEPT_TOAST);
+    entry.current = {};
+    savingRef.current = false;
+    setSaving(false);
 
     setError(null);
     setErrorField(null);
@@ -290,11 +317,14 @@ export function RecordSheet({
     setPayeeTagsOpen(false);
     setSent(null);
 
-    // Back to an entry that was closed: as it was left. `opened` still
-    // holds what the sheet started from, so it still counts as changed.
+    // Back to an entry that was closed: as it was left.
     if (resume.current) {
-      fill(resume.current);
+      const { form: left, opened: started, failure } = resume.current;
       resume.current = null;
+      fill(left);
+      opened.current = started;
+      setError(failure?.error ?? null);
+      setErrorField(failure?.field ?? null);
       return;
     }
 
@@ -394,19 +424,32 @@ export function RecordSheet({
       return;
     }
 
-    if (changed && !saving) keepEntry(form);
+    if (changed && !saving) {
+      offerBack({
+        form,
+        draft: editing,
+        opened: opened.current,
+        failure: null,
+      });
+    }
     onOpenChange(false);
   }
 
-  function keepEntry(kept: FormValues) {
-    toast.warning("Not saved. Your entry is kept.", {
-      id: KEPT_TOAST,
-      duration: 10_000,
+  function offerBack(kept: KeptEntry) {
+    const said = kept.failure
+      ? `Not saved: ${kept.failure.what}`
+      : "Not saved. Your entry is kept.";
+    toast.warning(said, {
+      // Somebody pressed Save on a failed one, so it stays until it is
+      // answered, beside any other, and opening Add does not take it away.
+      ...(kept.failure
+        ? { duration: Infinity }
+        : { duration: 10_000, id: KEPT_TOAST }),
       action: {
         label: "Resume",
         onClick: () => {
           resume.current = kept;
-          onOpenChange(true);
+          onResume(kept.draft);
         },
       },
     });
@@ -628,6 +671,31 @@ export function RecordSheet({
     setError(null);
     setErrorField(null);
 
+    const mine = entry.current;
+    const started = opened.current;
+    const onScreen = () => entry.current === mine && openNow.current;
+    /** Said in the sheet, or offered back if this entry has left it. */
+    const fail = (error: string, field: string | null) => {
+      if (onScreen()) {
+        setError(error);
+        setErrorField(field);
+        return;
+      }
+      const other = type === "transfer" ? toName : category?.name;
+      const kept: KeptEntry = {
+        form,
+        draft: editing,
+        opened: started,
+        failure: {
+          error,
+          field,
+          what: `${amountLabel} ${type === "income" ? "from" : "to"} ${other}`,
+        },
+      };
+      if (openNow.current) failedMeanwhile.current.push(kept);
+      else offerBack(kept);
+    };
+
     try {
       const result = await onSubmit(
         {
@@ -645,12 +713,11 @@ export function RecordSheet({
       );
 
       if (!result.ok) {
-        setError(result.error);
-        setErrorField(result.field ?? null);
-        // rubric:allow COR-BUG owner agreed: live already, entry lost if Add is reopened mid-save, fixed next
-        if (!openNow.current) keepEntry(form);
+        fail(result.error, result.field ?? null);
         return;
       }
+
+      if (!onScreen()) return;
 
       if (andAnother) {
         // Keep the type, account and date; clear what is specific to the
@@ -687,15 +754,12 @@ export function RecordSheet({
       onOpenChange(false);
     } catch (thrown) {
       console.error("[records]", thrown);
-      const message = "Not saved. Your entry is still here.";
-      setError(message);
-      setErrorField(null);
-      // Left with Back while it was saving: say so where they are now.
-      // rubric:allow COR-BUG owner agreed: live already, entry lost if Add is reopened mid-save, fixed next
-      if (!openNow.current) keepEntry(form);
+      fail("Not saved. Your entry is still here.", null);
     } finally {
-      savingRef.current = false;
-      setSaving(false);
+      if (entry.current === mine) {
+        savingRef.current = false;
+        setSaving(false);
+      }
     }
   }
 
@@ -736,6 +800,7 @@ export function RecordSheet({
     if (savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
+    const mine = entry.current;
     try {
       const result = await onSubmit(
         quickAddValues(quick, currency.decimals, timeZone),
@@ -745,13 +810,15 @@ export function RecordSheet({
         toast.error(result.error);
         return;
       }
-      onOpenChange(false);
+      if (entry.current === mine) onOpenChange(false);
     } catch (thrown) {
       console.error("[records]", thrown);
       toast.error("Could not save. Check your connection and try again.");
     } finally {
-      savingRef.current = false;
-      setSaving(false);
+      if (entry.current === mine) {
+        savingRef.current = false;
+        setSaving(false);
+      }
     }
   }
 
