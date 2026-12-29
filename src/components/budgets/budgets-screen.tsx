@@ -31,6 +31,7 @@ import { HeroStat } from "@/components/shared/hero-stat";
 import { SectionHeader } from "@/components/shared/section-header";
 
 import { Button } from "@/components/ui/button";
+import { budgetLeftLabel } from "@/lib/budget-outlook";
 import type { BudgetHint, BudgetMonth } from "@/lib/queries/budgets";
 import { budgetPercent, budgetTone } from "@/lib/schemas/budgets";
 import { cn } from "@/lib/utils";
@@ -232,7 +233,7 @@ export function BudgetsScreen({
         on the list it adds to.
       */}
         <HeroStat
-          label={remaining >= 0n ? "Left to spend" : "Over budget"}
+          label={remaining >= 0n ? budgetLeftLabel(limited) : "Over budget"}
           value={
             <span className={remaining >= 0n ? "text-text" : "text-expense"}>
               <Amount

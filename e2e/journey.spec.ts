@@ -87,7 +87,9 @@ async function closeDockedKeypad(page: Page) {
  * Category, From, To), then the tile in the sheet it opens.
  */
 async function pick(page: Page, label: string, name: string) {
-  await page.getByRole("button", { name: new RegExp(`${label}, required`) }).click();
+  await page
+    .getByRole("button", { name: new RegExp(`${label}, required`) })
+    .click();
   await page.getByRole("radio", { name, exact: true }).click();
 }
 
@@ -103,7 +105,9 @@ function sheet(page: Page) {
 
 /** The Add Record screen's Save: "Save expense", "Save transfer". */
 async function saveRecord(page: Page) {
-  await sheet(page).getByRole("button", { name: /^Save (expense|income|transfer)$/ }).click();
+  await sheet(page)
+    .getByRole("button", { name: /^Save (expense|income|transfer)$/ })
+    .click();
 }
 
 test("signup, onboarding, records, budget, recurring, analysis, export", async ({
@@ -193,9 +197,7 @@ test("signup, onboarding, records, budget, recurring, analysis, export", async (
      * This is proving the month's expense total, and the row for the record
      * that was just added also says ₹250.00 - against `main` the assertion
      * would pass whatever the total did. Since Phase 13 the card is a named
-     * region, labelled by the figure above it: "Left this month" when there
-     * is something left and "Overspent this month" when there is not, so
-     * the pattern matches either.
+     * region, labelled by its figure: "Spent this month".
      */
     await expect(monthCard(page)).toContainText("₹250.00");
   });
@@ -259,9 +261,7 @@ test("signup, onboarding, records, budget, recurring, analysis, export", async (
      * This is proving the month's expense total, and the row for the record
      * that was just added also says ₹250.00 - against `main` the assertion
      * would pass whatever the total did. Since Phase 13 the card is a named
-     * region, labelled by the figure above it: "Left this month" when there
-     * is something left and "Overspent this month" when there is not, so
-     * the pattern matches either.
+     * region, labelled by its figure: "Spent this month".
      */
     await expect(monthCard(page)).toContainText("₹250.00");
   });
@@ -313,7 +313,7 @@ test("signup, onboarding, records, budget, recurring, analysis, export", async (
      * since Phase 13, each amount carries its exact value as text beside
      * the trimmed one it paints, so this cannot match a single contiguous
      * string any more. Asserting them loose would be worse than useless:
-     * "left this month" is on Activity, so a bare search for "left" passes
+     * the hero says "left in budgets", so a bare search for "left" passes
      * whatever this row says.
      */
     const foodBudget = page
