@@ -3,13 +3,16 @@ import type { Worker } from "tesseract.js";
 import { parseReceipt, type Receipt } from "./parse";
 import { linesOf, PARAMETERS, readParts, type PartReader } from "./parts";
 import type { Gray } from "./pixels";
+import { markReaderReady, READER_VERSION, readerReady } from "./reader-ready";
 
 /** Copied there by scripts/copy-ocr.mjs, under tesseract.js's version. */
-const FILES = "/ocr/7.0.0";
+const FILES = `/ocr/${READER_VERSION}`;
 /** Wide enough to read small print, small enough for a phone to hold. */
 const MAX_WIDTH = 1440;
-/** Longer than a slow first download; after it, the person types it in. */
+/** After this the person types it in. */
 const GIVE_UP_MS = 60_000;
+/** With 4.4 MB to download first, on a slow connection. */
+const GIVE_UP_FIRST_MS = 150_000;
 
 /** The file is not a picture this browser can open. */
 export class UnreadablePicture extends Error {
@@ -37,7 +40,7 @@ export async function readReceipt(
     });
     timer = window.setTimeout(
       () => reject(new Error("Reading the receipt took too long.")),
-      GIVE_UP_MS,
+      readerReady() ? GIVE_UP_MS : GIVE_UP_FIRST_MS,
     );
   });
 
@@ -60,12 +63,23 @@ export async function readReceipt(
 
 async function startWorker(): Promise<Worker> {
   const { createWorker, OEM } = await import("tesseract.js");
-  return createWorker("eng", OEM.LSTM_ONLY, {
+  const worker = await createWorker("eng", OEM.LSTM_ONLY, {
     workerPath: `${FILES}/worker.min.js`,
     corePath: FILES,
     langPath: FILES,
     workerBlobURL: false,
   });
+  markReaderReady();
+  return worker;
+}
+
+/**
+ * Downloads the reader ahead of the first receipt, by starting it once: which
+ * of its files a phone needs is only known then. The browser keeps them.
+ */
+export async function fetchReader(): Promise<void> {
+  const worker = await startWorker();
+  await worker.terminate();
 }
 
 async function pixelsOf(picture: Blob): Promise<ImageData> {

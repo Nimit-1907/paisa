@@ -61,6 +61,15 @@ export function looksLikePayment(text: string): boolean {
   return (OUT.test(text) || IN.test(text)) && AMOUNT.test(text);
 }
 
+/**
+ * A bank's own SMS, rather than a payment app's receipt text: it names the
+ * account or card the money moved through. Shared to Paisa, a bank SMS
+ * goes to To review; anything else opens Add Record.
+ */
+export function isBankSms(text: string): boolean {
+  return looksLikePayment(text) && last4Of(text.replace(/\s+/g, " ")) !== null;
+}
+
 export function parseSms(raw: string, today: Date = new Date()): ParsedSms {
   const text = raw.replace(/\s+/g, " ").trim();
   const head = text.split(TAIL)[0] ?? text;

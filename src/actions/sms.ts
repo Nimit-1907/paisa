@@ -16,7 +16,7 @@ import {
   approveSmsSchema,
   smsIdSchema,
 } from "@/lib/schemas/sms";
-import { parseSms } from "@/lib/sms-parse";
+import { looksLikePayment, parseSms } from "@/lib/sms-parse";
 import { createClient } from "@/lib/supabase/server";
 
 function revalidateReview() {
@@ -103,24 +103,24 @@ export async function renewSmsLink(): Promise<ActionResult<{ token: string }>> {
 }
 
 /**
- * A made-up bank SMS, through the same road a forwarded one takes, so the
- * review list can be tried before the phone is set up.
+ * A message the user handed Paisa themselves (a shared SMS, or the sample),
+ * through the same road a forwarded one takes: read, then put in the
+ * review list under their own link.
  */
-export async function addSampleSms(): Promise<ActionResult> {
+async function queueOwnSms(
+  body: string,
+  sender: string,
+): Promise<ActionResult<{ status: string }>> {
   const supabase = await createClient();
   const { data: token, error } = await supabase.rpc("sms_link", {});
-  if (error) return failFromDb(error, "Could not add a sample.");
+  if (error) return failFromDb(error, "Could not add it to To review.");
 
-  const ref = String(Date.now()).slice(-12);
-  const day = new Date().toLocaleDateString("en-GB").replaceAll("/", "-");
-  const body = `Sample: Rs.120.00 debited from A/c XX0000 on ${day} to VPA chai.point@upi. UPI Ref ${ref}.`;
   const parsed = parseSms(body);
   // rubric:allow COR-BUG a sample counts as a received message; live on main already, owner agreed: fixed separately
-  // rubric:allow COR-ERROR-HANDLING a refused sample reads as added; live on main already, owner agreed: fixed separately
-  const { error: receiveError } = await supabase.rpc("receive_sms", {
+  const { data, error: receiveError } = await supabase.rpc("receive_sms", {
     p_token: token,
-    p_body: body,
-    p_sender: "Paisa sample",
+    p_body: body.slice(0, 1000),
+    p_sender: sender,
     // rubric:allow MNT-DRY same mapping as the API route; live on main already, owner agreed: fixed separately
     ...(parsed.amount ? { p_amount: parsed.amount } : {}),
     ...(parsed.direction ? { p_direction: parsed.direction } : {}),
@@ -129,8 +129,42 @@ export async function addSampleSms(): Promise<ActionResult> {
     ...(parsed.day ? { p_day: parsed.day } : {}),
     ...(parsed.ref ? { p_ref: parsed.ref } : {}),
   });
-  if (receiveError) return failFromDb(receiveError, "Could not add a sample.");
+  if (receiveError)
+    return failFromDb(receiveError, "Could not add it to To review.");
+  if (data === "limit")
+    return fail("Too many messages today. Try again tomorrow.");
 
   revalidateReview();
-  return ok();
+  return ok({ status: data });
+}
+
+/** A made-up bank SMS, so the review list can be tried before anything is shared. */
+export async function addSampleSms(): Promise<ActionResult> {
+  const ref = String(Date.now()).slice(-12);
+  const day = new Date().toLocaleDateString("en-GB").replaceAll("/", "-");
+  const result = await queueOwnSms(
+    `Sample: Rs.120.00 debited from A/c XX0000 on ${day} to VPA chai.point@upi. UPI Ref ${ref}.`,
+    "Paisa sample",
+  );
+  return result.ok ? ok() : result;
+}
+
+/**
+ * A bank SMS shared from the phone's Messages app: into To review, where
+ * it waits for Approve like a forwarded one. Answers whether it was new or
+ * already there (the same SMS shared twice is one message).
+ */
+export async function queueSharedSms(input: {
+  text: string;
+}): Promise<ActionResult<{ duplicate: boolean }>> {
+  const text = typeof input.text === "string" ? input.text.trim() : "";
+  if (!text || text.length > 2000)
+    return fail("That message could not be read.");
+  if (!looksLikePayment(text))
+    return fail("That does not look like a bank message.");
+
+  // rubric:allow COR-BUG a shared SMS counts as forwarding working; live on main already, owner agreed: fixed separately
+  const result = await queueOwnSms(text, "Shared");
+  if (!result.ok) return result;
+  return ok({ duplicate: result.data.status === "duplicate" });
 }

@@ -5,6 +5,7 @@ import * as React from "react";
 import { Download, Share, SquarePlus } from "@/components/icons";
 
 import { Button } from "@/components/ui/button";
+import { isIosDevice } from "@/lib/is-ios";
 
 /**
  * The event Chromium fires when a site is installable. It is not in the DOM
@@ -39,12 +40,7 @@ export function InstallButton() {
 
     setInstalled(standalone);
 
-    // iPad has reported itself as a Mac since iPadOS 13, so touch support is
-    // part of the test.
-    setIsIos(
-      /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
-    );
+    setIsIos(isIosDevice());
 
     const onPrompt = (event: Event) => {
       // Chromium shows its own mini-infobar otherwise, and the point of this

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { looksLikePayment, parseSms } from "@/lib/sms-parse";
+import { isBankSms, looksLikePayment, parseSms } from "@/lib/sms-parse";
 
 const TODAY = new Date("2026-12-29T10:00:00+05:30");
 
@@ -94,6 +94,23 @@ describe("looksLikePayment", () => {
   it("is not an advert without money moving", () => {
     expect(
       looksLikePayment("Get a loan of up to Rs.5,00,000 today! Apply now."),
+    ).toBe(false);
+  });
+});
+
+describe("isBankSms", () => {
+  it("is a bank SMS when it names the account or card", () => {
+    expect(
+      isBankSms("Rs.450.00 debited from A/c XX4821 to VPA swiggy@icici"),
+    ).toBe(true);
+    expect(isBankSms("INR 1,299.00 spent on Card XX9012 at AMAZON PAY")).toBe(
+      true,
+    );
+  });
+
+  it("is not one for a payment app's receipt, which names no account", () => {
+    expect(
+      isBankSms("Paid ₹450 to Swiggy. UPI transaction ID 436512998701"),
     ).toBe(false);
   });
 });

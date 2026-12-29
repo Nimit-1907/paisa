@@ -136,8 +136,8 @@ export const MORE_GROUPS = [
       },
       {
         href: "/review/setup",
-        label: "SMS forwarding",
-        description: "Bank SMS waiting for your OK",
+        label: "Bank SMS",
+        description: "Share or paste them for your OK",
         icon: MessageSquare,
       },
       {
