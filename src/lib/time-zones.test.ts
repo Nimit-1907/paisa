@@ -71,9 +71,9 @@ describe("searchTimeZones", () => {
   it("finds a zone by city, region or offset", () => {
     expect(searchTimeZones("dubai", NOW)[0]?.id).toBe("Asia/Dubai");
     expect(searchTimeZones("new york", NOW)[0]?.id).toBe("America/New_York");
-    expect(
-      searchTimeZones("+5:30", NOW).map((zone) => zone.id),
-    ).toContain("Asia/Kolkata");
+    expect(searchTimeZones("+5:30", NOW).map((zone) => zone.id)).toContain(
+      "Asia/Kolkata",
+    );
   });
 
   it("puts a city that starts with the query first", () => {

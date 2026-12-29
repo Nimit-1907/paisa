@@ -72,11 +72,7 @@ async function closeDockedKeypad(page: Page) {
 
 /** The sheet that is open, whichever shape it took. */
 /**
- * The month card on Records.
- *
- * A named region since Phase 13, labelled by the line above its figure,
- * "Left this month", or "Overspent this month" when the month has gone the
- * other way. Matching on "this month" covers both.
+ * What was spent in the month, at the top of Activity.
  *
  * Scoped rather than asserted against `main`: the row for a record that was
  * just added shows the same amount, so a page-wide check would pass whatever
@@ -93,8 +89,10 @@ async function pick(page: Page, label: string, name: string) {
   await page.getByRole("radio", { name, exact: true }).click();
 }
 
-function monthCard(page: Page) {
-  return page.getByRole("region", { name: /this month/i });
+function monthSpent(page: Page) {
+  return page
+    .getByRole("group", { name: "Show" })
+    .getByRole("button", { name: /Spent$/ });
 }
 
 function sheet(page: Page) {
@@ -160,7 +158,7 @@ test("signup, onboarding, records, budget, recurring, analysis, export", async (
     await expect(page.getByRole("dialog")).toBeHidden();
 
     await expect(
-      page.getByRole("heading", { name: "Activity", exact: true }),
+      page.getByRole("heading", { level: 1, name: /^[A-Z][a-z]+$/ }),
     ).toBeVisible();
   });
 
@@ -192,34 +190,11 @@ test("signup, onboarding, records, budget, recurring, analysis, export", async (
 
     await expect(page.getByText(EXPENSE_NOTE).first()).toBeVisible();
     /*
-     * The month card, not the page.
-     *
-     * This is proving the month's expense total, and the row for the record
-     * that was just added also says ₹250.00 - against `main` the assertion
-     * would pass whatever the total did. Since Phase 13 the card is a named
-     * region, labelled by its figure: "Spent this month".
+     * The total, not the page: the row for the record that was just added
+     * also says ₹250.00, so against `main` this would pass whatever the
+     * total did.
      */
-    await expect(monthCard(page)).toContainText("₹250.00");
-  });
-
-  await test.step("log the expense again", async () => {
-    // From the row's menu (right-click here; long-press on a phone). The
-    // sheet opens prefilled and saves a second record, not over the first.
-    await page.getByText(EXPENSE_NOTE).first().click({ button: "right" });
-    await page.getByRole("menuitem", { name: "Log again" }).click();
-    await expect(sheet(page)).toBeVisible();
-    await expect(page.getByLabel("Amount")).toHaveValue("250");
-    await expect(sheet(page).getByLabel("Note", { exact: true })).toHaveValue(
-      EXPENSE_NOTE,
-    );
-    await saveRecord(page);
-    await expect(sheet(page)).toBeHidden();
-    await expect(page.getByText(EXPENSE_NOTE)).toHaveCount(2);
-
-    // Delete the copy, so the month's figures below are the journey's own.
-    await page.getByText(EXPENSE_NOTE).first().click({ button: "right" });
-    await page.getByRole("menuitem", { name: "Delete" }).click();
-    await expect(page.getByText(EXPENSE_NOTE)).toHaveCount(1);
+    await expect(monthSpent(page)).toContainText("₹250.00");
   });
 
   await test.step("an untouched sheet closes without asking", async () => {
@@ -256,14 +231,11 @@ test("signup, onboarding, records, budget, recurring, analysis, export", async (
     // A transfer moves money between the user's own accounts, so the month's
     // expense total must not have moved.
     /*
-     * The month card, not the page.
-     *
-     * This is proving the month's expense total, and the row for the record
-     * that was just added also says ₹250.00 - against `main` the assertion
-     * would pass whatever the total did. Since Phase 13 the card is a named
-     * region, labelled by its figure: "Spent this month".
+     * The total, not the page: the row for the record that was just added
+     * also says ₹250.00, so against `main` this would pass whatever the
+     * total did.
      */
-    await expect(monthCard(page)).toContainText("₹250.00");
+    await expect(monthSpent(page)).toContainText("₹250.00");
   });
 
   await test.step("create a monthly recurring rule", async () => {

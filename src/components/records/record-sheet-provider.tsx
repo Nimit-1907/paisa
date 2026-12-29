@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { markFirstRecordSeen } from "@/actions/profile";
 import {
@@ -17,6 +17,7 @@ import {
   useFormatMoney,
   useHaptic,
 } from "@/components/profile-provider";
+import { useRemoveRecords } from "@/hooks/use-remove-records";
 import { parseAmount } from "@/lib/amount";
 import { EMPTY_SHEET_DATA, type SheetData } from "@/lib/sheet-data";
 import {
@@ -26,22 +27,15 @@ import {
 } from "@/components/records/record-sheet";
 import type { TransactionType } from "@/lib/schemas/transactions";
 
-/** What the toast calls each kind of record. */
-const LABELS = {
-  expense: "Expense",
-  income: "Income",
-  transfer: "Transfer",
-} as const;
-
 type RecordSheetContextValue = {
   /** Opens a blank sheet, optionally on the Income or Transfer tab. */
   openAdd: (type?: TransactionType) => void;
   openEdit: (draft: RecordDraft) => void;
   /**
-   * Opens Add Record prefilled from a record: "Log again". The draft has no
-   * `mode`, so Save creates a new record and never touches the original.
+   * Opens Add Record with what is already known filled in: a typed line, a
+   * shared message. The draft has no `mode`, so Save creates a new record.
    */
-  openLogAgain: (draft: Omit<RecordDraft, "mode">) => void;
+  openFilled: (draft: Omit<RecordDraft, "mode">) => void;
   /**
    * Lets the screen showing the records take over saving, so the row can
    * appear before the server answers. Returns the undo function.
@@ -75,7 +69,7 @@ type RecordSheetContextValue = {
 const RecordSheetContext = React.createContext<RecordSheetContextValue>({
   openAdd: () => {},
   openEdit: () => {},
-  openLogAgain: () => {},
+  openFilled: () => {},
   setSubmitHandler: () => () => {},
   setDeleteHandler: () => () => {},
   setForgetHandler: () => () => {},
@@ -158,7 +152,7 @@ export function RecordSheetProvider({
         setDraft({ ...next, mode: "edit" });
         setOpen(true);
       },
-      openLogAgain: (next) => {
+      openFilled: (next) => {
         setDraft(next);
         setOpen(true);
       },
@@ -220,7 +214,8 @@ export function RecordSheetProvider({
    * Every save ends the same way, wherever the sheet was opened from.
    *
    * This is the ending people repeat most, so it says what was saved rather
-   * than that something was: "Expense saved / ₹450 · Food". Undo deletes the
+   * than that something was: "Saved ₹450 to Food", the same words the Save
+   * button had. Undo deletes the
    * record it just made, with no second toast, the row leaving the list is
    * the confirmation.
    */
@@ -249,10 +244,13 @@ export function RecordSheetProvider({
         (option) => option.id === values.categoryId,
       );
 
-      const parts = [
-        sum.ok ? formatMoney(sum.minor, { signDisplay: "never" }) : null,
-        values.type === "transfer" ? "Transfer" : (category?.name ?? null),
-      ].filter(Boolean);
+      const amount = sum.ok
+        ? formatMoney(sum.minor, { signDisplay: "never", paise: "trim" })
+        : "";
+      const said =
+        values.type === "transfer"
+          ? `Moved ${amount} to ${accounts.find((option) => option.id === values.toAccountId)?.name ?? "the other account"}`
+          : `Saved ${amount} ${values.type === "income" ? "from" : "to"} ${category?.name ?? "your records"}`;
 
       // The first record is the moment this app either becomes a habit or
       // does not. It gets the sentence; every one after it gets the receipt.
@@ -278,37 +276,28 @@ export function RecordSheetProvider({
       // toast as well only for what that line does not say.
       if (context.another && !first && !alert) return result;
 
-      toast.success(
-        first
-          ? "Your first record is in. Nice start."
-          : `${LABELS[values.type]} saved`,
-        {
-          /*
-           * One toast, replaced each time.
-           *
-           * "Save & new" leaves the sheet open for the next receipt, so a
-           * run of five would otherwise stack five toasts, each with its own
-           * Undo pointing at a different record. One that updates in place
-           * says the same thing more calmly, and its Undo always means the
-           * last thing saved.
-           */
-          id: "record-saved",
-          // Long enough to notice and reach for, short enough that it is
-          // gone before the next record is typed. A budget alert gets
-          // longer: it is a sentence to read, not a receipt to glance at.
-          duration: alert ? 7000 : 4500,
-          // When this save took its category past 80% or 100% of its
-          // budget, that is what the toast says; otherwise the receipt.
-          description:
-            alert ?? (parts.filter(Boolean).join(" · ") || undefined),
-          action: undo,
-        },
-      );
+      toast.success(first ? "Your first record is in. Nice start." : said, {
+        /*
+         * One toast, replaced each time.
+         *
+         * "Save & new" leaves the sheet open for the next receipt, so a
+         * run of five would otherwise stack five toasts, each with its own
+         * Undo pointing at a different record. One that updates in place
+         * says the same thing more calmly, and its Undo always means the
+         * last thing saved.
+         */
+        id: "record-saved",
+        // When this save took its category past 80% or 100% of its
+        // budget, that is said too.
+        description: alert ?? undefined,
+        action: undo,
+      });
 
       return result;
     },
     [
       defaultSubmit,
+      accounts,
       categories,
       currency.decimals,
       firstRecordSeen,
@@ -345,36 +334,21 @@ export function RecordSheetProvider({
     return () => window.clearTimeout(timer);
   }, [lastSavedId]);
 
+  const removeHere = useRemoveRecords();
   const remove = React.useCallback(
-    async (id: string) => {
+    (id: string) => {
       tap();
 
       // The Records screen registers its own, which can show the row
-      // disappearing and offer undo; elsewhere this is the fallback.
+      // disappearing; elsewhere the page is refreshed, with the same Undo.
       if (deleteRef.current) {
         deleteRef.current(id);
         return;
       }
 
-      try {
-        const result = await deleteTransaction({ id });
-
-        if (!result.ok) {
-          toast.error(result.error);
-          return;
-        }
-
-        toast.success("Record deleted");
-      } catch (thrown) {
-        console.error("[records]", thrown);
-        toast.error("Could not delete that. Check your connection.");
-      } finally {
-        // Either way: on success the row is gone, on failure the list goes
-        // back to showing what the server still has.
-        router.refresh();
-      }
+      removeHere([{ id }]);
     },
-    [router, tap],
+    [removeHere, tap],
   );
 
   return (

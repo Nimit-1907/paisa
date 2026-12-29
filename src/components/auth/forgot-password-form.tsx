@@ -5,7 +5,7 @@ import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "@/components/icons";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { requestPasswordReset } from "@/actions/auth";
 import { CheckEmailNotice } from "@/components/auth/check-email-notice";

@@ -48,6 +48,11 @@ shadow means the thing floats, and only the bar and Add do.
 | `expense` | `#c2322b` | `#ff9186` | over, owed, destructive |
 | `warning` | `#8a5000` | `#f2ba57` | nearly used, as text |
 | `bar-warning` | `#e0a030` | `#f2ba57` | nearly used, as a bar |
+| `day-bar` | `#cfc6fa` | `#4b3f8a` | a day, or a month, not being read |
+| `toast` | `#ffffff` | `#322c42` | toasts and the selection bar |
+
+A toast also has `toast-line`, `toast-action` and a soft and an ink colour for
+done, not done and news. They are in `globals.css` and `lib/tokens.ts`.
 
 **Radii:** hero 24, card 16, toast 14, control 12, segment 22, dock 32, sheet
 24, dialog 20.
@@ -87,17 +92,55 @@ stops under `prefers-reduced-motion`.
 
 ## 6. The sixteen tints
 
-Accounts, categories and goals store one, and exports carry it. Only Add
-Record's category choices and Home paint them (`<Tile tinted>` there): the
-same few categories come back every day, and the colour is how they are found.
-Down a long list they said nothing the icon did not, so `Tile` stays neutral.
+Accounts, categories and goals store one, and exports carry it. A category is
+painted wherever it appears (`<Tile tinted>`): the same few come back every
+day, and the colour is how they are found. An account, a goal, a transfer and
+everything else stay neutral.
 
 `tile-tint` draws one: the tint, with the icon in the same hue. No two of the
-choices share a colour (`distinctTints`), and Home gives a category the colour
-it has on Add Record (`lib/category-tints.ts`).
+choices share a colour (`distinctTints`), and Home and Activity give a
+category the colour it has on Add Record (`lib/category-tints.ts`).
 
 ## 7. Add and Save
 
 `bg-cta-glow`, the head's violet at both ends of the screen and the same in
 both themes. The buttons that add and save a record have it: the round Add,
 the sidebar's Add record, and Save. No other button does.
+
+## 8. Activity
+
+The month is the title, and from the top each thing is the control for what is
+under it: the month chooses another month, a total narrows to its kind, a bar
+goes to its day. `src/components/activity/`.
+
+- **Totals** (`totals-bar`). Spent, Received, Transfers and the filter in one
+  bar. The chosen one is raised with a ×. The figures ignore the kind chosen,
+  because each is still the way to the others.
+- **Day bars** (`day-strip`). One bar a day, a slider: tap, slide or the arrow
+  keys. The scale is five ordinary days, and a day past that is cut with a
+  slanted break. They stay at the top while the list scrolls, with search
+  beside them. A finger that is only scrolling past moves nothing.
+- **The ledger** (`ledger`). The date in a 44px margin, in view for as long as
+  its day is.
+- **Search and add** (`find`). One field in the header's place. Words search
+  every month and give a total, six months of bars and the records. An amount
+  first is a record to save: "250 chai".
+- **Picking several.** Hold a record, or Filter, then Select. The bar takes the
+  dock's place.
+
+## 9. The shared parts
+
+One of each. A new screen uses these and draws no second version.
+
+| Part | Where | What is settled |
+| --- | --- | --- |
+| A record | `records/record-row` | 44px tile, its name first (up to two lines), then category and account. Spending has no sign, money in is green with a plus, a transfer is grey |
+| A record, opened | `records/record-detail` | The same sheet from Home, Activity and search: facts, every time it happened, Worth it, Delete and Edit |
+| Toast | `lib/toast`, `ui/sonner` | White in light, raised in dark. One line with no full stop and at most one button. 5 seconds, or 10 with a button |
+| Sheet | `shared/responsive-sheet` | From the bottom on a phone, a dialog from `lg`. 20px title, a 44px × on `surface` |
+| Confirm | `shared/confirm-dialog` | Only for what cannot be undone. Anything else happens at once, with Undo in the toast |
+| Buttons in a sheet | `size="main"` | 52px, 16px text. The wider one on the right is what the sheet is for |
+| A choice that is on | `chosen` | Soft violet, violet words and a violet line. Never a solid fill |
+| Empty and failed | `EmptyState`, `ErrorState` | 56px tile, 20px title, one line, one button |
+
+Deleting is `useRemoveRecords`, so it reads and undoes the same everywhere.

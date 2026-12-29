@@ -12,6 +12,7 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
+import { useHold } from "@/hooks/use-hold";
 import { settleSwipe, SWIPE_ACTION_WIDTH } from "@/lib/swipe";
 import { cn } from "@/lib/utils";
 
@@ -66,6 +67,15 @@ type ListRowProps = {
   hoverActions?: React.ReactNode;
   /** 56px rather than 64, for a list read as a ledger. Still over 44. */
   dense?: boolean;
+  /** A little side room on a wide screen, where a row can be the open one. */
+  inset?: boolean;
+  /** The title may take a second line rather than be cut. */
+  wrap?: boolean;
+  /**
+   * Held under a finger, in place of the menu, which a mouse still has. For
+   * a list that picks several at once: holding one is how that starts.
+   */
+  onHold?: () => void;
 
   className?: string;
 };
@@ -102,6 +112,9 @@ export function ListRow({
   menu,
   hoverActions,
   dense = false,
+  wrap = false,
+  inset = false,
+  onHold,
   className,
 }: ListRowProps) {
   const [offset, setOffset] = React.useState(0);
@@ -112,6 +125,9 @@ export function ListRow({
     base: number;
   } | null>(null);
 
+  const hold = useHold(() => onHold?.());
+  const touched = React.useRef(false);
+
   const leftActions = toList(swipeRight);
   const rightActions = toList(swipeLeft);
   const counts = { left: leftActions.length, right: rightActions.length };
@@ -120,6 +136,12 @@ export function ListRow({
   const parked = leftOpen || rightOpen;
 
   function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    touched.current = event.pointerType !== "mouse";
+    if (onHold && touched.current && !pending) {
+      hold.handlers.onPointerDown(event);
+      // Or the menu around the row would open on the same hold.
+      event.stopPropagation();
+    }
     // A mouse has the hover buttons and the right-click menu; the gesture is
     // for thumbs, and a click-drag with one is almost always a text
     // selection.
@@ -138,6 +160,7 @@ export function ListRow({
   }
 
   function onPointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    hold.handlers.onPointerMove(event);
     const state = drag.current;
     if (!state) return;
 
@@ -163,6 +186,7 @@ export function ListRow({
   }
 
   function onPointerUp() {
+    hold.handlers.onPointerUp();
     if (!drag.current) return;
     drag.current = null;
     setOffset((current) => settleSwipe(current, counts));
@@ -177,6 +201,7 @@ export function ListRow({
    * back, so it returns to where the gesture started instead.
    */
   function onPointerCancel() {
+    hold.handlers.onPointerCancel();
     const state = drag.current;
     if (!state) return;
     drag.current = null;
@@ -192,13 +217,21 @@ export function ListRow({
       className={cn(
         "flex w-full items-center gap-3 text-left",
         dense ? "min-h-14 py-1.5" : "min-h-16 py-2",
+        inset && "lg:px-2.5",
       )}
     >
       {leading ? <span className="shrink-0">{leading}</span> : null}
 
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
-          <span className="truncate text-base font-semibold">{title}</span>
+          <span
+            className={cn(
+              "text-base font-semibold",
+              wrap ? "line-clamp-2 leading-snug break-words" : "truncate",
+            )}
+          >
+            {title}
+          </span>
           {titleBadge}
         </span>
         {subtitle ? (
@@ -254,6 +287,7 @@ export function ListRow({
         aria-current={selected ? "true" : undefined}
         aria-pressed={pressed}
         onClick={() => {
+          if (hold.wasHeld()) return;
           // A parked row has a button showing; the first tap puts it away
           // rather than opening whatever is underneath.
           if (parked) {
@@ -276,8 +310,8 @@ export function ListRow({
         No swipe layers behind a row that is still being saved.
 
         A pending row is dimmed to 60%, and dimming an opaque row shows
-        whatever is painted under it, which here is Edit and Log again on one side and
-        Delete on the other, both printed through the row for as long as
+        whatever is painted under it, which here is Edit on one side and Delete
+        on the other, both printed through the row for as long as
         the save takes. The row cannot be swiped while pending anyway.
       */}
       {leftActions.length > 0 && !pending ? (
@@ -303,9 +337,16 @@ export function ListRow({
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerCancel}
+        role="presentation"
+        onContextMenu={(event) => {
+          if (!onHold || !touched.current) return;
+          event.preventDefault();
+          event.stopPropagation();
+        }}
         className={cn(
           "bg-background relative transition-transform",
           drag.current && "transition-none",
+          onHold && "select-none [-webkit-touch-callout:none]",
           pending && "opacity-60",
         )}
       >

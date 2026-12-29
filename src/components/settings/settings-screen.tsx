@@ -12,7 +12,7 @@ import {
   Search,
 } from "@/components/icons";
 import { useTheme } from "next-themes";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { updateProfile } from "@/actions/profile";
 import { ChangePasswordCard } from "@/components/settings/change-password-card";
@@ -620,7 +620,7 @@ function TimeZoneSheet({
       <SheetFooter>
         <Button
           variant="outline"
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={() => onOpenChange(false)}
         >
@@ -719,7 +719,7 @@ function CurrencySheet({
       <SheetFooter>
         <Button
           variant="outline"
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={() => onOpenChange(false)}
         >

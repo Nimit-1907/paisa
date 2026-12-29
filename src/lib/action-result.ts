@@ -8,8 +8,7 @@ import type { ZodType } from "zod";
  * message the UI can put in a toast instead.
  */
 export type ActionResult<T = undefined> =
-  | { ok: true; data: T }
-  | { ok: false; error: string; field?: string };
+  { ok: true; data: T } | { ok: false; error: string; field?: string };
 
 export function ok(): ActionResult<undefined>;
 export function ok<T>(data: T): ActionResult<T>;
@@ -22,9 +21,10 @@ export function fail(error: string, field?: string): ActionResult<never> {
 }
 
 /** Pulls the first message out of a zod flatten() result. */
-export function firstIssue(
-  fieldErrors: Record<string, string[] | undefined>,
-): { error: string; field?: string } {
+export function firstIssue(fieldErrors: Record<string, string[] | undefined>): {
+  error: string;
+  field?: string;
+} {
   for (const [field, messages] of Object.entries(fieldErrors)) {
     if (messages?.length) {
       return { error: messages[0], field };
@@ -48,7 +48,10 @@ export function parseInput<Output>(
 
   if (!parsed.success) {
     const { error, field } = firstIssue(
-      parsed.error.flatten().fieldErrors as Record<string, string[] | undefined>,
+      parsed.error.flatten().fieldErrors as Record<
+        string,
+        string[] | undefined
+      >,
     );
     return fail(error, field);
   }

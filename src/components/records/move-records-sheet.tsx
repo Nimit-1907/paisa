@@ -59,14 +59,14 @@ export function MoveRecordsSheet({
       <SheetFooter>
         <Button
           variant="outline"
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={() => onOpenChange(false)}
         >
           Cancel
         </Button>
         <Button
-          size="touch"
+          size="main"
           className="flex-1"
           disabled={!accountId || pending}
           onClick={() => accountId && onMove(accountId)}

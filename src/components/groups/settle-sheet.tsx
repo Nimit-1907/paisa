@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 import { Check, Loader2 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { settleUp } from "@/actions/groups";
 import {
@@ -243,7 +243,7 @@ export function SettleSheet({
       <SheetFooter>
         <Button
           variant="outline"
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={() => onOpenChange(false)}
           disabled={saving}
@@ -251,7 +251,7 @@ export function SettleSheet({
           Cancel
         </Button>
         <Button
-          size="touch"
+          size="main"
           className="flex-1"
           disabled={saving || !canSave}
           onClick={() => void save()}

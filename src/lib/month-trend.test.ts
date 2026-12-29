@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { comparedWith, expenseThrough, spentLabel } from "./month-trend";
+import { comparedWith, expenseThrough } from "./month-trend";
 
 const oct = Array.from({ length: 31 }, (_, i) => ({
   on: `2026-10-${String(i + 1).padStart(2, "0")}`,
@@ -71,12 +71,5 @@ describe("comparedWith", () => {
       "20 November to 6 December",
     );
     expect(comparedWith(2026, 10, "2026-11-17", 1, true)).toBe("September");
-  });
-});
-
-describe("spentLabel", () => {
-  it("says this month while it is running, and names one that is over", () => {
-    expect(spentLabel(null)).toBe("Spent this month");
-    expect(spentLabel("Jul")).toBe("Spent in Jul");
   });
 });

@@ -4,6 +4,8 @@ import * as React from "react";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
+import { isOverlayOpen, isPlainKey, isTypingTarget } from "@/lib/keyboard";
+
 export type MonthBounds = {
   year: number;
   month: number;
@@ -27,6 +29,7 @@ export function useMonthNav({ year, month, maxYear, maxMonth }: MonthBounds) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
+  const [pending, startTransition] = React.useTransition();
 
   const isCurrent = year === maxYear && month === maxMonth;
   const latest = maxYear * 12 + (maxMonth - 1);
@@ -46,7 +49,9 @@ export function useMonthNav({ year, month, maxYear, maxMonth }: MonthBounds) {
 
       // replace, not push: stepping through months should not fill the back
       // stack with every month visited on the way.
-      router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+      startTransition(() =>
+        router.replace(`${pathname}?${next.toString()}`, { scroll: false }),
+      );
     },
     [latest, params, pathname, router],
   );
@@ -59,5 +64,37 @@ export function useMonthNav({ year, month, maxYear, maxMonth }: MonthBounds) {
     [go, month, year],
   );
 
-  return { go, step, isCurrent };
+  /** `pending` while the month asked for is still on its way. */
+  return { go, step, isCurrent, pending };
+}
+
+/**
+ * Left and right arrows step the month, on a screen that has one.
+ *
+ * Not while typing, not while a sheet is open, and not when something with
+ * its own idea of the arrows, the day bars, has already used the key.
+ */
+export function useMonthKeys(
+  { step, isCurrent }: { step: (delta: number) => void; isCurrent: boolean },
+  enabled = true,
+) {
+  React.useEffect(() => {
+    if (!enabled) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented) return;
+      if (!isPlainKey(event) || event.shiftKey) return;
+      if (isTypingTarget(event.target) || isOverlayOpen()) return;
+
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        step(-1);
+      } else if (event.key === "ArrowRight" && !isCurrent) {
+        event.preventDefault();
+        step(1);
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [enabled, isCurrent, step]);
 }

@@ -2,7 +2,7 @@ import { nextDueDate } from "@/lib/card-due";
 import { dayDifference } from "@/lib/recurrence";
 import { dateFormat } from "@/lib/date-format";
 
-/** What the due line needs from a rule. */
+/** What "due soon" needs from a rule. */
 export type DueRule = {
   type: "expense" | "income" | "transfer";
   amount: string;
@@ -23,14 +23,14 @@ export type DueSoon = {
 };
 
 /**
- * How far ahead "due soon" looks, on every screen that says it: Home,
- * Activity and Recurring. One number, so they cannot count differently.
+ * How far ahead "due soon" looks, on every screen that says it: Home
+ * and Recurring. One number, so they cannot count differently.
  */
 export const DUE_SOON_DAYS = 7;
 
 /**
- * The expenses recurring rules will take in the next few days, for the one
- * line under the month card on Records. Income is not a bill, and a
+ * The expenses recurring rules will take in the next few days, for the line
+ * on Recurring. Income is not a bill, and a
  * transfer moves money between the user's own accounts, so both are left
  * out. Null when nothing is due.
  */
@@ -73,17 +73,7 @@ export function dueWhen(day: string, today: string): string {
 }
 
 /**
- * The words before the amount: "Rent due tomorrow", "2 bills due by Wed".
- * One bill is named; several are counted, by the last of their dates.
- */
-export function dueText(soon: DueSoon, today: string): string {
-  const when = dueWhen(soon.by, today);
-  if (soon.only) return `${soon.only} due ${when}`;
-  return `${soon.count} bills due ${when === "today" ? "today" : `by ${when}`}`;
-}
-
-/**
- * Card bills as the due line counts them: what each card owes, due on its
+ * Card bills as bills: what each card owes, due on its
  * next due day. Cards with no due day, or nothing owed, have no bill.
  */
 export function cardBills(

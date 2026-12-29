@@ -28,7 +28,7 @@ const WIDTHS = [320, 360, 390, 430, 768, 1024, 1280, 1536];
 
 const SCREENS = [
   { path: "/home", ready: /^[A-Z][a-z]+$/ },
-  { path: "/records", ready: "Activity" },
+  { path: "/records", ready: /^[A-Z][a-z]+$/ },
   { path: "/analysis", ready: "Insights" },
   { path: "/budgets", ready: "Budgets" },
   { path: "/accounts", ready: "Accounts" },
@@ -149,7 +149,7 @@ test.describe("polish", () => {
   test("keyboard focus is always visible", async ({ page }) => {
     await page.goto("/records");
     await expect(
-      page.getByRole("heading", { name: "Activity", exact: true }),
+      page.getByRole("heading", { level: 1, name: /^[A-Z][a-z]+$/ }),
     ).toBeVisible();
 
     // Walk the first stretch of the tab order and make sure every stop paints

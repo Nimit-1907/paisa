@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { Loader2, RefreshCw } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { usePrefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -107,7 +107,8 @@ export function PullToRefresh({
 
   return (
     <div
-      onPointerDown={onPointerDown}
+      // On the way down: a row that is listening for a hold keeps the event.
+      onPointerDownCapture={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={() => void onPointerUp()}
       onPointerCancel={onPointerCancel}

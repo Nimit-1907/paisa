@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { groupByMonth } from "./search-groups";
+import { groupByMonth, monthBars } from "./search-groups";
 import type { TransactionRow } from "@/lib/queries/transactions";
 
 function row(
@@ -56,7 +56,7 @@ describe("groupByMonth", () => {
     expect(groups[0]!.key).toBe("2026-11");
   });
 
-  it("nets income against expense", () => {
+  it("adds income and expense up apart", () => {
     const groups = groupByMonth(
       [
         row({
@@ -73,10 +73,11 @@ describe("groupByMonth", () => {
       IST,
     );
 
-    expect(groups[0]!.net).toBe(380000n);
+    expect(groups[0]!.income).toBe(500000n);
+    expect(groups[0]!.expense).toBe(120000n);
   });
 
-  it("leaves a transfer out of the net", () => {
+  it("leaves a transfer out of both", () => {
     const groups = groupByMonth(
       [
         row({
@@ -93,11 +94,63 @@ describe("groupByMonth", () => {
       IST,
     );
 
-    expect(groups[0]!.net).toBe(-100000n);
+    expect(groups[0]!.expense).toBe(100000n);
+    expect(groups[0]!.income).toBe(0n);
     expect(groups[0]!.rows).toHaveLength(2);
   });
 
   it("has nothing to group when nothing matched", () => {
     expect(groupByMonth([], IST)).toEqual([]);
+  });
+});
+
+describe("monthBars", () => {
+  const months = (...keys: string[]) =>
+    groupByMonth(
+      keys.map((key) => row({ occurredAt: `${key}-05T06:00:00Z` })),
+      IST,
+    );
+
+  it("covers the last six months, across a new year", () => {
+    const bars = monthBars(
+      months("2027-01", "2026-11"),
+      "expense",
+      "2027-01",
+      true,
+    );
+    expect(bars!.map((bar) => bar.key)).toEqual([
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11",
+      "2026-12",
+      "2027-01",
+    ]);
+    expect(bars!.map((bar) => bar.amount)).toEqual([
+      0n,
+      0n,
+      0n,
+      10000n,
+      0n,
+      10000n,
+    ]);
+  });
+
+  it("says nothing with only one month to show", () => {
+    expect(monthBars(months("2027-01"), "expense", "2027-01", true)).toBeNull();
+  });
+
+  it("does not draw a month that may have only part of its records", () => {
+    const bars = monthBars(
+      months("2027-01", "2026-12", "2026-11"),
+      "expense",
+      "2027-01",
+      false,
+    );
+    expect(bars!.find((bar) => bar.key === "2026-11")).toMatchObject({
+      amount: 0n,
+      known: false,
+    });
+    expect(bars!.find((bar) => bar.key === "2026-12")!.known).toBe(true);
   });
 });

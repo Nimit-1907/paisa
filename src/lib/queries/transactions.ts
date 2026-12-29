@@ -2,8 +2,9 @@ import "server-only";
 
 import { fromDb, toDb } from "@/lib/money";
 import { prepareFilters } from "@/lib/prepare-filters";
-import { cycleBounds } from "@/lib/cycle";
+import { cycleBounds, cycleOf } from "@/lib/cycle";
 import { instantToLocal } from "@/lib/dates";
+import { sumByDay } from "@/lib/day-bars";
 import { recordsWindow } from "@/lib/records-window";
 import type { TransactionFilters } from "@/lib/schemas/transactions";
 import {
@@ -139,28 +140,7 @@ function toRow(row: JoinedRow): TransactionRow {
   };
 }
 
-/**
- * One page of records, newest first: the month on screen, or the range
- * the filters' dates set (see recordsWindow).
- *
- * Offset paging rather than a keyset cursor: a month is a bounded set, a few
- * hundred rows at most, and a cursor built from a timestamp would have to be
- * spliced into a PostgREST filter string, which is the shape that invites an
- * injection bug.
- *
- * One row more than the page is fetched; its presence is the answer to
- * "is there more to scroll?".
- */
-export async function getMonthTransactions({
-  year,
-  month,
-  timeZone,
-  decimals,
-  filters,
-  startDay = 1,
-  offset = 0,
-  limit = PAGE_SIZE,
-}: {
+type RecordsScope = {
   year: number;
   month: number;
   timeZone: string;
@@ -168,9 +148,18 @@ export async function getMonthTransactions({
   filters?: TransactionFilters;
   /** The day a month starts on; 1 is the calendar month. */
   startDay?: number;
-  offset?: number;
-  limit?: number;
-}): Promise<TransactionPage> {
+};
+
+/**
+ * The records on screen, before they are ordered and cut into pages: the
+ * month or the range, with every filter applied. The list and the sums over
+ * it both start here, so they cannot disagree about what matches.
+ */
+async function recordsQuery(
+  columns: string,
+  { year, month, timeZone, decimals, filters, startDay = 1 }: RecordsScope,
+  count?: "exact",
+) {
   const supabase = await createClient();
   const window = recordsWindow({
     year,
@@ -185,8 +174,9 @@ export async function getMonthTransactions({
     .from("transactions")
     .select(
       filters?.tagNames?.length
-        ? `${SELECT}, tag_filter:transaction_tags!inner(tag_id)`
-        : SELECT,
+        ? `${columns}, tag_filter:transaction_tags!inner(tag_id)`
+        : columns,
+      { count },
     );
   if (window.startsAt) query = query.gte("occurred_at", window.startsAt);
   if (window.endsAt) query = query.lt("occurred_at", window.endsAt);
@@ -220,6 +210,52 @@ export async function getMonthTransactions({
   if (prepared.worth !== null) query = query.eq("worth_it", prepared.worth);
   if (prepared.min !== null) query = query.gte("amount", toDb(prepared.min));
   if (prepared.max !== null) query = query.lte("amount", toDb(prepared.max));
+
+  // The builder is a thenable: returned bare from an async function it
+  // would be sent here, before the caller has ordered it.
+  return { query };
+}
+
+/**
+ * One page of records, newest first: the month on screen, or the range
+ * the filters' dates set (see recordsWindow).
+ *
+ * Offset paging rather than a keyset cursor: a month is a bounded set, a few
+ * hundred rows at most, and a cursor built from a timestamp would have to be
+ * spliced into a PostgREST filter string, which is the shape that invites an
+ * injection bug.
+ *
+ * One row more than the page is fetched; its presence is the answer to
+ * "is there more to scroll?".
+ */
+export async function getMonthTransactions({
+  year,
+  month,
+  timeZone,
+  decimals,
+  filters,
+  startDay = 1,
+  offset = 0,
+  limit = PAGE_SIZE,
+}: {
+  year: number;
+  month: number;
+  timeZone: string;
+  decimals: number;
+  filters?: TransactionFilters;
+  /** The day a month starts on; 1 is the calendar month. */
+  startDay?: number;
+  offset?: number;
+  limit?: number;
+}): Promise<TransactionPage> {
+  const { query } = await recordsQuery(SELECT, {
+    year,
+    month,
+    timeZone,
+    decimals,
+    filters,
+    startDay,
+  });
 
   const { data, error } = await query
     .order("occurred_at", { ascending: false })
@@ -294,68 +330,93 @@ export async function getTopSpends({
   return Object.fromEntries(lists);
 }
 
-export type RecordTotals = {
-  /** Over every record the list would show, not only the loaded page. */
-  income: bigint;
-  expense: bigint;
-  records: number;
+/** What each kind of record adds up to, minor units as text. */
+export type KindSums = Record<TransactionRow["type"], string>;
+
+export type RecordSums = {
+  totals: KindSums;
+  counts: Record<TransactionRow["type"], number>;
+  /** The days with something on them, by local day. */
+  days: Record<string, KindSums>;
 };
 
+/** What PostgREST returns at most in one answer (supabase/config.toml). */
+const MOST_ROWS = 1000;
+
 /**
- * What the list adds up to, with its filters applied.
+ * The list added up, by kind and by day, over every match.
  *
- * The same window and filters as {@link getMonthTransactions}, computed in
- * the database over every match, so the hero over a filtered list and the
- * list's count are right however much of the list has loaded.
+ * The chosen kind is left out of the filters: Spent, Received and Transfers
+ * are the buttons that choose it, so each has to go on saying its own figure
+ * while another is on.
+ *
+ * Added up here rather than in the database because a day is the user's, and
+ * three narrow columns of a month are a few kilobytes.
  */
-export async function getRecordTotals({
-  year,
-  month,
-  timeZone,
-  decimals,
-  filters,
-  startDay = 1,
-}: {
-  year: number;
-  month: number;
-  timeZone: string;
-  decimals: number;
-  filters?: TransactionFilters;
-  /** The day a month starts on; 1 is the calendar month. */
-  startDay?: number;
-}): Promise<RecordTotals> {
+export async function getRecordSums(scope: RecordsScope): Promise<RecordSums> {
+  const read = async (from: number, count?: "exact") => {
+    const { query } = await recordsQuery(
+      "type, amount, occurred_at",
+      { ...scope, filters: { ...scope.filters, types: undefined } },
+      count,
+    );
+    const result = await query
+      .order("occurred_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(from, from + MOST_ROWS - 1);
+    if (result.error) throw new Error(result.error.message);
+    return result;
+  };
+
+  const first = await read(0, "exact");
+  const rest = await Promise.all(
+    Array.from(
+      { length: Math.ceil((first.count ?? 0) / MOST_ROWS) - 1 },
+      (_, page) => read((page + 1) * MOST_ROWS),
+    ),
+  );
+
+  const rows = [first, ...rest].flatMap(
+    (page) =>
+      page.data as unknown as Pick<
+        JoinedRow,
+        "type" | "amount" | "occurred_at"
+      >[],
+  );
+  return sumByDay(
+    rows.map((row) => ({
+      type: row.type,
+      amount: fromDb(row.amount),
+      on: instantToLocal(row.occurred_at, scope.timeZone).slice(0, 10),
+    })),
+  );
+}
+
+/** The search's own count and totals, without its rows. */
+export async function countMatches(
+  term: string,
+  decimals: number,
+): Promise<{ count: number; income: bigint; expense: bigint }> {
   const supabase = await createClient();
-  const window = recordsWindow({
-    year,
-    month,
-    timeZone,
-    from: filters?.from,
-    to: filters?.to,
-    startDay,
-  });
-
-  const prepared = prepareFilters(filters, decimals);
-
-  const { data, error } = await supabase.rpc("record_totals", {
-    p_starts_at: window.startsAt ?? undefined,
-    p_ends_at: window.endsAt ?? undefined,
-    p_search: prepared.notePattern ?? undefined,
-    p_types: prepared.types ?? undefined,
-    p_account_ids: prepared.accountIds.length ? prepared.accountIds : undefined,
-    p_category_ids: prepared.categoryIds ?? undefined,
-    p_tag_ids: (await resolveTagIds(supabase, filters?.tagNames)) ?? undefined,
-    p_worth: prepared.worth ?? undefined,
-    p_min: prepared.min !== null ? toDb(prepared.min) : undefined,
-    p_max: prepared.max !== null ? toDb(prepared.max) : undefined,
-  });
-
+  const { data, error } = await supabase
+    .rpc("search_totals", searchTerms(term, decimals))
+    .maybeSingle();
   if (error) throw new Error(error.message);
-
-  const row = data[0];
   return {
-    income: fromDb(row?.income ?? 0),
-    expense: fromDb(row?.expense ?? 0),
-    records: row?.records ?? 0,
+    count: data?.match_count ?? 0,
+    income: fromDb(data?.income ?? 0),
+    expense: fromDb(data?.expense ?? 0),
+  };
+}
+
+/** A typed term as the search functions take it. */
+function searchTerms(term: string, decimals: number) {
+  const trimmed = term.trim();
+  const minor = searchAmount(trimmed, decimals);
+  return {
+    // Escape the wildcards a user can type, so they search literally.
+    p_pattern: trimmed.replace(/[%_\\]/g, (match) => `\\${match}`),
+    p_amount: minor === null ? undefined : toDb(minor),
   };
 }
 
@@ -409,25 +470,17 @@ export async function searchTransactions(
 
   const supabase = await createClient();
 
-  // Escape the wildcards a user can type, so they search literally. Done
-  // once, here, and handed to both functions, two copies of this would be
-  // two opinions about what a literal `%` means.
-  const pattern = trimmed.replace(/[%_\\]/g, (match) => `\\${match}`);
-  const minor = searchAmount(trimmed, decimals);
-  const amount = minor === null ? undefined : toDb(minor);
+  const terms = searchTerms(trimmed, decimals);
 
   // The rows are capped; the totals are not. Summing the hundred rows that
   // came back and calling it the total is wrong by whatever is behind the
   // cap, and wrong in the direction that reassures.
   const [matches, totals] = await Promise.all([
     supabase.rpc("search_matches", {
-      p_pattern: pattern,
-      p_amount: amount,
+      ...terms,
       p_limit: SEARCH_LIMIT + 1,
     }),
-    supabase
-      .rpc("search_totals", { p_pattern: pattern, p_amount: amount })
-      .maybeSingle(),
+    supabase.rpc("search_totals", terms).maybeSingle(),
   ]);
 
   if (matches.error) throw new Error(matches.error.message);
@@ -490,24 +543,6 @@ export async function getMonthSummary(
   return { income, expense, net: income - expense };
 }
 
-/**
- * What was regretted in a month, in minor units: the spends marked "not
- * worth it". Zero when none are.
- */
-export async function getMonthRegret(
-  year: number,
-  month: number,
-): Promise<bigint> {
-  const supabase = await createClient();
-
-  const { data, error } = await supabase.rpc("month_regret", {
-    p_month: `${year}-${String(month).padStart(2, "0")}-01`,
-  });
-
-  if (error) throw new Error(error.message);
-  return fromDb(data ?? 0);
-}
-
 /** One record, for the edit sheet. */
 export async function getTransaction(
   id: string,
@@ -531,7 +566,7 @@ export async function getTransaction(
 /**
  * What went out on each day of a month, including the days nothing did.
  *
- * Feeds the bars on the month card. `period_series` generates a row per
+ * Feeds the bars on Home. `period_series` generates a row per
  * bucket in the range, so a quiet Sunday comes back as a zero rather than as
  * a gap, which is what lets the card draw a calendar rather than a list of
  * the days that happened to have something on them.
@@ -558,6 +593,28 @@ export async function getMonthDays(
     on: row.bucket_start,
     expense: fromDb(row.expense).toString(),
   }));
+}
+
+/** What went out in each named month of a year, minor units as text. */
+export async function getYearSpending(
+  year: number,
+  startDay = 1,
+): Promise<string[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("period_series", {
+    p_from: cycleBounds(year, 1, startDay).startsOn,
+    p_to: cycleBounds(year, 12, startDay).endsOn,
+    p_bucket: "day",
+  });
+  if (error) throw new Error(error.message);
+
+  const months = Array.from({ length: 12 }, () => 0n);
+  for (const row of data ?? []) {
+    months[cycleOf(row.bucket_start, startDay).month - 1]! += fromDb(
+      row.expense,
+    );
+  }
+  return months.map(String);
 }
 
 /**

@@ -22,6 +22,8 @@ import { currencyOf, getProfile } from "@/lib/profile";
 import {
   type TransactionPage,
   getMonthTransactions,
+  countMatches,
+  getYearSpending,
   searchTransactions,
 } from "@/lib/queries/transactions";
 import {
@@ -516,6 +518,56 @@ export async function searchRecords(input: {
   } catch (thrown) {
     console.error("[records]", thrown);
     return fail("Could not search your records. Check your connection.");
+  }
+}
+
+/** How many records a search would find, and what they come to. */
+export async function countRecords(input: {
+  term: string;
+}): Promise<ActionResult<{ count: number; income: string; expense: string }>> {
+  const parsed = parseInput(searchSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const user = await requireUser(supabase);
+  if (!user.ok) return user;
+
+  try {
+    const { decimals } = currencyOf(await getProfile());
+    const found = await countMatches(parsed.data.term, decimals);
+    return ok({
+      count: found.count,
+      income: found.income.toString(),
+      expense: found.expense.toString(),
+    });
+  } catch (thrown) {
+    console.error("[records]", thrown);
+    return fail("Could not count those records.");
+  }
+}
+
+/** What went out in each month of a year, for the month picker. */
+export async function loadYearSpending(input: {
+  year: number;
+}): Promise<ActionResult<string[]>> {
+  const parsed = parseInput(
+    z.object({ year: z.number().int().min(1970).max(9999) }),
+    input,
+  );
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const user = await requireUser(supabase);
+  if (!user.ok) return user;
+
+  try {
+    const profile = await getProfile();
+    return ok(
+      await getYearSpending(parsed.data.year, profile?.month_start_day ?? 1),
+    );
+  } catch (thrown) {
+    console.error("[records]", thrown);
+    return fail("Could not load the months.");
   }
 }
 

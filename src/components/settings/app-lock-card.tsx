@@ -5,7 +5,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { Loader2, Lock } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { removeAppPin, setAppPin, type PinOutcome } from "@/actions/app-lock";
 import { Button } from "@/components/ui/button";

@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 import { Check, Loader2, Plus, X } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { createGroup } from "@/actions/groups";
 import {
@@ -208,7 +208,7 @@ export function NewGroupSheet({
       <SheetFooter>
         <Button
           variant="outline"
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={() => onOpenChange(false)}
           disabled={saving}
@@ -216,7 +216,7 @@ export function NewGroupSheet({
           Cancel
         </Button>
         <Button
-          size="touch"
+          size="main"
           className="flex-1"
           disabled={saving || !name.trim() || !myName.trim()}
           onClick={() => void save()}

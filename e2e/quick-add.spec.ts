@@ -26,7 +26,7 @@ test("holding a quick-add chip saves it at once", async ({ page }) => {
   await page.mouse.up();
 
   await expect(page.getByRole("dialog")).toBeHidden();
-  await expect(page.getByText("Expense saved")).toBeVisible();
+  await expect(page.getByText(/^Saved ₹/)).toBeVisible();
 
   // Undo, so the shared demo account is left as it was found.
   await page.getByRole("button", { name: "Undo" }).click();
@@ -57,6 +57,6 @@ test("holding a chip over a half-typed record fills it instead", async ({
   await page.mouse.up();
 
   await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.getByText("Expense saved")).toHaveCount(0);
+  await expect(page.getByText(/^Saved ₹/)).toHaveCount(0);
   await expect(page.getByLabel("Amount")).not.toHaveValue("48");
 });

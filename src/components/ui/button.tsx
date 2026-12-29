@@ -62,6 +62,8 @@ const buttonVariants = cva(
          */
         touch: "h-11 gap-2 px-4 text-sm",
         "icon-touch": "size-11",
+        /** The one thing a sheet, a dialog or an empty screen is for. */
+        main: "h-[52px] gap-2 px-5 text-base",
       },
     },
     defaultVariants: {

@@ -5,7 +5,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { Check, Loader2 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { createRecurringRule, updateRecurringRule } from "@/actions/recurring";
 import { useCurrency } from "@/components/profile-provider";
@@ -410,7 +410,7 @@ export function RuleSheet({
       <SheetFooter>
         <Button
           variant="outline"
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={() => onOpenChange(false)}
           disabled={saving}
@@ -418,7 +418,7 @@ export function RuleSheet({
           Cancel
         </Button>
         <Button
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={() => void save()}
           disabled={saving || !canSave}

@@ -5,10 +5,9 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { ThumbsDown, ThumbsUp } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { setWorthIt } from "@/actions/transactions";
-import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 /**
@@ -22,10 +21,12 @@ import { cn } from "@/lib/utils";
 export function WorthItToggle({
   recordId,
   value,
+  className,
 }: {
   recordId: string;
   /** true, false (a regret), or null, not said. */
   value: boolean | null;
+  className?: string;
 }) {
   const router = useRouter();
   const [shown, setShown] = React.useState(value);
@@ -57,26 +58,24 @@ export function WorthItToggle({
   }
 
   return (
-    <div className="space-y-1.5">
-      <Label id={`worth-${recordId}`}>Worth it?</Label>
-      <div
-        role="group"
-        aria-labelledby={`worth-${recordId}`}
-        className="grid grid-cols-2 gap-2"
-      >
-        <Choice
-          pressed={shown === true}
-          onClick={() => choose(true)}
-          icon={<ThumbsUp className="size-4" aria-hidden="true" />}
-          label="Worth it"
-        />
-        <Choice
-          pressed={shown === false}
-          onClick={() => choose(false)}
-          icon={<ThumbsDown className="size-4" aria-hidden="true" />}
-          label="Regret"
-        />
-      </div>
+    <div
+      role="group"
+      aria-label="Worth it?"
+      className={cn("grid grid-cols-2 gap-2.5", className)}
+    >
+      <Choice
+        pressed={shown === true}
+        onClick={() => choose(true)}
+        icon={<ThumbsUp className="size-[22px]" aria-hidden="true" />}
+        label="Worth it"
+      />
+      <Choice
+        pressed={shown === false}
+        onClick={() => choose(false)}
+        icon={<ThumbsDown className="size-[22px]" aria-hidden="true" />}
+        label="Regret"
+        bad
+      />
     </div>
   );
 }
@@ -86,11 +85,14 @@ function Choice({
   onClick,
   icon,
   label,
+  bad = false,
 }: {
   pressed: boolean;
   onClick: () => void;
   icon: React.ReactNode;
   label: string;
+  /** The one that means money badly spent. */
+  bad?: boolean;
 }) {
   return (
     <button
@@ -98,11 +100,12 @@ function Choice({
       aria-pressed={pressed}
       onClick={onClick}
       className={cn(
-        "rounded-control pressable flex h-11 items-center justify-center gap-2 border text-sm font-semibold",
-        // The accent fill is "this one is selected", as on every pill.
+        "rounded-control pressable flex h-12 items-center justify-center gap-2 text-base font-semibold",
         pressed
-          ? "bg-accent text-on-accent"
-          : "bg-surface text-text-secondary hoverable:text-text",
+          ? bad
+            ? "bg-expense-soft text-expense"
+            : "bg-accent-soft text-accent"
+          : "bg-surface text-text hoverable:bg-surface-muted",
       )}
     >
       {icon}

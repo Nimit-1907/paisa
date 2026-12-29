@@ -10,18 +10,18 @@ import { signIn } from "./sign-in";
 
 async function search(page: import("@playwright/test").Page, term: string) {
   await page.goto("/records?search=1");
-  const dialog = page.getByRole("dialog");
-  const box = dialog.locator("input").first();
+  const found = page.getByRole("search");
+  const box = found.getByRole("searchbox");
   await box.fill(term);
   await box.press("Enter");
-  return dialog;
+  return found;
 }
 
 test("a number finds records by their amount", async ({ page }) => {
   await signIn(page);
-  const dialog = await search(page, "649");
+  const found = await search(page, "649");
   await expect(
-    dialog.getByRole("button", { name: /Netflix.*By amount/ }).first(),
+    found.getByRole("button", { name: /Netflix.*649/ }).first(),
   ).toBeVisible();
 });
 
@@ -29,15 +29,16 @@ test("a category name finds records whose notes never say it", async ({
   page,
 }) => {
   await signIn(page);
-  const dialog = await search(page, "groceries");
+  const found = await search(page, "groceries");
   await expect(
-    dialog.getByRole("button", { name: /DMart run.*By category/ }).first(),
+    found.getByRole("button", { name: /DMart run.*Groceries/ }).first(),
   ).toBeVisible();
 });
 
 test("an account name finds the records on it", async ({ page }) => {
   await signIn(page);
-  const dialog = await search(page, "hdfc");
-  await expect(dialog.getByText(/By account · .* HDFC Savings/).first())
-    .toBeVisible();
+  const found = await search(page, "hdfc");
+  await expect(
+    found.getByRole("button", { name: /HDFC Savings/ }).first(),
+  ).toBeVisible();
 });

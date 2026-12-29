@@ -5,7 +5,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { Download, Loader2, Upload } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { SectionHeader } from "@/components/shared/section-header";

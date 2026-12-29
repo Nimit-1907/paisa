@@ -8,6 +8,13 @@ import { signIn } from "./sign-in";
  */
 test.beforeEach(async ({ page }) => {
   await signIn(page, "/home");
+  // A tap before React has the page does nothing.
+  await page.waitForFunction(() => {
+    const node = document.querySelector("main button");
+    return node
+      ? Object.keys(node).some((key) => key.startsWith("__reactFiber$"))
+      : false;
+  });
 });
 
 /** The balance under the card. It is the first row that leads to Accounts. */
@@ -64,22 +71,32 @@ test("agrees with Budgets on what is left, and Activity never says left", async 
   expect(await text(budgets)).toContain(home![0]);
 
   await page.goto("/records");
-  const month = page.getByRole("region", { name: "Spent this month" });
-  await expect(month).toBeVisible();
-  expect(await text(month)).not.toMatch(/left/i);
+  const totals = page.getByRole("group", { name: "Show" });
+  await expect(totals).toBeVisible();
+  expect(await text(totals)).not.toMatch(/left/i);
 });
 
-test("has every bill Activity says is due", async ({ page }) => {
-  const list = page.getByRole("region", { name: "Coming up" });
-  const bills = await list.getByRole("listitem").count();
-  const names = await list.innerText();
+test("a record opens the sheet Activity opens, and can be deleted there", async ({
+  page,
+}) => {
+  const recent = page.getByRole("region", { name: "Recent" });
+  const rows = recent.getByRole("listitem");
+  const before = await recent.innerText();
+  await rows.first().getByRole("button").last().click();
 
-  await page.goto("/records");
-  const due = page.locator('main a[href="/recurring"]');
-  const said = await due.innerText();
-  const several = /(\d+) bills due/.exec(said);
-  if (several) expect(bills).toBeGreaterThanOrEqual(Number(several[1]));
-  else expect(names).toContain(/^(.*) due /.exec(said)![1]);
+  const sheet = page.getByRole("dialog");
+  await expect(sheet.getByRole("button", { name: "Edit" })).toBeVisible();
+  // The phone's Back closes the sheet, not the app.
+  await page.goBack();
+  await expect(sheet).toHaveCount(0);
+  await expect(page).toHaveURL(/\/home$/);
+
+  await rows.first().getByRole("button").last().click();
+  await sheet.getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText("Record deleted")).toBeVisible();
+  await expect.poll(() => recent.innerText()).not.toBe(before);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(() => recent.innerText()).toBe(before);
 });
 
 test("Add again saves in one tap, and Undo takes it back", async ({ page }) => {
@@ -90,7 +107,7 @@ test("Add again saves in one tap, and Undo takes it back", async ({ page }) => {
     .first();
   await again.click();
 
-  await expect(page.getByText("Expense saved")).toBeVisible();
+  await expect(page.getByText(/^Saved ₹/)).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect.poll(() => figure(available(page))).not.toBe(before);
 

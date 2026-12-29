@@ -232,14 +232,14 @@ export function PayeeTagsSheet({
       <SheetFooter>
         <Button
           variant="outline"
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={() => onOpenChange(false)}
         >
           Cancel
         </Button>
         <Button
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={() => {
             // A tag typed but not added yet is meant too.

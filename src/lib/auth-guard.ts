@@ -3,8 +3,7 @@ import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 
 export type UserGuard =
-  | { ok: true; id: string }
-  | { ok: false; error: string; field?: string };
+  { ok: true; id: string } | { ok: false; error: string; field?: string };
 
 /**
  * The signed-in user, or the failure a Server Action should return.

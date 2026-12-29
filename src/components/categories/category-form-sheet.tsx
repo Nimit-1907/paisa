@@ -11,7 +11,7 @@ import {
   Merge,
   Trash2,
 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import {
   createCategory,
@@ -139,7 +139,7 @@ export function CategoryFormSheet({
         <SheetBody>
           <div className="flex items-center gap-3">
             {/* The live preview: exactly the tile every list will draw. */}
-            <Tile tint={tint} icon={icon} size="lg" />
+            <Tile tinted tint={tint} icon={icon} size="lg" />
 
             <div className="min-w-0 flex-1">
               <FormRow
@@ -256,7 +256,7 @@ export function CategoryFormSheet({
         <SheetFooter>
           <Button
             variant="outline"
-            size="touch"
+            size="main"
             className="flex-1"
             onClick={() => onOpenChange(false)}
             disabled={saving}
@@ -264,7 +264,7 @@ export function CategoryFormSheet({
             Cancel
           </Button>
           <Button
-            size="touch"
+            size="main"
             className="flex-1"
             disabled={saving || name.trim().length === 0}
             onClick={() =>

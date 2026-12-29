@@ -16,7 +16,7 @@ import {
   SkipForward,
   Trash2,
 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import {
   closeInvestment,

@@ -26,7 +26,8 @@ export function Dock() {
   return (
     <nav
       aria-label="Main"
-      className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex items-center justify-center gap-2.5 px-4 lg:hidden"
+      // Away while records are being picked: their bar takes its place.
+      className="in-data-[picking]:invisible pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex items-center justify-center gap-2.5 px-4 lg:hidden"
     >
       <ul className="bg-dock rounded-dock shadow-float pointer-events-auto grid h-16 max-w-md flex-1 grid-cols-4 gap-0.5 p-1.5">
         {NAV_ITEMS.map((item) => (

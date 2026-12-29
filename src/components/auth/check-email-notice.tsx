@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { Loader2, MailCheck } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/lib/action-result";

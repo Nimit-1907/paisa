@@ -121,10 +121,8 @@ test.describe("the keyboard", () => {
 
   test("gets past the navigation in one tab", async ({ page }) => {
     await page.goto("/records");
-    // `level: 1` because the record count below it is an h2 reading
-    // "20 records", which a substring match on "records" also finds.
     await expect(
-      page.getByRole("heading", { level: 1, name: "Activity" }),
+      page.getByRole("heading", { level: 1, name: /^[A-Z][a-z]+$/ }),
     ).toBeVisible();
 
     await page.keyboard.press("Tab");

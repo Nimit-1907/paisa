@@ -28,7 +28,7 @@ export function SectionHeader({
   action?: { href: string; label: string };
   /** Anything else on the right: a day total, a toggle. */
   trailing?: React.ReactNode;
-  /** Home's sections: 20px, on a row of their own height. */
+  /** Home's sections: on a row of their own height. */
   large?: boolean;
   className?: string;
 }) {
@@ -41,12 +41,10 @@ export function SectionHeader({
       )}
     >
       <div className="min-w-0">
-        {/* 14px/600, sentence case. Phase 14 removes labels
-            everywhere, a row of small-caps headings reads as filing. */}
         <h2
           className={cn(
             "text-text flex items-baseline gap-1.5 font-semibold",
-            large ? "text-xl tracking-[-0.01em]" : "text-base",
+            "text-xl tracking-[-0.01em]",
           )}
         >
           {title}

@@ -1,20 +1,24 @@
 "use client";
 
-import { CopyPlus, Pencil } from "@/components/icons";
+import * as React from "react";
+
+import { useRouter } from "next/navigation";
+
 import { useTimeZone } from "@/components/profile-provider";
+import { RecordDetail } from "@/components/records/record-detail";
+import { RecordRow } from "@/components/records/record-row";
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
-import { Amount } from "@/components/shared/amount";
-import { ListRow } from "@/components/shared/list-row";
 import { ListCard } from "@/components/shared/surface";
-import { Tile } from "@/components/shared/tile";
+import { BackLayers } from "@/hooks/use-back-layer";
+import { useRemoveRecords } from "@/hooks/use-remove-records";
 import { instantToLocal } from "@/lib/dates";
 import { dayName } from "@/lib/day-name";
 import type { TransactionRow } from "@/lib/queries/transactions";
-import { draftOf, logAgainDraft } from "@/lib/record-draft";
+import { draftOf } from "@/lib/record-draft";
 
 /**
- * The last few records under the day each was on, named the way the person
- * named them. A tap opens one to change it, delete included.
+ * The last few records under the day each was on. The rows, and the sheet a
+ * tap opens, are Activity's own.
  */
 export function HomeRecords({
   rows,
@@ -25,73 +29,74 @@ export function HomeRecords({
   today: string;
 }) {
   const sheet = useRecordSheet();
+  const router = useRouter();
   const timeZone = useTimeZone();
+  const [openId, setOpenId] = React.useState<string | null>(null);
+  const [gone, setGone] = React.useState<string[]>([]);
+
+  const remove = useRemoveRecords<TransactionRow>({
+    onGone: (records) =>
+      setGone((ids) => [...ids, ...records.map((record) => record.id)]),
+    onBack: (records) =>
+      setGone((ids) =>
+        ids.filter((id) => !records.some((record) => record.id === id)),
+      ),
+  });
+
+  const shown = rows.filter((row) => !gone.includes(row.id));
+  const open = shown.find((row) => row.id === openId) ?? null;
+  const edit = (record: TransactionRow) => {
+    setOpenId(null);
+    sheet.openEdit(draftOf(record, timeZone));
+  };
 
   const days: { on: string; rows: TransactionRow[] }[] = [];
-  for (const row of rows) {
+  for (const row of shown) {
     const on = instantToLocal(row.occurredAt, timeZone).slice(0, 10);
     const last = days.at(-1);
     if (last?.on === on) last.rows.push(row);
     else days.push({ on, rows: [row] });
   }
 
-  return days.map((day) => (
-    <div key={day.on}>
-      <h3 className="text-text-secondary pt-2.5 pb-0.5 text-sm font-semibold">
-        {dayName(day.on, today)}
-      </h3>
-      <ListCard>
-        {day.rows.map((record) => {
-          const edit = () => sheet.openEdit(draftOf(record, timeZone));
-          const again = () =>
-            sheet.openLogAgain(logAgainDraft(record, timeZone, new Date()));
-          const transfer = record.type === "transfer";
-          const label = record.note ?? record.payee;
-          const category = record.categoryName ?? "No category";
-          const actions = [
-            { label: "Edit", icon: Pencil, onAction: edit },
-            { label: "Log again", icon: CopyPlus, onAction: again },
-          ];
-          return (
-            <li key={record.id}>
-              <ListRow
-                highlight={record.id === sheet.lastSavedId}
-                onClick={edit}
-                leading={
-                  <Tile
-                    tinted
-                    size="lg"
-                    tint={transfer ? null : record.categoryTint}
-                    icon={transfer ? "ArrowLeftRight" : record.categoryIcon}
-                  />
-                }
-                title={label ?? (transfer ? "Transfer" : category)}
-                subtitle={
-                  <span className="truncate">
-                    {transfer
-                      ? `${record.accountName} to ${record.toAccountName}`
-                      : label
-                        ? `${category}, ${record.accountName}`
-                        : record.accountName}
-                  </span>
-                }
-                trailing={
-                  <span
-                    className={
-                      record.type === "income" ? "text-income" : undefined
-                    }
-                  >
-                    {record.type === "income" ? "+" : ""}
-                    <Amount value={BigInt(record.amount)} signDisplay="never" />
-                  </span>
-                }
-                swipeRight={actions}
-                menu={actions}
-              />
-            </li>
-          );
-        })}
-      </ListCard>
-    </div>
-  ));
+  return (
+    <BackLayers.Provider value={true}>
+      {days.map((day) => (
+        <div key={day.on}>
+          <h3 className="text-text-secondary pt-2.5 pb-0.5 text-sm font-semibold">
+            {dayName(day.on, today)}
+          </h3>
+          <ListCard>
+            {day.rows.map((record) => (
+              <li key={record.id}>
+                <RecordRow
+                  record={record}
+                  highlight={record.id === sheet.lastSavedId}
+                  onOpen={() => setOpenId(record.id)}
+                  onEdit={() => edit(record)}
+                  onDelete={() => remove([record])}
+                />
+              </li>
+            ))}
+          </ListCard>
+        </div>
+      ))}
+
+      <RecordDetail
+        record={open}
+        timeZone={timeZone}
+        onOpenChange={(next) => {
+          if (!next) setOpenId(null);
+        }}
+        onEdit={() => open && edit(open)}
+        onDelete={() => {
+          if (!open) return;
+          setOpenId(null);
+          remove([open]);
+        }}
+        onAll={(name) =>
+          router.push(`/records?search=1&term=${encodeURIComponent(name)}`)
+        }
+      />
+    </BackLayers.Provider>
+  );
 }

@@ -66,7 +66,9 @@ describe("occurrenceOn", () => {
 
   it("never moves a weekly rule off its weekday", () => {
     const weekdays = new Set(
-      series(fortnightly, 9).map((day) => new Date(`${day}T00:00:00Z`).getUTCDay()),
+      series(fortnightly, 9).map((day) =>
+        new Date(`${day}T00:00:00Z`).getUTCDay(),
+      ),
     );
     expect(weekdays.size).toBe(1);
   });
@@ -220,14 +222,15 @@ describe("occurrencesBetween", () => {
   });
 
   it("is empty when nothing falls inside the window", () => {
-    expect(occurrencesBetween(monthly31, "2026-11-01", "2026-11-07")).toEqual([]);
+    expect(occurrencesBetween(monthly31, "2026-11-01", "2026-11-07")).toEqual(
+      [],
+    );
   });
 
   it("includes both ends of the window", () => {
-    expect(occurrencesBetween(fortnightly, "2026-11-02", "2026-11-16")).toEqual([
-      "2026-11-02",
-      "2026-11-16",
-    ]);
+    expect(occurrencesBetween(fortnightly, "2026-11-02", "2026-11-16")).toEqual(
+      ["2026-11-02", "2026-11-16"],
+    );
   });
 });
 
@@ -237,10 +240,18 @@ describe("describeSchedule", () => {
     expect(describeSchedule(fortnightly)).toBe("Every 2 weeks on Mon");
     expect(describeSchedule(leapDay)).toBe("Yearly on 29 Feb");
     expect(
-      describeSchedule({ frequency: "daily", interval: 1, startDate: "2026-11-14" }),
+      describeSchedule({
+        frequency: "daily",
+        interval: 1,
+        startDate: "2026-11-14",
+      }),
     ).toBe("Daily");
     expect(
-      describeSchedule({ frequency: "daily", interval: 3, startDate: "2026-11-14" }),
+      describeSchedule({
+        frequency: "daily",
+        interval: 3,
+        startDate: "2026-11-14",
+      }),
     ).toBe("Every 3 days");
     expect(
       describeSchedule({

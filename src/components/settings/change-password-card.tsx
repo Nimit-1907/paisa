@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { KeyRound, Loader2 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { changePassword } from "@/actions/profile";
 import { Button } from "@/components/ui/button";

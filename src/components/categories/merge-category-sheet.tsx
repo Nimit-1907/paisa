@@ -5,7 +5,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { Loader2 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { mergeCategories } from "@/actions/categories";
 import type { CategoryView } from "@/components/categories/types";
@@ -96,6 +96,7 @@ export function MergeCategorySheet({
       <SheetBody>
         {targets.length > 0 ? (
           <TilePicker
+            tinted
             label="Merge into"
             value={intoId}
             onChange={setIntoId}
@@ -115,7 +116,7 @@ export function MergeCategorySheet({
       <SheetFooter>
         <Button
           variant="outline"
-          size="touch"
+          size="main"
           className="flex-1"
           disabled={saving}
           onClick={() => onOpenChange(false)}
@@ -123,7 +124,7 @@ export function MergeCategorySheet({
           Cancel
         </Button>
         <Button
-          size="touch"
+          size="main"
           className="flex-1"
           disabled={!into || saving}
           onClick={() => void merge()}

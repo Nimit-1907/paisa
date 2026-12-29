@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 import { Check, Loader2 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { joinGroup } from "@/actions/groups";
 import { FormRow } from "@/components/ui/form-row";
@@ -85,7 +85,7 @@ export function JoinGroup({
                 className={cn(
                   "rounded-segment flex h-11 items-center gap-1.5 px-3.5 text-sm font-semibold",
                   claim === member.id
-                    ? "bg-accent text-on-accent"
+                    ? "chosen"
                     : "bg-surface-muted text-text hoverable:bg-hairline",
                 )}
               >

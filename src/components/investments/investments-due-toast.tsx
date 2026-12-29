@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 /**
  * What the day's catch-up did in the investments ledger, said once.
@@ -47,7 +47,7 @@ export function InvestmentsDueToast({
 
     const first = matured[0];
     if (first) {
-      toast(
+      toast.info(
         matured.length === 1
           ? `${first.name} has matured`
           : `${matured.length} deposits have matured`,

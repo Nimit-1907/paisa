@@ -12,7 +12,7 @@ import {
   Plus,
   Tags,
 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { reorderCategories } from "@/actions/categories";
 import { CategoryFormSheet } from "@/components/categories/category-form-sheet";
@@ -304,6 +304,7 @@ function CategoryBadge({
 }) {
   return (
     <Tile
+      tinted
       tint={category.tint}
       icon={category.icon}
       size={size === "lg" ? "lg" : "md"}

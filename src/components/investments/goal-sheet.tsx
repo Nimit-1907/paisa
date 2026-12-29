@@ -5,7 +5,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { Check, Loader2, Trash2 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { createGoal, deleteGoal, updateGoal } from "@/actions/investments";
 import { useCurrency } from "@/components/profile-provider";
@@ -226,7 +226,7 @@ export function GoalSheet({
         <SheetFooter>
           <Button
             variant="outline"
-            size="touch"
+            size="main"
             className="flex-1"
             onClick={() => onOpenChange(false)}
             disabled={saving}
@@ -234,7 +234,7 @@ export function GoalSheet({
             Cancel
           </Button>
           <Button
-            size="touch"
+            size="main"
             className="flex-1"
             onClick={() => void save()}
             disabled={saving || !name.trim()}

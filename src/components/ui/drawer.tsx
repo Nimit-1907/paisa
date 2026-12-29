@@ -60,7 +60,7 @@ function DrawerContent({
         )}
         {...props}
       >
-        <div className="mx-auto mt-4 hidden h-1 w-[100px] shrink-0 rounded-full bg-surface-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />
+        <div className="mx-auto mt-[9px] hidden h-1 w-10 shrink-0 rounded-full bg-hairline group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />
         {children}
       </DrawerPrimitive.Content>
     </DrawerPortal>
@@ -98,7 +98,7 @@ function DrawerTitle({
     <DrawerPrimitive.Title
       data-slot="drawer-title"
       className={cn(
-        "font-extrabold text-lg leading-tight tracking-[-0.02em] text-text",
+        "text-xl leading-tight font-extrabold tracking-[-0.01em] text-text",
         className,
       )}
       {...props}

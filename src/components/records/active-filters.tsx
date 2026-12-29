@@ -10,18 +10,12 @@ import type {
 import { formatWith, tryToMinor } from "@/lib/money";
 import type { TransactionFilters } from "@/lib/schemas/transactions";
 
-const TYPE_LABELS = {
-  expense: "Expense",
-  income: "Income",
-  transfer: "Transfer",
-} as const;
-
 /**
  * What is currently narrowing the list, as chips you can take off.
  *
  * A filter you cannot see is a filter you forget, and "where did my records
- * go?" is the support question that follows. The count on the Filter button
- * says *how many*; this says *which*, and lets each one go in a tap rather
+ * go?" is the support question that follows. The Filter button says that
+ * some are on; this says *which*, and lets each one go in a tap rather
  * than through the sheet.
  *
  * Every chip reads as a sentence fragment, "Food", "over ₹1,000",
@@ -48,10 +42,6 @@ export function ActiveFilters({
 
   if (filters.search) {
     chips.push({ key: "q", label: `“${filters.search}”` });
-  }
-
-  for (const type of filters.types ?? []) {
-    chips.push({ key: "type", value: type, label: TYPE_LABELS[type] });
   }
 
   for (const id of filters.accountIds ?? []) {
@@ -99,23 +89,23 @@ export function ActiveFilters({
     });
   }
 
-  // No chip for dates: they show a range, and the range chip in the header
-  // (where the month switcher was) is what says so and clears it.
+  // No chip for dates, which are the title while they are on, nor for the
+  // type, which is the button pressed in the totals above.
 
   if (chips.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-2 pt-1.5">
       {chips.map((chip) => (
         <button
           key={`${String(chip.key)}:${chip.value ?? ""}`}
           type="button"
           onClick={() => onRemove(chip.key, chip.value)}
           aria-label={`Remove filter: ${chip.label}`}
-          className="bg-accent-soft text-text hoverable:bg-accent-soft/80 pressable flex h-11 items-center gap-1.5 rounded-full pr-2.5 pl-3.5 text-sm font-semibold"
+          className="bg-accent-soft text-accent pressable flex h-11 items-center gap-1.5 rounded-full pr-2.5 pl-3.5 text-sm font-semibold"
         >
           <span className="max-w-[16ch] truncate">{chip.label}</span>
-          <X className="size-3.5 shrink-0" aria-hidden="true" />
+          <X className="size-[18px] shrink-0" aria-hidden="true" />
         </button>
       ))}
 

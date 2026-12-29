@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { type DueRule, dueSoon, dueText } from "@/lib/due-soon";
+import { type DueRule, dueSoon, dueWhen } from "@/lib/due-soon";
 
 const today = "2026-12-28"; // a Monday
 
@@ -44,26 +44,14 @@ describe("dueSoon", () => {
   });
 });
 
-describe("dueText", () => {
-  it("names one bill and when", () => {
-    expect(dueText(dueSoon([rule({})], today)!, today)).toBe(
-      "Rent due tomorrow",
-    );
-    expect(dueText(dueSoon([rule({ dueOn: today })], today)!, today)).toBe(
-      "Rent due today",
-    );
-  });
-
-  it("counts several, by the weekday of the last", () => {
-    const soon = dueSoon(
-      [rule({}), rule({ note: "Jio", dueOn: "2026-12-30" })],
-      today,
-    )!;
-    expect(dueText(soon, today)).toBe("2 bills due by Wed");
+describe("dueWhen", () => {
+  it("says today, tomorrow, or the weekday", () => {
+    expect(dueWhen(today, today)).toBe("today");
+    expect(dueWhen("2026-12-29", today)).toBe("tomorrow");
+    expect(dueWhen("2026-12-30", today)).toBe("Wed");
   });
 
   it("does not call a week from today by today's own weekday", () => {
-    const soon = dueSoon([rule({ dueOn: "2027-01-04" })], today)!;
-    expect(dueText(soon, today)).toBe("Rent due next Mon");
+    expect(dueWhen("2027-01-04", today)).toBe("next Mon");
   });
 });

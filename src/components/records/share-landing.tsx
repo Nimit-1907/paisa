@@ -27,7 +27,7 @@ export function ShareLanding({ text }: { text: string }) {
     if (opened.current || !sheet.ready) return;
     opened.current = true;
     router.replace("/records");
-    sheet.openLogAgain(
+    sheet.openFilled(
       sharedDraft(text, {
         decimals: currency.decimals,
         timeZone,

@@ -9,7 +9,7 @@ import {
   TriangleAlert,
   X,
 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import type { SavedTransaction } from "@/actions/transactions";
 import type { ActionResult } from "@/lib/action-result";
@@ -63,7 +63,7 @@ export type RecordDraft = {
   id: string;
   /**
    * `edit` changes the record `id` points at. Without it the draft is a
-   * prefilled add (Log again): `id` is only where it came from.
+   * prefilled add (a typed line, a share): `id` is only where it came from.
    *
    * On the draft rather than as a separate prop because it travels with the
    * data: a sheet that has the values but not the intent is one `title` away
@@ -292,7 +292,7 @@ export function RecordSheet({
       return;
     }
 
-    // A prefilled add (Log again) starts from an old record, whose account
+    // A prefilled add may start from an old record, whose account
     // or category may be archived by now: those are dropped, not shown as
     // "Choose" and saved anyway. An edit keeps its own, as it must.
     const source =
@@ -323,7 +323,7 @@ export function RecordSheet({
     setTags(editing?.tags ?? []);
     setCategoryGuessed(false);
     setOccurredAt(editing?.occurredAtLocal ?? nowLocal(timeZone));
-    // Log again's amount is last time's, and today's may differ: the first
+    // A prefilled amount may be last time's, and today's may differ: the first
     // key replaces it, as after a quick-add chip. An edit's is typed onto.
     setAmountPrefilled(Boolean(editing) && !editingId);
 
@@ -393,7 +393,7 @@ export function RecordSheet({
   }
 
   function keepEntry(kept: FormValues) {
-    toast("Not saved. Your entry is kept.", {
+    toast.warning("Not saved. Your entry is kept.", {
       id: KEPT_TOAST,
       duration: 10_000,
       action: {

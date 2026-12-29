@@ -67,7 +67,8 @@ export function deductionTotals(rules: SummaryRule[]): DeductionTotals {
   for (const rule of rules) {
     if (rule.type !== "expense" || !rule.active || !rule.dueOn) continue;
 
-    const amount = typeof rule.amount === "bigint" ? rule.amount : BigInt(rule.amount);
+    const amount =
+      typeof rule.amount === "bigint" ? rule.amount : BigInt(rule.amount);
     if (amount <= 0n) continue;
 
     const [num, den] = perYear(rule.frequency, rule.interval);

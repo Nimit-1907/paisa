@@ -60,7 +60,7 @@ export function CategoryBars({
                 href={recordsHref(slice.categoryId)}
                 className="hoverable:bg-surface-muted rounded-control -mx-2 flex items-center gap-3 px-2 py-3"
               >
-                <Tile icon={slice.icon} />
+                <Tile tinted tint={slice.tint} icon={slice.icon} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline gap-3">
                     <span className="min-w-0 flex-1 truncate font-semibold">

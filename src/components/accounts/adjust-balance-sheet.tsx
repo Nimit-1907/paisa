@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { adjustAccountBalance } from "@/actions/accounts";
 import type { AccountView } from "@/components/accounts/types";
@@ -150,7 +150,7 @@ export function AdjustBalanceSheet({
       <SheetFooter>
         <Button
           variant="outline"
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={() => onOpenChange(false)}
           disabled={saving}
@@ -158,7 +158,7 @@ export function AdjustBalanceSheet({
           Cancel
         </Button>
         <Button
-          size="touch"
+          size="main"
           className="flex-1"
           disabled={saving || target.trim() === ""}
           onClick={() => void save()}

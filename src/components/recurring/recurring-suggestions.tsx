@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { dismissRecurringSuggestion } from "@/actions/recurring";
 import { Amount } from "@/components/shared/amount";
@@ -82,7 +82,7 @@ export function RecurringSuggestions({
           return (
             <li key={suggestion.key} className="space-y-2 py-3">
               <div className="flex items-center gap-3">
-                <Tile tint={category?.tint} icon={category?.icon ?? null} />
+                <Tile tinted tint={category?.tint} icon={category?.icon ?? null} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold">
                     {suggestion.label}

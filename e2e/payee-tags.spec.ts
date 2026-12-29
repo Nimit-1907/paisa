@@ -68,8 +68,9 @@ test("a payee and tags on a record", async ({ page }) => {
   const row = page.getByText(PAYEE).first();
   await expect(row).toBeVisible();
   await row.click();
-  const detail = page.getByRole("dialog", { name: "Record" });
-  await expect(detail.getByText("Paid to")).toBeVisible();
+  const detail = page.getByRole("dialog", { name: PAYEE });
+  // Its name is who was paid, so there is no second line saying so.
+  await expect(detail.getByText("Paid to")).toHaveCount(0);
   await expect(detail.getByText(`#${TAG}`)).toBeVisible();
   await page.keyboard.press("Escape");
 

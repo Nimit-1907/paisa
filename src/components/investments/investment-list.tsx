@@ -5,7 +5,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { Pencil, Trash2 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { deleteInvestment } from "@/actions/investments";
 import { InvestmentSheet } from "@/components/investments/investment-sheet";

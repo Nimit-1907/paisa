@@ -6,12 +6,11 @@ test("search shows matches as you type, without pressing Enter", async ({
   page,
 }) => {
   await signIn(page);
-  await page.getByRole("button", { name: "Search" }).first().click();
-  const search = page.getByRole("dialog", { name: "Search records" });
-  await search.getByLabel("Search notes").pressSequentially("swiggy");
+  await page.getByRole("button", { name: "Search records" }).click();
+  const search = page.getByRole("search");
+  await search.getByRole("searchbox").pressSequentially("swiggy");
 
-  // The demo data has "Swiggy, biryani" every month. Inside the search
-  // screen: the list behind it has the same row.
+  // The demo data has "Swiggy, biryani" every month.
   await expect(search.getByText("Swiggy, biryani").first()).toBeVisible();
 });
 

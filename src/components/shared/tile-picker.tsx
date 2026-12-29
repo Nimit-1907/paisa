@@ -28,6 +28,7 @@ export function TilePicker({
   label,
   columns = 4,
   multiple = false,
+  tinted = false,
   extra,
   className,
 }: {
@@ -39,6 +40,8 @@ export function TilePicker({
   columns?: 3 | 4;
   /** Checkboxes rather than radios, for the filter sheet. */
   multiple?: boolean;
+  /** Categories are painted: their colour is how they are found. */
+  tinted?: boolean;
   /** A last cell that is not one of the options, "More", "New category". */
   extra?: React.ReactNode;
   className?: string;
@@ -74,10 +77,15 @@ export function TilePicker({
                 : "bg-surface border border-transparent",
             )}
           >
-            <Tile tint={option.tint} icon={option.icon} size="md" />
+            <Tile
+              tinted={tinted}
+              tint={option.tint}
+              icon={option.icon}
+              size="md"
+            />
             {/* Two lines before an ellipsis: "HDFC Savings" cut to "HDFC
                 Sav…" left four accounts that all began the same way. */}
-            <span className="text-text line-clamp-2 w-full text-center text-sm leading-tight font-medium break-words">
+            <span className="text-text line-clamp-2 w-full text-center text-sm leading-tight font-medium tracking-[-0.01em] break-words">
               {option.name}
             </span>
           </button>

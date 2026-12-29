@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { Check, Loader2 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { createEntry, updateEntry } from "@/actions/investments";
 import { useCurrency, useFormatMoney } from "@/components/profile-provider";
@@ -292,7 +292,7 @@ export function EntrySheet({
       <SheetFooter>
         <Button
           variant="outline"
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={() => onOpenChange(false)}
           disabled={saving}
@@ -300,7 +300,7 @@ export function EntrySheet({
           Cancel
         </Button>
         <Button
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={() => void save()}
           disabled={saving || !amount.trim() || !date}

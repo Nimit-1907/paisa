@@ -14,7 +14,7 @@ import {
   Trash2,
   Users,
 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import {
   deleteBill,
@@ -657,7 +657,7 @@ function ItemSheet({
       <SheetFooter>
         <Button
           variant="outline"
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={onClose}
         >
@@ -666,7 +666,7 @@ function ItemSheet({
         {item?.kind === "bill" && mine ? (
           <Button
             variant="outline"
-            size="touch"
+            size="main"
             className="flex-1"
             onClick={() => onEdit(item.bill)}
           >
@@ -677,7 +677,7 @@ function ItemSheet({
         {item && mine ? (
           <Button
             variant="destructive"
-            size="touch"
+            size="main"
             className="flex-1"
             onClick={() => onDelete(item)}
           >
@@ -748,14 +748,14 @@ function RenameGroupSheet({
       <SheetFooter>
         <Button
           variant="outline"
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={() => onOpenChange(false)}
         >
           Cancel
         </Button>
         <Button
-          size="touch"
+          size="main"
           className="flex-1"
           disabled={saving || !name.trim()}
           onClick={() => void save()}

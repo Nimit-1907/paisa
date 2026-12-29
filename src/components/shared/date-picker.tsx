@@ -1163,7 +1163,7 @@ export function RangePresetPills({
               "pressable flex h-11 items-center rounded-full px-3 text-sm font-semibold",
               "duration-[120ms] transition-[background-color,box-shadow,border-color] motion-reduce:transition-none",
               active
-                ? "bg-accent text-on-accent"
+                ? "chosen"
                 : "bg-surface-muted text-text-secondary hoverable:bg-hairline border border-transparent",
             )}
           >

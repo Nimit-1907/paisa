@@ -41,7 +41,7 @@ export function TagChips({
               PRESSABLE,
               "flex h-11 max-w-full items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold disabled:opacity-50",
               on
-                ? "bg-accent text-on-accent"
+                ? "chosen border-transparent"
                 : "bg-surface-muted text-text-secondary border-transparent",
             )}
           >

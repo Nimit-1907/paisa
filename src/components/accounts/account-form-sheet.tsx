@@ -5,7 +5,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { Loader2 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { createAccount, updateAccount } from "@/actions/accounts";
 import type { AccountView } from "@/components/accounts/types";
@@ -241,7 +241,7 @@ export function AccountFormSheet({
                     "pressable flex h-11 items-center rounded-full px-3.5 text-sm font-semibold",
                     "duration-[120ms] transition-[background-color,box-shadow,border-color] motion-reduce:transition-none",
                     active
-                      ? "bg-accent text-on-accent"
+                      ? "chosen"
                       : "bg-surface-muted text-text-secondary hoverable:bg-hairline border border-transparent",
                   )}
                 >
@@ -347,7 +347,7 @@ export function AccountFormSheet({
       <SheetFooter>
         <Button
           variant="outline"
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={() => onOpenChange(false)}
           disabled={saving}
@@ -355,7 +355,7 @@ export function AccountFormSheet({
           Cancel
         </Button>
         <Button
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={save}
           disabled={saving || name.trim().length === 0}

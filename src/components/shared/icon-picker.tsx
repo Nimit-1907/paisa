@@ -53,7 +53,7 @@ export function IconPicker({
             className={cn(
               "rounded-control flex size-11 items-center justify-center transition-colors",
               active
-                ? "bg-accent text-on-accent"
+                ? "chosen"
                 : "text-text-secondary hoverable:bg-surface hoverable:text-text",
             )}
           >

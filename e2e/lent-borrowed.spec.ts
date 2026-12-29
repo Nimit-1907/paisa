@@ -81,10 +81,10 @@ test("lend, borrow, settle, and see it everywhere it belongs", async ({
   await expect(sheet).toContainText("₹700");
   await page.keyboard.press("Escape");
 
-  await page.goto("/records");
-  await expect(page.getByRole("link", { name: /due/ }).first()).toContainText(
-    "bills due",
-  );
+  await page.goto("/home");
+  await expect(
+    page.getByRole("region", { name: "Coming up" }).getByText(/Priya/),
+  ).toBeVisible();
 
   await page.goto("/accounts");
   await page.getByRole("button", { name: "Show net worth" }).click();

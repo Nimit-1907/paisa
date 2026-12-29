@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import { RotateCcw, Search } from "@/components/icons";
+import { CheckSquare, Search } from "@/components/icons";
 
 import { useCurrency } from "@/components/profile-provider";
 import { DateRangeField } from "@/components/shared/date-picker";
@@ -27,18 +27,9 @@ import { Input } from "@/components/ui/input";
 import { AmountInput } from "@/components/shared/amount-input";
 import { Label } from "@/components/ui/label";
 import { useClearFilters } from "@/components/records/use-clear-filters";
+import { closeThen } from "@/hooks/use-back-layer";
 import { rangePresets } from "@/lib/filter-dates";
-import {
-  TRANSACTION_TYPES,
-  type TransactionFilters,
-  type TransactionType,
-} from "@/lib/schemas/transactions";
-
-const TYPE_LABELS: Record<TransactionType, string> = {
-  expense: "Expense",
-  income: "Income",
-  transfer: "Transfer",
-};
+import type { TransactionFilters } from "@/lib/schemas/transactions";
 
 /**
  * Search and filters.
@@ -54,6 +45,7 @@ export function FiltersSheet({
   categories,
   filters,
   today,
+  onSelect,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -62,6 +54,8 @@ export function FiltersSheet({
   filters: TransactionFilters;
   /** Today where the user is, `yyyy-mm-dd`. */
   today: string;
+  /** Starts picking several records; left out when there are none. */
+  onSelect?: () => void;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -70,7 +64,6 @@ export function FiltersSheet({
   const clearFilters = useClearFilters();
 
   const [search, setSearch] = React.useState("");
-  const [types, setTypes] = React.useState<TransactionType[]>([]);
   const [accountIds, setAccountIds] = React.useState<string[]>([]);
   const [categoryIds, setCategoryIds] = React.useState<string[]>([]);
   const [tagNames, setTagNames] = React.useState<string[]>([]);
@@ -86,11 +79,6 @@ export function FiltersSheet({
     if (!open) return;
 
     setSearch(filters.search ?? "");
-    // At most one: the control below is a segmented control, and an older
-    // link carrying `?type=expense,income` would show the first as selected
-    // while both were still being applied. Normalised on open, so what is
-    // shown is what Apply will write.
-    setTypes((filters.types ?? []).slice(0, 1));
     setAccountIds(filters.accountIds ?? []);
     setCategoryIds(filters.categoryIds ?? []);
     setTagNames(filters.tagNames ?? []);
@@ -101,7 +89,8 @@ export function FiltersSheet({
     setWorth(filters.worth ?? "");
   }, [open, filters]);
 
-  const type = types[0];
+  // Chosen in the totals above the list, not here.
+  const type = filters.types?.[0];
   const categoryGroups = (
     [
       { kind: "expense", label: "Spending categories" },
@@ -133,7 +122,6 @@ export function FiltersSheet({
     };
 
     set("q", search.trim());
-    set("type", types);
     set("account", accountIds);
     set("category", categoryIds);
     set("tag", tagNames);
@@ -143,13 +131,14 @@ export function FiltersSheet({
     set("to", to);
     set("worth", worth);
 
-    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
-    onOpenChange(false);
+    closeThen(
+      () => onOpenChange(false),
+      () => router.replace(`${pathname}?${next.toString()}`, { scroll: false }),
+    );
   }
 
   function clearAll() {
-    clearFilters();
-    onOpenChange(false);
+    closeThen(() => onOpenChange(false), clearFilters);
   }
 
   return (
@@ -160,6 +149,30 @@ export function FiltersSheet({
       description="Dates show that range instead of the month."
     >
       <SheetBody>
+        {onSelect ? (
+          <button
+            type="button"
+            onClick={() => {
+              onOpenChange(false);
+              onSelect();
+            }}
+            className="bg-surface rounded-control pressable flex min-h-[60px] w-full items-center gap-3 px-3.5 text-left"
+          >
+            <CheckSquare
+              className="text-accent size-[22px] shrink-0"
+              aria-hidden="true"
+            />
+            <span>
+              <span className="block font-semibold">
+                Select several records
+              </span>
+              <span className="text-text-secondary block text-sm">
+                Or hold any record in the list
+              </span>
+            </span>
+          </button>
+        ) : null}
+
         <FormRow id="filter-search" label="Note contains">
           {(props) => (
             <div className="relative">
@@ -183,44 +196,6 @@ export function FiltersSheet({
             </div>
           )}
         </FormRow>
-
-        {/*
-          One type or all of them, not a set.
-
-          Phase 13 let you tick two of the three, which with three options
-          is the same as excluding the third, and "expense and income but
-          not transfers" is not a sentence anybody arrived here to say. The
-          segmented control makes the common case one tap and the rare one
-          impossible, which is the right trade at three options.
-        */}
-        <div className="space-y-1.5">
-          <Label>Type</Label>
-          <SegmentedControl
-            label="Type"
-            value={types[0] ?? "all"}
-            onChange={(next) => {
-              const chosen = next === "all" ? [] : [next as TransactionType];
-              setTypes(chosen);
-              // Keep only the categories the new type can have.
-              if (chosen[0]) {
-                setCategoryIds((current) =>
-                  current.filter(
-                    (id) =>
-                      categories.find((category) => category.id === id)
-                        ?.kind === chosen[0],
-                  ),
-                );
-              }
-            }}
-            options={[
-              { value: "all", label: "All" },
-              ...TRANSACTION_TYPES.map((value) => ({
-                value,
-                label: TYPE_LABELS[value],
-              })),
-            ]}
-          />
-        </div>
 
         <div className="space-y-1.5">
           <Label>Worth it?</Label>
@@ -270,6 +245,7 @@ export function FiltersSheet({
             <TilePicker
               label={group.label}
               multiple
+              tinted
               value={categoryIds}
               onChange={(id) => setCategoryIds(toggle(categoryIds, id))}
               options={group.options.map((category) => ({
@@ -348,19 +324,11 @@ export function FiltersSheet({
         </div>
       </SheetBody>
 
-      {/* Reset is an icon: the recognisable "start over" arrow, square
-          beside the one action this sheet exists for. */}
-      <SheetFooter className="flex-row gap-2">
-        <Button
-          variant="outline"
-          size="icon-touch"
-          aria-label="Reset filters"
-          title="Reset filters"
-          onClick={clearAll}
-        >
-          <RotateCcw className="size-5" aria-hidden="true" />
+      <SheetFooter className="flex-row gap-2.5">
+        <Button variant="secondary" size="main" onClick={clearAll}>
+          Clear
         </Button>
-        <Button size="touch" className="flex-1" onClick={apply}>
+        <Button size="main" className="flex-1" onClick={apply}>
           Show results
         </Button>
       </SheetFooter>

@@ -8,7 +8,7 @@ import {
   FileText,
   Loader2,
 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { HeroStat } from "@/components/shared/hero-stat";
 import { DateRangeField } from "@/components/shared/date-picker";

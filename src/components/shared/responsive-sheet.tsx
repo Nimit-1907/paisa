@@ -37,6 +37,7 @@ export function ResponsiveSheet({
   onOpenChange,
   title,
   description,
+  leading,
   className,
   children,
 }: {
@@ -44,6 +45,8 @@ export function ResponsiveSheet({
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
+  /** Before the title: the tile of the one record a sheet is about. */
+  leading?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -55,11 +58,14 @@ export function ResponsiveSheet({
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className={cn("sm:max-w-md", className)}>
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-            {description ? (
-              <DialogDescription>{description}</DialogDescription>
-            ) : null}
+          <DialogHeader className="flex-row items-center gap-3">
+            {leading}
+            <div className="min-w-0">
+              <DialogTitle className="break-words">{title}</DialogTitle>
+              {description ? (
+                <DialogDescription>{description}</DialogDescription>
+              ) : null}
+            </div>
           </DialogHeader>
           {children}
         </DialogContent>
@@ -100,9 +106,10 @@ export function ResponsiveSheet({
           at all with a keyboard on desktop. The × is the third way out,
           beside the swipe and the backdrop.
         */}
-        <DrawerHeader className="flex-row items-start justify-between gap-2 pb-2">
-          <div className="min-w-0 text-left">
-            <DrawerTitle>{title}</DrawerTitle>
+        <DrawerHeader className="flex-row items-center gap-3 pt-3 pb-3">
+          {leading}
+          <div className="min-w-0 flex-1 text-left">
+            <DrawerTitle className="break-words">{title}</DrawerTitle>
             {description ? (
               <DrawerDescription>{description}</DrawerDescription>
             ) : (
@@ -118,9 +125,9 @@ export function ResponsiveSheet({
               variant="secondary"
               size="icon-touch"
               aria-label="Close"
-              className="-mt-1.5 -mr-2 shrink-0"
+              className="bg-surface shrink-0"
             >
-              <X className="size-4" aria-hidden="true" />
+              <X className="size-5" aria-hidden="true" />
             </Button>
           </DrawerClose>
         </DrawerHeader>

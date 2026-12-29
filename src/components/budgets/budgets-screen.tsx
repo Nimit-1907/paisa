@@ -12,7 +12,7 @@ import {
   Plus,
   Target,
 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { copyLastMonthBudgets } from "@/actions/budgets";
 import { MonthLimitSheet } from "@/components/budgets/month-limit-sheet";
@@ -452,7 +452,7 @@ function BudgetRow({
       onClick={onOpen}
       className="hoverable:bg-surface-muted flex min-h-16 w-full items-center gap-3 py-3 text-left transition-colors"
     >
-      <Tile tint={line.tint} icon={line.icon} size="md" />
+      <Tile tinted tint={line.tint} icon={line.icon} size="md" />
 
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-2">

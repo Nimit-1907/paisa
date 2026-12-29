@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 import { Check, Loader2, Pencil, Plus, Trash2, X } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { addMember, removeMember, renameMember } from "@/actions/groups";
 import {

@@ -3,24 +3,41 @@
 import { useTheme } from "next-themes";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import {
-  CheckCircle2 as CircleCheckIcon,
-  Info as InfoIcon,
-  Loader2 as Loader2Icon,
-  OctagonX as OctagonXIcon,
-  TriangleAlert as TriangleAlertIcon,
+  Check,
+  Info,
+  Loader2,
+  TriangleAlert,
+  X,
 } from "@/components/icons";
+import { cn } from "@/lib/utils";
+
+/** The square the icon sits on: green for done, red for not, violet for news. */
+function Mark({
+  className,
+  children,
+}: {
+  className: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <span
+      className={cn(
+        "flex size-6 shrink-0 items-center justify-center rounded-[8px]",
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
 
 /**
- * Toasts, in the app's own tokens.
+ * Toasts: one look, white on the light theme and raised on the dark one.
  *
- * The variables sonner reads were pointed at `--popover` and `--radius`,
- * neither of which this app defines, `--color-popover` is the Tailwind
- * theme key, not a raw custom property, so every toast was falling back to
- * sonner's own colours and sitting outside the design language entirely.
- * They are the raw tokens now, with the 14px toast radius.
- *
- * A hairline border and no fill of its own: a toast reports, it does not
- * ask to be chosen.
+ * One line that says what happened, and at most one button, which is nearly
+ * always Undo: 44px of plain accent words rather than a second filled button
+ * over the screen's own. How long one stays, and that it carries no full
+ * stop, are settled in `lib/toast.ts`.
  */
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme();
@@ -30,40 +47,50 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
       icons={{
-        // A soft green tile with a tick, the same square the rest of the
-        // app puts an icon on. The toast is the only confirmation a save
-        // gets, so its one piece of colour is worth drawing properly.
         success: (
-          <span className="bg-income-soft text-text flex size-6 shrink-0 items-center justify-center rounded-[9px]">
-            <CircleCheckIcon className="size-3.5" />
-          </span>
+          <Mark className="bg-toast-ok text-toast-ok-ink">
+            <Check className="size-4" />
+          </Mark>
         ),
-        info: <InfoIcon className="size-4" />,
-        warning: <TriangleAlertIcon className="size-4" />,
-        error: <OctagonXIcon className="size-4" />,
-        loading: <Loader2Icon className="size-4 animate-spin" />,
+        info: (
+          <Mark className="bg-toast-info text-toast-info-ink">
+            <Info className="size-4" />
+          </Mark>
+        ),
+        warning: (
+          <Mark className="bg-toast-bad text-toast-bad-ink">
+            <TriangleAlert className="size-4" />
+          </Mark>
+        ),
+        error: (
+          <Mark className="bg-toast-bad text-toast-bad-ink">
+            <X className="size-4" />
+          </Mark>
+        ),
+        loading: <Loader2 className="size-5 animate-spin" />,
       }}
       style={
         {
           // Sonner sets the system font on itself.
           fontFamily: "inherit",
-          "--normal-bg": "var(--surface)",
+          "--normal-bg": "var(--toast)",
           "--normal-text": "var(--text)",
-          "--normal-border": "var(--hairline)",
+          "--normal-border": "var(--toast-line)",
           "--border-radius": "var(--radius-toast)",
         } as React.CSSProperties
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast text-sm",
-          description: "text-text-secondary",
-          // The undo in a toast is the only safety net behind a delete, so
-          // it is a filled pill rather than a link, the same shape as the
-          // primary button everywhere else.
+          toast:
+            "cn-toast shadow-toast! min-h-[52px]! gap-2.5! py-1! pr-1.5! pl-3.5! text-[15px]! leading-[1.35]!",
+          icon: "m-0! size-6!",
+          content: "min-w-0 flex-1 py-1.5",
+          title: "font-medium!",
+          description: "text-text-secondary! text-sm!",
           actionButton:
-            "bg-accent! text-on-accent! rounded-control! h-8! px-3! text-xs! font-semibold!",
+            "h-11! rounded-control! bg-transparent! px-3! text-[15px]! font-semibold! text-toast-action!",
           cancelButton:
-            "bg-surface-muted! text-text! rounded-full! h-8! px-3! text-xs! font-semibold!",
+            "h-11! rounded-control! bg-transparent! px-3! text-[15px]! font-semibold! text-text-secondary!",
         },
       }}
       {...props}

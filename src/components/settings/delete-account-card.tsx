@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { Loader2, TriangleAlert } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { useRouter } from "next/navigation";
 
@@ -111,10 +111,10 @@ export function DeleteAccountCard({ email }: { email: string }) {
             )}
           </FormRow>
 
-          <DialogFooter className="flex-row gap-2">
+          <DialogFooter className="flex-row gap-2.5">
             <Button
               variant="outline"
-              size="touch"
+              size="main"
               className="flex-1"
               onClick={() => setOpen(false)}
               disabled={pending}
@@ -123,7 +123,7 @@ export function DeleteAccountCard({ email }: { email: string }) {
             </Button>
             <Button
               variant="destructive"
-              size="touch"
+              size="main"
               className="flex-1"
               disabled={pending || confirm.trim() !== DELETE_CONFIRMATION}
               onClick={() => void run()}

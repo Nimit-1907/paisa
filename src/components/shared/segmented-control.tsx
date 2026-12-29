@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 /**
  * Expense | Income | Transfer, and every other two-to-four-way choice.
  *
- * Separate pills, the chosen one filled with the accent. They size to their
+ * Separate pills, the chosen one in soft violet with an outline. They size to their
  * own words and scroll sideways if a set ever outgrows the row, so no label
  * is squeezed into an equal share.
  */
@@ -58,7 +58,7 @@ export function SegmentedControl<T extends string>({
                     active ? "bg-on-hero text-hero" : "text-on-hero",
                   )
                 : active
-                  ? "bg-accent text-on-accent"
+                  ? "chosen"
                   : "bg-surface text-text hoverable:bg-surface-muted",
             )}
           >

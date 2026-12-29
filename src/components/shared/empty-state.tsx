@@ -21,21 +21,21 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center px-6 py-12 text-center",
+        "flex flex-col items-center px-5 py-12 text-center",
         className,
       )}
     >
       {/* One mark for every empty state. Some screens had a drawing and
           some an icon, so two empty screens side by side looked like they
           came from different apps. */}
-      <span className="bg-surface-muted text-text-secondary rounded-card mb-4 flex size-12 items-center justify-center">
+      <span className="bg-surface-muted text-text-secondary rounded-card mb-3.5 flex size-14 items-center justify-center">
         <Icon className="size-6" aria-hidden="true" />
       </span>
-      <h2 className="text-base font-semibold">{title}</h2>
-      <p className="text-text-secondary mx-auto mt-1 max-w-[42ch] text-sm">
+      <h2 className="text-xl font-semibold">{title}</h2>
+      <p className="text-text-secondary mx-auto mt-1 max-w-[34ch] text-base">
         {description}
       </p>
-      {action ? <div className="mt-5">{action}</div> : null}
+      {action ? <div className="mt-[18px]">{action}</div> : null}
     </div>
   );
 }

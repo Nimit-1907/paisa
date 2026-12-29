@@ -193,9 +193,10 @@ export default async function AccountDetailPage({
                     className="flex min-h-14 items-center gap-3 py-2"
                   >
                     <Tile
+                      tinted
                       tint={
                         transaction.type === "transfer"
-                          ? "sky"
+                          ? null
                           : transaction.categoryTint
                       }
                       icon={

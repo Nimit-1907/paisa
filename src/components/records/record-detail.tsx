@@ -1,306 +1,67 @@
 "use client";
 
+import * as React from "react";
+
 import Link from "next/link";
 
-import {
-  ArrowRight,
-  CalendarClock,
-  CopyPlus,
-  Pencil,
-  Repeat,
-  MousePointerClick,
-  Trash2,
-  Wallet,
-  X,
-} from "@/components/icons";
-
+import { countRecords } from "@/actions/transactions";
+import { ChevronRight, MousePointerClick, X } from "@/components/icons";
+import { WorthItToggle } from "@/components/records/worth-it-toggle";
 import { Amount } from "@/components/shared/amount";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pill } from "@/components/shared/pill";
-import { FieldCard } from "@/components/shared/field-card";
-import { HeroStat } from "@/components/shared/hero-stat";
 import {
   ResponsiveSheet,
   SheetBody,
-  SheetFooter,
 } from "@/components/shared/responsive-sheet";
-import { WorthItToggle } from "@/components/records/worth-it-toggle";
+import { Tile } from "@/components/shared/tile";
 import { Button } from "@/components/ui/button";
-import { REPEAT_LABELS } from "@/lib/schemas/transactions";
+import { instantToLocal, localToday } from "@/lib/dates";
+import { dayName } from "@/lib/day-name";
 import type { TransactionRow } from "@/lib/queries/transactions";
-import { dateFormat } from "@/lib/date-format";
+import { recordName } from "@/lib/record-name";
+import { REPEAT_LABELS } from "@/lib/schemas/transactions";
 import { cn } from "@/lib/utils";
 
+type Actions = {
+  onEdit: () => void;
+  onDelete: () => void;
+  /** Every record of the same name: the search, already typed. */
+  onAll: (name: string) => void;
+};
+
 /**
- * One record, read rather than edited.
+ * One record, opened. The same sheet from Home, from Activity and from search.
  *
- * Two actions, Edit and Delete, in the footer. The facts are above them:
- * the amount as the hero, then the same field cards the add sheet uses.
- *
- * Deliberately not a form. Everything here is a fact about the record and a
- * place to go next; the moment it starts holding a value it has to worry
- * about saving, and there is already a sheet that does that properly.
- *
- * Phase 14 makes the amount the hero, the thing you opened this to check,
- * with the category's tile beside its name, and turns the table of rows into
- * the same field cards the add sheet uses. The facts are the same; they are
- * no longer a spreadsheet.
+ * Read rather than edited: everything here is a fact or a place to go next.
+ * Its footer has the two things done to a record, and Edit is the wider one
+ * because it is what people come for.
  */
 export function RecordDetail({
   record,
   timeZone,
   onOpenChange,
-  onEdit,
-  onLogAgain,
-  onDelete,
-}: {
+  ...actions
+}: Actions & {
   /** Null closes the sheet; the row that opened it may have been deleted. */
   record: TransactionRow | null;
   timeZone: string;
   onOpenChange: (open: boolean) => void;
-  onEdit: () => void;
-  /** A new record from this one, dated now. */
-  onLogAgain: () => void;
-  onDelete: () => void;
 }) {
   return (
     <ResponsiveSheet
       open={record !== null}
       onOpenChange={onOpenChange}
-      title="Record"
-      description={record ? describe(record) : "Record"}
+      title={record ? recordName(record) : "Record"}
+      description={record ? whenLine(record, timeZone) : "Record"}
+      leading={record ? <RecordTile record={record} /> : null}
     >
       {record ? (
-        <>
-          <SheetBody className="space-y-3">
-            <RecordFacts record={record} timeZone={timeZone} />
-          </SheetBody>
-
-          {/* The record's three actions, side by side and the same size, so
-              none is hiding: Delete, Log again, Edit. */}
-          <SheetFooter className="flex-row gap-2">
-            <RecordActions
-              onEdit={onEdit}
-              onLogAgain={onLogAgain}
-              onDelete={onDelete}
-            />
-          </SheetFooter>
-        </>
+        <SheetBody className="pb-[max(1rem,env(safe-area-inset-bottom))] lg:pb-0">
+          <RecordFacts key={record.id} record={record} {...actions} />
+        </SheetBody>
       ) : null}
     </ResponsiveSheet>
-  );
-}
-
-/**
- * What a record is: the amount as the hero, then the field cards, then
- * "Worth it?" on a spend. Shared by the sheet and the desktop panel.
- */
-function RecordFacts({
-  record,
-  timeZone,
-  flat = false,
-}: {
-  record: TransactionRow;
-  timeZone: string;
-  /** No accent: the panel sits beside the month card, which has it. */
-  flat?: boolean;
-}) {
-  const transfer = record.type === "transfer";
-
-  return (
-    <>
-      <HeroStat
-        flat={flat}
-        // In a fragment, so a category keeps the capitals its owner typed.
-        label={
-          <>
-            {transfer ? "Transfer" : (record.categoryName ?? "Uncategorised")}
-          </>
-        }
-        trend={
-          record.recurringRuleId ? (
-            // A pill that goes somewhere. The rule is the thing that
-            // will make this record happen again, and "see the rule"
-            // buried in a table row was never found.
-            <Link
-              href={`/recurring/${record.recurringRuleId}`}
-              className="bg-accent-soft text-accent rounded-full px-2 py-[3px] text-sm font-semibold"
-            >
-              <Repeat
-                className="mr-1 inline size-3 align-[-1px]"
-                aria-hidden="true"
-              />
-              Repeats {repeatWord(record.recurringFrequency)}
-            </Link>
-          ) : null
-        }
-        value={
-          <span
-            className={
-              record.type === "income"
-                ? "text-income"
-                : transfer
-                  ? "text-transfer"
-                  : "text-text"
-            }
-          >
-            {record.type === "income"
-              ? "+"
-              : record.type === "expense"
-                ? "−"
-                : ""}
-            {/* Always exact here. A list can trim ".00"; the screen
-              you opened to check an amount cannot. */}
-            <Amount
-              value={BigInt(record.amount)}
-              signDisplay="never"
-              paise="show"
-            />
-          </span>
-        }
-      />
-
-      {/* The desktop panel is narrower than a phone: one to a row. */}
-      <div className={cn("grid gap-2", flat ? "grid-cols-1" : "grid-cols-2")}>
-        {transfer ? (
-          <>
-            <FieldCard
-              label="From"
-              icon={
-                <Wallet
-                  className="text-text-secondary size-3.5 shrink-0"
-                  aria-hidden="true"
-                />
-              }
-              value={record.accountName}
-            />
-            <FieldCard
-              label="To"
-              icon={
-                <ArrowRight
-                  className="text-text-secondary size-3.5 shrink-0"
-                  aria-hidden="true"
-                />
-              }
-              value={record.toAccountName ?? "None"}
-            />
-          </>
-        ) : (
-          <FieldCard
-            label="Account"
-            icon={
-              <Wallet
-                className="text-text-secondary size-3.5 shrink-0"
-                aria-hidden="true"
-              />
-            }
-            value={record.accountName}
-          />
-        )}
-
-        <FieldCard
-          label="When"
-          className={transfer ? "col-span-full" : undefined}
-          icon={
-            <CalendarClock
-              className="text-text-secondary size-3.5 shrink-0"
-              aria-hidden="true"
-            />
-          }
-          value={
-            // Two lines, date then time: on one line at 390px the
-            // time was cut off, and the time is half the answer.
-            <span className="block whitespace-normal">
-              <span className="block">
-                {whenDay(record.occurredAt, timeZone)}
-              </span>
-              <span className="block">
-                {whenTime(record.occurredAt, timeZone)}
-              </span>
-            </span>
-          }
-        />
-
-        {record.note ? (
-          <FieldCard
-            label="Note"
-            className="col-span-full"
-            value={
-              // The one field that is allowed to wrap: a note is a
-              // sentence somebody wrote, and truncating it to one
-              // line is how the detail screen fails at its only job.
-              <span className="block break-words whitespace-normal">
-                {record.note}
-              </span>
-            }
-          />
-        ) : null}
-
-        {record.payee ? (
-          <FieldCard
-            label={record.type === "income" ? "From" : "Paid to"}
-            className="col-span-full"
-            value={record.payee}
-          />
-        ) : null}
-
-        {record.tags.length > 0 ? (
-          <FieldCard
-            label="Tags"
-            className="col-span-full"
-            value={
-              <span className="flex flex-wrap gap-1.5 whitespace-normal">
-                {record.tags.map((tag) => (
-                  <Pill key={tag}>#{tag}</Pill>
-                ))}
-              </span>
-            }
-          />
-        ) : null}
-      </div>
-
-      {record.type === "expense" ? (
-        <WorthItToggle recordId={record.id} value={record.worthIt} />
-      ) : null}
-    </>
-  );
-}
-
-/** Delete, Log again and Edit, side by side and the same size. */
-function RecordActions({
-  onEdit,
-  onLogAgain,
-  onDelete,
-}: {
-  onEdit: () => void;
-  onLogAgain: () => void;
-  onDelete: () => void;
-}) {
-  return (
-    <>
-      <Button
-        variant="destructive"
-        size="touch"
-        className="flex-1 px-2"
-        onClick={onDelete}
-      >
-        <Trash2 className="size-4" aria-hidden="true" />
-        Delete
-      </Button>
-      <Button
-        variant="outline"
-        size="touch"
-        className="flex-1 px-2"
-        onClick={onLogAgain}
-      >
-        <CopyPlus className="size-4" aria-hidden="true" />
-        Log again
-      </Button>
-      <Button size="touch" className="flex-1 px-2" onClick={onEdit}>
-        <Pencil className="size-4" aria-hidden="true" />
-        Edit
-      </Button>
-    </>
   );
 }
 
@@ -309,93 +70,264 @@ function RecordActions({
  *
  * A dialog on a 1,440px display covers the list it came from, so checking
  * three records meant open, close, open, close. Here the list stays put and
- * the panel shows whichever row was last tapped; that row is marked. With
- * nothing chosen it says how to fill it.
+ * the panel shows whichever row was last tapped; that row is marked.
  */
 export function RecordDetailPanel({
   record,
   timeZone,
   onClose,
-  onEdit,
-  onLogAgain,
-  onDelete,
-}: {
+  ...actions
+}: Actions & {
   record: TransactionRow | null;
   timeZone: string;
   onClose: () => void;
-  onEdit: () => void;
-  onLogAgain: () => void;
-  onDelete: () => void;
 }) {
   return (
-    <aside
-      aria-label="Record"
-      className="bg-surface rounded-card space-y-3 p-4"
-    >
+    <aside aria-label="Record" className="border-l pl-7">
       {record ? (
-        <>
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-extrabold text-lg">Record</h2>
+        <div className="space-y-3">
+          <div className="flex items-center gap-3">
+            <RecordTile record={record} />
+            <div className="min-w-0 flex-1">
+              <h2 className="text-xl leading-tight font-extrabold tracking-[-0.01em] break-words">
+                {recordName(record)}
+              </h2>
+              <p className="text-text-secondary text-sm">
+                {whenLine(record, timeZone)}
+              </p>
+            </div>
             <Button
               variant="ghost"
               size="icon-touch"
               aria-label="Close"
+              className="bg-surface"
               onClick={onClose}
             >
-              <X className="size-4" aria-hidden="true" />
+              <X className="size-5" aria-hidden="true" />
             </Button>
           </div>
-          <RecordFacts record={record} timeZone={timeZone} flat />
-          <div className="flex gap-2 pt-1">
-            <RecordActions
-              onEdit={onEdit}
-              onLogAgain={onLogAgain}
-              onDelete={onDelete}
-            />
-          </div>
-        </>
+          <RecordFacts key={record.id} record={record} {...actions} />
+        </div>
       ) : (
         <EmptyState
           icon={MousePointerClick}
           title="Pick a record"
-          description="Its details show here, with Edit, Log again and Delete."
+          description="Its details open here, beside the list."
         />
       )}
     </aside>
   );
 }
 
-/** "monthly", "weekly", the pill reads "Repeats monthly". */
+function RecordTile({ record }: { record: TransactionRow }) {
+  const transfer = record.type === "transfer";
+  return (
+    <Tile
+      size="lg"
+      tinted
+      tint={transfer ? null : record.categoryTint}
+      icon={transfer ? "ArrowLeftRight" : record.categoryIcon}
+    />
+  );
+}
+
+/** The amount, the facts, "Worth it?" on a spend, and the two actions. */
+function RecordFacts({
+  record,
+  onEdit,
+  onDelete,
+  onAll,
+}: Actions & { record: TransactionRow }) {
+  const income = record.type === "income";
+  const transfer = record.type === "transfer";
+  const name = recordName(record);
+
+  return (
+    <div>
+      <p
+        className={cn(
+          "text-[32px] leading-[1.2] font-semibold tracking-[-0.03em]",
+          income && "text-income",
+        )}
+      >
+        {income ? "+" : ""}
+        {/* Always exact here. A list can trim ".00"; the place opened to
+            check an amount cannot. */}
+        <Amount
+          value={BigInt(record.amount)}
+          signDisplay="never"
+          paise="show"
+        />
+      </p>
+
+      <dl className="divide-hairline mt-3 divide-y border-y">
+        {transfer ? (
+          <Fact label="Moved">
+            {record.accountName} to {record.toAccountName}
+          </Fact>
+        ) : (
+          <>
+            <Fact label="Category">{record.categoryName ?? "None"}</Fact>
+            <Fact label="Account">{record.accountName}</Fact>
+          </>
+        )}
+        {record.payee && record.payee !== name ? (
+          <Fact label={income ? "From" : "Paid to"}>{record.payee}</Fact>
+        ) : null}
+        {record.tags.length > 0 ? (
+          <Fact label="Tags">
+            <span className="flex flex-wrap justify-end gap-1.5">
+              {record.tags.map((tag) => (
+                <Pill key={tag}>#{tag}</Pill>
+              ))}
+            </span>
+          </Fact>
+        ) : null}
+        {record.recurringRuleId ? (
+          <Fact label={`Repeats ${repeatWord(record.recurringFrequency)}`}>
+            <Link
+              href={`/recurring/${record.recurringRuleId}`}
+              className="-my-1 flex min-h-11 items-center gap-1"
+            >
+              See the rule
+              <ChevronRight
+                className="text-text-secondary size-[18px]"
+                aria-hidden="true"
+              />
+            </Link>
+          </Fact>
+        ) : null}
+        {/* A transfer nobody named has nothing to look up. */}
+        {name === "Transfer" ? null : (
+          <EveryTime record={record} name={name} onAll={onAll} />
+        )}
+      </dl>
+
+      {record.type === "expense" ? (
+        <WorthItToggle
+          recordId={record.id}
+          value={record.worthIt}
+          className="mt-3.5"
+        />
+      ) : null}
+
+      <div className="mt-2.5 grid grid-cols-[1fr_1.6fr] gap-2.5">
+        <Button variant="destructive" size="main" onClick={onDelete}>
+          Delete
+        </Button>
+        <Button size="main" onClick={onEdit}>
+          Edit
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function Fact({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex min-h-12 items-center justify-between gap-4 py-1">
+      <dt className="text-text-secondary shrink-0 text-base">{label}</dt>
+      <dd className="min-w-0 text-right text-base font-semibold break-words">
+        {children}
+      </dd>
+    </div>
+  );
+}
+
+/**
+ * "All 22 times ₹6,732", counted by the search a tap opens, so the number
+ * here is the number there. The row is in its place from the start: a count
+ * that arrived later would push the buttons out from under a thumb.
+ */
+function EveryTime({
+  record,
+  name,
+  onAll,
+}: {
+  record: TransactionRow;
+  name: string;
+  onAll: (name: string) => void;
+}) {
+  const [found, setFound] = React.useState<{
+    count: number;
+    total: bigint;
+  } | null>(null);
+  const type = record.type;
+
+  React.useEffect(() => {
+    let current = true;
+    countRecords({ term: name })
+      .then((result) => {
+        if (!current || !result.ok) return;
+        setFound({
+          count: result.data.count,
+          total:
+            type === "transfer"
+              ? 0n
+              : BigInt(
+                  type === "income" ? result.data.income : result.data.expense,
+                ),
+        });
+      })
+      // A nicety: without it the row still leads to the search.
+      .catch((thrown: unknown) => console.error("[records]", thrown));
+    return () => {
+      current = false;
+    };
+  }, [name, type]);
+
+  if (found && found.count <= 1) return <Fact label="Recorded">Once</Fact>;
+
+  return (
+    <div className="min-h-12">
+      <dt className="sr-only">Every time</dt>
+      <dd>
+        <button
+          type="button"
+          onClick={() => onAll(name)}
+          className="hoverable:bg-surface flex min-h-12 w-full items-center justify-between gap-4 text-left text-base"
+        >
+          <span className="text-text-secondary">
+            {found ? `All ${found.count} times` : "Every time"}
+          </span>
+          <span className="flex items-center gap-1 font-semibold">
+            {found && found.total > 0n ? (
+              <Amount value={found.total} signDisplay="never" whole />
+            ) : null}
+            <ChevronRight
+              className="text-text-secondary size-[18px]"
+              aria-hidden="true"
+            />
+          </span>
+        </button>
+      </dd>
+    </div>
+  );
+}
+
+/** "monthly", "weekly". */
 function repeatWord(frequency: TransactionRow["recurringFrequency"]): string {
   return frequency ? REPEAT_LABELS[frequency].toLowerCase() : "on a schedule";
 }
 
-/** "Mon, 9 Nov 2026", where the user is. */
-function whenDay(instant: string, timeZone: string): string {
-  return dateFormat({
-    timeZone,
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(instant));
-}
-
-/** "4:30 pm", where the user is. */
-function whenTime(instant: string, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-IN", {
+/** "Today, 4:30 pm" or "Mon 9 Nov 2025, 4:30 pm", where the user is. */
+function whenLine(record: TransactionRow, timeZone: string): string {
+  const day = instantToLocal(record.occurredAt, timeZone).slice(0, 10);
+  const today = localToday(timeZone);
+  const time = new Intl.DateTimeFormat("en-IN", {
     timeZone,
     hour: "numeric",
     minute: "2-digit",
-  }).format(new Date(instant));
-}
-
-/** The one-line version, for the dialog's accessible description. */
-function describe(record: TransactionRow): string {
-  const what =
-    record.type === "transfer"
-      ? `Transfer from ${record.accountName} to ${record.toAccountName}`
-      : (record.categoryName ?? "Uncategorised");
-
-  return record.note ? `${what}: ${record.note}` : what;
+  }).format(new Date(record.occurredAt));
+  // "Yesterday" on the 1st of January needs no year.
+  const name = dayName(day, today);
+  const otherYear = day.slice(0, 4) !== today.slice(0, 4);
+  const on = otherYear && /\d/.test(name) ? `${name} ${day.slice(0, 4)}` : name;
+  return `${on}, ${time}`;
 }

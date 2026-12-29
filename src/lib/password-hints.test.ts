@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { COMFORTABLE_LENGTH, MIN_LENGTH, passwordAdvice } from "./password-hints";
+import {
+  COMFORTABLE_LENGTH,
+  MIN_LENGTH,
+  passwordAdvice,
+} from "./password-hints";
 import { signUpSchema } from "./schemas/auth";
 
 const hint = (value: string, id: string) =>
@@ -16,7 +20,13 @@ describe("passwordAdvice", () => {
   it("agrees with the schema about what passes", () => {
     // The checklist is a courtesy; the schema is the gate. They must not
     // disagree, or the form says "done" and the submit bounces.
-    for (const value of ["", "abc", "a".repeat(7), "a".repeat(8), "correct horse battery"]) {
+    for (const value of [
+      "",
+      "abc",
+      "a".repeat(7),
+      "a".repeat(8),
+      "correct horse battery",
+    ]) {
       const accepted = signUpSchema.safeParse({
         email: "a@b.com",
         password: value,

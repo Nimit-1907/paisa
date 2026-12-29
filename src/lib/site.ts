@@ -19,4 +19,3 @@ export const SITE = {
   description:
     "A fast, private expense tracker for your phone. Log a spend in seconds, set a budget for each category, and see where your money goes.",
 } as const;
-

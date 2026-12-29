@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { Loader2 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { startGoogleSignIn } from "@/actions/auth";
 import { Button } from "@/components/ui/button";

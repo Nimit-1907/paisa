@@ -73,8 +73,19 @@
   --color-hero: var(--hero);
   --color-hero-bottom: var(--hero-bottom);
   --color-on-hero: var(--on-hero);
+  --color-cta: var(--cta);
   --color-on-cta: var(--on-cta);
   --color-dock: var(--dock);
+  --color-toast: var(--toast);
+  --color-toast-line: var(--toast-line);
+  --color-toast-action: var(--toast-action);
+  --color-toast-ok: var(--toast-ok);
+  --color-toast-ok-ink: var(--toast-ok-ink);
+  --color-toast-bad: var(--toast-bad);
+  --color-toast-bad-ink: var(--toast-bad-ink);
+  --color-toast-info: var(--toast-info);
+  --color-toast-info-ink: var(--toast-info-ink);
+  --color-day-bar: var(--day-bar);
   --color-warning: var(--warning);
   --color-bar-warning: var(--bar-warning);
   --color-income-soft: var(--income-soft);
@@ -133,6 +144,7 @@
 
   /* The one shadow, for what floats: the tab bar, menus, the selection bar. */
   --shadow-float: 0 0 0 1px var(--hairline), 0 10px 30px rgb(22 19 31 / 0.12);
+  --shadow-toast: var(--toast-shadow);
   /* Under the round Add button: its own violet, spilled on the page. */
   --shadow-cta: 0 10px 26px rgb(101 72 240 / 0.4);
 
@@ -164,6 +176,19 @@
 
 :root {
   --dock: #ffffff;
+  /* A toast follows the theme: white on light, raised violet-grey on dark. */
+  --toast: #ffffff;
+  --toast-line: #e6e3ee;
+  --toast-action: #6548f0;
+  --toast-ok: #e2f3ea;
+  --toast-ok-ink: #08704b;
+  --toast-bad: #fceae8;
+  --toast-bad-ink: #c2322b;
+  --toast-info: #eeebff;
+  --toast-info-ink: #6548f0;
+  --day-bar: #cfc6fa;
+  --toast-shadow:
+    0 2px 6px rgb(30 20 80 / 0.08), 0 12px 32px rgb(30 20 80 / 0.18);
   --warning-soft: #faefd9;
   --expense-soft: #fceae8;
   --income-soft: #e1f4eb;
@@ -236,6 +261,17 @@
 
 .dark {
   --dock: #221e2d;
+  --toast: #322c42;
+  --toast-line: #463e5c;
+  --toast-action: #c9beff;
+  --toast-ok: #5ad19c;
+  --toast-ok-ink: #0b2a1e;
+  --toast-bad: #ff9186;
+  --toast-bad-ink: #3a0d0a;
+  --toast-info: #c9beff;
+  --toast-info-ink: #2a1a7a;
+  --day-bar: #4b3f8a;
+  --toast-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
   --warning-soft: #35280e;
   --expense-soft: #3b1c19;
   --income-soft: #14321f;
@@ -382,6 +418,17 @@
 @utility raised {
   background-color: var(--background);
   color: var(--text);
+}
+
+/*
+ * A choice that is on: soft violet, violet words and a violet outline. For
+ * pills, filters and tabs. Solid violet is an action, so a row of choices
+ * never looks like a row of buttons.
+ */
+@utility chosen {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 
 /* Press feedback: a slight give, for buttons and tiles. */

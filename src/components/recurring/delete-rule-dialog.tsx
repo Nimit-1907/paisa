@@ -90,10 +90,10 @@ export function DeleteRuleDialog({
           />
         </div>
 
-        <DialogFooter className="flex-row gap-2">
+        <DialogFooter className="flex-row gap-2.5">
           <Button
             variant="outline"
-            size="touch"
+            size="main"
             className="flex-1"
             onClick={() => onOpenChange(false)}
             disabled={pending}
@@ -102,7 +102,7 @@ export function DeleteRuleDialog({
           </Button>
           <Button
             variant="destructive"
-            size="touch"
+            size="main"
             className="flex-1"
             onClick={() => onConfirm(withRecords)}
             disabled={pending}

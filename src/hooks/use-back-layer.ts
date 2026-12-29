@@ -2,6 +2,8 @@
 
 import * as React from "react";
 
+import { flushSync } from "react-dom";
+
 /**
  * The phone's Back button closes what is on top, not the app.
  *
@@ -24,9 +26,21 @@ let steps = 0;
 /** Our own history.go is on its way; the popstate it causes is not a press. */
 let going = false;
 let listening = false;
+/** What was asked to run once that step back has landed. */
+const waiting: (() => void)[] = [];
 
 function onPopState(event: PopStateEvent) {
   if (!going && steps === 0) return;
+
+  const top = layers.at(-1);
+  if (!going && top && window.location.href !== top.href) {
+    // Chrome skipped our step and went to the page before this one. That is
+    // the router's to show; every layer here belonged to the page left.
+    steps = 0;
+    for (const layer of layers.splice(0)) layer.close();
+    return;
+  }
+
   // Same page, same URL: the router has nothing to restore, and letting it
   // try would drop a refresh that is still on its way (the one after a save).
   event.stopImmediatePropagation();
@@ -35,6 +49,7 @@ function onPopState(event: PopStateEvent) {
     going = false;
     steps = Math.min(steps, layers.length);
     settle();
+    if (!going) for (const run of waiting.splice(0)) run();
     return;
   }
 
@@ -53,6 +68,22 @@ function settle() {
     going = true;
     window.history.go(layers.length - steps);
   }
+}
+
+/**
+ * Closes a layer, then changes the address.
+ *
+ * Closing one takes its history step back, which the browser does a moment
+ * later. A new address given in between would be what gets stepped back
+ * over, leaving the old one in the bar.
+ */
+export function closeThen(close: () => void, run: () => void) {
+  flushSync(close);
+  // After `settle`, which the close has just queued.
+  queueMicrotask(() => {
+    if (going) waiting.push(run);
+    else run();
+  });
 }
 
 export function useBackLayer(

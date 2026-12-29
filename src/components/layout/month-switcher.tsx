@@ -10,8 +10,11 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { type MonthBounds, useMonthNav } from "@/hooks/use-month-nav";
-import { isOverlayOpen, isPlainKey, isTypingTarget } from "@/lib/keyboard";
+import {
+  type MonthBounds,
+  useMonthKeys,
+  useMonthNav,
+} from "@/hooks/use-month-nav";
 import { cycleBounds } from "@/lib/cycle";
 import { cn } from "@/lib/utils";
 
@@ -52,33 +55,7 @@ export function MonthSwitcher({
     maxMonth,
   });
 
-  /**
-   * Left and right arrows step the month.
-   *
-   * Registered here rather than in a global shortcut handler because this is
-   * the control they drive: on a screen with no month to change, the arrow
-   * keys should go on meaning what the browser means by them. The guards are
-   * the usual two, not while typing, not while a sheet is open, where the
-   * arrows belong to whatever is on top.
-   */
-  React.useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (!isPlainKey(event) || event.shiftKey) return;
-      if (isTypingTarget(event.target) || isOverlayOpen()) return;
-
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        step(-1);
-      } else if (event.key === "ArrowRight") {
-        if (isCurrent) return;
-        event.preventDefault();
-        step(1);
-      }
-    }
-
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [isCurrent, step]);
+  useMonthKeys({ step, isCurrent });
 
   return (
     <div className="-ml-2 flex items-center gap-0.5">
@@ -151,9 +128,7 @@ export function MonthSwitcher({
                   }}
                   className={cn(
                     "rounded-control h-11 text-sm font-semibold transition-colors disabled:opacity-40",
-                    active
-                      ? "bg-accent text-on-accent"
-                      : "hoverable:bg-surface-muted",
+                    active ? "chosen" : "hoverable:bg-surface-muted",
                   )}
                 >
                   {label}

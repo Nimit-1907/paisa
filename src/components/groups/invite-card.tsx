@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 import { Copy, Loader2, RefreshCw, Share } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { renewInvite } from "@/actions/groups";
 import { Button } from "@/components/ui/button";

@@ -104,6 +104,16 @@ type Palette = {
   onCta: string;
   onHero: string;
   dock: string;
+  toast: string;
+  toastLine: string;
+  toastAction: string;
+  toastOk: string;
+  toastOkInk: string;
+  toastBad: string;
+  toastBadInk: string;
+  toastInfo: string;
+  toastInfoInk: string;
+  dayBar: string;
   warning: string;
   barWarning: string;
   incomeSoft: string;
@@ -136,6 +146,16 @@ export const PALETTE: Record<Theme, Palette> = {
     onCta: "#FFFFFF",
     onHero: "#FFFFFF",
     dock: "#FFFFFF",
+    toast: "#FFFFFF",
+    toastLine: "#E6E3EE",
+    toastAction: "#6548F0",
+    toastOk: "#E2F3EA",
+    toastOkInk: "#08704B",
+    toastBad: "#FCEAE8",
+    toastBadInk: "#C2322B",
+    toastInfo: "#EEEBFF",
+    toastInfoInk: "#6548F0",
+    dayBar: "#CFC6FA",
     warning: "#8A5000",
     barWarning: "#E0A030",
     incomeSoft: "#E1F4EB",
@@ -183,6 +203,16 @@ export const PALETTE: Record<Theme, Palette> = {
     onCta: "#FFFFFF",
     onHero: "#F2F0F7",
     dock: "#221E2D",
+    toast: "#322C42",
+    toastLine: "#463E5C",
+    toastAction: "#C9BEFF",
+    toastOk: "#5AD19C",
+    toastOkInk: "#0B2A1E",
+    toastBad: "#FF9186",
+    toastBadInk: "#3A0D0A",
+    toastInfo: "#C9BEFF",
+    toastInfoInk: "#2A1A7A",
+    dayBar: "#4B3F8A",
     warning: "#F2BA57",
     barWarning: "#F2BA57",
     incomeSoft: "#14321F",

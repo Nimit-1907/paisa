@@ -215,14 +215,14 @@ export function PeriodSelector({
         <SheetFooter>
           <Button
             variant="outline"
-            size="touch"
+            size="main"
             className="flex-1"
             onClick={() => setRangeOpen(false)}
           >
             Cancel
           </Button>
           <Button
-            size="touch"
+            size="main"
             className="flex-1"
             disabled={rangeError !== null || !from || !to}
             onClick={() => {

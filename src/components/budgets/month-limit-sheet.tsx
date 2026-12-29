@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2, Trash2 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { removeMonthLimit, setMonthLimit } from "@/actions/budgets";
 import { useCurrency } from "@/components/profile-provider";
@@ -117,7 +117,7 @@ export function MonthLimitSheet({
       <SheetFooter>
         <Button
           variant="outline"
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={() => onOpenChange(false)}
           disabled={saving}
@@ -125,7 +125,7 @@ export function MonthLimitSheet({
           Cancel
         </Button>
         <Button
-          size="touch"
+          size="main"
           className="flex-1"
           disabled={saving || amount.trim() === ""}
           onClick={() =>

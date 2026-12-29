@@ -14,8 +14,8 @@ const SIZES = {
 /**
  * The icon tile beside an account, a category or a record.
  *
- * Neutral on purpose nearly everywhere: sixteen tints down a long list said
- * nothing the icon did not.
+ * A category is painted in its own colour. Accounts, transfers and the rest
+ * stay neutral, so colour always means a category.
  *
  * Decorative, the name is always written beside it.
  */
@@ -30,8 +30,8 @@ export function Tile({
   /** The stored colour. Painted only with `tinted`. */
   tint?: string | null;
   /**
-   * Home and Add Record paint it: the same few categories come back every
-   * day there, and the colour is how they are found.
+   * Wherever a category appears: the same few come back every day, and the
+   * colour is how they are found.
    */
   tinted?: boolean;
   icon: string | null;

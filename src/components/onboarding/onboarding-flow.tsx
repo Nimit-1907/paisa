@@ -11,7 +11,7 @@ import {
   Search,
   Wallet,
 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { completeOnboarding, startTracking } from "@/actions/profile";
 import { StickyActionBar } from "@/components/shared/sticky-action-bar";

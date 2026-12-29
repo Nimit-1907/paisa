@@ -103,9 +103,18 @@ describe("timeDigitsToValue", () => {
 
 describe("valueToTimeParts", () => {
   it("shows the 24-hour value on the twelve-hour clock", () => {
-    expect(valueToTimeParts("13:30")).toEqual({ text: "01:30", meridiem: "pm" });
-    expect(valueToTimeParts("00:05")).toEqual({ text: "12:05", meridiem: "am" });
-    expect(valueToTimeParts("12:00")).toEqual({ text: "12:00", meridiem: "pm" });
+    expect(valueToTimeParts("13:30")).toEqual({
+      text: "01:30",
+      meridiem: "pm",
+    });
+    expect(valueToTimeParts("00:05")).toEqual({
+      text: "12:05",
+      meridiem: "am",
+    });
+    expect(valueToTimeParts("12:00")).toEqual({
+      text: "12:00",
+      meridiem: "pm",
+    });
     expect(valueToTimeParts("")).toEqual({ text: "", meridiem: "am" });
   });
 });

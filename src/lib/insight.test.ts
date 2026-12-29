@@ -15,7 +15,9 @@ describe("describeInsight", () => {
   };
 
   it("says nothing when there is nothing to say", () => {
-    expect(describeInsight({ ...base, top: null, topPrevious: null })).toBeNull();
+    expect(
+      describeInsight({ ...base, top: null, topPrevious: null }),
+    ).toBeNull();
     expect(
       describeInsight({
         ...base,
@@ -32,7 +34,9 @@ describe("describeInsight", () => {
         top: { name: "Food", total: 11_800n },
         topPrevious: 10_000n,
       }),
-    ).toBe("Food is your biggest expense this month, 18% higher than last month.");
+    ).toBe(
+      "Food is your biggest expense this month, 18% higher than last month.",
+    );
 
     expect(
       describeInsight({
@@ -40,7 +44,9 @@ describe("describeInsight", () => {
         top: { name: "Food", total: 8_000n },
         topPrevious: 10_000n,
       }),
-    ).toBe("Food is your biggest expense this month, 20% lower than last month.");
+    ).toBe(
+      "Food is your biggest expense this month, 20% lower than last month.",
+    );
   });
 
   it("does not report noise as news", () => {
@@ -50,7 +56,9 @@ describe("describeInsight", () => {
         top: { name: "Food", total: 10_200n },
         topPrevious: 10_000n,
       }),
-    ).toBe("Food is your biggest expense this month, about the same as last month.");
+    ).toBe(
+      "Food is your biggest expense this month, about the same as last month.",
+    );
     // Part-way through the month, without "the same as the same days".
     expect(
       describeInsight({
@@ -122,6 +130,8 @@ describe("describeInsight", () => {
         top: { name: "Rent", total: huge },
         topPrevious: huge / 2n,
       }),
-    ).toBe("Rent is your biggest expense this month, 100% higher than last month.");
+    ).toBe(
+      "Rent is your biggest expense this month, 100% higher than last month.",
+    );
   });
 });

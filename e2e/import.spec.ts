@@ -31,7 +31,7 @@ async function upload(page: Page) {
 /** Deletes every record this test could have made, from its row menu. */
 async function cleanUp(page: Page) {
   await page.goto(`/records?m=2020-01&q=${TAG}`);
-  await expect(page.getByRole("heading", { name: "Activity", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
   for (const note of NOTES) {
     const rows = page.getByText(note, { exact: true });
@@ -106,6 +106,6 @@ test("a CSV imports once, and a second upload finds only duplicates", async ({
   // Left as found: a fresh load of the month has none of them.
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Nothing matches those filters" }),
+    page.getByRole("heading", { name: "Nothing matches" }),
   ).toBeVisible();
 });

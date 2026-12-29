@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 /**
  * Surfaces the `?error=` the auth callback redirects with, an expired or

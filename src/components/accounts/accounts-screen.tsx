@@ -13,7 +13,7 @@ import {
   Plus,
   Wallet,
 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { reorderAccounts } from "@/actions/accounts";
 import { AccountMenu } from "@/components/accounts/account-actions";

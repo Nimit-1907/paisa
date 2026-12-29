@@ -62,7 +62,9 @@ export const CURRENCIES: Currency[] = [
 
 export const DEFAULT_CURRENCY = CURRENCIES[0];
 
-const BY_CODE = new Map(CURRENCIES.map((currency) => [currency.code, currency]));
+const BY_CODE = new Map(
+  CURRENCIES.map((currency) => [currency.code, currency]),
+);
 
 export function findCurrency(code: string): Currency | undefined {
   return BY_CODE.get(code.toUpperCase());

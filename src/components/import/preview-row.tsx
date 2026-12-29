@@ -57,6 +57,7 @@ export function PreviewRow({
         onClick={() => setOpen(true)}
         leading={
           <Tile
+            tinted
             tint={category?.tint ?? "neutral"}
             icon={category?.icon ?? null}
           />

@@ -40,7 +40,9 @@ export function daysInMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
-function parts(day: string): { year: number; month: number; date: number } | null {
+function parts(
+  day: string,
+): { year: number; month: number; date: number } | null {
   const match = DAY_PATTERN.exec(day);
   if (!match) return null;
 
@@ -118,7 +120,7 @@ export function occurrenceOn(schedule: RecurrenceSchedule, n: number): string {
   const year = start.year + Math.floor(months / 12);
   // JS % keeps the sign of the dividend, and a schedule can be walked
   // backwards while an estimate settles.
-  const month = ((months % 12) + 12) % 12 + 1;
+  const month = (((months % 12) + 12) % 12) + 1;
 
   const anchor = schedule.anchorDay ?? start.date;
   const date = Math.min(anchor, daysInMonth(year, month));
@@ -155,9 +157,7 @@ export function scheduledOnOrAfter(
       break;
     case "monthly":
       n = Math.trunc(
-        (target.year * 12 +
-          target.month -
-          (start.year * 12 + start.month)) /
+        (target.year * 12 + target.month - (start.year * 12 + start.month)) /
           interval,
       );
       break;

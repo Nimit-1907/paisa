@@ -5,7 +5,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { Check, Loader2, Trash2 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { deleteBudget, setBudget } from "@/actions/budgets";
 import { useCurrency } from "@/components/profile-provider";
@@ -324,7 +324,7 @@ export function BudgetSheet({
       <SheetFooter>
         <Button
           variant="outline"
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={() => onOpenChange(false)}
           disabled={saving}
@@ -332,7 +332,7 @@ export function BudgetSheet({
           Cancel
         </Button>
         <Button
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={() => void save()}
           disabled={saving || !canSave}

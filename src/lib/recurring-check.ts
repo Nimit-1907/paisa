@@ -68,7 +68,8 @@ export const runDueRecurring = cache(async (): Promise<DueRun> => {
     return NOTHING;
   }
 
-  if (investments.error) console.error("[investments]", investments.error.message);
+  if (investments.error)
+    console.error("[investments]", investments.error.message);
   if (matured.error) console.error("[investments]", matured.error.message);
 
   const { error: stampError } = await supabase

@@ -21,7 +21,7 @@ import {
   useCompactMoney,
   useTooltipTrigger,
 } from "@/components/analysis/chart-shell";
-import { ordinaryPeak } from "@/components/records/month-star";
+import { ordinaryPeak } from "@/lib/day-bars";
 import { Deferred } from "@/components/shared/deferred";
 import {
   bucketIsPartial,

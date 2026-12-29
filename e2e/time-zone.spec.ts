@@ -27,7 +27,7 @@ test.describe("on a phone in Dubai", () => {
     await expect(banner).toHaveCount(0);
 
     await page.reload();
-    await expect(page.getByRole("heading", { name: "Activity", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /^[A-Z][a-z]+$/ })).toBeVisible();
     await expect(banner).toHaveCount(0);
   });
 

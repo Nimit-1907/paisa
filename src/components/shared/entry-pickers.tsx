@@ -173,6 +173,7 @@ export function CategoryGrid({
         component. They are the same question asked four times.
       */}
       <TilePicker
+        tinted
         label="Category"
         value={value || null}
         onChange={onChange}

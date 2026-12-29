@@ -42,7 +42,7 @@ export function InvestmentsTabs() {
             className={cn(
               "rounded-segment pressable flex h-11 shrink-0 items-center justify-center px-3 text-sm font-semibold",
               current
-                ? "bg-accent text-on-accent"
+                ? "chosen"
                 : "bg-surface text-text hoverable:bg-surface-muted",
             )}
           >

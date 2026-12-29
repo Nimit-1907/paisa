@@ -12,7 +12,7 @@ import {
   Scale,
   Trash2,
 } from "@/components/icons";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { deleteAccount, setAccountArchived } from "@/actions/accounts";
 import { AccountFormSheet } from "@/components/accounts/account-form-sheet";

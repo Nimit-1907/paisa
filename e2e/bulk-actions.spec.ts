@@ -26,15 +26,19 @@ test("several records deleted, or moved, with one Undo", async ({ page }) => {
         : false;
     });
 
-    await page.getByRole("button", { name: "Select", exact: true }).click();
+    const start = async () => {
+      await page.getByRole("button", { name: /^Filter/ }).click();
+      await page.getByRole("button", { name: /^Select several/ }).click();
+    };
+    await start();
     const rows = page.locator("main li button[aria-pressed]");
     await rows.nth(0).click();
     await rows.nth(1).click();
     await expect(rows.nth(0)).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByText("2 picked")).toBeVisible();
+    await expect(page.getByText("2 selected")).toBeVisible();
 
     await page
-      .getByRole("button", { name: "Delete the picked records" })
+      .getByRole("button", { name: "Delete selected" })
       .click();
     const deletedToast = page
       .locator("[data-sonner-toast]")
@@ -48,9 +52,9 @@ test("several records deleted, or moved, with one Undo", async ({ page }) => {
       })
       .toBe(before.data?.length);
 
-    await page.getByRole("button", { name: "Select", exact: true }).click();
+    await start();
     await rows.nth(0).click();
-    await page.getByRole("button", { name: "Move to an account" }).click();
+    await page.getByRole("button", { name: "Move to another account" }).click();
     const sheet = page.getByRole("dialog", { name: "Move to an account" });
     await sheet.getByRole("radio", { name: "Paytm Wallet" }).click();
     await sheet.getByRole("button", { name: "Move to Paytm Wallet" }).click();

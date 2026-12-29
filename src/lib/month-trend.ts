@@ -5,7 +5,7 @@ import { addDays, dayDifference } from "@/lib/recurrence";
 /**
  * What went out over a month, up to and including one day of it.
  *
- * The trend pill on Records compares this month with last month. On the
+ * The line on Home compares this month with last month. On the
  * 17th, the fair comparison is the 1st to the 17th of last month: against
  * the whole of it, this month looks cheaper every day until the last. A
  * `null` cut-off takes the whole month, for a month that is already over.
@@ -40,7 +40,7 @@ function dayMonth(
 }
 
 /**
- * What the trend pill compares against: "1–17 Oct" while the month is
+ * What this month is compared with: "1–17 Oct" while the month is
  * running, "Oct" once it is over. `today` is the local date, YYYY-MM-DD.
  *
  * With a payday start the stretch is the same number of days from the
@@ -76,12 +76,4 @@ export function comparedWith(
   if (from.month === to.month)
     return `${from.date}${dash}${to.date} ${to.month}`;
   return `${from.date} ${from.month}${dash}${to.date} ${to.month}`;
-}
-
-/**
- * The month card's label. `pastMonth` is the month's short name when it is
- * over, null while it is running.
- */
-export function spentLabel(pastMonth: string | null): string {
-  return pastMonth ? `Spent in ${pastMonth}` : "Spent this month";
 }
