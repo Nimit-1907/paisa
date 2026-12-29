@@ -83,20 +83,10 @@ test("the receipt sits by the amount, opens larger, and all of it fits a small p
   await page.getByRole("button", { name: "Close receipt" }).click();
   await expect(page.getByLabel("Amount")).toHaveValue("450");
 
-  // Saved, so the next record is not shown this one's picture. Undo brings
-  // the entry back, and its picture with it.
-  await page
-    .getByRole("dialog")
-    .getByRole("group", { name: "Category" })
-    .getByRole("button")
-    .first()
-    .click();
-  await page.getByRole("button", { name: /^Save & new/ }).click();
-  await expect(page.locator("#entry-status")).toContainText("Saved ₹450");
-  await expect(small).toHaveCount(0);
-  await page.getByRole("button", { name: /^Undo/ }).click();
-  await expect(page.getByLabel("Amount")).toHaveValue("450");
-  await expect(small).toBeVisible();
+  // One receipt is one record: there is no next one to show it beside.
+  await expect(page.getByRole("button", { name: /^Save & new/ })).toHaveCount(
+    0,
+  );
 });
 
 test("a light receipt with a large centred amount is read too", async ({

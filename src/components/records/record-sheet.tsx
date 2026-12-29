@@ -250,11 +250,7 @@ export function RecordSheet({
     id: string;
     text: string;
     form: FormValues;
-    /** Whether the shared receipt was this record's. */
-    receipt: boolean;
   } | null>(null);
-  /** Its record is saved, so the picture says nothing about the next one. */
-  const [receiptUsed, setReceiptUsed] = React.useState(false);
   const [undoing, setUndoing] = React.useState(false);
   /** An entry closed without saving, on its way back in through Resume. */
   const resume = React.useRef<FormValues | null>(null);
@@ -301,7 +297,6 @@ export function RecordSheet({
       resume.current = null;
       return;
     }
-    setReceiptUsed(false);
 
     // A prefilled add may start from an old record, whose account
     // or category may be archived by now: those are dropped, not shown as
@@ -664,13 +659,11 @@ export function RecordSheet({
         setSent({
           id: result.data.id,
           form,
-          receipt: !receiptUsed,
           text:
             type === "transfer"
               ? `Moved ${amountLabel} to ${toName}`
               : `Saved ${amountLabel} ${type === "income" ? "from" : "to"} ${category?.name}`,
         });
-        setReceiptUsed(true);
         setAmount("");
         setAmountPrefilled(false);
         setNote("");
@@ -713,10 +706,7 @@ export function RecordSheet({
     try {
       if (!(await onUndo(sent.id))) return;
       // Unless the next one is already being typed, which it must not replace.
-      if (!typedNow.current) {
-        fill(sent.form);
-        if (sent.receipt) setReceiptUsed(false);
-      }
+      if (!typedNow.current) fill(sent.form);
       setSent(null);
       amountRef.current?.focus({ preventScroll: true });
     } finally {
@@ -859,7 +849,7 @@ export function RecordSheet({
                 >
                   <Trash2 className="size-5" aria-hidden="true" />
                 </Button>
-              ) : editing?.receipt && !receiptUsed ? (
+              ) : editing?.receipt ? (
                 <ReceiptButton picture={editing.receipt} />
               ) : (
                 // Keeps the pills in the middle, where there is room to.
