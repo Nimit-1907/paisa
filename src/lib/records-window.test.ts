@@ -65,7 +65,7 @@ describe("rangeLabel", () => {
 
   it("names a range within this year without years", () => {
     expect(rangeLabel("2026-09-01", "2026-12-28", today)).toBe(
-      "1 Sep – 28 Dec",
+      "1 Sep to 28 Dec",
     );
   });
 
@@ -75,7 +75,7 @@ describe("rangeLabel", () => {
 
   it("adds years when the range crosses one", () => {
     expect(rangeLabel("2025-11-01", "2026-01-31", today)).toBe(
-      "1 Nov 2025 – 31 Jan 2026",
+      "1 Nov 2025 to 31 Jan 2026",
     );
   });
 

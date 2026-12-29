@@ -17,6 +17,7 @@ import { closeThen } from "@/hooks/use-back-layer";
 import { cycleBounds, cycleOf } from "@/lib/cycle";
 import {
   type CalendarPrefs,
+  listedCount,
   MAX_RANGE_DAYS,
   type Period,
   PERIOD_KINDS,
@@ -36,6 +37,8 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   period: Period;
   today: string;
+  /** The day of the earliest record, or null while there is none. */
+  firstDay: string | null;
   calendar: CalendarPrefs;
   onPick: (period: Period) => void;
 };
@@ -58,6 +61,7 @@ function Choices({
   onOpenChange,
   period,
   today,
+  firstDay,
   calendar,
   onPick,
 }: Omit<Props, "open">) {
@@ -146,6 +150,7 @@ function Choices({
             kind={kind}
             chosen={period}
             today={today}
+            firstDay={firstDay}
             calendar={calendar}
             onPick={pick}
           />
@@ -173,12 +178,14 @@ function PeriodList({
   kind,
   chosen,
   today,
+  firstDay,
   calendar,
   onPick,
 }: {
   kind: "week" | "year";
   chosen: Period;
   today: string;
+  firstDay: string | null;
   calendar: CalendarPrefs;
   onPick: (period: Period) => void;
 }) {
@@ -207,7 +214,7 @@ function PeriodList({
   const latest = periodContaining(kind, today, calendar);
   const listed: (Omit<PeriodSpending, "spent"> & { spent?: string })[] =
     rows ??
-    Array.from({ length: kind === "week" ? 6 : 2 }, (_, index) =>
+    Array.from({ length: listedCount(kind, today, firstDay) }, (_, index) =>
       shiftPeriod(latest, -index, calendar),
     );
 

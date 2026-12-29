@@ -5,6 +5,7 @@ import {
   bucketFor,
   comparablePeriod,
   comparedPeriod,
+  listedCount,
   periodBuckets,
   bucketIsPartial,
   bucketLabel,
@@ -432,6 +433,16 @@ describe("a year", () => {
     expect(
       periodContaining("year", "2024-01-01", { weekStart: 1, startDay: 25 }),
     ).toEqual({ kind: "year", from: "2024-01-01", to: "2024-12-31" });
+  });
+});
+
+describe("listedCount", () => {
+  it("lists every year with records, and last year at least", () => {
+    expect(listedCount("year", "2026-12-29", null)).toBe(2);
+    expect(listedCount("year", "2026-12-29", "2026-10-01")).toBe(2);
+    expect(listedCount("year", "2026-12-29", "2022-03-01")).toBe(5);
+    expect(listedCount("year", "2026-12-29", "1999-03-01")).toBe(10);
+    expect(listedCount("week", "2026-12-29", null)).toBe(6);
   });
 });
 

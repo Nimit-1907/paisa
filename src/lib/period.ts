@@ -35,6 +35,26 @@ export const PERIOD_LABELS: Record<PeriodKind, string> = {
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
+/** How far back the period picker lists weeks and years. */
+const WEEKS_LISTED = 6;
+const YEARS_LISTED = 10;
+
+/**
+ * How many weeks or years the picker lists: every year with records, and
+ * last year at least. The sheet and the server count alike, so the list
+ * does not change length, and move, when its figures arrive.
+ */
+export function listedCount(
+  kind: "week" | "year",
+  today: string,
+  /** The day of the earliest record, or null while there is none. */
+  firstDay: string | null,
+): number {
+  if (kind === "week") return WEEKS_LISTED;
+  const years = parts(today).year - parts(firstDay ?? today).year + 1;
+  return Math.min(YEARS_LISTED, Math.max(2, years));
+}
+
 /**
  * How long a custom range may be.
  *

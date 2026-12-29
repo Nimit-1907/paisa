@@ -79,7 +79,7 @@ function day(value: string, withYear: boolean): string {
 }
 
 /**
- * The range as the chip says it: "1 Sep – 28 Dec", "27 Dec",
+ * The range as the chip says it: "1 Sep to 28 Dec", "27 Dec",
  * "Since 1 Sep", "Until 28 Dec". The year appears only when it is not this
  * one, or the two ends are in different years.
  */
@@ -97,7 +97,7 @@ export function rangeLabel(
 
   if (from && to) {
     if (from === to) return day(from, showYear(from));
-    return `${day(from, showYear(from))} – ${day(to, showYear(to))}`;
+    return `${day(from, showYear(from))} to ${day(to, showYear(to))}`;
   }
   if (from) return `Since ${day(from, showYear(from))}`;
   if (to) return `Until ${day(to, showYear(to))}`;

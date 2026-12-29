@@ -23,11 +23,14 @@ import {
 export function PeriodHeader({
   period,
   today,
+  firstDay,
   calendar,
 }: {
   period: Period;
   /** Today where the user is, `yyyy-mm-dd`. */
   today: string;
+  /** The day of the earliest record, or null while there is none. */
+  firstDay: string | null;
   /** Week and month starts, as the user counts them. */
   calendar: CalendarPrefs;
 }) {
@@ -77,6 +80,7 @@ export function PeriodHeader({
           onOpenChange={setChoosing}
           period={period}
           today={today}
+          firstDay={firstDay}
           calendar={calendar}
           onPick={go}
         />

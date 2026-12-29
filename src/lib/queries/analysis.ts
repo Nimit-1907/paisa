@@ -8,6 +8,7 @@ import {
   bucketFor,
   comparablePeriod,
   comparedPeriod,
+  listedCount,
   type Period,
   periodLength,
   type CalendarPrefs,
@@ -246,10 +247,6 @@ export type PeriodSpending = {
   spent: string;
 };
 
-/** How far back the period picker lists weeks and years. */
-const WEEKS_LISTED = 6;
-const YEARS_LISTED = 10;
-
 /** The latest weeks, or every year with records, each with what went out. */
 export async function getPeriodList(
   kind: "week" | "year",
@@ -258,15 +255,11 @@ export async function getPeriodList(
   calendar: CalendarPrefs,
 ): Promise<PeriodSpending[]> {
   const latest = periodContaining(kind, today, calendar);
-  let count = WEEKS_LISTED;
-  if (kind === "year") {
-    const first = await getFirstRecordDay(timeZone);
-    const earliest = periodContaining(kind, first ?? today, calendar);
-    const years =
-      Number(latest.from.slice(0, 4)) - Number(earliest.from.slice(0, 4)) + 1;
-    count = Math.min(YEARS_LISTED, Math.max(1, years));
-  }
-
+  const count = listedCount(
+    kind,
+    today,
+    kind === "year" ? await getFirstRecordDay(timeZone) : null,
+  );
   const periods = Array.from({ length: count }, (_, index) =>
     shiftPeriod(latest, -index, calendar),
   );
