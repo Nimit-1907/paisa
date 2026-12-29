@@ -23,7 +23,7 @@ export default function MarketingLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div data-ground="" className="on-ground flex min-h-dvh flex-col">
       <SkipLink />
 
       <header className="bg-background site-header pt-safe sticky top-0 z-30 border-b">
@@ -33,7 +33,9 @@ export default function MarketingLayout({
             className=" flex min-h-11 items-center gap-2 rounded-control "
           >
             <BrandMark />
-            <span className="text-xl font-extrabold tracking-tight">{SITE.name}</span>
+            <span className="text-xl font-extrabold tracking-tight">
+              {SITE.name}
+            </span>
           </Link>
 
           <nav aria-label="Main" className="ml-auto">
@@ -42,7 +44,7 @@ export default function MarketingLayout({
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-text-secondary hoverable:text-text flex min-h-11 items-center rounded-control px-3 text-sm font-semibold  "
+                    className="text-text-secondary hoverable:text-text flex min-h-11 items-center rounded-control px-2 text-sm sm:px-3 font-semibold  "
                   >
                     {link.label}
                   </Link>
@@ -53,7 +55,7 @@ export default function MarketingLayout({
                   href="/login"
                   className="bg-accent text-on-accent hoverable:bg-accent/90 pressable ml-1 flex min-h-11 items-center whitespace-nowrap rounded-control px-4 text-sm font-semibold"
                 >
-                  Log in
+                  Sign in
                 </Link>
               </li>
             </ul>

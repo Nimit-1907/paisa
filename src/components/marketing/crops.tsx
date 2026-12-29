@@ -100,7 +100,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   return (
     <div
       aria-hidden="true"
-      className="bg-background rounded-control pointer-events-none overflow-hidden border px-3 select-none"
+      className="pointer-events-none overflow-hidden select-none"
     >
       {children}
     </div>
@@ -209,7 +209,7 @@ export function BudgetCrop() {
         icon="ShoppingBag"
         tint="lilac"
         used={84}
-        tone="bg-warning"
+        tone="bg-bar-warning"
         figure={
           <span className="text-text-secondary text-xs">
             <Rupee />

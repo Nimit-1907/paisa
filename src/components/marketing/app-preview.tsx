@@ -30,7 +30,7 @@ export function AppPreview() {
       aria-hidden="true"
       className="pointer-events-none mx-auto w-[300px] max-w-full select-none"
     >
-      <div className="border-hairline bg-surface overflow-hidden rounded-[2rem] border-[6px]">
+      <div className="border-hairline bg-background overflow-hidden rounded-[2rem] border-[6px]">
         <div className="space-y-2 p-3">
           <div className="px-1 pt-1">
             <p className="text-lg leading-6 font-extrabold">December</p>
