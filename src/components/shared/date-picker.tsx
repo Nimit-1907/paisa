@@ -439,7 +439,7 @@ function PickerSurface({
           <InSheet.Provider value={true}>
             {/* A calendar with a time under it is taller than a 640px phone:
                 it scrolls there, with Done always in reach. */}
-            <div className="mx-auto min-h-0 w-full max-w-sm flex-1 overflow-y-auto overscroll-contain pt-4">
+            <div className="mx-auto min-h-0 w-full max-w-sm flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pt-2">
               {children}
             </div>
           </InSheet.Provider>
@@ -562,7 +562,7 @@ function DatePanel({
       {/* Above the calendar in a sheet: under it, a 640px phone would hide
           that there is a time at all. */}
       {children && inSheet ? (
-        <div className="mb-2 border-t pt-2">{children}</div>
+        <div className="mb-1 border-t pt-2">{children}</div>
       ) : null}
 
       <div className="border-t pt-2">
