@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { takeHeldReceipt } from "@/lib/receipt/held";
 import { receiptDraft, type Receipt } from "@/lib/receipt/parse";
 import { readReceipt, UnreadablePicture } from "@/lib/receipt/read";
+import { readerReady } from "@/lib/receipt/reader-ready";
 import { HOME_PATH } from "@/lib/routes";
 
 type Stage = "reading" | "failed" | "pending" | "again";
@@ -68,6 +69,7 @@ export function ReceiptLanding({ again = false }: { again?: boolean }) {
   const [picture, setPicture] = React.useState<Blob | null>(null);
   const [categoryId, setCategoryId] = React.useState("");
   const unlocked = useUnlocked();
+  const [firstTime, setFirstTime] = React.useState(false);
   const reading = React.useRef<AbortController | null>(null);
 
   function openWith(receipt: Receipt, shown: Blob | null) {
@@ -103,6 +105,7 @@ export function ReceiptLanding({ again = false }: { again?: boolean }) {
         return;
       }
       setPicture(held);
+      setFirstTime(!readerReady());
 
       try {
         const receipt = await readReceipt(held, controller.signal);
@@ -169,7 +172,9 @@ export function ReceiptLanding({ again = false }: { again?: boolean }) {
           <div role="status">
             <h1 className="text-lg font-extrabold">Reading your receipt</h1>
             <p className="text-text-secondary text-sm">
-              Pick a category now if you know it.
+              {firstTime
+                ? "The first one takes longer. Pick a category meanwhile."
+                : "Pick a category now if you know it."}
             </p>
           </div>
         </div>

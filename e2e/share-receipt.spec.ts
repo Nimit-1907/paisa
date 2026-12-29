@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import { drawCentredReceipt, drawReceipt, sharePicture } from "./receipt";
 import { signIn, signInFormReady } from "./sign-in";
@@ -203,4 +203,51 @@ test("of two receipts shared, the newest is the one read", async ({
   await signIn(page);
   await page.goto("/share?receipt=1");
   await expect(page.getByLabel("Amount")).toHaveValue("289.72");
+});
+
+/** What the browser says of an installed app, which a test cannot install. */
+async function asInstalled(page: Page) {
+  await page.addInitScript(() => {
+    const real = window.matchMedia.bind(window);
+    window.matchMedia = (query) =>
+      query === "(display-mode: standalone)"
+        ? real("(min-width: 0px)")
+        : real(query);
+  });
+}
+
+const readerFiles = (page: Page) => {
+  const files: string[] = [];
+  page.context().on("request", (request) => {
+    if (request.url().includes("/ocr/")) files.push(request.url());
+  });
+  return files;
+};
+
+test("the installed app fetches the reader before a receipt needs it, once", async ({
+  page,
+}) => {
+  await asInstalled(page);
+  const files = readerFiles(page);
+  await signIn(page);
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("paisa.reader")), {
+      timeout: 15_000,
+    })
+    .toBe("7.0.0");
+  expect(files.some((url) => url.endsWith("eng.traineddata.gz"))).toBe(true);
+
+  files.length = 0;
+  await page.reload();
+  await page.waitForTimeout(4000);
+  expect(files).toEqual([]);
+});
+
+test("a browser tab, which receives no shares, fetches nothing", async ({
+  page,
+}) => {
+  const files = readerFiles(page);
+  await signIn(page);
+  await page.waitForTimeout(4000);
+  expect(files).toEqual([]);
 });

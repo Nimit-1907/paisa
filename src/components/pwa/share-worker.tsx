@@ -3,12 +3,19 @@
 import * as React from "react";
 
 import { dropStaleReceipt } from "@/lib/receipt/held";
+import { wantsReader } from "@/lib/receipt/reader-ready";
+
+/** After the screen the person opened Paisa for has loaded. */
+const FETCH_AFTER_MS = 3000;
 
 /**
  * Keeps the worker that receives shares in place (public/sw.js).
  *
  * It catches a picture shared from a payment app and does nothing else:
  * Paisa works online only, and no page is ever served from a cache.
+ *
+ * In the installed app it also downloads the receipt reader, once and out of
+ * the way: 4.4 MB is a long wait when it starts with a receipt in hand.
  */
 export function ShareWorker() {
   React.useEffect(() => {
@@ -19,6 +26,17 @@ export function ShareWorker() {
       .register("/sw.js")
       .then(dropStaleReceipt)
       .catch((thrown: unknown) => console.error("[share]", thrown));
+  }, []);
+
+  React.useEffect(() => {
+    // A shared receipt is starting the reader itself.
+    if (!wantsReader() || window.location.pathname === "/share") return;
+    const later = window.setTimeout(() => {
+      import("@/lib/receipt/read")
+        .then(({ fetchReader }) => fetchReader())
+        .catch((thrown: unknown) => console.error("[share]", thrown));
+    }, FETCH_AFTER_MS);
+    return () => window.clearTimeout(later);
   }, []);
 
   return null;
