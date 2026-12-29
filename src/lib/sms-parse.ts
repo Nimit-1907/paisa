@@ -35,8 +35,12 @@ const IN = /\b(credited|received|deposited|refund(?:ed)?|cr\.?)\b/i;
 const TAIL =
   /\b(avl\.?\s*bal|avail(?:able)?\.?\s*(?:bal|balance|limit)|bal(?:ance)?\s*[:-]|total\s+due|min(?:imum)?\s+due|limit)\b/i;
 
-// rubric:allow COR-BUG rs can match inside a word; live on main already, owner agreed: fixed separately
-const AMOUNT = /(?:rs\.?|inr|₹)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i;
+/**
+ * "Rs.450", "INR 450", "₹450". The currency starts a word, so "users 500"
+ * is no amount; "byRs.450", a space the bank forgot, still is one.
+ */
+const AMOUNT =
+  /(?:(?:^|[^A-Za-z])(?:[Rr][Ss]\.?|[Ii][Nn][Rr])|[a-z](?:Rs\.?|INR)|₹)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/;
 
 const MONTHS: Record<string, number> = {
   jan: 1,
@@ -53,11 +57,40 @@ const MONTHS: Record<string, number> = {
   dec: 12,
 };
 
+const OTP = /\b(?:otp|one[- ]time password|verification code)\b/i;
+
+/** "Never share your OTP with anyone", at the end of many real debits. */
+const OTP_WARNING =
+  /\b(?:never|not|don['’]?t)\b[^.!]{0,30}\b(?:share|disclose|reveal|tell|give|ask)\b[^.!]*/gi;
+
+/** Money that has moved, not money a code is asked for. */
+const MOVED =
+  /\b(?:debited|credited|spent|withdrawn|deducted|received|deposited)\b/i;
+
+/**
+ * A message that carries a one-time code. Only mentioning one is not
+ * enough: banks end real debits with "never share your OTP". When it is
+ * unclear it counts as a code, because a code must not be kept.
+ */
+function carriesCode(text: string): boolean {
+  if (!OTP.test(text)) return false;
+  // Amounts, card digits and dates aside, is there a bare 4 to 8 digit number?
+  const bare = text
+    .replace(new RegExp(AMOUNT.source, "g"), " ")
+    .replace(/[x*]+\s*\d+/gi, " ")
+    .replace(/\d+(?:[-/.:]\w+)+/g, " ");
+  const hasNumber = /(?:^|[^\w-])\d{4,8}(?![\w-])/.test(bare);
+  if (!hasNumber) return !MOVED.test(text);
+  // A number is there: it is the code unless OTP is only in the warning.
+  if (OTP.test(text.replace(OTP_WARNING, " "))) return true;
+  return new RegExp(`${OTP.source}[^0-9.]{0,15}\\d{4,8}(?!\\d)`, "i").test(
+    bare,
+  );
+}
+
 /** Is this a bank message about money moving, rather than an OTP or an ad? */
 export function looksLikePayment(text: string): boolean {
-  // rubric:allow COR-BUG a payment that mentions OTP is skipped; live on main already, owner agreed: fixed separately
-  if (/\b(otp|one[- ]time password|verification code)\b/i.test(text))
-    return false;
+  if (carriesCode(text)) return false;
   return (OUT.test(text) || IN.test(text)) && AMOUNT.test(text);
 }
 
@@ -156,12 +189,22 @@ function payeeOf(text: string): string | null {
   return null;
 }
 
+/** The year of a day given without one: "31 Dec" read on 1 January is last year's. */
+function yearNear(day: number, month: number, today: Date): number {
+  const year = today.getFullYear();
+  const tomorrow = today.getTime() + 24 * 60 * 60 * 1000;
+  return Date.UTC(year, month - 1, day) > tomorrow ? year - 1 : year;
+}
+
 /** dd-mm-yy, dd/mm/yyyy, dd-Mon-yy, dd Mon yyyy. Two-digit years are 20xx. */
 function dayOf(text: string, today: Date): string | null {
   const numeric = /\b([0-3]?\d)[-/.]([01]?\d)[-/.](\d{2}|\d{4})\b/.exec(text);
+  // A year, unless what follows says it is a time: "29 Dec 14:35".
   const named =
-    // rubric:allow COR-BUG a time after a date can read as the year; live on main already, owner agreed: fixed separately
-    /\b([0-3]?\d)[- ]?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[- ,]?(\d{2}|\d{4})?\b/i.exec(
+    /\b([0-3]?\d)[- ]?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b(?:[- ,]{1,2}(\d{4}|\d{2})\b(?!\s*(?:[:.]\d|[ap]\.?m\b|hrs?\b)))?/i.exec(
+      text,
+    ) ??
+    /\b([0-3]?\d)(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(\d{4}|\d{2})\b/i.exec(
       text,
     );
 
@@ -175,7 +218,7 @@ function dayOf(text: string, today: Date): string | null {
   } else if (named) {
     day = Number(named[1]);
     month = MONTHS[named[2].toLowerCase()];
-    year = named[3] ? Number(named[3]) : today.getFullYear();
+    year = named[3] ? Number(named[3]) : yearNear(day, month, today);
   }
   if (day === null || month === null || year === null) return null;
   if (year < 100) year += 2000;
@@ -184,4 +227,27 @@ function dayOf(text: string, today: Date): string | null {
   const date = new Date(Date.UTC(year, month - 1, day));
   if (date.getUTCMonth() !== month - 1) return null;
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+/**
+ * What receive_sms() takes for one message. The phone's link and a message
+ * the user hands over themselves both go through here, so they read alike.
+ */
+export function receiveArgs(
+  token: string,
+  body: string,
+  sender: string | null,
+) {
+  const parsed = parseSms(body);
+  return {
+    p_token: token,
+    p_body: body.slice(0, 1000),
+    ...(sender ? { p_sender: sender } : {}),
+    ...(parsed.amount ? { p_amount: parsed.amount } : {}),
+    ...(parsed.direction ? { p_direction: parsed.direction } : {}),
+    ...(parsed.payee ? { p_payee: parsed.payee } : {}),
+    ...(parsed.last4 ? { p_last4: parsed.last4 } : {}),
+    ...(parsed.day ? { p_day: parsed.day } : {}),
+    ...(parsed.ref ? { p_ref: parsed.ref } : {}),
+  };
 }

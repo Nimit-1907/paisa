@@ -122,8 +122,11 @@ export function SmsSetup({
           disabled={sampling}
           onClick={() =>
             startSampling(async () => {
-              // rubric:allow COR-ERROR-HANDLING offline sample shows no toast; live on main already, owner agreed: fixed separately
-              const result = await addSampleSms();
+              const result = await addSampleSms().catch(() => null);
+              if (!result) {
+                toast.error("Could not add the sample. Check your connection.");
+                return;
+              }
               if (!result.ok) {
                 toast.error(result.error);
                 return;
@@ -225,9 +228,12 @@ export function SmsSetup({
         pending={renewing}
         onConfirm={() =>
           startRenewing(async () => {
-            // rubric:allow COR-ERROR-HANDLING offline renewal shows no toast; live on main already, owner agreed: fixed separately
-            const result = await renewSmsLink();
+            const result = await renewSmsLink().catch(() => null);
             setConfirming(false);
+            if (!result) {
+              toast.error("Could not make a new link. Check your connection.");
+              return;
+            }
             if (!result.ok) {
               toast.error(result.error);
               return;

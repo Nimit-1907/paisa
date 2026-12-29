@@ -141,11 +141,11 @@ export function PickerButton({
   }
 
   return (
-    <div className="min-w-0 space-y-1">
+    <div className="min-w-0 space-y-1.5">
       <span
         id={labelId}
         aria-hidden="true"
-        className="text-text-secondary block text-center text-sm"
+        className="flex items-baseline gap-0.5 text-sm leading-none font-semibold"
       >
         {label}
         {required ? <span className="text-expense">*</span> : null}

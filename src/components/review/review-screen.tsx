@@ -59,15 +59,27 @@ type Draft = {
   categoryId: string;
 };
 
-function draftOf(item: SmsItem, decimals: number): Draft {
+/**
+ * The account and category Paisa remembers are offered only while they can
+ * still be picked: one archived since is asked for again.
+ */
+function draftOf(
+  item: SmsItem,
+  decimals: number,
+  accounts: AccountChoice[],
+  categories: CategoryOption[],
+): Draft {
+  const type = item.direction === "in" ? "income" : "expense";
   return {
-    type: item.direction === "in" ? "income" : "expense",
+    type,
     amount: item.amount ? plain(fromMinor(BigInt(item.amount), decimals)) : "",
     payee: item.payee ?? "",
-    // rubric:allow COR-BUG an archived account can be suggested; live on main already, owner agreed: fixed separately
-    accountId: item.accountId ?? "",
-    // rubric:allow COR-BUG an archived category can be suggested; live on main already, owner agreed: fixed separately
-    categoryId: item.categoryId ?? "",
+    accountId:
+      accounts.find((account) => account.id === item.accountId)?.id ?? "",
+    categoryId:
+      categories.find(
+        (category) => category.id === item.categoryId && category.kind === type,
+      )?.id ?? "",
   };
 }
 
@@ -117,7 +129,7 @@ export function ReviewScreen({
   const accountName = (item: SmsItem) =>
     accounts.find((account) => account.id === item.accountId)?.name ??
     (item.last4 ? `Account ····${item.last4}` : "No account yet");
-  const categoryName = (id: string | null) =>
+  const categoryName = (id: string) =>
     categories.find((category) => category.id === id)?.name ??
     "No category yet";
 
@@ -134,7 +146,6 @@ export function ReviewScreen({
 
   async function approve(item: SmsItem, draft: Draft): Promise<boolean> {
     setBusy(item.id);
-    // rubric:allow COR-BUG a failed approve can lose what was typed; live on main already, owner agreed: fixed separately
     hide(item.id, true);
     try {
       const result = await approveSms({ id: item.id, ...draft });
@@ -169,15 +180,7 @@ export function ReviewScreen({
         action: {
           label: "Undo",
           onClick: () => {
-            // rubric:allow COR-SWALLOW undo offline says nothing; live on main already, owner agreed: fixed separately
-            void restoreSms({ id: item.id }).then((restored) => {
-              if (!restored.ok) {
-                toast.error(restored.error);
-                return;
-              }
-              hide(item.id, false);
-              router.refresh();
-            });
+            void restore(item);
           },
         },
       });
@@ -188,28 +191,60 @@ export function ReviewScreen({
     }
   }
 
-  function addSample() {
-    startSampling(async () => {
-      // rubric:allow COR-ERROR-HANDLING offline sample shows no toast; live on main already, owner agreed: fixed separately
-      const result = await addSampleSms();
-      if (!result.ok) {
-        toast.error(result.error);
+  async function restore(item: SmsItem) {
+    try {
+      const restored = await restoreSms({ id: item.id });
+      if (!restored.ok) {
+        toast.error(restored.error);
         return;
       }
+      hide(item.id, false);
       router.refresh();
+    } catch {
+      toast.error("Could not bring it back. Check your connection.");
+    }
+  }
+
+  function addSample() {
+    startSampling(async () => {
+      try {
+        const result = await addSampleSms();
+        if (!result.ok) {
+          toast.error(result.error);
+          return;
+        }
+        router.refresh();
+      } catch {
+        toast.error("Could not add the sample. Check your connection.");
+      }
     });
   }
 
-  const pasteSheet = (
-    <PasteSheet
-      open={pasting}
-      onOpenChange={setPasting}
-      onAdded={() => router.refresh()}
-    />
+  // Beside the list, not in it: approving the last one empties the list, and
+  // if that save fails the sheet must still hold what was typed.
+  const sheets = (
+    <>
+      <ReviewSheet
+        key={editing?.id ?? "none"}
+        item={editing}
+        accounts={accounts}
+        categories={categories}
+        busy={busy !== null}
+        onClose={() => setEditing(null)}
+        onApprove={async (item, draft) => {
+          if (await approve(item, draft)) setEditing(null);
+        }}
+      />
+      <PasteSheet
+        open={pasting}
+        onOpenChange={setPasting}
+        onAdded={() => router.refresh()}
+      />
+    </>
   );
 
-  if (shown.length === 0) {
-    return (
+  const list =
+    shown.length === 0 ? (
       <>
         <EmptyState
           icon={MessageSquare}
@@ -235,160 +270,157 @@ export function ReviewScreen({
             Try a sample
           </Button>
         </div>
-        {pasteSheet}
       </>
-    );
-  }
-
-  return (
-    <div className="space-y-3">
-      <Button
-        variant="outline"
-        size="touch"
-        className="w-full"
-        onClick={() => setPasting(true)}
-      >
-        <Copy className="size-4" aria-hidden="true" />
-        Paste an SMS
-      </Button>
-      <ul className="space-y-3" aria-label="Payments to review">
-        {shown.map((item) => {
-          const draft = draftOf(item, currency.decimals);
-          const ready = complete(draft, item);
-          const amount = item.amount ? BigInt(item.amount) : null;
-          return (
-            <li key={item.id}>
-              <ContextMenu>
-                <ContextMenuTrigger asChild>
-                  <article
-                    aria-label={item.payee ?? "Payment to fill in"}
-                    className="bg-surface rounded-card space-y-2.5 p-3.5"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setEditing(item)}
-                      className="w-full space-y-1.5 text-left"
+    ) : (
+      <div className="space-y-3">
+        <Button
+          variant="outline"
+          size="touch"
+          className="w-full"
+          onClick={() => setPasting(true)}
+        >
+          <Copy className="size-4" aria-hidden="true" />
+          Paste an SMS
+        </Button>
+        <ul className="space-y-3" aria-label="Payments to review">
+          {shown.map((item) => {
+            const draft = draftOf(
+              item,
+              currency.decimals,
+              accounts,
+              categories,
+            );
+            const ready = complete(draft, item);
+            const amount = item.amount ? BigInt(item.amount) : null;
+            return (
+              <li key={item.id}>
+                <ContextMenu>
+                  <ContextMenuTrigger asChild>
+                    <article
+                      aria-label={item.payee ?? "Payment to fill in"}
+                      className="bg-surface rounded-card space-y-2.5 p-3.5"
                     >
-                      <span className="flex items-baseline justify-between gap-2">
-                        <span
-                          className={
-                            item.payee
-                              ? "text-base font-extrabold"
-                              : "text-warning text-base font-extrabold"
-                          }
-                        >
-                          {item.payee ?? "Who was this?"}
-                        </span>
-                        {amount ? (
+                      <button
+                        type="button"
+                        onClick={() => setEditing(item)}
+                        className="w-full space-y-1.5 text-left"
+                      >
+                        <span className="flex items-baseline justify-between gap-2">
                           <span
                             className={
-                              item.direction === "in"
-                                ? "text-income text-lg font-extrabold"
-                                : "text-lg font-extrabold"
+                              item.payee
+                                ? "text-base font-extrabold"
+                                : "text-warning text-base font-extrabold"
                             }
                           >
-                            {item.direction === "in" ? "+" : ""}
-                            <Amount value={amount} />
+                            {item.payee ?? "Who was this?"}
                           </span>
-                        ) : (
-                          <span className="text-warning text-sm font-semibold">
-                            No amount
-                          </span>
-                        )}
-                      </span>
-                      <span className="text-text-secondary block text-sm">
-                        {categoryName(item.categoryId)} · {accountName(item)} ·{" "}
-                        {day.format(new Date(item.happenedAt))}
-                      </span>
-                      {item.duplicate ? (
-                        <span className="text-warning block text-sm font-semibold">
-                          Maybe already added: {item.duplicate.label},{" "}
-                          {day.format(new Date(item.duplicate.at))}
+                          {amount ? (
+                            <span
+                              className={
+                                item.direction === "in"
+                                  ? "text-income text-lg font-extrabold"
+                                  : "text-lg font-extrabold"
+                              }
+                            >
+                              {item.direction === "in" ? "+" : ""}
+                              <Amount value={amount} />
+                            </span>
+                          ) : (
+                            <span className="text-warning text-sm font-semibold">
+                              No amount
+                            </span>
+                          )}
                         </span>
-                      ) : null}
-                      <span className="text-text-secondary bg-background rounded-control block px-2.5 py-2 text-sm leading-relaxed break-words">
-                        “{item.body}”
-                      </span>
-                    </button>
-                    <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        size="touch"
-                        className="flex-1"
-                        disabled={busy === item.id}
-                        onClick={() => void dismiss(item)}
-                      >
-                        <X className="size-4" aria-hidden="true" />
-                        Dismiss
-                      </Button>
-                      {ready ? (
+                        <span className="text-text-secondary block text-sm">
+                          {categoryName(draft.categoryId)} · {accountName(item)}{" "}
+                          · {day.format(new Date(item.happenedAt))}
+                        </span>
+                        {item.duplicate ? (
+                          <span className="text-warning block text-sm font-semibold">
+                            Maybe already added: {item.duplicate.label},{" "}
+                            {day.format(new Date(item.duplicate.at))}
+                          </span>
+                        ) : null}
+                        <span className="text-text-secondary bg-background rounded-control block px-2.5 py-2 text-sm leading-relaxed break-words">
+                          “{item.body}”
+                        </span>
+                      </button>
+                      <div className="flex gap-2">
                         <Button
+                          variant="outline"
                           size="touch"
                           className="flex-1"
                           disabled={busy === item.id}
-                          onClick={() => void approve(item, draft)}
+                          onClick={() => void dismiss(item)}
                         >
-                          {busy === item.id ? (
-                            <Loader2
-                              className="size-4 animate-spin"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <Check className="size-4" aria-hidden="true" />
-                          )}
-                          Approve
+                          <X className="size-4" aria-hidden="true" />
+                          Dismiss
                         </Button>
-                      ) : (
-                        <Button
-                          size="touch"
-                          className="flex-1"
-                          onClick={() => setEditing(item)}
-                        >
-                          <Pencil className="size-4" aria-hidden="true" />
-                          Fill in
-                        </Button>
-                      )}
-                    </div>
-                  </article>
-                </ContextMenuTrigger>
-                <ContextMenuContent>
-                  {ready ? (
-                    <ContextMenuItem onSelect={() => void approve(item, draft)}>
-                      Approve
+                        {ready ? (
+                          <Button
+                            size="touch"
+                            className="flex-1"
+                            disabled={busy === item.id}
+                            onClick={() => void approve(item, draft)}
+                          >
+                            {busy === item.id ? (
+                              <Loader2
+                                className="size-4 animate-spin"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <Check className="size-4" aria-hidden="true" />
+                            )}
+                            Approve
+                          </Button>
+                        ) : (
+                          <Button
+                            size="touch"
+                            className="flex-1"
+                            onClick={() => setEditing(item)}
+                          >
+                            <Pencil className="size-4" aria-hidden="true" />
+                            Fill in
+                          </Button>
+                        )}
+                      </div>
+                    </article>
+                  </ContextMenuTrigger>
+                  <ContextMenuContent>
+                    {ready ? (
+                      <ContextMenuItem
+                        onSelect={() => void approve(item, draft)}
+                      >
+                        Approve
+                      </ContextMenuItem>
+                    ) : null}
+                    <ContextMenuItem onSelect={() => setEditing(item)}>
+                      {ready ? "Change before adding" : "Fill in"}
                     </ContextMenuItem>
-                  ) : null}
-                  <ContextMenuItem onSelect={() => setEditing(item)}>
-                    {ready ? "Change before adding" : "Fill in"}
-                  </ContextMenuItem>
-                  <ContextMenuItem onSelect={() => void dismiss(item)}>
-                    Dismiss
-                  </ContextMenuItem>
-                </ContextMenuContent>
-              </ContextMenu>
-            </li>
-          );
-        })}
-      </ul>
+                    <ContextMenuItem onSelect={() => void dismiss(item)}>
+                      Dismiss
+                    </ContextMenuItem>
+                  </ContextMenuContent>
+                </ContextMenu>
+              </li>
+            );
+          })}
+        </ul>
 
-      <div className="flex flex-wrap justify-center gap-x-4">
-        <Button asChild variant="ghost" size="touch">
-          <Link href="/review/setup">How to add bank SMS</Link>
-        </Button>
+        <div className="flex flex-wrap justify-center gap-x-4">
+          <Button asChild variant="ghost" size="touch">
+            <Link href="/review/setup">How to add bank SMS</Link>
+          </Button>
+        </div>
       </div>
+    );
 
-      <ReviewSheet
-        key={editing?.id ?? "none"}
-        item={editing}
-        accounts={accounts}
-        categories={categories}
-        busy={busy !== null}
-        onClose={() => setEditing(null)}
-        onApprove={async (item, draft) => {
-          if (await approve(item, draft)) setEditing(null);
-        }}
-      />
-      {pasteSheet}
-    </div>
+  return (
+    <>
+      {list}
+      {sheets}
+    </>
   );
 }
 
@@ -459,8 +491,11 @@ function PasteSheet({
           onClick={() =>
             startSaving(async () => {
               setError(null);
-              // rubric:allow COR-ERROR-HANDLING offline paste loses the text; live on main already, owner agreed: fixed separately
-              const result = await queueSharedSms({ text });
+              const result = await queueSharedSms({ text }).catch(() => null);
+              if (!result) {
+                setError("Could not add it. Check your connection.");
+                return;
+              }
               if (!result.ok) {
                 setError(result.error);
                 return;
@@ -503,7 +538,7 @@ function ReviewSheet({
 }) {
   const currency = useCurrency();
   const [draft, setDraft] = React.useState<Draft | null>(
-    item ? draftOf(item, currency.decimals) : null,
+    item ? draftOf(item, currency.decimals, accounts, categories) : null,
   );
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
@@ -587,7 +622,8 @@ function ReviewSheet({
               value={draft.accountId}
               onChange={(next) => set("accountId", next)}
             />
-            {item.last4 && !item.accountId ? (
+            {item.last4 &&
+            !accounts.some((account) => account.id === item.accountId) ? (
               <p className="text-text-secondary text-sm">
                 Paisa will remember this account for ····{item.last4} next time.
               </p>

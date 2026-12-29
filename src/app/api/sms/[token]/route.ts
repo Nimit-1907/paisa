@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 
 import { createClient } from "@supabase/supabase-js";
 
-import { readSmsBody } from "@/lib/sms-body";
-import { looksLikePayment, parseSms } from "@/lib/sms-parse";
+import { readCapped, readSmsBody } from "@/lib/sms-body";
+import { looksLikePayment, receiveArgs } from "@/lib/sms-parse";
 import { supabaseEnv } from "@/lib/supabase/env";
 import type { Database } from "@/types/database";
 
@@ -34,16 +34,14 @@ export async function POST(
     );
   }
 
-  const length = Number(request.headers.get("content-length") ?? "0");
-  if (length > MAX_BYTES) {
+  const raw = await readCapped(request.body, MAX_BYTES);
+  if (raw === null) {
     return NextResponse.json(
       { error: "Too long for a text message." },
       { status: 413 },
     );
   }
-  // rubric:allow PERF-UNBOUNDED a body with no length is read whole; live on main already, owner agreed: fixed separately
-  const raw = (await request.text()).slice(0, MAX_BYTES);
-  const body = readSmsBody(raw, request.headers.get("content-type"));
+  const body = await readSmsBody(raw, request.headers.get("content-type"));
   if (!body) {
     return NextResponse.json(
       { error: "Send the message text." },
@@ -55,23 +53,15 @@ export async function POST(
     return NextResponse.json({ ok: true, status: "ignored" });
   }
 
-  const parsed = parseSms(body.text);
   const { url, anonKey } = supabaseEnv();
   const supabase = createClient<Database>(url, anonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const { data, error } = await supabase.rpc("receive_sms", {
-    p_token: token,
-    p_body: body.text.slice(0, 1000),
-    ...(body.sender ? { p_sender: body.sender } : {}),
-    ...(parsed.amount ? { p_amount: parsed.amount } : {}),
-    ...(parsed.direction ? { p_direction: parsed.direction } : {}),
-    ...(parsed.payee ? { p_payee: parsed.payee } : {}),
-    ...(parsed.last4 ? { p_last4: parsed.last4 } : {}),
-    ...(parsed.day ? { p_day: parsed.day } : {}),
-    ...(parsed.ref ? { p_ref: parsed.ref } : {}),
-  });
+  const { data, error } = await supabase.rpc(
+    "receive_sms",
+    receiveArgs(token, body.text, body.sender),
+  );
 
   if (error) {
     console.error("[sms]", error.message);

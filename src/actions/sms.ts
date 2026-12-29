@@ -16,7 +16,7 @@ import {
   approveSmsSchema,
   smsIdSchema,
 } from "@/lib/schemas/sms";
-import { looksLikePayment, parseSms } from "@/lib/sms-parse";
+import { looksLikePayment, receiveArgs } from "@/lib/sms-parse";
 import { createClient } from "@/lib/supabase/server";
 
 function revalidateReview() {
@@ -69,16 +69,18 @@ async function setStatus(
   const parsed = parseInput(smsIdSchema, { id });
   if (!parsed.ok) return parsed;
   const supabase = await createClient();
-  // rubric:allow COR-BUG no matching row reads as done; live on main already, owner agreed: fixed separately
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("sms_inbox")
     .update({
       status,
       decided_at: status === "dismissed" ? new Date().toISOString() : null,
     })
     .eq("id", parsed.data.id)
-    .eq("status", status === "dismissed" ? "pending" : "dismissed");
+    .eq("status", status === "dismissed" ? "pending" : "dismissed")
+    .select("id");
   if (error) return failFromDb(error, "Could not save that. Try again.");
+  // Nothing matched: another tab or phone decided this one first.
+  if (data.length === 0) return fail("That one was already reviewed.");
   revalidateReview();
   return ok();
 }
@@ -105,7 +107,8 @@ export async function renewSmsLink(): Promise<ActionResult<{ token: string }>> {
 /**
  * A message the user handed Paisa themselves (a shared SMS, or the sample),
  * through the same road a forwarded one takes: read, then put in the
- * review list under their own link.
+ * review list under their own link. receive_sms() sees the session, so it
+ * does not count as the phone's forwarding having worked.
  */
 async function queueOwnSms(
   body: string,
@@ -115,20 +118,10 @@ async function queueOwnSms(
   const { data: token, error } = await supabase.rpc("sms_link", {});
   if (error) return failFromDb(error, "Could not add it to To review.");
 
-  const parsed = parseSms(body);
-  // rubric:allow COR-BUG a sample counts as a received message; live on main already, owner agreed: fixed separately
-  const { data, error: receiveError } = await supabase.rpc("receive_sms", {
-    p_token: token,
-    p_body: body.slice(0, 1000),
-    p_sender: sender,
-    // rubric:allow MNT-DRY same mapping as the API route; live on main already, owner agreed: fixed separately
-    ...(parsed.amount ? { p_amount: parsed.amount } : {}),
-    ...(parsed.direction ? { p_direction: parsed.direction } : {}),
-    ...(parsed.payee ? { p_payee: parsed.payee } : {}),
-    ...(parsed.last4 ? { p_last4: parsed.last4 } : {}),
-    ...(parsed.day ? { p_day: parsed.day } : {}),
-    ...(parsed.ref ? { p_ref: parsed.ref } : {}),
-  });
+  const { data, error: receiveError } = await supabase.rpc(
+    "receive_sms",
+    receiveArgs(token, body, sender),
+  );
   if (receiveError)
     return failFromDb(receiveError, "Could not add it to To review.");
   if (data === "limit")
@@ -163,7 +156,6 @@ export async function queueSharedSms(input: {
   if (!looksLikePayment(text))
     return fail("That does not look like a bank message.");
 
-  // rubric:allow COR-BUG a shared SMS counts as forwarding working; live on main already, owner agreed: fixed separately
   const result = await queueOwnSms(text, "Shared");
   if (!result.ok) return result;
   return ok({ duplicate: result.data.status === "duplicate" });

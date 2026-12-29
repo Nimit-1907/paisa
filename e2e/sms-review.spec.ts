@@ -108,6 +108,58 @@ test("a forwarded bank SMS waits for review and becomes a record", async ({
   await expect(page.getByRole("article", { name: PAYEE })).toBeVisible();
 });
 
+test("what an iPhone Shortcut and a wordy bank send is read", async ({
+  request,
+}) => {
+  const supabase = await demoClient();
+  const { data: token } = await supabase.rpc("sms_link", {});
+  const link = `/api/sms/${token}`;
+
+  // A Form body, as the setup steps ask for, and a debit that warns of OTPs.
+  const form = await request.post(link, {
+    multipart: { text: `${sms("71.00", "55")} Never share your OTP.` },
+  });
+  expect(await form.json()).toMatchObject({ status: "added" });
+  const { data: row } = await supabase
+    .from("sms_inbox")
+    .select("amount, body")
+    .eq("ref", `55${STAMP}`)
+    .single();
+  expect(row).toEqual({
+    amount: 7100,
+    body: `${sms("71.00", "55")} Never share your OTP.`,
+  });
+
+  // Far too long, and saying nothing about its length.
+  const long = await request.post(link, { data: "x".repeat(20_000) });
+  expect(long.status()).toBe(413);
+});
+
+test("a failed approve keeps what was filled in", async ({ page, request }) => {
+  const supabase = await demoClient();
+  const { data: token } = await supabase.rpc("sms_link", {});
+  await request.post(`/api/sms/${token}`, {
+    data: { text: sms("88.00", "66") },
+  });
+  await signIn(page, "/review");
+  const card = page
+    .getByRole("article", { name: PAYEE })
+    .filter({ hasText: "₹88" });
+  await card.getByRole("button", { name: /₹88/ }).click();
+  const sheet = page.getByRole("dialog", { name: `Check ${PAYEE}` });
+  const who = sheet.getByLabel(/Paid to/);
+  await who.fill(`${PAYEE} typed`);
+
+  await page.route("**/review", (route) =>
+    route.request().method() === "POST" ? route.abort() : route.continue(),
+  );
+  await sheet.getByRole("button", { name: "Approve" }).click();
+  await expect(
+    page.getByText("Could not add it. Check your connection"),
+  ).toBeVisible();
+  await expect(who).toHaveValue(`${PAYEE} typed`);
+});
+
 test("a bank SMS shared or pasted into Paisa waits in To review", async ({
   page,
 }) => {

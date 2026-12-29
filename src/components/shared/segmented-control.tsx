@@ -33,7 +33,7 @@ export function SegmentedControl<T extends string>({
       className={cn(
         tone === "hero"
           ? "rounded-segment flex bg-black/15"
-          : "-m-0.5 flex gap-2 overflow-x-auto p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          : "-mx-0.5 flex gap-2 overflow-x-auto p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
       )}
     >

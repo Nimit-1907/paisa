@@ -57,7 +57,6 @@ create table public.sms_inbox (
   body_hash text not null
 );
 
--- rubric:allow COR-BUG the same wording later counts as a repeat; live on main already, owner agreed: fixed separately
 create unique index sms_inbox_body_key on public.sms_inbox (user_id, body_hash);
 create index sms_inbox_pending_idx on public.sms_inbox (user_id, received_at desc)
   where status = 'pending';
@@ -70,7 +69,6 @@ create policy "sms_inbox_select_own" on public.sms_inbox
 -- status; approving goes through approve_sms(), which writes the record.
 create policy "sms_inbox_update_own" on public.sms_inbox
   for update to authenticated
-  -- rubric:allow SEC-AUTHZ own rows only, but approved can go back to pending; live on main already, owner agreed: fixed separately
   using (user_id = (select auth.uid()))
   with check (user_id = (select auth.uid()) and status in ('pending', 'dismissed'));
 
@@ -173,7 +171,6 @@ begin
   end if;
 
   if (select count(*) from public.sms_inbox
-      -- rubric:allow PERF-MISSING-INDEX daily count has no full index; live on main already, owner agreed: fixed separately
       where user_id = v_user and received_at > now() - interval '1 day') >= 300 then
     return 'limit';
   end if;

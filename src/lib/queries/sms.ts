@@ -13,7 +13,6 @@ import { createClient } from "@/lib/supabase/server";
 export type SmsItem = {
   id: string;
   body: string;
-  sender: string | null;
   /** Minor units as text, or null when the SMS gave none. */
   amount: string | null;
   direction: "out" | "in" | null;
@@ -45,9 +44,7 @@ export async function getPendingSms(): Promise<SmsItem[]> {
   const supabase = await createClient();
   const { data: rows, error } = await supabase
     .from("sms_inbox")
-    .select(
-      "id, body, sender, amount, direction, payee, account_last4, happened_at",
-    )
+    .select("id, body, amount, direction, payee, account_last4, happened_at")
     .eq("status", "pending")
     .order("received_at", { ascending: false })
     .limit(100);
@@ -69,7 +66,7 @@ export async function getPendingSms(): Promise<SmsItem[]> {
     payees.length
       ? supabase
           .from("transactions")
-          .select("payee, category_id")
+          .select("payee, category_id, type")
           .in("payee", payees)
           .not("category_id", "is", null)
           .order("occurred_at", { ascending: false })
@@ -93,16 +90,18 @@ export async function getPendingSms(): Promise<SmsItem[]> {
     hints.data.map((row) => [row.last4, row.account_id]),
   );
 
-  // The category each payee has had most often.
+  // The category each payee has had most often, spending and income apart:
+  // a refund from a shop is not filed under what was bought there.
   const tally = new Map<string, Map<string, number>>();
   for (const row of history.data ?? []) {
     if (!row.payee || !row.category_id) continue;
-    const counts = tally.get(row.payee) ?? new Map<string, number>();
+    const key = `${row.type} ${row.payee}`;
+    const counts = tally.get(key) ?? new Map<string, number>();
     counts.set(row.category_id, (counts.get(row.category_id) ?? 0) + 1);
-    tally.set(row.payee, counts);
+    tally.set(key, counts);
   }
-  const categoryOf = (payee: string | null) => {
-    const counts = payee ? tally.get(payee) : undefined;
+  const categoryOf = (payee: string | null, type: "income" | "expense") => {
+    const counts = payee ? tally.get(`${type} ${payee}`) : undefined;
     if (!counts) return null;
     return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
   };
@@ -119,8 +118,6 @@ export async function getPendingSms(): Promise<SmsItem[]> {
     return {
       id: row.id,
       body: row.body,
-      // rubric:allow FE-DATA-TO-CLIENT sender is not shown yet; live on main already, owner agreed: fixed separately
-      sender: row.sender,
       amount: row.amount === null ? null : fromDb(row.amount).toString(),
       direction:
         row.direction === "in" || row.direction === "out"
@@ -132,8 +129,7 @@ export async function getPendingSms(): Promise<SmsItem[]> {
       accountId: row.account_last4
         ? (accountOf.get(row.account_last4) ?? null)
         : null,
-      // rubric:allow COR-BUG history ignores the record type; live on main already, owner agreed: fixed separately
-      categoryId: categoryOf(row.payee),
+      categoryId: categoryOf(row.payee, type),
       duplicate: twin
         ? { label: twin.payee ?? twin.note ?? "A record", at: twin.occurred_at }
         : null,

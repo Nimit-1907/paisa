@@ -114,3 +114,51 @@ describe("isBankSms", () => {
     ).toBe(false);
   });
 });
+
+describe("payments that used to be lost or misread", () => {
+  const MOVED = "Rs.450.00 debited from A/c XX4821 on 28-12-26 to SWIGGY.";
+
+  it.each([
+    `${MOVED} Never share your OTP with anyone.`,
+    `${MOVED} Do not share OTP/PIN/CVV. Not you? Call 18002586161`,
+    `${MOVED} Bank will not ask for OTP. SMS BLOCK 4821 to 5676712`,
+    "Rs.450.00 spent on Card XX9012 at AMAZON after OTP verification.",
+  ])("a real debit that mentions OTP is a payment: %s", (text) => {
+    expect(looksLikePayment(text)).toBe(true);
+  });
+
+  it.each([
+    "482910 is your OTP for purchase of Rs.450 on Card XX9012. Do not share it with anyone.",
+    "OTP for Rs.450.00 to be debited from A/c XX4821 is 482910. Never share OTP.",
+    "Do not share OTP 482910 for purchase of Rs.450.00",
+    "Your one-time password is 4829 for payment of INR 1,299.00 sent to AMAZON",
+    "Use verification code 48291034 to confirm Rs 450 paid to ravi@upi",
+    "OTP is sent for your purchase of Rs.450.00",
+  ])("a message carrying a code is never kept: %s", (text) => {
+    expect(looksLikePayment(text)).toBe(false);
+  });
+
+  it("does not read an amount from inside a word", () => {
+    expect(looksLikePayment("Offer sent to users 500 times")).toBe(false);
+    expect(parseSms("Paid by users 5, Rs.450 debited", TODAY).amount).toBe(
+      "450",
+    );
+    expect(parseSms("A/c XX4821 debited byRs.450", TODAY).amount).toBe("450");
+  });
+
+  it("does not take a time for the year", () => {
+    const day = (text: string) =>
+      parseSms(text, new Date(2026, 11, 29, 12)).day;
+    expect(day("Rs.5 debited on 28 Dec 14:35")).toBe("2026-12-28");
+    expect(day("Rs.5 debited on 28-Dec 10 AM")).toBe("2026-12-28");
+    expect(day("Rs.5 debited on 28-Dec-26 14:35")).toBe("2026-12-28");
+    expect(day("Rs.5 debited on 28 Dec, 2026.")).toBe("2026-12-28");
+    expect(day("Rs.5 debited on 28DEC26")).toBe("2026-12-28");
+  });
+
+  it("puts a day without a year in the year just gone, not the one ahead", () => {
+    expect(
+      parseSms("Rs.5 debited on 31 Dec", new Date(2027, 0, 1, 9)).day,
+    ).toBe("2026-12-31");
+  });
+});

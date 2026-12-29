@@ -7,7 +7,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(16);
+select plan(23);
 
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -96,6 +96,36 @@ select throws_ok(
 );
 select is((select account_id from public.sms_account_hints where last4 = '4821'),
   'b0000000-0000-4000-8000-0000000000a1'::uuid, 'the last four digits now mean that account');
+
+-- Approved is final, and what was read is not rewritten by hand.
+with changed as (
+  update public.sms_inbox set status = 'pending' returning id
+)
+select is((select count(*)::int from changed), 0, 'an approved message cannot go back to pending');
+select throws_ok($$ update public.sms_inbox set amount = 1 $$, '42501', null,
+  'what was read from a message cannot be changed');
+
+-- The owner's own messages say nothing about the phone's forwarding.
+reset role;
+update public.sms_links set last_received_at = null;
+set local role authenticated;
+select pg_temp.as_user('b0000000-0000-4000-8000-00000000000a');
+select is(public.receive_sms((select value from t where name = 'token'), 'Rs.20.00 debited from A/c XX4821'),
+  'added', 'the owner can add one themselves');
+select is((select last_received_at from public.sms_links), null, 'which does not count as forwarding');
+
+-- The same words without a reference: a retry now, another payment later.
+select is(public.receive_sms((select value from t where name = 'token'), 'Rs.20.00 debited from A/c XX4821'),
+  'duplicate', 'the same words again at once are a retry');
+reset role;
+update public.sms_inbox set received_at = now() - interval '1 day';
+set local role authenticated;
+select is(public.receive_sms((select value from t where name = 'token'), 'Rs.20.00 debited from A/c XX4821'),
+  'added', 'the next day they are another payment');
+select is(
+  public.receive_sms((select value from t where name = 'token'),
+    'Rs.450.00 debited from A/c XX4821 to VPA swiggy@icici. UPI Ref 436512998701.'),
+  'duplicate', 'one with a reference is the same payment for good');
 
 -- A new link and the old stops working.
 select public.sms_link(true);
