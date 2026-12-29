@@ -19,8 +19,8 @@ export default async function LoginPage({
 
   return (
     <AuthCard
-      title="Welcome back"
-      description="Sign in to pick up where your money left off."
+      title="Sign in to Paisa"
+      description="Your records are where you left them"
       footer={
         <>
           New here?{" "}

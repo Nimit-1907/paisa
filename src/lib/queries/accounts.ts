@@ -4,6 +4,7 @@ import { type NoteMemory, onePerNote, usualNote } from "@/lib/note-memory";
 import { localToInstant } from "@/lib/dates";
 import { type LastAccounts, NO_LAST_ACCOUNTS } from "@/lib/entry-account";
 import { fromDb } from "@/lib/money";
+import { getTintOf } from "@/lib/queries/categories";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
@@ -327,7 +328,10 @@ export type QuickAdd = {
 export async function getQuickAdds(): Promise<QuickAdd[]> {
   const supabase = await createClient();
 
-  const { data, error } = await supabase.rpc("quick_adds");
+  const [{ data, error }, tintOf] = await Promise.all([
+    supabase.rpc("quick_adds"),
+    getTintOf(),
+  ]);
 
   if (error) {
     console.error("[records]", error.message);
@@ -339,7 +343,7 @@ export async function getQuickAdds(): Promise<QuickAdd[]> {
     name: row.name,
     icon: row.icon,
     // The generator types a domain column as `unknown`.
-    tint: (row.tint as string | null) ?? null,
+    tint: tintOf(row.category_id, row.tint as string | null),
     amount: fromDb(row.amount).toString(),
     accountId: row.account_id,
     accountName: row.account_name,

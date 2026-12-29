@@ -931,7 +931,7 @@ a group with one row is still a group while an empty promise is not.
 
 **61** is six labelled sections where it was one long card: Profile,
 Currency and format (with a live preview pill of how an amount will read),
-Preferences, Appearance, Security, Danger zone. The theme choice is three
+Preferences, Appearance, Security, Delete account. The theme choice is three
 tiles with a two-line sketch of the surfaces rather than three words — Light,
 Dark and System ask you to imagine the result, and thirty pixels show it.
 The two self-saving switches moved out of a card below the danger zone and

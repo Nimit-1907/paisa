@@ -1,16 +1,17 @@
-import { DynamicIcon } from "@/components/shared/dynamic-icon";
+import type { FeatureId } from "@/app/(marketing)/_content";
+import { MarkSvg } from "@/components/shared/brand-mark";
+import { DateTile } from "@/components/shared/date-tile";
+import { Tile } from "@/components/shared/tile";
+import type { TintKey } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 
 /**
- * Small slices of the real screens, for the feature blocks.
+ * Small pieces of the real screens, for the public pages.
  *
- * Phase 13 asks each feature block to carry a crop of the screen it is
- * describing. These are drawn from the app's own tokens rather than captured
- * as images, for the same reasons the hero preview is: a PNG is heavy, soft
- * at 3x unless it is heavier, stale the moment a colour changes, and, on the
- * one page where first paint is the whole job, the largest thing the browser
- * has to fetch. Three of them would have been three more render-blocking
- * requests on a page already missing its LCP target.
+ * Drawn from the app's own tiles and tokens rather than captured as images:
+ * they stay sharp, follow the theme and cost no request on the one page
+ * where the first paint is the whole job. When a screen changes its look,
+ * these change with it.
  *
  * Decorative. Each sits beside a heading and a paragraph that say the same
  * thing in words, so a screen reader is better served skipping it than
@@ -20,9 +21,9 @@ import { cn } from "@/lib/utils";
 /**
  * The rupee sign, drawn.
  *
- * The rupee sits outside the Latin subset the rest of this page needs, so a handful
- * of these characters pulled a second 85KB font file. The same mark as a path
- * costs nothing and is the same rupee wherever a font may lack one.
+ * The rupee sits outside the Latin subset the rest of this page needs, so a
+ * handful of these characters pulled a second 85KB font file. The same mark
+ * as a path costs nothing.
  */
 export function Rupee() {
   return (
@@ -33,7 +34,7 @@ export function Rupee() {
       strokeWidth="2.5"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="inline-block size-[0.85em] align-[-0.08em]"
+      className="inline-block size-[0.8em] align-[-0.04em]"
     >
       <path d="M6 3h12" />
       <path d="M6 8h12" />
@@ -44,197 +45,300 @@ export function Rupee() {
   );
 }
 
+export type SampleRow = {
+  name: string;
+  under: string;
+  amount: string;
+  icon: string;
+  /** A category has a colour; an account does not. */
+  tint?: TintKey;
+};
+
+/** A list row as the app draws it: tile, two lines, the amount. */
+export function SampleRows({ rows }: { rows: SampleRow[] }) {
+  return (
+    <div className="divide-hairline divide-y">
+      {rows.map((row) => (
+        <div key={row.name} className="flex min-h-15 items-center gap-3">
+          <Tile
+            icon={row.icon}
+            tint={row.tint}
+            tinted={Boolean(row.tint)}
+            size="sm"
+          />
+          <Words name={row.name} under={row.under} />
+          <Figure>{row.amount}</Figure>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Words({ name, under }: { name: string; under: string }) {
+  return (
+    <span className="min-w-0 flex-1">
+      <span className="block truncate text-sm leading-5 font-medium">
+        {name}
+      </span>
+      <span className="text-text-secondary block truncate text-xs">
+        {under}
+      </span>
+    </span>
+  );
+}
+
+function Figure({ children }: { children: string }) {
+  return (
+    <span className="text-sm font-semibold whitespace-nowrap tabular-nums">
+      <Rupee />
+      {children}
+    </span>
+  );
+}
+
 function Frame({ children }: { children: React.ReactNode }) {
   return (
     <div
       aria-hidden="true"
-      className="bg-background rounded-control pointer-events-none mb-4 overflow-hidden border p-2.5 select-none"
+      className="bg-background rounded-control pointer-events-none overflow-hidden border px-3 select-none"
     >
       {children}
     </div>
   );
 }
 
-/** Records: three rows, the way the list actually reads. */
+/** A category's name, its figure and its bar. */
+function BarRow({
+  name,
+  icon,
+  tint,
+  figure,
+  used,
+  tone = "bg-accent",
+}: {
+  name: string;
+  icon: string;
+  tint: TintKey;
+  figure: React.ReactNode;
+  used: number;
+  tone?: string;
+}) {
+  return (
+    <div className="flex min-h-15 items-center gap-3">
+      <Tile icon={icon} tint={tint} tinted size="sm" />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-2 text-sm leading-5">
+          <span className="font-medium">{name}</span>
+          {figure}
+        </div>
+        <div className="bg-surface-muted mt-1.5 h-1 overflow-hidden rounded-full">
+          <div
+            className={cn("h-full rounded-full", tone)}
+            style={{ width: `${used}%` }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Activity: three records. */
 export function TrackCrop() {
   return (
     <Frame>
-      <div className="space-y-1.5">
-        {[
+      <SampleRows
+        rows={[
           {
-            name: "Groceries",
-            account: "Paytm Wallet",
-            amount: "400",
-            icon: "ShoppingBasket",
+            name: "Morning chai",
+            under: "Food, Cash",
+            amount: "30",
+            icon: "UtensilsCrossed",
+            tint: "rose",
           },
           {
-            name: "Transport",
-            account: "Metro card",
+            name: "Metro to office",
+            under: "Transport, Paytm Wallet",
             amount: "60",
             icon: "Bus",
+            tint: "sky",
           },
           {
-            name: "Food",
-            account: "ICICI Credit",
+            name: "Vegetables",
+            under: "Groceries, Cash",
             amount: "484",
-            icon: "UtensilsCrossed",
+            icon: "ShoppingBasket",
+            tint: "peach",
           },
-        ].map((row) => (
-          <div
-            key={row.name}
-            className="bg-surface rounded-control flex items-center gap-2 border px-2 py-1.5"
-          >
-            {/* The same tinted square the app draws, not a coloured dot:
-                this is a picture of the product, and a picture that does
-                not match it is an advertisement. */}
-            <span
-              className={cn(
-                "text-text flex size-5 shrink-0 items-center justify-center rounded-[6px]",
-                "bg-surface-muted",
-              )}
-            >
-              <DynamicIcon name={row.icon} className="size-3" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[11px] font-semibold">
-                {row.name}
-              </span>
-              <span className="text-text-secondary block truncate text-[9px]">
-                {row.account}
-              </span>
-            </span>
-            <span className="amount text-text text-[11px] font-semibold">
-              −<Rupee />
-              {row.amount}
-            </span>
-          </div>
-        ))}
-      </div>
+        ]}
+      />
     </Frame>
   );
 }
 
-/** Budgets: the bar motif, one comfortable and one gone. */
+/** Budgets: one comfortable, one over, one nearly used. */
 export function BudgetCrop() {
-  // The amount is split from its words so the rupee mark can be the drawn
-  // one; the glyph itself would pull a second font file onto this page.
-  const rows = [
-    {
-      name: "Food",
-      before: "",
-      amount: "2,300",
-      after: "left",
-      used: 62,
-      tone: "bg-accent",
-    },
-    {
-      name: "Transport",
-      before: "Over by ",
-      amount: "400",
-      after: "",
-      used: 100,
-      tone: "bg-expense",
-    },
-    {
-      name: "Shopping",
-      before: "",
-      amount: "900",
-      after: "left",
-      used: 84,
-      tone: "bg-warning",
-    },
-  ];
-
   return (
     <Frame>
-      <div className="space-y-2">
-        {rows.map((row) => (
-          <div
-            key={row.name}
-            className="bg-surface rounded-control border px-2 py-1.5"
-          >
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[11px] font-semibold">{row.name}</span>
-              <span className="text-text-secondary amount text-[9px] font-medium">
-                {row.before}
-                <Rupee />
-                {row.amount}
-                {row.after}
-              </span>
-            </div>
-            <div className="bg-surface-muted mt-1.5 h-1.5 overflow-hidden rounded-full">
-              <span
-                className={`block h-full rounded-full ${row.tone}`}
-                style={{ width: `${row.used}%` }}
-              />
-            </div>
-          </div>
-        ))}
-      </div>
+      <BarRow
+        name="Food"
+        icon="UtensilsCrossed"
+        tint="rose"
+        used={62}
+        figure={
+          <span className="text-text-secondary text-xs">
+            <Rupee />
+            2,300 left
+          </span>
+        }
+      />
+      <BarRow
+        name="Transport"
+        icon="Bus"
+        tint="sky"
+        used={100}
+        tone="bg-expense"
+        figure={
+          <span className="text-expense text-xs">
+            Over by <Rupee />
+            400
+          </span>
+        }
+      />
+      <BarRow
+        name="Shopping"
+        icon="ShoppingBag"
+        tint="lilac"
+        used={84}
+        tone="bg-warning"
+        figure={
+          <span className="text-text-secondary text-xs">
+            <Rupee />
+            900 left
+          </span>
+        }
+      />
     </Frame>
   );
 }
 
-/** Recurring: what is due, as a date badge and an amount. */
+/** Insights: where it went, largest first. */
+function ChartsCrop() {
+  return (
+    <Frame>
+      <BarRow
+        name="Rent"
+        icon="House"
+        tint="peri"
+        used={100}
+        figure={<Figure>22,000</Figure>}
+      />
+      <BarRow
+        name="Groceries"
+        icon="ShoppingBasket"
+        tint="peach"
+        used={31}
+        figure={<Figure>6,820</Figure>}
+      />
+      <BarRow
+        name="Food"
+        icon="UtensilsCrossed"
+        tint="rose"
+        used={17}
+        figure={<Figure>3,740</Figure>}
+      />
+    </Frame>
+  );
+}
+
+/** Accounts: the total as a sentence, and what is in it. */
+function AccountsCrop() {
+  return (
+    <Frame>
+      <p className="border-hairline border-b py-3 text-sm">
+        <span className="text-2xl font-semibold tabular-nums">
+          <Rupee />
+          68,450
+        </span>{" "}
+        total balance
+      </p>
+      <SampleRows
+        rows={[
+          {
+            name: "Savings account",
+            under: "Bank",
+            amount: "62,300",
+            icon: "Landmark",
+          },
+          {
+            name: "Cash",
+            under: "In your pocket",
+            amount: "4,150",
+            icon: "Wallet",
+          },
+          {
+            name: "Paytm Wallet",
+            under: "Wallet",
+            amount: "2,000",
+            icon: "Smartphone",
+          },
+        ]}
+      />
+    </Frame>
+  );
+}
+
+/** Recurring: what is due, and when. */
 export function RecurringCrop() {
   const rows = [
-    {
-      day: "01",
-      month: "Dec",
-      name: "Rent",
-      every: "Every month",
-      amount: "22,000",
-    },
-    {
-      day: "05",
-      month: "Dec",
-      name: "Internet",
-      every: "Every month",
-      amount: "1,199",
-    },
-    {
-      day: "12",
-      month: "Dec",
-      name: "Gym",
-      every: "Every month",
-      amount: "1,500",
-    },
+    { day: "2027-01-01", name: "Rent", amount: "22,000" },
+    { day: "2027-01-05", name: "Broadband", amount: "1,199" },
+    { day: "2027-01-12", name: "Gym", amount: "1,500" },
   ];
 
   return (
     <Frame>
-      <div className="space-y-1.5">
+      <div className="divide-hairline divide-y">
         {rows.map((row) => (
-          <div
-            key={row.name}
-            className="bg-surface rounded-control flex items-center gap-2 border px-2 py-1.5"
-          >
-            <span className="bg-surface-muted flex size-7 shrink-0 flex-col items-center justify-center rounded-control leading-none">
-              <span className="text-[10px] font-semibold tabular-nums">
-                {row.day}
-              </span>
-              {/* secondary, not a lighter grey: that measures 4.17:1 on a muted
-                  surface, which is under the 4.5 this text needs, and axe
-                  says so. */}
-              <span className="text-text-secondary text-[7px] font-semibold">
-                {row.month}
-              </span>
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[11px] font-semibold">
-                {row.name}
-              </span>
-              <span className="text-text-secondary block truncate text-[9px]">
-                {row.every}
-              </span>
-            </span>
-            <span className="amount text-[11px] font-semibold">
-              <Rupee />
-              {row.amount}
-            </span>
+          <div key={row.name} className="flex min-h-15 items-center gap-3">
+            <DateTile day={row.day} />
+            <Words name={row.name} under="Every month" />
+            <Figure>{row.amount}</Figure>
           </div>
         ))}
       </div>
     </Frame>
   );
 }
+
+/** A phone's home screen, with Paisa on it. */
+function InstallCrop() {
+  return (
+    <Frame>
+      <div className="grid grid-cols-4 justify-items-center gap-y-4 py-5">
+        {Array.from({ length: 8 }, (_, index) =>
+          index === 5 ? (
+            <span key={index} className="flex flex-col items-center gap-1.5">
+              <MarkSvg size={48} fill="var(--accent)" on="var(--on-accent)" />
+              <span className="text-xs font-medium">Paisa</span>
+            </span>
+          ) : (
+            <span key={index} className="flex flex-col items-center gap-2.5">
+              <span className="bg-surface-muted rounded-toast size-12" />
+              <span className="bg-surface-muted h-1.5 w-8 rounded-full" />
+            </span>
+          ),
+        )}
+      </div>
+    </Frame>
+  );
+}
+
+/** The piece of Paisa that goes with each feature. */
+export const CROPS: Record<FeatureId, () => React.ReactNode> = {
+  track: TrackCrop,
+  budget: BudgetCrop,
+  charts: ChartsCrop,
+  accounts: AccountsCrop,
+  recurring: RecurringCrop,
+  install: InstallCrop,
+};

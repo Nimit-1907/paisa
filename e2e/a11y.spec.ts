@@ -21,7 +21,7 @@ const PUBLIC_PAGES = [
   { path: "/features", heading: "Features" },
   { path: "/faq", heading: "Questions" },
   { path: "/privacy", heading: "Privacy" },
-  { path: "/login", heading: "Welcome back" },
+  { path: "/login", heading: "Sign in to Paisa" },
   { path: "/signup", heading: /./ },
   { path: "/forgot-password", heading: /./ },
 ];

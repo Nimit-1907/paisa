@@ -39,7 +39,6 @@ import {
   useMonthKeys,
   useMonthNav,
 } from "@/hooks/use-month-nav";
-import { shownTints } from "@/lib/category-tints";
 import { dateFormat } from "@/lib/date-format";
 import { type DaySums, type Kind, sumByDay } from "@/lib/day-bars";
 import type { RecordSums, TransactionRow } from "@/lib/queries/transactions";
@@ -278,16 +277,6 @@ export function ActivityScreen({
     };
   }, [more, sums, visible, timeZone, filters.types]);
 
-  /* The colour a category has here is the one it has on Home. */
-  const tints = React.useMemo(
-    () => shownTints(categories.filter((each) => each.kind === "expense")),
-    [categories],
-  );
-  const painted = (record: TransactionRow): TransactionRow => {
-    const tint = record.categoryId ? tints.get(record.categoryId) : undefined;
-    return tint ? { ...record, categoryTint: tint } : record;
-  };
-
   /*
    * The record that is open, by id: an edit saved from its sheet shows in
    * it, and it closes by itself when the record goes. One opened from a
@@ -373,7 +362,7 @@ export function ActivityScreen({
                 row={(record, { when, term, onOpened }) => (
                   <RecordRow
                     inset
-                    record={painted(record)}
+                    record={record}
                     when={when}
                     term={term}
                     selected={isDesktop && record.id === detailId}
@@ -456,7 +445,7 @@ export function ActivityScreen({
                       {(record) => (
                         <RecordRow
                           inset
-                          record={painted(record)}
+                          record={record}
                           pending={record.id.startsWith("optimistic-")}
                           highlight={record.id === sheet.lastSavedId}
                           selected={isDesktop && record.id === detailId}
@@ -543,7 +532,7 @@ export function ActivityScreen({
             // cell is exactly as tall as the panel, with nowhere to stick.
             <div className="sticky top-0 pt-7">
               <RecordDetailPanel
-                record={detail ? painted(detail) : null}
+                record={detail ? detail : null}
                 timeZone={timeZone}
                 onClose={() => setOpenId(null)}
                 {...detailActions}
@@ -555,7 +544,7 @@ export function ActivityScreen({
 
       <RecordDetail
         // On a wide screen the panel shows it; the sheet stays shut.
-        record={!isDesktop && detail ? painted(detail) : null}
+        record={!isDesktop && detail ? detail : null}
         timeZone={timeZone}
         onOpenChange={(next) => {
           if (!next) setOpenId(null);

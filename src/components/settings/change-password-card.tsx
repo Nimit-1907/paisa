@@ -72,7 +72,7 @@ export function ChangePasswordCard() {
         <div className="min-w-0">
           <h3 className="font-semibold">Password</h3>
           <p className="text-text-secondary text-sm">
-            Change the password you sign in with.
+            Change the password you sign in with
           </p>
         </div>
 
@@ -112,7 +112,7 @@ export function ChangePasswordCard() {
           <FormRow
             id="new-password"
             label="New password"
-            hint="At least 8 characters."
+            hint="At least 8 characters"
             error={fieldError("newPassword")}
           >
             {(props) => (

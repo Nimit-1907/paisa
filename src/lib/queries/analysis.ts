@@ -17,6 +17,7 @@ import {
 } from "@/lib/period";
 import { addDays, dayDifference } from "@/lib/recurrence";
 import type { SeriesRow } from "@/lib/replay";
+import { getTintOf } from "@/lib/queries/categories";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
@@ -107,37 +108,39 @@ export async function getAnalysis({
   const bucket = bucketFor(period);
   const before = comparablePeriod(period, today, calendar);
 
-  const [categories, series, balances, previous, first] = await Promise.all([
-    supabase.rpc("category_totals", {
-      p_from: period.from,
-      p_to: period.to,
-      p_kind: kind,
-    }),
-    supabase.rpc("period_series", {
-      p_from: period.from,
-      p_to: period.to,
-      p_bucket: bucket,
-    }),
-    supabase.rpc("balance_series", {
-      p_from: period.from,
-      p_to: period.to,
-      p_bucket: bucket,
-      // Omitted rather than null: the argument has a default, and the
-      // generated type says so.
-      p_account_id: accountId ?? undefined,
-    }),
-    supabase.rpc("period_series", {
-      p_from: before.from,
-      p_to: before.to,
-      // One bucket's worth of arithmetic is all the change card needs, and a
-      // year of daily rows to produce one number is a waste of a query.
-      // The bucket only decides the grouping; the rows are filtered by the
-      // range either way, so one bucket a month is the cheapest way to get a
-      // total that is exactly the same number.
-      p_bucket: "month",
-    }),
-    getFirstRecordDay(timeZone),
-  ]);
+  const [categories, series, balances, previous, first, tintOf] =
+    await Promise.all([
+      supabase.rpc("category_totals", {
+        p_from: period.from,
+        p_to: period.to,
+        p_kind: kind,
+      }),
+      supabase.rpc("period_series", {
+        p_from: period.from,
+        p_to: period.to,
+        p_bucket: bucket,
+      }),
+      supabase.rpc("balance_series", {
+        p_from: period.from,
+        p_to: period.to,
+        p_bucket: bucket,
+        // Omitted rather than null: the argument has a default, and the
+        // generated type says so.
+        p_account_id: accountId ?? undefined,
+      }),
+      supabase.rpc("period_series", {
+        p_from: before.from,
+        p_to: before.to,
+        // One bucket's worth of arithmetic is all the change card needs, and a
+        // year of daily rows to produce one number is a waste of a query.
+        // The bucket only decides the grouping; the rows are filtered by the
+        // range either way, so one bucket a month is the cheapest way to get a
+        // total that is exactly the same number.
+        p_bucket: "month",
+      }),
+      getFirstRecordDay(timeZone),
+      getTintOf(),
+    ]);
 
   if (categories.error) throw new Error(categories.error.message);
   if (series.error) throw new Error(series.error.message);
@@ -149,7 +152,7 @@ export async function getAnalysis({
     name: row.name,
     icon: row.icon,
     // The generator types a domain column as `unknown`.
-    tint: (row.tint as string | null) ?? null,
+    tint: tintOf(row.category_id, row.tint as string | null),
     total: fromDb(row.total).toString(),
   }));
 
@@ -457,11 +460,14 @@ export async function getSpendingByCategory(
   to: string,
 ): Promise<CategorySlice[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("category_totals", {
-    p_from: from,
-    p_to: to,
-    p_kind: "expense",
-  });
+  const [{ data, error }, tintOf] = await Promise.all([
+    supabase.rpc("category_totals", {
+      p_from: from,
+      p_to: to,
+      p_kind: "expense",
+    }),
+    getTintOf(),
+  ]);
   if (error) throw new Error(error.message);
 
   return data
@@ -469,7 +475,7 @@ export async function getSpendingByCategory(
       categoryId: row.category_id,
       name: row.name,
       icon: row.icon,
-      tint: (row.tint as string | null) ?? null,
+      tint: tintOf(row.category_id, row.tint as string | null),
       total: fromDb(row.total).toString(),
     }))
     .sort((a, b) => (BigInt(b.total) > BigInt(a.total) ? 1 : -1));

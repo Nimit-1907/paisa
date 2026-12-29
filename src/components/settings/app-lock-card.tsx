@@ -127,7 +127,7 @@ export function AppLockCard({
           <p className="text-text-secondary text-sm">
             {enabled
               ? `On. Your ${length}-digit PIN is asked for when Paisa opens and after 5 minutes without use.`
-              : "Ask for a PIN when Paisa opens and after 5 minutes without use."}
+              : "Ask for a PIN when Paisa opens and after 5 minutes without use"}
           </p>
         </div>
 
@@ -193,7 +193,7 @@ export function AppLockCard({
               <FormRow
                 id="new-pin"
                 label={mode === "set" ? "PIN" : "New PIN"}
-                hint="4 to 6 digits."
+                hint="4 to 6 digits"
                 error={fieldError("pin")}
                 required
               >

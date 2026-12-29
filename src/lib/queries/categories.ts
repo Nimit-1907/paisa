@@ -1,5 +1,8 @@
 import "server-only";
 
+import { cache } from "react";
+
+import { paintCategories, shownTints } from "@/lib/category-tints";
 import { fromDb } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
@@ -34,7 +37,7 @@ export async function getCategoriesOverview(): Promise<CategoryWithUsage[]> {
 
   const usageById = new Map(usage.data.map((row) => [row.category_id, row]));
 
-  return categories.data.map((category) => {
+  return paintCategories(categories.data).map((category) => {
     const counts = usageById.get(category.id);
     const transactionCount = counts?.transaction_count ?? 0;
 
@@ -64,14 +67,37 @@ export async function getActiveCategories(
     .from("categories")
     .select("*")
     .eq("archived", false)
-    .order("sort_order", { ascending: true });
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
 
   if (kind) query = query.eq("kind", kind);
 
   const { data, error } = await query;
   if (error) throw new Error(error.message);
-  return data;
+  return paintCategories(data);
 }
+
+/** The colour to draw a category in, given its id and its stored colour. */
+export type TintOf = (
+  id: string | null,
+  own: string | null | undefined,
+) => string | null;
+
+/**
+ * For the queries that bring a category along with something else: a record,
+ * a budget, a total. Start it beside the query so it adds no wait.
+ *
+ * Never fatal: without it a category keeps its stored colour.
+ */
+export const getTintOf = cache(async (): Promise<TintOf> => {
+  let tints = new Map<string, string>();
+  try {
+    tints = shownTints(await getActiveCategories("expense"));
+  } catch (thrown) {
+    console.error("[categories]", thrown);
+  }
+  return (id, own) => (id ? tints.get(id) : undefined) ?? own ?? null;
+});
 
 /**
  * What each category has come to this month, keyed by id.

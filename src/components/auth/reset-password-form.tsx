@@ -60,7 +60,7 @@ export function ResetPasswordForm() {
         id="password"
         label="New password"
         error={errors.password?.message}
-        hint="At least 8 characters."
+        hint="At least 8 characters"
 
         required
       >

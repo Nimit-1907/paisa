@@ -4,6 +4,7 @@ import { fromDb } from "@/lib/money";
 import { nextOccurrence } from "@/lib/recurrence";
 import { type RecurringRule, scheduleOf } from "@/lib/recurring-rule";
 import { type SuggestedRule, suggestRule } from "@/lib/recurring-suggest";
+import { type TintOf, getTintOf } from "@/lib/queries/categories";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
@@ -51,7 +52,11 @@ type JoinedRule = {
   to_account: { name: string } | null;
 };
 
-function toRule(row: JoinedRule, recordCount = 0): RecurringRule {
+function toRule(
+  row: JoinedRule,
+  tintOf: TintOf,
+  recordCount = 0,
+): RecurringRule {
   const rule = {
     id: row.id,
     type: row.type,
@@ -64,7 +69,7 @@ function toRule(row: JoinedRule, recordCount = 0): RecurringRule {
     categoryId: row.category_id,
     categoryName: row.category?.name ?? null,
     categoryIcon: row.category?.icon ?? null,
-    categoryTint: (row.category?.tint as string | null) ?? null,
+    categoryTint: tintOf(row.category_id, row.category?.tint),
     frequency: row.frequency,
     interval: row.interval_count,
     startDate: row.start_date,
@@ -89,7 +94,7 @@ function toRule(row: JoinedRule, recordCount = 0): RecurringRule {
 export async function getRecurringRules(): Promise<RecurringRule[]> {
   const supabase = await createClient();
 
-  const [rules, usage] = await Promise.all([
+  const [rules, usage, tintOf] = await Promise.all([
     supabase
       .from("recurring_rules")
       .select(SELECT)
@@ -97,6 +102,7 @@ export async function getRecurringRules(): Promise<RecurringRule[]> {
       .order("next_run_on", { ascending: true })
       .order("created_at", { ascending: true }),
     supabase.from("recurring_rule_usage").select("rule_id, transaction_count"),
+    getTintOf(),
   ]);
 
   if (rules.error) throw new Error(rules.error.message);
@@ -107,7 +113,7 @@ export async function getRecurringRules(): Promise<RecurringRule[]> {
   );
 
   return (rules.data as unknown as JoinedRule[]).map((row) =>
-    toRule(row, counts.get(row.id) ?? 0),
+    toRule(row, tintOf, counts.get(row.id) ?? 0),
   );
 }
 
@@ -119,13 +125,14 @@ export async function getRecurringRule(
 
   const supabase = await createClient();
 
-  const [rule, usage] = await Promise.all([
+  const [rule, usage, tintOf] = await Promise.all([
     supabase.from("recurring_rules").select(SELECT).eq("id", id).maybeSingle(),
     supabase
       .from("recurring_rule_usage")
       .select("transaction_count")
       .eq("rule_id", id)
       .maybeSingle(),
+    getTintOf(),
   ]);
 
   if (rule.error) throw new Error(rule.error.message);
@@ -133,6 +140,7 @@ export async function getRecurringRule(
 
   return toRule(
     rule.data as unknown as JoinedRule,
+    tintOf,
     usage.data?.transaction_count ?? 0,
   );
 }

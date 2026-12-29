@@ -260,12 +260,12 @@ export function SettingsScreen({
                 )}
               >
                 {currency.decimals === currentDecimals
-                  ? "Amounts already saved keep their value; only the symbol changes."
+                  ? "Amounts already saved keep their value; only the symbol changes"
                   : `Amounts already saved will be rescaled to ${
                       currency.decimals === 0
                         ? "whole units"
                         : `${currency.decimals} decimal places`
-                    }, and rounding cannot be undone.`}
+                    }, and rounding cannot be undone`}
               </p>
             ) : null}
           </div>
@@ -310,7 +310,7 @@ export function SettingsScreen({
             </Select>
             <p className="text-text-secondary text-sm">
               {monthStartDay === 1
-                ? "Months run from the 1st, like the calendar."
+                ? "Months run from the 1st, like the calendar"
                 : `December runs ${monthStartDay} Dec to ${monthStartDay - 1} Jan. Budgets and totals follow it.`}
             </p>
           </div>
@@ -323,7 +323,7 @@ export function SettingsScreen({
               onClick={() => setZonePickerOpen(true)}
             />
             <p className="text-text-secondary text-sm">
-              Days, months and totals follow this zone.
+              Days, months and totals follow this zone
             </p>
           </div>
         </Card>
@@ -378,12 +378,12 @@ export function SettingsScreen({
           <ChangePasswordCard />
           {appLock}
         </Card>
-        {/* Above the danger zone: the everyday way out is not reached by
+        {/* Above Delete account: the everyday way out is not reached by
             scrolling past the permanent one. */}
         <SignOutButton className="mt-2 w-full" />
       </Section>
 
-      <Section title="Danger zone" description="There is no undo for this one.">
+      <Section title="Delete account">
         <DeleteAccountCard email={profile.email} />
       </Section>
 
@@ -523,7 +523,7 @@ function TimeZoneSheet({
       open={open}
       onOpenChange={onOpenChange}
       title="Choose a time zone"
-      description="Records are filed under the day it is here."
+      description="Records are filed under the day it is here"
     >
       <SheetBody>
         <div className="relative">
@@ -620,7 +620,7 @@ function CurrencySheet({
       open={open}
       onOpenChange={onOpenChange}
       title="Choose a currency"
-      description="The symbol and decimal places used everywhere."
+      description="The symbol and decimal places used everywhere"
     >
       <SheetBody>
         <div className="relative">

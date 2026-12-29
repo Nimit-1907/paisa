@@ -126,7 +126,9 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   Record or a sheet with number keys is open a toast is never over the keys:
   one with a button waits behind it, any other shows at the top (globals.css).
 - A category's tile is painted wherever it appears (`<Tile tinted>`, colours
-  from `lib/category-tints.ts`); every other tile is neutral.
+  from `lib/category-tints.ts`); every other tile is neutral. The queries
+  already return the colour to draw (`paintCategories`, `getTintOf`), so a
+  screen never works one out.
 - A choice that is on is `chosen`: soft violet with a violet line. A sheet's
   own buttons are `size="main"` (52px). Both are in docs/design-system.md.
 - Closing a sheet and then changing the address goes through `closeThen`, or

@@ -20,3 +20,22 @@ export function shownTints(categories: Tinted[]): Map<string, TintKey> {
   const tints = distinctTints(shown.map((category) => category.tint));
   return new Map(shown.map((category, index) => [category.id, tints[index]!]));
 }
+
+/**
+ * A list of categories in the colours every screen shows.
+ *
+ * Only the expense ones in use are compared: those are the ones Add Record
+ * puts side by side. Done where categories are read, so no screen has a
+ * second answer.
+ */
+export function paintCategories<
+  T extends Tinted & { kind: string; archived: boolean },
+>(categories: T[]): T[] {
+  const tints = shownTints(
+    categories.filter((each) => each.kind === "expense" && !each.archived),
+  );
+  return categories.map((each) => ({
+    ...each,
+    tint: tints.get(each.id) ?? each.tint,
+  }));
+}

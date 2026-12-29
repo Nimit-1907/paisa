@@ -65,11 +65,7 @@ export function DeleteAccountCard({ email }: { email: string }) {
 
   return (
     <Card as="section" className="p-4">
-      <h3 className="text-expense flex items-center gap-1.5 font-semibold">
-        <TriangleAlert className="size-4" aria-hidden="true" />
-        Delete account
-      </h3>
-      <p className="text-text-secondary mt-1 text-sm">
+      <p className="text-text-secondary text-sm">
         Removes {email} and every record, account, budget and recurring rule
         that belongs to it. This cannot be undone. Export your records first if
         you want to keep them.
@@ -81,6 +77,7 @@ export function DeleteAccountCard({ email }: { email: string }) {
         className="text-expense hoverable:text-expense mt-3 w-full"
         onClick={() => setOpen(true)}
       >
+        <TriangleAlert className="size-4" aria-hidden="true" />
         Delete my account
       </Button>
 

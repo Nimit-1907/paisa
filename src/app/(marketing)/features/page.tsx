@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight } from "@/components/icons";
 
 import { FEATURES } from "@/app/(marketing)/_content";
-import { cn } from "@/lib/utils";
+import { CROPS } from "@/components/marketing/crops";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -31,23 +31,25 @@ export default function FeaturesPage() {
         tedious enough that people stop.
       </p>
 
-      <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+      <ul className="mt-8">
         {FEATURES.map((feature) => {
-          const Icon = feature.icon;
+          const Crop = CROPS[feature.id];
           return (
-            <li key={feature.title} className="bg-surface rounded-card p-4">
-              {/* The app's own tinted tile, so the page that describes
-                  the product looks like the product. */}
-              <span
-                className={cn(
-                  "rounded-control text-text mb-3 flex size-10 items-center justify-center",
-                  "bg-surface-muted",
-                )}
-              >
-                <Icon className="size-5" aria-hidden="true" />
-              </span>
-              <h2 className="text-sm font-semibold">{feature.title}</h2>
-              <p className="text-text-secondary mt-1 text-sm">{feature.body}</p>
+            <li
+              key={feature.id}
+              className="grid gap-5 border-t py-8 sm:grid-cols-2 sm:items-center sm:gap-12"
+            >
+              <div>
+                <h2 className="text-xl font-semibold">{feature.title}</h2>
+                <p className="text-text-secondary mt-2 text-base text-pretty">
+                  {feature.body}
+                </p>
+              </div>
+              {/* A piece of the screen it is about, not a picture of the
+                  idea. */}
+              <div className="bg-surface rounded-card p-4">
+                <Crop />
+              </div>
             </li>
           );
         })}

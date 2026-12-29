@@ -11,6 +11,7 @@ import {
 import { useHaptic } from "@/components/profile-provider";
 import { Amount } from "@/components/shared/amount";
 import { type BarGrab, useBarSlide } from "@/components/shared/bar-strip";
+import { HeadingButton } from "@/components/shared/heading-button";
 import { SectionHeader } from "@/components/shared/section-header";
 import { Tile } from "@/components/shared/tile";
 import { Button } from "@/components/ui/button";
@@ -101,15 +102,9 @@ export function BudgetList({
               Back to today
             </Button>
           ) : onAdd ? (
-            <Button
-              variant="ghost"
-              size="touch"
-              className="text-accent px-3"
-              onClick={onAdd}
-            >
-              <Plus className="size-[18px]" aria-hidden="true" />
+            <HeadingButton icon={Plus} onClick={onAdd}>
               Add
-            </Button>
+            </HeadingButton>
           ) : null
         }
       />

@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 };
 
 /** The steps, named, because the claim in the hero has to be checkable. */
-const STEPS = ["Tap +", "Pick the category", "Type the amount", "Save"];
+const STEPS = ["Tap +", "Type the amount", "Pick the category", "Save"];
 
 /**
  * The three blocks, each with a crop of the screen it is about.
@@ -41,9 +41,9 @@ const STEPS = ["Tap +", "Pick the category", "Type the amount", "Save"];
  * they are choosing one of these apps, in the order they would meet them.
  */
 const BLOCKS = [
-  { feature: feature("track"), crop: TrackCrop, label: "Track" },
-  { feature: feature("budget"), crop: BudgetCrop, label: "Budget" },
-  { feature: feature("recurring"), crop: RecurringCrop, label: "Recurring" },
+  { feature: feature("track"), crop: TrackCrop },
+  { feature: feature("budget"), crop: BudgetCrop },
+  { feature: feature("recurring"), crop: RecurringCrop },
 ] as const;
 
 export default function LandingPage() {
@@ -126,9 +126,9 @@ export default function LandingPage() {
           Logging an expense, in full
         </h2>
         <p className="text-text-secondary mt-1 text-sm">
-          The account and the date are already filled in and the categories you
-          use at this time of day come first. A spend you repeat is one chip
-          that fills in the amount too: tap +, tap it, save.
+          The account and the date are already filled in, and your categories
+          stay in the order you put them in. A spend you repeat waits on Home:
+          one tap saves it again.
         </p>
 
         <ol className="mt-4 grid gap-2 sm:grid-cols-4">
@@ -150,13 +150,10 @@ export default function LandingPage() {
         <h2 className="text-lg font-semibold tracking-tight">What you get</h2>
 
         <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-          {BLOCKS.map(({ feature, crop: Crop, label }) => (
-            <li key={label} className="bg-surface rounded-card p-4">
+          {BLOCKS.map(({ feature, crop: Crop }) => (
+            <li key={feature.id} className="bg-surface rounded-card p-4">
               <Crop />
-              <p className="text-text-secondary text-sm font-semibold ">
-                {label}
-              </p>
-              <h3 className="mt-0.5 text-sm font-semibold">{feature.title}</h3>
+              <h3 className="mt-4 text-base font-semibold">{feature.title}</h3>
               <p className="text-text-secondary mt-1 text-sm">{feature.body}</p>
             </li>
           ))}

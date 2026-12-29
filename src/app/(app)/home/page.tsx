@@ -25,7 +25,6 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { SectionHeader } from "@/components/shared/section-header";
 import { Button } from "@/components/ui/button";
 import { budgetLeftLabel, monthOutlook } from "@/lib/budget-outlook";
-import { shownTints } from "@/lib/category-tints";
 import { comingUp } from "@/lib/coming-up";
 import { GROUND_BAR } from "@/lib/brand";
 import { cycleBounds, cycleDayNumber } from "@/lib/cycle";
@@ -37,7 +36,6 @@ import { getProfile } from "@/lib/profile";
 import { getAccountsOverview, getQuickAdds } from "@/lib/queries/accounts";
 import { getSpendingByCategory } from "@/lib/queries/analysis";
 import { getBudgetMonth } from "@/lib/queries/budgets";
-import { getActiveCategories } from "@/lib/queries/categories";
 import { getPeople } from "@/lib/queries/people";
 import { getRecurringRules } from "@/lib/queries/recurring";
 import {
@@ -94,7 +92,6 @@ export default async function HomePage({
     spending,
     records,
     quickAdds,
-    ownCategories,
     profile,
   ] = await Promise.all([
     readAgain(() => getAccountsOverview()),
@@ -125,7 +122,6 @@ export default async function HomePage({
       }),
     ),
     running ? readAgain(getQuickAdds) : Promise.resolve([]),
-    readAgain(() => getActiveCategories("expense")),
     getProfile(),
   ]);
 
@@ -210,11 +206,6 @@ export default async function HomePage({
   const change = summary.expense - previous;
   const name = monthName(year, number);
   const daysAfter = Math.max(0, budget.daysLeft - 1);
-
-  // A category is one colour on the whole page, and the one Add Record has.
-  const tints = shownTints(ownCategories);
-  const painted = <T extends string | null>(id: string | null, own: T) =>
-    (id ? tints.get(id) : undefined) ?? own;
 
   const nothing = records.rows.length === 0;
   const firstRun =
@@ -364,12 +355,7 @@ export default async function HomePage({
 
             {quickAdds.length > 0 && !firstRun ? (
               <div className="mt-4">
-                <AddAgain
-                  quickAdds={quickAdds.map((quick) => ({
-                    ...quick,
-                    tint: painted(quick.categoryId, quick.tint),
-                  }))}
-                />
+                <AddAgain quickAdds={quickAdds} />
               </div>
             ) : null}
 
@@ -446,7 +432,7 @@ export default async function HomePage({
                         key={key(year, number)}
                         categories={top.map((category) => ({
                           ...category,
-                          tint: painted(category.categoryId, category.tint),
+                          tint: category.tint,
                         }))}
                         spends={spends}
                         today={today}
@@ -486,7 +472,7 @@ export default async function HomePage({
                   <HomeRecords
                     rows={records.rows.map((row) => ({
                       ...row,
-                      categoryTint: painted(row.categoryId, row.categoryTint),
+                      categoryTint: row.categoryTint,
                     }))}
                     today={today}
                   />

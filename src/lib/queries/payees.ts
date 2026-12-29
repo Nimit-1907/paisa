@@ -1,5 +1,6 @@
 import { type PaidRecord, type PayeeTotal, payeeTotals } from "@/lib/payees";
 import { fromDb } from "@/lib/money";
+import { getTintOf } from "@/lib/queries/categories";
 import { createClient } from "@/lib/supabase/server";
 
 /** What one request returns at most (PostgREST's own ceiling). */
@@ -15,11 +16,12 @@ const PAGE = 1000;
 export async function getPayeeTotals(since: string): Promise<PayeeTotal[]> {
   const supabase = await createClient();
   const records: PaidRecord[] = [];
+  const painting = getTintOf();
 
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await supabase
       .from("transactions")
-      .select("payee, amount, category:categories(name, icon, tint)")
+      .select("payee, amount, category:categories(id, name, icon, tint)")
       .eq("type", "expense")
       .not("payee", "is", null)
       .gte("occurred_at", since)
@@ -28,13 +30,14 @@ export async function getPayeeTotals(since: string): Promise<PayeeTotal[]> {
       .range(from, from + PAGE - 1);
     if (error) throw new Error(error.message);
 
+    const tintOf = await painting;
     records.push(
       ...data.map((row) => ({
         payee: row.payee,
         amount: fromDb(row.amount).toString(),
         categoryName: row.category?.name ?? null,
         categoryIcon: row.category?.icon ?? null,
-        categoryTint: row.category?.tint ?? null,
+        categoryTint: tintOf(row.category?.id ?? null, row.category?.tint),
       })),
     );
     if (data.length < PAGE) return payeeTotals(records);

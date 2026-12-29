@@ -28,7 +28,9 @@ export function PageHeader({
 }) {
   // A name of somebody's own ("HDFC Savings", "Metro card top-up") beside a
   // back link, a menu, search and the profile.
-  const long = title.length > (back ? 9 : 13);
+  const long = title.length > (back ? 9 : 18);
+  // "Lent and borrowed" fits at full size on all but the narrowest phones.
+  const fairlyLong = !long && title.length > 13;
   return (
     <header className="pt-safe">
       <div className="flex min-h-16 items-center justify-between gap-1 py-2 lg:pt-5">
@@ -48,6 +50,7 @@ export function PageHeader({
               className={cn(
                 "line-clamp-2 pb-0.5 text-[28px] leading-8 font-extrabold tracking-[-0.02em] break-words",
                 long && "max-lg:text-xl max-lg:leading-6",
+                fairlyLong && "max-[385px]:text-2xl max-[385px]:leading-8",
               )}
             >
               {title}

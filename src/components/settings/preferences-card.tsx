@@ -38,7 +38,7 @@ export function PreferencesCard({
       <PreferenceToggle
         icon={IndianRupee}
         label="Show paise in lists"
-        description="Adds .00 to amounts that have none. Real paise always show"
+        description="Adds .00 to whole amounts, real paise always show"
         enabled={showPaise}
         onToggle={setShowPaise}
       />

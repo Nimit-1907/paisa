@@ -3,6 +3,7 @@ import "server-only";
 import { fromDb } from "@/lib/money";
 import { cycleBounds, cycleDayNumber, cycleOf } from "@/lib/cycle";
 import type { MonthLeft } from "@/lib/sheet-data";
+import { getTintOf } from "@/lib/queries/categories";
 import { createClient } from "@/lib/supabase/server";
 
 export type BudgetLine = {
@@ -116,6 +117,7 @@ export async function getBudgetMonth({
     previousBudgets,
     previousLimit,
     carries,
+    tintOf,
   ] = await Promise.all([
     supabase
       .from("budgets")
@@ -144,6 +146,7 @@ export async function getBudgetMonth({
       .select("id", { count: "exact", head: true })
       .eq("month", previous),
     supabase.rpc("budget_carry", { p_month: start }),
+    getTintOf(),
   ]);
 
   if (budgets.error) throw new Error(budgets.error.message);
@@ -202,7 +205,7 @@ export async function getBudgetMonth({
         categoryId: row.category_id,
         name: row.category?.name ?? "Category",
         icon: row.category?.icon ?? null,
-        tint: (row.category?.tint as string | null) ?? null,
+        tint: tintOf(row.category_id, row.category?.tint),
         budget: amount.toString(),
         spent: spent.toString(),
         base: base.toString(),

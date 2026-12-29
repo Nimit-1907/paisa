@@ -1,13 +1,3 @@
-import {
-  ChartPie,
-  Repeat2,
-  Target,
-  Wallet,
-  Smartphone,
-  Zap,
-  type Icon,
-} from "@/components/icons";
-
 /**
  * What the public pages say, as data.
  *
@@ -28,7 +18,6 @@ export type FeatureId =
 
 export type Feature = {
   id: FeatureId;
-  icon: Icon;
   title: string;
   body: string;
 };
@@ -36,37 +25,31 @@ export type Feature = {
 export const FEATURES: Feature[] = [
   {
     id: "track",
-    icon: Zap,
     title: "A spend in seconds",
-    body: "The sheet opens on the account you last used for that kind of record, with the categories you usually pick at this hour first. Type the amount, pick the category, save. The spends you repeat sit on one-tap chips that fill in all three.",
+    body: "Add Record opens on the account you last used for that kind of record, dated today. Type the amount, pick the category, save. Your categories stay in the order you put them in, and what you buy often waits on Home to be saved again with one tap.",
   },
   {
     id: "budget",
-    icon: Target,
     title: "A budget per category",
     body: "Set a monthly limit and the screen leads with the number you came for: what is left, and what that is per day for the days remaining. Amber at 80%, red when it is gone.",
   },
   {
     id: "charts",
-    icon: ChartPie,
     title: "Charts that agree with the list",
-    body: "Spending by category, day by day, and your running balance, all added up in the database from the same rows the Records tab shows, so the chart and the list never disagree.",
+    body: "Spending by category, day by day, and your running balance, all added up in the database from the same rows Activity shows, so the chart and the list never disagree.",
   },
   {
     id: "accounts",
-    icon: Wallet,
     title: "Every account in one total",
     body: "Cash, bank, cards and wallets, with transfers between them that move money without counting as income or expense.",
   },
   {
     id: "recurring",
-    icon: Repeat2,
     title: "Rent that logs itself",
     body: "Set up the bills that repeat and they appear on the day they are due, including the months you did not open the app. They are caught up without ever duplicating a record.",
   },
   {
     id: "install",
-    icon: Smartphone,
     title: "Works on your home screen",
     body: "Install it and it opens like an app, full screen, with no app store and nothing to update.",
   },

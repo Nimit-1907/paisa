@@ -12,6 +12,7 @@ import {
   isSearchReason,
   searchAmount,
 } from "@/lib/search-query";
+import { type TintOf, getTintOf } from "@/lib/queries/categories";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
@@ -114,7 +115,7 @@ type JoinedRow = {
   } | null;
 };
 
-function toRow(row: JoinedRow): TransactionRow {
+function toRow(row: JoinedRow, tintOf: TintOf): TransactionRow {
   return {
     id: row.id,
     type: row.type,
@@ -133,7 +134,7 @@ function toRow(row: JoinedRow): TransactionRow {
     categoryId: row.category_id,
     categoryName: row.category?.name ?? null,
     categoryIcon: row.category?.icon ?? null,
-    categoryTint: row.category?.tint ?? null,
+    categoryTint: tintOf(row.category_id, row.category?.tint),
     recurringRuleId: row.recurring_rule_id,
     recurringFrequency: row.rule?.frequency ?? null,
     worthIt: row.worth_it,
@@ -257,10 +258,13 @@ export async function getMonthTransactions({
     startDay,
   });
 
-  const { data, error } = await query
-    .order("occurred_at", { ascending: false })
-    .order("id", { ascending: false })
-    .range(offset, offset + limit);
+  const [{ data, error }, tintOf] = await Promise.all([
+    query
+      .order("occurred_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(offset, offset + limit),
+    getTintOf(),
+  ]);
 
   if (error) throw new Error(error.message);
 
@@ -268,7 +272,7 @@ export async function getMonthTransactions({
   const hasMore = rows.length > limit;
 
   return {
-    rows: rows.slice(0, limit).map(toRow),
+    rows: rows.slice(0, limit).map((row) => toRow(row, tintOf)),
     hasMore,
     nextOffset: offset + limit,
   };
@@ -282,16 +286,19 @@ export async function getAccountRecords(
 ): Promise<TransactionRow[]> {
   if (!UUID.test(accountId)) throw new Error("Not an account id.");
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("transactions")
-    .select(SELECT)
-    .or(`account_id.eq.${accountId},to_account_id.eq.${accountId}`)
-    .order("occurred_at", { ascending: false })
-    .order("id", { ascending: false })
-    .limit(limit);
+  const [{ data, error }, tintOf] = await Promise.all([
+    supabase
+      .from("transactions")
+      .select(SELECT)
+      .or(`account_id.eq.${accountId},to_account_id.eq.${accountId}`)
+      .order("occurred_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(limit),
+    getTintOf(),
+  ]);
 
   if (error) throw new Error(error.message);
-  return (data as unknown as JoinedRow[]).map(toRow);
+  return (data as unknown as JoinedRow[]).map((row) => toRow(row, tintOf));
 }
 
 export type TopSpend = {
@@ -494,12 +501,13 @@ export async function searchTransactions(
   // The rows are capped; the totals are not. Summing the hundred rows that
   // came back and calling it the total is wrong by whatever is behind the
   // cap, and wrong in the direction that reassures.
-  const [matches, totals] = await Promise.all([
+  const [matches, totals, tintOf] = await Promise.all([
     supabase.rpc("search_matches", {
       ...terms,
       p_limit: SEARCH_LIMIT + 1,
     }),
     supabase.rpc("search_totals", terms).maybeSingle(),
+    getTintOf(),
   ]);
 
   if (matches.error) throw new Error(matches.error.message);
@@ -525,7 +533,9 @@ export async function searchTransactions(
       .order("id", { ascending: false });
 
     if (page.error) throw new Error(page.error.message);
-    rows = (page.data as unknown as JoinedRow[]).map(toRow);
+    rows = (page.data as unknown as JoinedRow[]).map((row) =>
+      toRow(row, tintOf),
+    );
   }
 
   return {
@@ -570,16 +580,15 @@ export async function getTransaction(
 
   const supabase = await createClient();
 
-  const { data, error } = await supabase
-    .from("transactions")
-    .select(SELECT)
-    .eq("id", id)
-    .maybeSingle();
+  const [{ data, error }, tintOf] = await Promise.all([
+    supabase.from("transactions").select(SELECT).eq("id", id).maybeSingle(),
+    getTintOf(),
+  ]);
 
   if (error) throw new Error(error.message);
   if (!data) return null;
 
-  return toRow(data as unknown as JoinedRow);
+  return toRow(data as unknown as JoinedRow, tintOf);
 }
 
 /**
