@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { comparedWith, expenseThrough, leftLabel } from "./month-trend";
+import { comparedWith, expenseThrough, spentLabel } from "./month-trend";
 
 const oct = Array.from({ length: 31 }, (_, i) => ({
   on: `2026-10-${String(i + 1).padStart(2, "0")}`,
@@ -64,14 +64,9 @@ describe("comparedWith", () => {
   });
 });
 
-describe("leftLabel", () => {
-  it("speaks of this month while it is running", () => {
-    expect(leftLabel(false, null)).toBe("Left this month");
-    expect(leftLabel(true, null)).toBe("Overspent this month");
-  });
-
-  it("names a month that is over", () => {
-    expect(leftLabel(false, "Jul")).toBe("Left in Jul");
-    expect(leftLabel(true, "Jul")).toBe("Overspent in Jul");
+describe("spentLabel", () => {
+  it("says this month while it is running, and names one that is over", () => {
+    expect(spentLabel(null)).toBe("Spent this month");
+    expect(spentLabel("Jul")).toBe("Spent in Jul");
   });
 });

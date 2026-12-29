@@ -152,7 +152,7 @@ export function BalanceLine({
           <ResponsiveContainer width="100%" height={180}>
             <AreaChart
               data={data}
-              margin={{ top: 4, right: 4, bottom: 0, left: 0 }}
+              margin={{ top: 4, right: 12, bottom: 0, left: 0 }}
               // See period-bars: the surface is focusable by default, and this
               // one is hidden in favour of the table underneath it.
               tabIndex={-1}

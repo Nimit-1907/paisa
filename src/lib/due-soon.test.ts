@@ -17,7 +17,7 @@ function rule(over: Partial<DueRule>): DueRule {
 }
 
 describe("dueSoon", () => {
-  it("is nothing when no expense is due in the next three days", () => {
+  it("is nothing when no expense is due in the next seven days", () => {
     expect(dueSoon([rule({ dueOn: "2027-01-05" })], today)).toBeNull();
     expect(dueSoon([rule({ active: false })], today)).toBeNull();
     expect(dueSoon([rule({ type: "income" })], today)).toBeNull();
@@ -31,7 +31,7 @@ describe("dueSoon", () => {
         [
           rule({}),
           rule({ note: "Jio", amount: "79900", dueOn: "2026-12-30" }),
-          rule({ note: "Later", dueOn: "2027-01-02" }),
+          rule({ note: "Later", dueOn: "2027-01-05" }),
         ],
         today,
       ),
@@ -60,5 +60,10 @@ describe("dueText", () => {
       today,
     )!;
     expect(dueText(soon, today)).toBe("2 bills due by Wed");
+  });
+
+  it("does not call a week from today by today's own weekday", () => {
+    const soon = dueSoon([rule({ dueOn: "2027-01-04" })], today)!;
+    expect(dueText(soon, today)).toBe("Rent due next Mon");
   });
 });

@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import { REPEAT_LABELS } from "@/lib/schemas/transactions";
 import type { TransactionRow } from "@/lib/queries/transactions";
 import { dateFormat } from "@/lib/date-format";
+import { cn } from "@/lib/utils";
 
 /**
  * One record, read rather than edited.
@@ -159,7 +160,8 @@ function RecordFacts({
         }
       />
 
-      <div className="grid grid-cols-2 gap-2">
+      {/* The desktop panel is narrower than a phone: one to a row. */}
+      <div className={cn("grid gap-2", flat ? "grid-cols-1" : "grid-cols-2")}>
         {transfer ? (
           <>
             <FieldCard
@@ -198,7 +200,7 @@ function RecordFacts({
 
         <FieldCard
           label="When"
-          className={transfer ? "col-span-2" : undefined}
+          className={transfer ? "col-span-full" : undefined}
           icon={
             <CalendarClock
               className="text-text-secondary size-3.5 shrink-0"
@@ -222,7 +224,7 @@ function RecordFacts({
         {record.note ? (
           <FieldCard
             label="Note"
-            className="col-span-2"
+            className="col-span-full"
             value={
               // The one field that is allowed to wrap: a note is a
               // sentence somebody wrote, and truncating it to one
@@ -237,7 +239,7 @@ function RecordFacts({
         {record.payee ? (
           <FieldCard
             label={record.type === "income" ? "From" : "Paid to"}
-            className="col-span-2"
+            className="col-span-full"
             value={record.payee}
           />
         ) : null}
@@ -245,7 +247,7 @@ function RecordFacts({
         {record.tags.length > 0 ? (
           <FieldCard
             label="Tags"
-            className="col-span-2"
+            className="col-span-full"
             value={
               <span className="flex flex-wrap gap-1.5 whitespace-normal">
                 {record.tags.map((tag) => (
@@ -279,7 +281,7 @@ function RecordActions({
       <Button
         variant="destructive"
         size="touch"
-        className="flex-1"
+        className="flex-1 px-2"
         onClick={onDelete}
       >
         <Trash2 className="size-4" aria-hidden="true" />
@@ -288,13 +290,13 @@ function RecordActions({
       <Button
         variant="outline"
         size="touch"
-        className="flex-1"
+        className="flex-1 px-2"
         onClick={onLogAgain}
       >
         <CopyPlus className="size-4" aria-hidden="true" />
         Log again
       </Button>
-      <Button size="touch" className="flex-1" onClick={onEdit}>
+      <Button size="touch" className="flex-1 px-2" onClick={onEdit}>
         <Pencil className="size-4" aria-hidden="true" />
         Edit
       </Button>

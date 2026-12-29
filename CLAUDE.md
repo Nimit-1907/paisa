@@ -64,6 +64,11 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   usual adds, where it went, and the last few records. It adds no number of
   its own: `spendable`, `monthOutlook` and `dueSoon` are shared with
   Accounts, Budgets and Activity, so no two screens can disagree.
+- "Left" is the budget's word: Home and Budgets say it through
+  `budgetLeftLabel`, "left to spend" under a whole-month limit and "left in
+  budgets" when only some categories have one. Activity leads with what was
+  spent, never with income less spending. "Due soon" is `DUE_SOON_DAYS`, the
+  same seven days on Home, Activity and Recurring.
 - Forms open as bottom sheets (vaul) on mobile, centered dialogs on desktop.
   Add Record is the exception: full screen on phones (`FullScreenSheet`),
   the type pills in the header, then a large centred amount with the note
@@ -149,6 +154,9 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   toasts, aria-labels, chart tooltips.
 - Comparing categories is ranked bars (`CategoryBars`), largest first, the
   share written out. Not a donut: it needs a colour per slice and a key.
+  The first five show, and the rest open in place.
+- A chart says a thing once. On Insights a month's days are the calendar and
+  any other period's are bars, never both; spending is drawn in violet.
 - Screens are built from the shared components, not from fresh markup:
   `PageHeader`, `PageShell`, `HeroStat`, `SectionHeader`, `ListRow`, `Card`,
   `ListCard`, `HeroCard`, `Tile`, `TilePicker`, `FieldCard`,

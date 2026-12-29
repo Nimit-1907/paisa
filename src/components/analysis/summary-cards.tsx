@@ -1,24 +1,20 @@
 "use client";
 
-import {
-  CalendarDays,
-  Tag,
-  TrendingDown,
-  TrendingUp,
-} from "@/components/icons";
+import { CalendarDays, TrendingDown, TrendingUp } from "@/components/icons";
 
 import { useFormatMoney } from "@/components/profile-provider";
 import { Amount } from "@/components/shared/amount";
 import { Card as Surface } from "@/components/shared/surface";
-import { bucketTitle } from "@/lib/period";
 import type { AnalysisData } from "@/lib/queries/analysis";
 import { cn } from "@/lib/utils";
 
 /**
- * The four numbers worth reading before any chart.
+ * The two numbers worth reading before any chart: the average per day, and
+ * how the period compares with the one before it.
  *
- * Average per day, the busiest bucket, the biggest category, and how the
- * period compares with the one before it.
+ * The biggest category is already in the sentence above and the first bar
+ * below, and the biggest day is on the day-by-day card, so neither has a
+ * tile of its own.
  */
 export function SummaryCards({
   data,
@@ -35,21 +31,28 @@ export function SummaryCards({
   // on the 14th, November's spending is spread over 14 days.
   const over = Math.max(1, data.daysElapsed);
   const perDay = total / BigInt(over);
-  const top = data.categories[0] ?? null;
 
   // Percentage in BigInt, then once to a number for display. A previous
   // period of zero has no percentage, everything is an increase from
   // nothing, and "+∞%" is not a useful thing to print.
+  // Whole percent, as the Activity card says it.
   const change =
-    previous > 0n ? Number(((total - previous) * 1000n) / previous) / 10 : null;
+    previous > 0n
+      ? Math.round((Number(total - previous) * 100) / Number(previous))
+      : null;
 
   // For spending, less is good; for income it is the other way round.
+  // About the same is neither, so it takes no colour.
   const goodDirection =
-    change === null ? null : kind === "expense" ? change <= 0 : change >= 0;
+    change === null || change === 0
+      ? null
+      : kind === "expense"
+        ? change < 0
+        : change > 0;
 
-  // A fragment, not a grid of its own: these four are cells in the screen's
+  // A fragment, not a grid of its own: these two are cells in the screen's
   // bento, so the page decides where they sit. Nesting a grid here would
-  // make them one cell wearing four hats, and they would not line up with
+  // make them one cell wearing two hats, and they would not line up with
   // the cards beside them.
   return (
     <>
@@ -65,41 +68,14 @@ export function SummaryCards({
       />
 
       <Card
-        icon={kind === "income" ? TrendingUp : TrendingDown}
-        label={data.bucket === "day" ? "Biggest day" : "Biggest month"}
-        value={
-          data.peak ? (
-            <Amount value={BigInt(data.peak.amount)} signDisplay="never" />
-          ) : (
-            "None"
-          )
-        }
-        hint={
-          data.peak ? bucketTitle(data.peak.on, data.bucket) : "nothing yet"
-        }
-      />
-
-      <Card
-        icon={Tag}
-        label="Top category"
-        value={top ? top.name : "None"}
-        hint={
-          top
-            ? formatMoney(BigInt(top.total), {
-                signDisplay: "never",
-                paise: "trim",
-              })
-            : "nothing yet"
-        }
-      />
-
-      <Card
         icon={change !== null && change >= 0 ? TrendingUp : TrendingDown}
         label={`vs ${data.previousLabel}`}
         value={
           change === null
             ? "None"
-            : `${change > 0 ? "+" : ""}${change.toFixed(1)}%`
+            : change === 0
+              ? "About the same"
+              : `${Math.abs(change)}% ${change > 0 ? "more" : "less"}`
         }
         hint={
           previous > 0n
@@ -128,9 +104,8 @@ function Card({
   tone?: "good" | "bad";
 }) {
   return (
-    // A quarter of the strip from `lg`, half a row on a phone. They no
-    // longer sit beside the donut, so nothing stretches them.
-    <Surface className="flex flex-col p-3 lg:col-span-3">
+    // Half the row, on a phone and on a wide screen alike.
+    <Surface className="flex flex-col p-3 lg:col-span-6">
       <p className="text-text-secondary flex items-center gap-1.5 text-sm">
         <Icon className="size-3.5" aria-hidden={true} />
         <span className="truncate">{label}</span>

@@ -157,7 +157,7 @@ supabase/
   seed.sql            demo user + ~3 months of sample records
   tests/              pgTAP: rls, schema, recurring, budgets, analysis
 scripts/
-  generate-icons.py   regenerates the PWA icon set
+  shots.mjs           takes the screenshots for docs/screens.md
 ```
 
 ## Conventions worth knowing

@@ -65,7 +65,7 @@ export const MORE_GROUPS = [
       {
         href: "/recurring",
         label: "Recurring",
-        description: "Rent, salary and subscriptions that repeat",
+        description: "Rent, salary, subscriptions",
         icon: Repeat,
       },
       {
@@ -82,19 +82,19 @@ export const MORE_GROUPS = [
       {
         href: "/accounts",
         label: "Accounts",
-        description: "Where your money sits, and what it adds up to",
+        description: "Where your money sits",
         icon: Wallet,
       },
       {
         href: "/investments",
         label: "Investments",
-        description: "SIPs, FDs and more: what went in and came out",
+        description: "SIPs, FDs and what they earned",
         icon: TrendingUp,
       },
       {
         href: "/lent-borrowed",
         label: "Lent and borrowed",
-        description: "Money between you and people, and settling it",
+        description: "Money between you and people",
         icon: Users,
       },
     ],
@@ -105,7 +105,7 @@ export const MORE_GROUPS = [
       {
         href: "/categories",
         label: "Categories",
-        description: "Rename, reorder and merge your categories",
+        description: "Rename, reorder and merge",
         icon: Shapes,
       },
       {
@@ -122,13 +122,13 @@ export const MORE_GROUPS = [
       {
         href: "/import",
         label: "Import",
-        description: "Bring in records from a bank or another app's CSV",
+        description: "From a bank or another app's CSV",
         icon: Upload,
       },
       {
         href: "/export",
         label: "Export",
-        description: "Download your records, back up and restore",
+        description: "Download, back up and restore",
         icon: Download,
       },
     ],
@@ -139,7 +139,7 @@ export const MORE_GROUPS = [
       {
         href: "/settings",
         label: "Settings",
-        description: "Name, currency, week start, theme and password",
+        description: "Name, currency and theme",
         icon: Settings,
       },
       {
