@@ -1,0 +1,95 @@
+# Share a payment receipt picture into Paisa
+
+Status: waiting for the owner's approval.
+
+## Why
+
+After paying in PhonePe or GPay, the owner wants to share the receipt to
+Paisa, find the details already filled in, and only have to save, as in
+AboutMoney. Paisa's share target (2026-11-17-share-in-design.md) takes text
+only, so it is missing from the share list when an app shares a picture.
+That design ruled pictures out as heavy and unreliable. This reverses it.
+
+Checked on the owner's Android 16 phone: AboutMoney accepts `image/*` and
+bundles an on-device text reader (ML Kit). Paisa is installed there and
+registered for shared text only.
+
+## Goals
+
+- Paisa is in Android's share list for a picture, as well as for text.
+- A shared receipt opens Add Record with the type, amount, name (as the
+  note), date and time. Account is the usual guess; the person picks the
+  category. Nothing is saved until Save.
+- The picture is read on the phone. It is not uploaded, kept or logged.
+- Text shares keep working, and now use the date in the text if it has one.
+
+## Non-goals
+
+Several pictures at once, iPhone, an "Add from screenshot" button, AI
+reading, keeping the receipt with the record, reading SMS or notifications,
+spotting a receipt shared twice.
+
+## Approaches
+
+- **A. Read on the phone (chosen by the owner).** Private. Costs a small
+  service worker and a first download of a few MB.
+- B. Read on our server. No worker, but receipts are uploaded, large ones
+  can be refused, and it adds server load.
+- AI reading was left out: cost, a third party, and turned down before.
+
+## How it works
+
+1. The manifest's `share_target` becomes a multipart POST to
+   `/share/receive`, taking title, text, url and one `image/*` file.
+2. `public/sw.js` handles that one POST. Text goes on to `/share?text=...`.
+   A picture is held in one Cache entry and `/share?receipt=1` opens. The
+   worker answers no other request and stores no pages: Paisa stays online
+   only.
+3. `/share` takes the picture and deletes the held copy at once. Another
+   share replaces an unread one; one older than 10 minutes is discarded.
+   Sign-in and app lock still come first, and the picture waits behind them.
+4. The reader (tesseract.js, English) loads only on this screen, from our
+   own domain. The screen says "Reading your receipt" and offers "Enter it
+   myself".
+5. A tested, pure parser turns the text into a draft, then Add Record opens.
+
+If the worker is not there yet, the browser sends the share to the server.
+A small `/share/receive` route then passes text on, ignores any picture
+without storing it, and asks the person to share again. This is the one
+case where a picture leaves the phone. The app installs the worker each
+time it opens, so it should be rare.
+
+## Wrong amounts
+
+The reader may take the rupee sign for a digit, turning ₹450 into 2450. So
+the amount is read twice: from the whole picture, and from the amount line
+with its first symbol cut off. If the two disagree, the amount is left empty
+for the person to type. A blank is better than a believable wrong number.
+
+A failed, cancelled or unpaid receipt is not filled in: the screen says the
+payment did not go through. An unreadable date falls back to now, and a
+future date is ignored. An unreadable picture still opens Add Record, empty.
+
+## What changes
+
+- `src/app/manifest.ts`, `public/sw.js`, new `/share/receive` route.
+- `RemoveServiceWorker` becomes the piece that registers the new worker and
+  still clears the old version's caches.
+- `share-landing.tsx`, `src/lib/share.ts` and a new receipt parser.
+- `next.config.ts`: the security policy gains `'wasm-unsafe-eval'`, which
+  the reader needs to run. It does not allow ordinary `eval`.
+- `CLAUDE.md`: the "No service worker" rule becomes "one worker, which only
+  receives shares; no offline caching".
+- One new dependency plus its language file. No database change.
+
+## Order and proof
+
+1. **Test the reader first**, on real PhonePe and GPay receipts. If it does
+   not get the amount right, or leave it blank, on nearly all of them, stop
+   and go back to the owner before building the rest.
+2. Parser with unit tests, on receipts with personal details replaced.
+   Real receipts are never committed.
+3. Worker, route and screen, with end-to-end tests at 360px.
+4. A real share from both apps on the owner's phone. That needs a deployed
+   build and Paisa's installed app to pick up the new manifest; reinstalling
+   it is the quick way. Deploying needs the owner's separate yes.
