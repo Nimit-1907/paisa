@@ -15,8 +15,11 @@ import { signIn } from "./sign-in";
  */
 const STAMP = Date.now().toString().slice(-6);
 const PAYEE = `E2e Cafe ${STAMP}`;
+// A card of its own each run: Paisa remembers which account a card's last
+// four digits mean, so a card from an earlier run would arrive known.
+const CARD = STAMP.slice(-4);
 const sms = (amount: string, ref: string) =>
-  `Rs.${amount} debited from A/c XX7731 to VPA e2e.cafe.${STAMP}@icici. UPI Ref ${ref}${STAMP}.`;
+  `Rs.${amount} debited from A/c XX${CARD} to VPA e2e.cafe.${STAMP}@icici. UPI Ref ${ref}${STAMP}.`;
 
 test.afterAll(async () => {
   const supabase = await demoClient();
@@ -70,7 +73,7 @@ test("a forwarded bank SMS waits for review and becomes a record", async ({
 
   // New card, new payee: it asks for the rest.
   const card = page.getByRole("article", { name: PAYEE });
-  await expect(card).toContainText("Account ····7731");
+  await expect(card).toContainText(`Account ····${CARD}`);
   await card.getByRole("button", { name: "Fill in" }).click();
   const sheet = page.getByRole("dialog", { name: `Check ${PAYEE}` });
   await sheet.getByRole("button", { name: /Category/ }).click();
