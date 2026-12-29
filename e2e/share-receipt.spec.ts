@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { drawCentredReceipt, drawReceipt, sharePicture } from "./receipt";
-import { signIn } from "./sign-in";
+import { signIn, signInFormReady } from "./sign-in";
 
 test("a shared receipt fills Add Record, and saves nothing by itself", async ({
   page,
@@ -166,6 +166,8 @@ test("a receipt shared while signed out opens after signing in", async ({
   await page.goto("/login");
   await sharePicture(page, picture);
   await expect(page).toHaveURL(/\/login\?next=/);
+  await page.waitForLoadState("load");
+  await signInFormReady(page);
   await page.getByLabel("Email").fill("demo@example.com");
   await page.getByLabel("Password", { exact: true }).fill("password123");
   await page.getByRole("button", { name: /sign in/i }).click();
@@ -185,6 +187,8 @@ test("of two receipts shared, the newest is the one read", async ({
   await page.goto("/login");
   await sharePicture(page, first);
   await expect(page).toHaveURL(/next=/);
+  // The first page's own load, or it would pass for the second's.
+  await page.waitForLoadState("load");
   const sent = page.waitForEvent("load");
   await sharePicture(page, second);
   await sent;

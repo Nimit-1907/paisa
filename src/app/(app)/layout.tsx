@@ -124,6 +124,7 @@ export default async function AppLayout({
   // (2ms) on any page but the first of a new day, and its toast says what
   // it posted.
   const due = await runDueRecurring();
+  const guarded = lock.state === "open" || lock.state === "fresh";
 
   return (
     <ProfileProvider
@@ -140,7 +141,9 @@ export default async function AppLayout({
         firstRecordSeen={profile?.first_record_seen ?? true}
       >
         <ThemeSync saved={themeOf(profile?.theme)} />
-        <div id={APP_SHELL_ID} className="min-h-dvh">
+        {/* Inert from the first paint when there is a lock; the guard below
+            opens it. */}
+        <div id={APP_SHELL_ID} className="min-h-dvh" inert={guarded}>
           <SkipLink />
           <SidebarNav />
 
@@ -165,7 +168,7 @@ export default async function AppLayout({
             matured={due.matured}
           />
         </div>
-        {lock.state === "open" || lock.state === "fresh" ? (
+        {guarded ? (
           <AppLockGuard length={lock.length} fresh={lock.state === "fresh"} />
         ) : null}
       </RecordSheetProvider>

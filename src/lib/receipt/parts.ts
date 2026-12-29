@@ -2,10 +2,12 @@ import type { Page, PSM, WorkerParams } from "tesseract.js";
 
 import { isAmountText, type ReceiptReading } from "./parse";
 import {
+  backs,
   checkedAmount,
   crop,
   digitsAfterSign,
   headerEnd,
+  headerIsRed,
   tallLine,
   type Box,
   type Gray,
@@ -19,11 +21,14 @@ import {
  */
 export type ReadLine = { text: string; words: { text: string; box: Box }[] };
 
+/** Some lines of text, one line, or the digits of one figure. */
+export type Part = "block" | "line" | "digits";
+
 export type PartReader = {
   /** The whole picture, read first. */
   lines(picture: Gray): Promise<ReadLine[]>;
-  /** One part of it: some lines of text, or the digits of one figure. */
-  text(picture: Gray, as: "block" | "digits"): Promise<string>;
+  /** One part of it. */
+  text(picture: Gray, as: Part): Promise<string>;
 };
 
 // The library's own enum is a value, and importing it here would load the
@@ -31,8 +36,9 @@ export type PartReader = {
 const SINGLE_BLOCK = "6" as PSM;
 const SINGLE_LINE = "7" as PSM;
 
-export const PARAMETERS: Record<"block" | "digits", Partial<WorkerParams>> = {
+export const PARAMETERS: Record<Part, Partial<WorkerParams>> = {
   block: { tessedit_pageseg_mode: SINGLE_BLOCK, tessedit_char_whitelist: "" },
+  line: { tessedit_pageseg_mode: SINGLE_LINE, tessedit_char_whitelist: "" },
   digits: {
     tessedit_pageseg_mode: SINGLE_LINE,
     tessedit_char_whitelist: "0123456789,.",
@@ -74,7 +80,10 @@ export async function readParts(
     : "";
 
   const beside = amountsAtTheRight(lines, width, height, end);
-  const [first] = beside;
+  const tall = tallLine(gray);
+  const centred = tall !== null && isCentred(tall, beside);
+  // With the amount on a line of its own, the name is not beside a figure.
+  const first = centred ? undefined : beside[0];
   const name = first
     ? await reader.text(
         crop(gray, {
@@ -87,14 +96,24 @@ export async function readParts(
       )
     : (lines.find((line) => /^\W*(to|from)\b/i.test(line.text))?.text ?? "");
 
-  const tall = tallLine(gray);
+  // Every figure has to read, and to agree: one that does not may be the
+  // payment, and the one that does a cashback or part of an account number.
   const amounts: (string | null)[] = [];
-  for (const box of tall ? [tall, ...beside] : beside) {
-    const digits = digitsAfterSign(gray, box);
-    amounts.push(
-      digits &&
-        checkedAmount(await reader.text(digits.image, "digits"), digits.glyphs),
-    );
+  for (const box of centred ? [tall, ...beside] : beside) {
+    const found = digitsAfterSign(gray, box);
+    // Under a large amount, a row with no ₹ is a bank account, not a sum.
+    if (!found && centred && box !== tall) continue;
+    const amount =
+      found &&
+      checkedAmount(
+        await reader.text(found.image, "digits"),
+        found.glyphs,
+        await reader.text(found.whole, "line"),
+      );
+    // And what the whole picture showed there, when it showed a figure: it
+    // is not always seen, but what was seen has to match.
+    const seen = figureSeenIn(lines, box);
+    amounts.push(amount && (!seen || backs(seen, amount)) ? amount : null);
   }
 
   return {
@@ -102,6 +121,7 @@ export async function readParts(
     body: lines.map((line) => line.text).join("\n"),
     name,
     amounts,
+    redHeader: headerIsRed(image),
   };
 }
 
@@ -155,6 +175,11 @@ export function amountsAtTheRight(
     .sort((a, b) => a.y0 - b.y0);
 }
 
+/** Whether a tall line is the amount itself, and not the row it is in. */
+export function isCentred(tall: Box, beside: Box[]): boolean {
+  return !beside.some((box) => box.y0 < tall.y1 && box.y1 > tall.y0);
+}
+
 /**
  * How far across the name starts. Most receipts put a round picture before
  * it, which the reader turns into stray characters, so that is skipped
@@ -184,6 +209,15 @@ export function nameEnd(lines: ReadLine[], amount: Box, width: number): number {
   return figure > width / 2
     ? Math.min(most, figure - (amount.y1 - amount.y0))
     : most;
+}
+
+/** The last word on this row in the whole-picture reading, if a figure. */
+export function figureSeenIn(lines: ReadLine[], box: Box): string | null {
+  const text = wordsBeside(lines, box)
+    .filter((word) => word.box.x1 <= box.x1 && /\d/.test(word.text))
+    .at(-1)?.text;
+  // Letters among the digits are a misreading, which says nothing.
+  return text && /^[^\d\s]{0,3}[\d,]+(?:\.\d{1,2})?$/.test(text) ? text : null;
 }
 
 function wordsBeside(lines: ReadLine[], { y0, y1 }: Box): ReadLine["words"] {

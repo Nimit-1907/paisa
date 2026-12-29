@@ -11,6 +11,8 @@ export type ReceiptReading = {
   name: string;
   /** One per place the amount is printed; null where the checks failed. */
   amounts: (string | null)[];
+  /** A red band across the top, which only a failed payment has. */
+  redHeader: boolean;
 };
 
 export type Receipt = {
@@ -37,11 +39,11 @@ export function isAmountText(text: string): boolean {
 }
 
 /**
- * The amount, only when every reading of it agrees. A blank costs a few
+ * The amount, only when every place it is printed was read, and agrees. A blank costs a few
  * taps; a believable wrong figure costs a wrong record.
  */
 export function agreedAmount(amounts: (string | null)[]): string | null {
-  const read = new Set(amounts.filter((amount) => amount !== null));
+  const read = new Set(amounts);
   const [only] = read;
   if (read.size !== 1 || !only || !isAmountText(only)) return null;
   return only.replace(/,/g, "");
@@ -68,29 +70,56 @@ export function readWhen(text: string): string | null {
 
 export function parseReceipt(reading: ReceiptReading): Receipt {
   const { header, body } = reading;
-  const income =
-    /^\W*(received from|credited to)\b/im.test(body) ||
-    /^\W*from\b/i.test(reading.name);
-
   return {
-    status: readStatus(header || body),
-    type: income ? "income" : "expense",
+    status: readStatus(reading),
+    type: cameIn(reading) ? "income" : "expense",
     amount: agreedAmount(reading.amounts),
     name: readName(reading.name),
     at: readWhen(header) ?? readWhen(body),
   };
 }
 
-function readStatus(text: string): Receipt["status"] {
-  // At the start of a line, or after "payment": a shop may be called Failed.
-  const said = (word: string) =>
-    new RegExp(
-      `(?:^\\W*|(?:transaction|payment)\\s+(?:is\\s+)?)(?:${word})\\b`,
-      "im",
-    ).test(text);
-  if (said("failed|declined|cancelled|unsuccessful")) return "failed";
-  if (said("pending|processing")) return "pending";
+// "Falled" and "Faiied" are how the reader sometimes sees Failed.
+const FAILED =
+  "fa[il1]{1,2}ed|declined|cancell?ed|unsuccessful|rejected|could not be (?:completed|processed)";
+const WAITING = "pending|processing|in progress|being processed";
+// "Payment", "Payment to Asha", "Payment of ₹450 has been". Not "for": what
+// follows that is a note, and "Payment for pending dues" was paid.
+const PAYMENT =
+  "\\b(?:payment|transaction|transfer)(?:\\s+(?:to|of|from)\\s.{1,40}?)?(?:\\s+(?:is|was|has|has been))?\\s+";
+/** A line about the payment that says so, or a line that says only that. */
+function says(words: string): RegExp {
+  // Alone but for an icon read as a letter, or the amount: "₹450 Failed".
+  return new RegExp(
+    `${PAYMENT}(?:${words})\\b(?!\\s+(?:fee|charge))|^(?:\\W*\\w?\\W+|\\W*[\\d,.]+\\s+)?(?:${words})\\W*$`,
+    "im",
+  );
+}
+const SAYS_FAILED = says(FAILED);
+const SAYS_WAITING = says(WAITING);
+
+function readStatus({
+  header,
+  body,
+  redHeader,
+}: ReceiptReading): Receipt["status"] {
+  const text = `${header}\n${body}`;
+  if (redHeader || SAYS_FAILED.test(text)) return "failed";
+  if (SAYS_WAITING.test(text)) return "pending";
   return "paid";
+}
+
+function cameIn({ header, body, name }: ReceiptReading): boolean {
+  const text = `${header}\n${body}`;
+  // A transfer names both accounts; the one it was paid from decides.
+  if (/^\W*(?:paid to|payment to|sent to|debited from)\b/im.test(text)) {
+    return false;
+  }
+  return (
+    /^\W*(?:received|credited to|(?:money|payment|you) received)\b/im.test(
+      text,
+    ) || /^\W*from\b/i.test(name)
+  );
 }
 
 function readName(text: string): string | null {

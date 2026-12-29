@@ -70,9 +70,17 @@ time it opens, so it should be rare.
 ## Wrong amounts
 
 The reader may take the rupee sign for a digit, turning ₹450 into 2450. So
-the amount is read twice: from the whole picture, and from the amount line
-with its first symbol cut off. If the two disagree, the amount is left empty
-for the person to type. A blank is better than a believable wrong number.
+₹ is found by its shape and cut off, and the digits are read alone. The
+amount is filled in only when all of this holds:
+
+- a clear ₹ stands in front of it, touching nothing;
+- there are as many characters as marks on the picture;
+- the same line read with its ₹ shows the same figure, and so does the whole
+  picture, when it shows a figure there;
+- every place the amount is printed was read, and they agree.
+
+Anything else leaves it empty for the person to type. A blank is better than
+a believable wrong number.
 
 A failed, cancelled or unpaid receipt is not filled in: the screen says the
 payment did not go through. An unreadable date falls back to now, and a
@@ -85,6 +93,11 @@ future date is ignored. An unreadable picture still opens Add Record, empty.
 - Six real PhonePe screenshots, dark theme: 6 of 6 amounts, dates and
   statuses. The coloured header must be cropped and read on its own. Names
   need stray characters from the profile icon removed and second lines joined.
+- A review then drew harder receipts and got wrong amounts (₹ touching the
+  4, no ₹ at all, a cashback row), so the rules above were made stricter.
+  Over 210 made-up receipts: 132 right, 78 blank, 0 wrong. Of the 120 usual
+  ones 100 were right; half of the 20 blanks are one font with an unusual ₹.
+  The six real screenshots were read before this change, not after it.
 - Two real Paytm receipts were left blank, because a tick follows the amount.
   Both also print the amount in words, which was read correctly.
 - Not tested yet: GPay, the picture PhonePe's Share Receipt makes, a light

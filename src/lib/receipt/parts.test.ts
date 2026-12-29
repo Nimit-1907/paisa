@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   amountsAtTheRight,
+  figureSeenIn,
   headerTop,
+  isCentred,
   nameEnd,
   nameStart,
   type ReadLine,
@@ -49,6 +51,47 @@ describe("amountsAtTheRight", () => {
     expect(
       tops([line(412, ["450", 420, 500]), line(500, ["Details", 930, 1019])]),
     ).toEqual([]);
+  });
+});
+
+describe("isCentred", () => {
+  const tall = { x0: 0, y0: 400, x1: 1080, y1: 520 };
+
+  it("is not one when it is the row the amount at the right is in", () => {
+    expect(isCentred(tall, [{ x0: 432, y0: 430, x1: 1023, y1: 470 }])).toBe(
+      false,
+    );
+  });
+
+  it("is one when it stands on a row of its own", () => {
+    expect(isCentred(tall, [{ x0: 432, y0: 900, x1: 1023, y1: 940 }])).toBe(
+      true,
+    );
+    expect(isCentred(tall, [])).toBe(true);
+  });
+});
+
+describe("figureSeenIn", () => {
+  const row = { x0: 400, y0: 350, x1: 1005, y1: 400 };
+  const seen = (text: string) =>
+    figureSeenIn(
+      [
+        {
+          text,
+          words: [{ text, box: { x0: 900, y0: 356, x1: 1001, y1: 389 } }],
+        },
+      ],
+      row,
+    );
+
+  it("is the figure on the row, whatever became of its sign", () => {
+    expect(seen("3450")).toBe("3450");
+    expect(seen("₹1,450.50")).toBe("₹1,450.50");
+  });
+
+  it("is nothing for a misreading or another row", () => {
+    expect(seen("s10]0")).toBeNull();
+    expect(figureSeenIn([], row)).toBeNull();
   });
 });
 

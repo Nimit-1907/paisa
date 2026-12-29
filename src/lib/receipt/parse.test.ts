@@ -11,7 +11,7 @@ import {
 describe("agreedAmount", () => {
   it("takes an amount every reading agrees on, without its commas", () => {
     expect(agreedAmount(["40", "40"])).toBe("40");
-    expect(agreedAmount([null, "18,000", "18,000"])).toBe("18000");
+    expect(agreedAmount(["18,000", "18,000"])).toBe("18000");
     expect(agreedAmount(["289.72"])).toBe("289.72");
     expect(agreedAmount(["1,05,000"])).toBe("105000");
   });
@@ -19,6 +19,9 @@ describe("agreedAmount", () => {
   it("gives nothing when the readings disagree or there are none", () => {
     expect(agreedAmount(["20", "0"])).toBeNull();
     expect(agreedAmount([null])).toBeNull();
+    // One place could not be read, so the other may be a different figure:
+    // "Cashback won ₹10" under a payment of ₹450.
+    expect(agreedAmount([null, "10"])).toBeNull();
     expect(agreedAmount([])).toBeNull();
   });
 
@@ -58,6 +61,7 @@ describe("parseReceipt", () => {
     body: "Paid to\nSHREE TEST\nDebited from",
     name: "(5) SHREE TEST\nSTORES\ntest@ybl",
     amounts: ["1,200.50", "1,200.50"],
+    redHeader: false,
   };
 
   it("reads a payment", () => {
@@ -82,6 +86,68 @@ describe("parseReceipt", () => {
     );
   });
 
+  const statusOf = (header: string, body = "", redHeader = false) =>
+    parseReceipt({ ...paid, header, body, redHeader }).status;
+
+  it.each([
+    "Payment of ₹450 failed",
+    "Your payment has failed",
+    "Payment was declined",
+    "Payment to Asha failed",
+    "Money transfer failed",
+    "₹450 Failed",
+    "x Failed",
+    "Payment canceled",
+    "Your transaction could not be completed",
+    "Transaction Falled",
+    "Transaction unsuccessful",
+  ])("knows a failure: %s", (said) => {
+    expect(statusOf(said)).toBe("failed");
+    expect(statusOf("", said)).toBe("failed");
+    expect(statusOf("9:41 Paytm", said)).toBe("failed");
+  });
+
+  it.each([
+    "Payment for pending dues",
+    "payment for cancelled order",
+    "Transfer against failed delivery",
+    "Payment to Pending Bills Desk",
+  ])("does not take a note for the outcome: %s", (note) => {
+    expect(statusOf("Transaction Successful", note)).toBe("paid");
+  });
+
+  it.each([
+    "Payment failed for SHREE TEST",
+    "Transaction failed (U30)",
+    "Transaction failed x",
+    "Payment to Asha failed U30",
+  ])("knows a failure with more after it: %s", (said) => {
+    expect(statusOf(said)).toBe("failed");
+  });
+
+  it("does not take a fee for a payment in progress", () => {
+    expect(statusOf("", "Transfer processing fee ₹0")).toBe("paid");
+  });
+
+  it("knows a failure that gives its reason", () => {
+    expect(statusOf("", "Payment to Asha failed due to a bank error")).toBe(
+      "failed",
+    );
+    expect(statusOf("", "Your payment of ₹450 has been declined.")).toBe(
+      "failed",
+    );
+  });
+
+  it("takes a red header as a failure whatever was read in it", () => {
+    expect(statusOf("Tramsacbon", "", true)).toBe("failed");
+  });
+
+  it("knows a payment in progress, and a fee that is not one", () => {
+    expect(statusOf("Payment in progress")).toBe("pending");
+    expect(statusOf("", "Payment is being processed")).toBe("pending");
+    expect(statusOf("", "Completed\nProcessing fee ₹0")).toBe("paid");
+  });
+
   it("does not take a shop's name for a failure", () => {
     expect(parseReceipt({ ...paid, name: "Failed Bakery\nx@ybl" }).status).toBe(
       "paid",
@@ -92,6 +158,20 @@ describe("parseReceipt", () => {
     for (const body of ["Received from\nTEST", "Credited to\nXXXX1234"]) {
       expect(parseReceipt({ ...paid, body }).type).toBe("income");
     }
+  });
+
+  it.each([
+    "Money Received",
+    "You received ₹450",
+    "Payment received",
+    "Received ₹450 from Asha",
+  ])("knows money that came in: %s", (body) => {
+    expect(parseReceipt({ ...paid, body }).type).toBe("income");
+  });
+
+  it("is an expense when it names both accounts", () => {
+    const body = "Paid to\nTEST\nDebited from\nXX12\nCredited to\nXX34";
+    expect(parseReceipt({ ...paid, body }).type).toBe("expense");
   });
 
   it("drops the To or From a name starts with", () => {

@@ -11,6 +11,7 @@ import {
   Receipt as ReceiptIcon,
   TriangleAlert,
 } from "@/components/icons";
+import { useUnlocked } from "@/components/app-lock/use-unlocked";
 import { PageShell } from "@/components/layout/page-shell";
 import { useCurrency, useTimeZone } from "@/components/profile-provider";
 import { CategoryStrip } from "@/components/records/category-strip";
@@ -66,6 +67,7 @@ export function ReceiptLanding({ again = false }: { again?: boolean }) {
   const [stage, setStage] = React.useState<Stage>(again ? "again" : "reading");
   const [picture, setPicture] = React.useState<Blob | null>(null);
   const [categoryId, setCategoryId] = React.useState("");
+  const unlocked = useUnlocked();
   const reading = React.useRef<AbortController | null>(null);
 
   function openWith(receipt: Receipt, shown: Blob | null) {
@@ -88,7 +90,8 @@ export function ReceiptLanding({ again = false }: { again?: boolean }) {
   });
 
   React.useEffect(() => {
-    if (again) return;
+    // Behind the lock the picture stays held.
+    if (again || !unlocked) return;
     const controller = new AbortController();
     reading.current = controller;
 
@@ -130,7 +133,7 @@ export function ReceiptLanding({ again = false }: { again?: boolean }) {
       window.clearTimeout(start);
       controller.abort();
     };
-  }, [again]);
+  }, [again, unlocked]);
 
   if (stage !== "reading") {
     return (
