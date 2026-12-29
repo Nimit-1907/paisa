@@ -41,6 +41,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { DUE_SOON_DAYS } from "@/lib/due-soon";
 import { describeSchedule } from "@/lib/recurrence";
 import {
   type RecurringRule,
@@ -112,6 +113,20 @@ export function RecurringScreen({
     </Button>
   );
 
+  // On the first list's heading, where Budgets and Accounts keep theirs. The
+  // filled button is for the empty screen, where it is the one thing to do.
+  const quietNewButton = (
+    <Button
+      variant="ghost"
+      size="touch"
+      className="px-3"
+      onClick={() => setCreating(true)}
+    >
+      <Plus className="size-4" aria-hidden="true" />
+      New recurring
+    </Button>
+  );
+
   const offers = (
     <RecurringSuggestions
       suggestions={suggestions}
@@ -154,7 +169,7 @@ export function RecurringScreen({
    * twice and is surprised the second time.
    */
   const dueSoon = active.filter(
-    (rule) => rule.dueOn && dayDifference(today, rule.dueOn) <= 7,
+    (rule) => rule.dueOn && dayDifference(today, rule.dueOn) <= DUE_SOON_DAYS,
   );
   const dueSoonIds = new Set(dueSoon.map((rule) => rule.id));
   const later = active.filter((rule) => !dueSoonIds.has(rule.id));
@@ -201,12 +216,12 @@ export function RecurringScreen({
         }
       />
 
-      <div className="flex justify-end">{newButton}</div>
-
-      {offers}
-
       {dueSoon.length > 0 ? (
-        <Section title="Due soon" count={dueSoon.length}>
+        <Section
+          title="Due soon"
+          count={dueSoon.length}
+          trailing={quietNewButton}
+        >
           {dueSoon.map((rule) => (
             <RuleItem
               key={rule.id}
@@ -228,7 +243,12 @@ export function RecurringScreen({
       <Section
         title="Active"
         count={later.length}
-        empty="Nothing is scheduled right now."
+        empty={
+          dueSoon.length > 0
+            ? "Nothing else is scheduled."
+            : "Nothing is scheduled right now."
+        }
+        trailing={dueSoon.length > 0 ? undefined : quietNewButton}
       >
         {later.map((rule) => (
           <RuleItem
@@ -245,6 +265,9 @@ export function RecurringScreen({
           />
         ))}
       </Section>
+
+      {/* After the rules themselves: an offer is not what this screen is for. */}
+      {offers}
 
       {paused.length > 0 ? (
         <Section title="Paused" count={paused.length}>
@@ -288,16 +311,24 @@ function Section({
   title,
   count,
   empty,
+  trailing,
   children,
 }: {
   title: string;
   count: number;
   empty?: string;
+  /** On the right of the heading: the screen's own action. */
+  trailing?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <section aria-label={title}>
-      <SectionHeader className="mb-1.5" title={title} count={count} />
+      <SectionHeader
+        className="mb-1.5 min-h-11 items-center"
+        title={title}
+        count={count}
+        trailing={trailing}
+      />
 
       {count === 0 ? (
         empty ? (
@@ -338,14 +369,19 @@ function RuleItem({
     <li className="flex items-stretch">
       <Link
         href={`/recurring/${rule.id}`}
-        className="hoverable:bg-surface-muted flex min-h-16 min-w-0 flex-1 items-center gap-2.5 py-2 pl-3 transition-colors   "
+        className="hoverable:bg-surface-muted flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 transition-colors"
       >
         <DateTile day={rule.dueOn} dimmed={!rule.active} />
 
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold">{title}</span>
+          {/* Two short lines rather than one cut off: beside an amount and
+              Pay there is no room for both at 360px. */}
+          <span className="text-text-secondary block text-sm">
+            {describeSchedule(scheduleOf(rule))}
+          </span>
           <span className="text-text-secondary block truncate text-sm">
-            {describeSchedule(scheduleOf(rule))} · {rule.accountName}
+            {rule.accountName}
           </span>
           {/* Only when the tile cannot say it. The date tile carries the
               next occurrence, so "Next on Thu, 3 Dec" beside a tile reading

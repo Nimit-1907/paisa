@@ -80,7 +80,7 @@ export function RecurringSuggestions({
           const every =
             suggestion.frequency === "weekly" ? "Weekly" : "Monthly";
           return (
-            <li key={suggestion.key} className="space-y-2.5 px-3 py-3">
+            <li key={suggestion.key} className="space-y-2 py-3">
               <div className="flex items-center gap-3">
                 <Tile tint={category?.tint} icon={category?.icon ?? null} />
                 <span className="min-w-0 flex-1">
@@ -111,7 +111,7 @@ export function RecurringSuggestions({
               </p>
               <div className="flex gap-2">
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   size="touch"
                   className="flex-1"
                   onClick={() => void dismiss(suggestion.key)}
@@ -119,6 +119,8 @@ export function RecurringSuggestions({
                   Not a repeat
                 </Button>
                 <Button
+                  // Quiet, not filled: up to three of these are on screen.
+                  variant="secondary"
                   size="touch"
                   className="flex-1"
                   onClick={() => onMake(suggestion)}

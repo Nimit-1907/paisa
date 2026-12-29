@@ -27,7 +27,7 @@ export default async function PayeesPage() {
     <PageShell>
       <PageHeader
         title="Payees"
-        description="Who you paid most this past year"
+        description="Paid most this past year"
         back={{ href: "/more", label: "Back to More" }}
       />
 

@@ -61,7 +61,7 @@ export function CategoryStrip({
             aria-pressed={active}
             onClick={() => onChange(category.id)}
             className={cn(
-              "pressable flex w-[72px] shrink-0 flex-col items-center gap-1 text-sm",
+              "pressable flex min-w-[72px] max-w-[120px] shrink-0 flex-col items-center gap-1 text-sm",
               active ? "font-semibold" : "text-text-secondary",
             )}
           >
@@ -76,7 +76,7 @@ export function CategoryStrip({
             >
               <DynamicIcon name={category.icon} className="size-[22px]" />
             </span>
-            <span className="w-full truncate px-0.5">{category.name}</span>
+            <span className="max-w-full truncate px-0.5">{category.name}</span>
           </button>
         );
       })}
