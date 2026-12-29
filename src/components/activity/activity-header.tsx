@@ -2,11 +2,9 @@
 
 import * as React from "react";
 
-import { ChevronDown, ChevronLeft, ChevronRight, X } from "@/components/icons";
 import { MonthSheet } from "@/components/activity/month-sheet";
-import { HeaderProfile, HeaderSearch } from "@/components/layout/header-chrome";
 import { MonthSwipe } from "@/components/layout/month-swipe";
-import { Button } from "@/components/ui/button";
+import { TitleHeader } from "@/components/layout/title-header";
 import type { MonthBounds } from "@/hooks/use-month-nav";
 import { cycleBounds } from "@/lib/cycle";
 import { dateFormat } from "@/lib/date-format";
@@ -59,63 +57,23 @@ export function ActivityHeader({
         : "Change month";
 
   const head = (
-    <div className="pt-safe">
-      <div className="flex min-h-16 items-center justify-between gap-1 py-2 lg:pt-5">
-        <div className="relative min-w-0 flex-1 pb-5">
-          <h1 className="truncate text-[28px] leading-[1.1] font-extrabold tracking-[-0.02em] max-[374px]:text-2xl max-[374px]:leading-[31px]">
-            {range ? range.label : name}
-          </h1>
-          {/* Over the title as well, so the whole block is the target. */}
-          <button
-            type="button"
-            onClick={range ? onClearRange : () => setChoosing(true)}
-            aria-label={
-              range
-                ? `${under}. Clear ${range.label}`
-                : `${under}. Choose a month, ${name} ${year}`
-            }
-            className="text-text-secondary rounded-control absolute inset-0 flex items-end gap-1 text-left text-sm leading-5"
-          >
-            {under}
-            {range ? (
-              <X className="mb-[3px] size-3.5 shrink-0" aria-hidden="true" />
-            ) : (
-              <ChevronDown
-                className="mb-[3px] size-3.5 shrink-0"
-                aria-hidden="true"
-              />
-            )}
-          </button>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1">
-          {range ? null : (
-            <div className="flex">
-              <Button
-                variant="ghost"
-                size="icon-touch"
-                aria-label="Previous month"
-                onClick={() => nav.step(-1)}
-              >
-                <ChevronLeft className="size-5" aria-hidden="true" />
-              </Button>
-              {nav.isCurrent ? null : (
-                <Button
-                  variant="ghost"
-                  size="icon-touch"
-                  aria-label="Next month"
-                  onClick={() => nav.step(1)}
-                >
-                  <ChevronRight className="size-5" aria-hidden="true" />
-                </Button>
-              )}
-            </div>
-          )}
-          <HeaderSearch onSearch={onSearch} />
-          <HeaderProfile />
-        </div>
-      </div>
-    </div>
+    <TitleHeader
+      title={range ? range.label : name}
+      under={under}
+      label={
+        range
+          ? `${under}. Clear ${range.label}`
+          : `${under}. Choose a month, ${name} ${year}`
+      }
+      clears={range !== null}
+      onPress={range ? onClearRange : () => setChoosing(true)}
+      steps={
+        range
+          ? null
+          : { unit: "month", atLatest: nav.isCurrent, step: nav.step }
+      }
+      onSearch={onSearch}
+    />
   );
 
   return (

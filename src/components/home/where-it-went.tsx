@@ -2,13 +2,11 @@
 
 import * as React from "react";
 
-import { ChevronRight } from "@/components/icons";
 import { Amount } from "@/components/shared/amount";
-import { Tile } from "@/components/shared/tile";
+import { CATEGORY_ROW, CategoryLine } from "@/components/shared/category-line";
 import { dayName } from "@/lib/day-name";
 import type { CategorySlice } from "@/lib/queries/analysis";
 import type { TopSpend } from "@/lib/queries/transactions";
-import { cn } from "@/lib/utils";
 
 /** The largest categories. Each opens on the spends that made it large. */
 export function WhereItWent({
@@ -30,10 +28,6 @@ export function WhereItWent({
       {categories.map((category) => {
         const expanded = open === category.categoryId;
         const panel = `${id}-${category.categoryId}`;
-        const share =
-          biggest > 0n
-            ? Number((BigInt(category.total) * 1000n) / biggest) / 10
-            : 0;
         return (
           <li key={category.categoryId}>
             <button
@@ -41,32 +35,12 @@ export function WhereItWent({
               aria-expanded={expanded}
               aria-controls={panel}
               onClick={() => setOpen(expanded ? null : category.categoryId)}
-              className="flex min-h-14 w-full items-center gap-3 py-2 text-left"
+              className={CATEGORY_ROW}
             >
-              <Tile tinted tint={category.tint} icon={category.icon} />
-              <span className="min-w-0 flex-1">
-                <span className="flex justify-between gap-2 font-semibold">
-                  <span className="truncate">{category.name}</span>
-                  <span className="shrink-0">
-                    <Amount value={BigInt(category.total)} whole />
-                  </span>
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="bg-surface-muted mt-2 block h-1 overflow-hidden rounded-full"
-                >
-                  <span
-                    className="bg-accent block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none"
-                    style={{ width: `${share}%` }}
-                  />
-                </span>
-              </span>
-              <ChevronRight
-                className={cn(
-                  "text-text-secondary size-[18px] shrink-0 transition-transform duration-200 motion-reduce:transition-none",
-                  expanded && "rotate-90",
-                )}
-                aria-hidden="true"
+              <CategoryLine
+                category={category}
+                biggest={biggest}
+                expanded={expanded}
               />
             </button>
             <ul

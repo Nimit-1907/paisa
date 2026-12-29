@@ -5,7 +5,12 @@ import * as React from "react";
 import { Search } from "@/components/icons";
 import { Amount } from "@/components/shared/amount";
 import { useFormatMoney, useHaptic } from "@/components/profile-provider";
-import { type DaySums, type Kind, barHeights } from "@/lib/day-bars";
+import {
+  type BarGrab,
+  BarStrip,
+  useBarSlide,
+} from "@/components/shared/bar-strip";
+import type { DaySums, Kind } from "@/lib/day-bars";
 import { dateFormat } from "@/lib/date-format";
 import { dayDifference } from "@/lib/recurrence";
 import { cn } from "@/lib/utils";
@@ -32,9 +37,6 @@ const VERB: Record<Kind, string> = {
   income: "received",
   transfer: "moved",
 };
-
-/** A finger has to go this far sideways before the bars take it. */
-const SIDEWAYS = 6;
 
 /**
  * One bar a day, and the way to any of them.
@@ -75,7 +77,7 @@ export function DayStrip({
   const selected = Math.min(at, lived - 1);
   const on = days[selected]!;
 
-  const grab = React.useRef<{ x: number; on: boolean } | null>(null);
+  const grab = React.useRef<BarGrab>(null);
   /** Until when the list is where a jump put it, not where a thumb did. */
   const jumped = React.useRef(0);
   const current = React.useRef(selected);
@@ -174,22 +176,20 @@ export function DayStrip({
     };
   }, [list]);
 
-  function dayAt(clientX: number) {
-    const box = bars.current!.getBoundingClientRect();
-    return Math.floor(((clientX - box.left) / box.width) * days.length);
-  }
-
-  function letGo() {
-    grab.current = null;
-    const box = root.current?.getBoundingClientRect();
-    if (box) {
+  const slide = useBarSlide({
+    grab,
+    bars,
+    count: days.length,
+    onAt: jump,
+    onEnd() {
+      const box = root.current?.getBoundingClientRect();
+      if (!box) return;
       const top = Number.parseFloat(getComputedStyle(root.current!).top) || 0;
       setStuck(window.scrollY > 0 && box.top <= top + 1);
-    }
-  }
+    },
+  });
 
   const amounts = days.map((day) => BigInt(sums[day]?.[kind] ?? "0"));
-  const heights = barHeights(amounts.map(Number));
   const amount = amounts[selected]!;
   const name = longDay(on, today);
   const none = sums[on] ? `Nothing ${VERB[kind]}` : "Nothing recorded";
@@ -225,52 +225,18 @@ export function DayStrip({
           event.preventDefault();
           jump(next);
         }}
-        onPointerDownCapture={(event) => {
-          // A slide that drifts down is not a pull to refresh.
-          event.stopPropagation();
-          // A finger takes the bars by a tap or a sideways slide only, so
-          // scrolling past them moves nothing.
-          grab.current = {
-            x: event.clientX,
-            on: event.pointerType === "mouse",
-          };
-          event.currentTarget.setPointerCapture(event.pointerId);
-          if (grab.current.on) jump(dayAt(event.clientX));
-        }}
-        onPointerMove={(event) => {
-          if (!grab.current) return;
-          if (Math.abs(event.clientX - grab.current.x) > SIDEWAYS) {
-            grab.current.on = true;
-          }
-          if (grab.current.on) jump(dayAt(event.clientX));
-        }}
-        onPointerUp={(event) => {
-          if (grab.current && !grab.current.on) jump(dayAt(event.clientX));
-          letGo();
-        }}
-        onPointerCancel={letGo}
+        {...slide}
       >
-        <div
+        <BarStrip
           ref={bars}
-          aria-hidden="true"
-          className="mt-1.5 flex h-[42px] items-end gap-[3px] lg:h-14"
-        >
-          {days.map((day, index) => (
-            <span
-              key={day}
-              className={cn(
-                "relative min-h-[3px] flex-1 rounded-[3px] transition-[height,background-color] duration-200 motion-reduce:transition-none",
-                index === selected ? "bg-accent" : "bg-day-bar",
-                day > today && "opacity-45",
-              )}
-              style={{ height: `${heights[index]!.height}%` }}
-            >
-              {heights[index]!.cut ? (
-                <span className="bg-background absolute -inset-x-0.5 top-[7px] h-[3px] -rotate-[18deg]" />
-              ) : null}
-            </span>
-          ))}
-        </div>
+          bars={days.map((day, index) => ({
+            key: day,
+            value: Number(amounts[index]),
+            ahead: day > today,
+          }))}
+          selected={selected}
+          className="mt-1.5 h-[42px] lg:h-14"
+        />
         <div className="flex min-h-9 items-center justify-between gap-3 pt-1.5 pb-1.5 text-sm">
           <span className="truncate font-semibold">{name}</span>
           <span className="text-text-secondary shrink-0">
