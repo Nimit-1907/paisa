@@ -143,31 +143,39 @@ function toUser(claims: Claims | null | undefined): VerifiedUser | null {
   };
 }
 
+type AuthClient = {
+  auth: Pick<SupabaseClient["auth"], "getSession" | "getClaims">;
+};
+type RpcClient = { rpc: SupabaseClient<Database>["rpc"] };
+
 /**
- * The signed-in user from the session cookie, verified, or null.
+ * Who the session cookie says this is, its signature checked, or null.
+ *
+ * Not yet a signed-in user: the session may have been ended on another
+ * device. Only for where {@link sessionIsActive} is asked as well.
  *
  * `getSession()` reads the cookie and refreshes an expired token (which is
  * why middleware must call this through a client that can write cookies);
- * it is never trusted on its own, the token it returns is verified below,
- * and then its session is looked up.
- *
- * Throws {@link SessionCheckError} when that cannot be found out.
+ * it is never trusted on its own, the token it returns is verified below.
  */
-export async function getVerifiedUser(supabase: {
-  auth: Pick<SupabaseClient["auth"], "getSession" | "getClaims">;
-  rpc: SupabaseClient<Database>["rpc"];
-}): Promise<VerifiedUser | null> {
+export async function getTokenUser(
+  supabase: AuthClient,
+): Promise<VerifiedUser | null> {
   const {
     data: { session },
     error: sessionError,
   } = await supabase.auth.getSession();
   if (unanswered(sessionError)) throw new SessionCheckError(sessionError);
   const token = session?.access_token;
-  if (!token) return null;
+  return token ? verifiedClaims(supabase, token) : null;
+}
 
-  const user = await verifiedClaims(supabase, token);
-  if (!user) return null;
-
+/**
+ * Whether the session behind the token is still open.
+ *
+ * Throws {@link SessionCheckError} when that cannot be found out.
+ */
+export async function sessionIsActive(supabase: RpcClient): Promise<boolean> {
   let answer = await supabase.rpc("session_is_active");
   // One more try: most failures here are a connection dropped for a moment.
   if (answer.error && !refused(answer.status)) {
@@ -177,10 +185,18 @@ export async function getVerifiedUser(supabase: {
   if (answer.error) {
     console.error("[auth]", answer.error.message);
     // The database read the token and turned it away: that is an answer.
-    if (refused(answer.status)) return null;
+    if (refused(answer.status)) return false;
     throw new SessionCheckError(answer.error);
   }
-  return answer.data === true ? user : null;
+  return answer.data === true;
+}
+
+/** The signed-in user: the token verified, then its session looked up. */
+export async function getVerifiedUser(
+  supabase: AuthClient & RpcClient,
+): Promise<VerifiedUser | null> {
+  const user = await getTokenUser(supabase);
+  return user && (await sessionIsActive(supabase)) ? user : null;
 }
 
 /**

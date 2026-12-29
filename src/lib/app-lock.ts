@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 
-import { getSessionUser } from "@/lib/profile";
+import { getClaimedUser, getSessionUser } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/database";
 
@@ -57,14 +57,15 @@ export async function unlockToken(): Promise<string | undefined> {
  */
 export const getAppLockState = cache(async (): Promise<AppLockState> => {
   // Signed out: nothing to lock, and the layout sends them to sign in.
-  if (!(await getSessionUser())) return { state: "off" };
+  if (!(await getClaimedUser())) return { state: "off" };
 
   const supabase = await createClient();
   const token = await unlockToken();
-  const { data, error } = await supabase.rpc(
-    "app_lock_state",
-    token ? { p_token: token } : {},
-  );
+  const [user, { data, error }] = await Promise.all([
+    getSessionUser(),
+    supabase.rpc("app_lock_state", token ? { p_token: token } : {}),
+  ]);
+  if (!user) return { state: "off" };
   if (error) {
     throw new Error(`Could not check the app lock: ${error.message}`);
   }

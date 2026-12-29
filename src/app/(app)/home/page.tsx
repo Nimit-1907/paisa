@@ -113,19 +113,7 @@ export default async function HomePage({
     ),
     readAgain(() => getRecurringRules()),
     readAgain(() => getPeople()),
-    readAgain(async () => {
-      const top = (
-        await getSpendingByCategory(bounds.startsOn, bounds.endsOn)
-      ).slice(0, 4);
-      const spends = await getTopSpends({
-        categoryIds: top.map((category) => category.categoryId),
-        year,
-        month: number,
-        timeZone,
-        startDay,
-      });
-      return { top, spends };
-    }),
+    readAgain(() => getSpendingByCategory(bounds.startsOn, bounds.endsOn)),
     readAgain(() =>
       getMonthTransactions({
         year,
@@ -140,6 +128,21 @@ export default async function HomePage({
     readAgain(() => getActiveCategories("expense")),
     getProfile(),
   ]);
+
+  // Not awaited: they show only once a category is opened.
+  const top = spending.slice(0, 4);
+  const spends = readAgain(() =>
+    getTopSpends({
+      categoryIds: top.map((category) => category.categoryId),
+      year,
+      month: number,
+      timeZone,
+      startDay,
+    }),
+  ).catch((thrown: unknown) => {
+    console.error("[home]", thrown);
+    return null;
+  });
 
   const { total: available } = spendable(
     accounts.map((account) => ({
@@ -438,14 +441,14 @@ export default async function HomePage({
                     </div>
                   </dl>
                   <div>
-                    {spending.top.length > 0 ? (
+                    {top.length > 0 ? (
                       <WhereItWent
                         key={key(year, number)}
-                        categories={spending.top.map((category) => ({
+                        categories={top.map((category) => ({
                           ...category,
                           tint: painted(category.categoryId, category.tint),
                         }))}
-                        spends={spending.spends}
+                        spends={spends}
                         today={today}
                       />
                     ) : (
