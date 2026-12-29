@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
@@ -84,6 +86,14 @@ const nextConfig: NextConfig = {
     // one action, which can pass the 1 MB default; past the limit the
     // request fails as if the connection had dropped.
     serverActions: { bodySizeLimit: "4mb" },
+  },
+  webpack(config) {
+    // The browser's React, in a production build: see the script for why.
+    config.module.rules.push({
+      test: /next[\\/]dist[\\/]compiled[\\/]react-dom[\\/]cjs[\\/]react-dom-client\.production\.js$/,
+      use: [path.resolve("scripts/react-hydration-fix.cjs")],
+    });
+    return config;
   },
   async headers() {
     return [
