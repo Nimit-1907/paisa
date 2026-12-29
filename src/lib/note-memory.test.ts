@@ -4,6 +4,7 @@ import {
   matchingNotes,
   type NoteMemory,
   rememberedCategory,
+  usualNote,
 } from "./note-memory";
 
 const memory: NoteMemory[] = [
@@ -45,5 +46,16 @@ describe("earlier notes offered while typing", () => {
       matchingNotes("petrol", "expense", memory).map((m) => m.note),
     ).toEqual(["Petrol for the bike"]);
     expect(matchingNotes("", "expense", memory)).toEqual([]);
+  });
+});
+
+describe("what a repeated spend is called", () => {
+  it("is the note most of them have, as last written", () => {
+    expect(usualNote(["Chai", "chai ", null])).toBe("Chai");
+  });
+  it("is nothing when there is no clear one", () => {
+    expect(usualNote(["Dinner", "Lunch"])).toBeNull();
+    expect(usualNote([null, null, "Chai"])).toBeNull();
+    expect(usualNote([])).toBeNull();
   });
 });

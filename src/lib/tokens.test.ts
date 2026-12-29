@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  distinctTints,
   DEFAULT_TINT,
   PALETTE,
   TINT_KEYS,
@@ -58,6 +59,9 @@ describe("text on the filled surfaces", () => {
     ["onHero", "hero"],
     ["onHero", "heroTop"],
     ["onHero", "heroBottom"],
+    ["onCta", "cta"],
+    ["onCta", "ctaTop"],
+    ["onCta", "ctaBottom"],
     // The chosen type pill and the warning pill, on the violet.
     ["hero", "onHero"],
     ["expense", "background"],
@@ -245,5 +249,18 @@ describe("tintForName", () => {
     // Seven tints are on offer; with 140 names, hitting all of them is the
     // low bar a hash has to clear to be worth using at all.
     expect(used.size).toBe(TINT_KEYS.length - 1);
+  });
+});
+
+describe("tints side by side", () => {
+  it("gives a repeat a colour of its own, and leaves the rest", () => {
+    const tints = distinctTints(["rose", "butter", "sky", "butter", "neutral"]);
+    expect(tints.slice(0, 3)).toEqual(["rose", "butter", "sky"]);
+    expect(new Set(tints).size).toBe(5);
+    expect(distinctTints(["neutral", null, "nope"])).toEqual([
+      "neutral",
+      "neutral",
+      "neutral",
+    ]);
   });
 });

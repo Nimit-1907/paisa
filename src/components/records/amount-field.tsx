@@ -190,7 +190,9 @@ export function AmountDisplay({
         "after:bg-accent after:ml-1 after:inline-block after:h-[0.78em] after:w-[3px] after:translate-y-[0.06em] after:opacity-0 peer-focus:after:opacity-100",
         !value && "text-text-secondary",
         onHero &&
-          "text-on-hero after:bg-on-hero py-0.5 [@media(max-height:700px)]:text-[48px]",
+          "text-on-hero after:bg-on-hero mt-1 text-[clamp(44px,8.6dvh,64px)] leading-[1.15] font-semibold tracking-[-0.04em] [@media(max-height:700px)]:mt-0 [@media(max-height:700px)]:text-[48px] [@media(max-height:700px)]:leading-none",
+        // A finger needs no caret: the keypad is right there. A keyboard does.
+        onHero && "pointer-coarse:after:hidden",
         onHero && !value && "opacity-75",
       )}
     >

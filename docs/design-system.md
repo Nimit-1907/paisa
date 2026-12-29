@@ -89,3 +89,11 @@ Accounts, categories and goals store one, and exports carry it. Only Add
 Record's category choices paint them: there the same seven sit in the same
 places every time, and the colour is what the thumb learns. Down a list they
 said nothing the icon did not, so `Tile` stays neutral.
+
+`tile-tint` draws one: the tint, with the icon in the same hue. No two on the
+screen share a colour (`distinctTints`).
+
+## 7. Save on Add Record
+
+`bg-cta-glow`, the head's violet at both ends of the screen and the same in
+both themes. No other button has it.

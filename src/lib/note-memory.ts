@@ -55,3 +55,23 @@ export function matchingNotes(
     })
     .slice(0, limit);
 }
+
+/**
+ * What a repeated spend is called: the note more than half of them have,
+ * as it was last written. The records come newest first. No clear name is
+ * null, not a guess.
+ */
+export function usualNote(notes: (string | null)[]): string | null {
+  const said = new Map<string, { text: string; times: number }>();
+  for (const note of notes) {
+    const text = note?.trim();
+    if (!text) continue;
+    const entry = said.get(text.toLowerCase()) ?? { text, times: 0 };
+    entry.times += 1;
+    said.set(text.toLowerCase(), entry);
+  }
+  for (const { text, times } of said.values()) {
+    if (times * 2 > notes.length) return text;
+  }
+  return null;
+}

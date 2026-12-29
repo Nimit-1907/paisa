@@ -42,7 +42,7 @@ export function DetailsButton({
       }
       onClick={onOpen}
       className={cn(
-        "rounded-control pressable flex h-11 min-w-0 flex-1 items-center justify-center gap-2 px-2 text-sm font-semibold",
+        "rounded-control pressable flex h-11 shrink-0 grow items-center justify-center gap-2 px-2 text-sm font-semibold",
         summary
           ? "bg-accent-soft text-accent"
           : "bg-surface hoverable:bg-surface-muted",

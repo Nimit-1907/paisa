@@ -137,8 +137,14 @@ export function Calendar({
   max = "9999-12-31",
   today,
   onSelect,
+  plain = false,
   className,
 }: {
+  /**
+   * This month's days alone, round, and only the weeks it has: the short
+   * calendar on Add Record.
+   */
+  plain?: boolean;
   /** The day this calendar is choosing, `yyyy-mm-dd`, or "" for none. */
   selected: string;
   /** Shading for the range the selected day is one end of. */
@@ -193,6 +199,10 @@ export function Calendar({
   const weeks = Array.from({ length: 6 }, (_, week) =>
     Array.from({ length: 7 }, (_, index) => addDays(first, week * 7 + index)),
   );
+
+  if (plain) {
+    while (monthStart(weeks.at(-1)![0]!) !== month) weeks.pop();
+  }
 
   const names = [...WEEKDAYS.slice(weekStart), ...WEEKDAYS.slice(0, weekStart)];
 
@@ -340,22 +350,27 @@ export function Calendar({
           <tbody>
             {weeks.map((days) => (
               <tr key={days[0]}>
-                {days.map((day) => (
-                  <DayCell
-                    key={day}
-                    day={day}
-                    outside={monthStart(day) !== month}
-                    selected={day === selected}
-                    range={range}
-                    today={day === today}
-                    disabled={day < min || day > max}
-                    tabbable={day === focusDay}
-                    onChoose={() => {
-                      setFocusDay(day);
-                      onSelect(day);
-                    }}
-                  />
-                ))}
+                {days.map((day) =>
+                  plain && monthStart(day) !== month ? (
+                    <td key={day} />
+                  ) : (
+                    <DayCell
+                      key={day}
+                      round={plain}
+                      day={day}
+                      outside={monthStart(day) !== month}
+                      selected={day === selected}
+                      range={range}
+                      today={day === today}
+                      disabled={day < min || day > max}
+                      tabbable={day === focusDay}
+                      onChoose={() => {
+                        setFocusDay(day);
+                        onSelect(day);
+                      }}
+                    />
+                  ),
+                )}
               </tr>
             ))}
           </tbody>
@@ -367,6 +382,7 @@ export function Calendar({
 
 function DayCell({
   day,
+  round = false,
   outside,
   selected,
   range,
@@ -376,6 +392,7 @@ function DayCell({
   onChoose,
 }: {
   day: string;
+  round?: boolean;
   outside: boolean;
   selected: boolean;
   range?: { from: string; to: string };
@@ -417,7 +434,8 @@ function DayCell({
         aria-current={today ? "date" : undefined}
         onClick={onChoose}
         className={cn(
-          "rounded-control relative mx-auto flex size-11 max-w-full items-center justify-center text-sm font-medium tabular-nums",
+          round ? "rounded-full" : "rounded-control",
+          "relative mx-auto flex size-11 max-w-full items-center justify-center text-sm font-medium tabular-nums",
           "focus-visible:outline-accent focus-visible:outline-2 focus-visible:outline-offset-1",
           "disabled:pointer-events-none disabled:opacity-35",
           "duration-[80ms] transition-colors motion-reduce:transition-none",

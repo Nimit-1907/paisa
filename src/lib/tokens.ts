@@ -98,6 +98,10 @@ type Palette = {
   hero: string;
   heroTop: string;
   heroBottom: string;
+  cta: string;
+  ctaTop: string;
+  ctaBottom: string;
+  onCta: string;
   onHero: string;
   dock: string;
   warning: string;
@@ -126,6 +130,10 @@ export const PALETTE: Record<Theme, Palette> = {
     hero: "#6548F0",
     heroTop: "#6F52FA",
     heroBottom: "#4A2FD0",
+    cta: "#6548F0",
+    ctaTop: "#6F52FA",
+    ctaBottom: "#4A2FD0",
+    onCta: "#FFFFFF",
     onHero: "#FFFFFF",
     dock: "#FFFFFF",
     warning: "#8A5000",
@@ -169,6 +177,10 @@ export const PALETTE: Record<Theme, Palette> = {
     hero: "#2B2362",
     heroTop: "#4A3AA6",
     heroBottom: "#271F5C",
+    cta: "#6548F0",
+    ctaTop: "#6F52FA",
+    ctaBottom: "#4A2FD0",
+    onCta: "#FFFFFF",
     onHero: "#F2F0F7",
     dock: "#221E2D",
     warning: "#F2BA57",
@@ -220,6 +232,39 @@ export function contrast(a: string, b: string): number {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 }
+
+/**
+ * The tints for a handful of things shown side by side, no two alike.
+ *
+ * The starter set gives Fuel and Bills the same yellow, and a colour that
+ * means two things next to each other means neither. The first keeps its own;
+ * a repeat takes the next tint nobody here has. The same list always gives
+ * the same colours.
+ */
+export function distinctTints(tints: (string | null | undefined)[]): TintKey[] {
+  const own = tints.map((tint) => (tint && isTint(tint) ? tint : DEFAULT_TINT));
+  const spare = STAND_INS.filter((key) => !own.includes(key));
+  const seen = new Set<TintKey>();
+  return own.map((tint) => {
+    if (tint === DEFAULT_TINT || !seen.has(tint)) {
+      seen.add(tint);
+      return tint;
+    }
+    return spare.shift() ?? tint;
+  });
+}
+
+/** Easy to tell from one another, the most different first. */
+const STAND_INS: TintKey[] = [
+  "teal",
+  "plum",
+  "sage",
+  "peach",
+  "peri",
+  "rose",
+  "lilac",
+  "sky",
+];
 
 /**
  * A tint as a CSS value, for somewhere a class cannot reach.

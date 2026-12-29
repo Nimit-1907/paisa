@@ -79,6 +79,8 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   three buttons (account, date with the time in its panel, details); the
   keypad; and Save & new beside Save. It fits 360 by 640 without scrolling;
   e2e/add-record.spec.ts holds that and the rules below.
+- Its date panel is `WhenPanel`, shorter than the others: Today, Yesterday,
+  the month, then the time beside Done. Picking a day closes it.
 - That one line is `entryStatus` in `src/lib/entry-status.ts`. Errors and
   warnings go there too, so nothing on the screen moves when one appears.
 - A note written before picks the category it had last (`note_memory`), until

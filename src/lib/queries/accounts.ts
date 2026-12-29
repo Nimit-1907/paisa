@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { NoteMemory } from "@/lib/note-memory";
+import { type NoteMemory, usualNote } from "@/lib/note-memory";
 import { localToInstant } from "@/lib/dates";
 import { type LastAccounts, NO_LAST_ACCOUNTS } from "@/lib/entry-account";
 import { fromDb } from "@/lib/money";
@@ -399,6 +399,8 @@ export type QuickAdd = {
   amount: string;
   accountId: string;
   accountName: string;
+  /** What it is usually called, "Chai", when it usually has one name. */
+  note: string | null;
 };
 
 /**
@@ -418,7 +420,7 @@ export async function getQuickAdds(): Promise<QuickAdd[]> {
     return [];
   }
 
-  return (data ?? []).map((row) => ({
+  const quickAdds = (data ?? []).map((row) => ({
     categoryId: row.category_id,
     name: row.name,
     icon: row.icon,
@@ -427,6 +429,33 @@ export async function getQuickAdds(): Promise<QuickAdd[]> {
     amount: fromDb(row.amount).toString(),
     accountId: row.account_id,
     accountName: row.account_name,
+  }));
+  if (quickAdds.length === 0) return [];
+
+  // Their names, from the records they were worked out from. Without them
+  // the chips say their category, as they always did.
+  const { data: recent, error: notesError } = await supabase
+    .from("transactions")
+    .select("category_id, account_id, amount, note")
+    .eq("type", "expense")
+    .in("category_id", [...new Set(quickAdds.map((quick) => quick.categoryId))])
+    .gte("occurred_at", new Date(Date.now() - 60 * 86_400_000).toISOString())
+    .order("occurred_at", { ascending: false })
+    .limit(300);
+  if (notesError) console.error("[records]", notesError.message);
+
+  return quickAdds.map((quick) => ({
+    ...quick,
+    note: usualNote(
+      (recent ?? [])
+        .filter(
+          (row) =>
+            row.category_id === quick.categoryId &&
+            row.account_id === quick.accountId &&
+            fromDb(row.amount).toString() === quick.amount,
+        )
+        .map((row) => row.note),
+    ),
   }));
 }
 

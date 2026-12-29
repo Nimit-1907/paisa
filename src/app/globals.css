@@ -72,6 +72,7 @@
   --color-accent-soft: var(--accent-soft);
   --color-hero: var(--hero);
   --color-on-hero: var(--on-hero);
+  --color-on-cta: var(--on-cta);
   --color-dock: var(--dock);
   --color-warning: var(--warning);
   --color-bar-warning: var(--bar-warning);
@@ -171,6 +172,12 @@
   --hero: #6548f0;
   --hero-top: #6f52fa;
   --hero-bottom: #4a2fd0;
+  --cta: #6548f0;
+  --cta-top: #6f52fa;
+  --cta-bottom: #4a2fd0;
+  --on-cta: #ffffff;
+  /* The icon on a tint: the tint's own hue, this light. See tile-tint. */
+  --tile-ink: 0.42;
   --background: #ffffff;
   --surface: #f6f5fa;
   --surface-muted: #eceaf4;
@@ -237,6 +244,7 @@
   --hero: #2b2362;
   --hero-top: #4a3aa6;
   --hero-bottom: #271f5c;
+  --tile-ink: 0.88;
   --background: #0e0c15;
   --surface: #17141f;
   --surface-muted: #221e2d;
@@ -311,6 +319,27 @@
     var(--hero) 46%,
     var(--hero-bottom)
   );
+}
+
+/* Save on Add Record: the head's violet, the same in both themes. */
+@utility bg-cta-glow {
+  background-color: var(--cta);
+  background-image: radial-gradient(
+    120% 130% at 8% 0,
+    var(--cta-top),
+    var(--cta) 46%,
+    var(--cta-bottom)
+  );
+}
+
+/*
+ * A tinted circle with its icon in the tint's own hue. Set `--tile` to one
+ * of the tints. Neutral has almost no hue, so its icon stays near ink.
+ */
+@utility tile-tint {
+  background-color: var(--tile);
+  color: var(--text);
+  color: oklch(from var(--tile) var(--tile-ink) min(c* 3, 0.125) h);
 }
 
 /* A flat surface with a hairline: the default for everything else. */

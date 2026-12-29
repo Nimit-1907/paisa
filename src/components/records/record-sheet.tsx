@@ -16,7 +16,10 @@ import type { ActionResult } from "@/lib/action-result";
 import type { EntryDefaults, QuickAdd } from "@/lib/queries/accounts";
 import { useCurrency } from "@/components/profile-provider";
 import { AmountDisplay } from "@/components/records/amount-field";
-import { CategoryChoices } from "@/components/records/category-choices";
+import {
+  CategoryChoices,
+  shownTints,
+} from "@/components/records/category-choices";
 import { DynamicIcon } from "@/components/shared/dynamic-icon";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { AmountKeypad } from "@/components/shared/amount-keypad";
@@ -49,7 +52,7 @@ import type { MonthLeft } from "@/lib/sheet-data";
 import { formatWith } from "@/lib/money";
 import { PRESSABLE, useShake } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { Tile } from "@/components/shared/tile";
+import { tintVar } from "@/lib/tokens";
 import {
   DetailsButton,
   PayeeTagsSheet,
@@ -409,6 +412,8 @@ export function RecordSheet({
     (category) => category.kind === (type === "income" ? "income" : "expense"),
   );
 
+  const tints = shownTints(visibleCategories);
+
   /** The category a note had last time, until one is picked by hand. */
   function changeNote(next: string) {
     setNote(next);
@@ -699,6 +704,7 @@ export function RecordSheet({
   function fillFromChip(quick: QuickAdd) {
     setAmount(minorToAmountText(quick.amount, currency.decimals));
     setAmountPrefilled(true);
+    if (quick.note) setNote(quick.note);
     setCategoryId(quick.categoryId);
     setCategoryGuessed(false);
     chooseAccount(quick.accountId);
@@ -724,7 +730,7 @@ export function RecordSheet({
           accountId: quick.accountId,
           toAccountId: null,
           categoryId: quick.categoryId,
-          note: null,
+          note: quick.note,
           payee: null,
           tags: [],
           occurredAt: nowLocal(timeZone),
@@ -970,12 +976,13 @@ export function RecordSheet({
               <div
                 role="group"
                 aria-label="Quick add"
-                className="-mx-4 flex shrink-0 gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] lg:hidden [@media(max-height:799px)]:hidden [&::-webkit-scrollbar]:hidden"
+                className="-mx-4 flex shrink-0 gap-2.5 overflow-x-auto px-4 [scrollbar-width:none] lg:hidden [@media(max-height:799px)]:hidden [&::-webkit-scrollbar]:hidden"
               >
                 {quickAdds.map((quick) => (
                   <QuickAddChip
                     key={`${quick.categoryId}-${quick.amount}-${quick.accountId}`}
                     quick={quick}
+                    tint={tints.get(quick.categoryId) ?? quick.tint}
                     label={formatWith(currency, BigInt(quick.amount), {
                       signDisplay: "never",
                       whole: true,
@@ -1038,7 +1045,7 @@ export function RecordSheet({
                     setToAccountId(from);
                   }}
                 >
-                  <ArrowLeftRight className="size-4" aria-hidden="true" />
+                  <ArrowLeftRight className="size-5" aria-hidden="true" />
                 </Button>
                 <AccountPicker
                   id="to-account"
@@ -1120,7 +1127,7 @@ export function RecordSheet({
               <Button
                 variant="secondary"
                 className={cn(
-                  "h-13 w-[4.25rem] shrink-0 px-0 text-sm leading-tight whitespace-normal",
+                  "h-13.5 w-[4.25rem] shrink-0 px-0 text-sm leading-tight whitespace-normal",
                   ready && "bg-accent-soft text-accent",
                 )}
                 onClick={() => void save(true)}
@@ -1131,7 +1138,7 @@ export function RecordSheet({
               </Button>
             ) : null}
             <Button
-              className="h-13 min-w-0 flex-1 text-base"
+              className="bg-cta-glow text-on-cta h-13.5 min-w-0 flex-1 text-[17px]"
               onClick={requestSave}
               disabled={saving}
             >
@@ -1237,11 +1244,14 @@ const FIELD_TARGETS: Record<string, (type: TransactionType) => string> = {
  */
 function QuickAddChip({
   quick,
+  tint,
   label,
   onFill,
   onSave,
 }: {
   quick: QuickAdd;
+  /** The colour its category has on this screen. */
+  tint: string | null;
   label: string;
   onFill: () => void;
   onSave: () => void;
@@ -1261,12 +1271,19 @@ function QuickAddChip({
       }}
       className={cn(
         PRESSABLE,
-        "bg-surface-muted hoverable:bg-hairline flex h-11 shrink-0 items-center gap-2 rounded-full pr-3 pl-1.5 text-sm select-none [-webkit-touch-callout:none]",
+        "bg-surface hoverable:bg-surface-muted flex h-11 max-w-[14rem] shrink-0 items-center gap-2.5 rounded-full pr-3.5 pl-[5px] text-sm select-none [-webkit-touch-callout:none]",
       )}
     >
-      <Tile tint={quick.tint} icon={quick.icon} size="sm" />
-      <span className="font-semibold">{quick.name}</span>
-      <span className="amount text-text-secondary">{label}</span>
+      <span
+        className="tile-tint flex size-[34px] shrink-0 items-center justify-center rounded-full"
+        style={{ "--tile": tintVar(tint) } as React.CSSProperties}
+      >
+        <DynamicIcon name={quick.icon} className="size-[18px]" />
+      </span>
+      <span className="min-w-0 truncate">
+        <span className="font-medium">{quick.note ?? quick.name}</span>{" "}
+        <span className="amount text-text-secondary">{label}</span>
+      </span>
     </button>
   );
 }

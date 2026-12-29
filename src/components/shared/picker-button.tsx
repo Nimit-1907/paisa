@@ -64,11 +64,11 @@ export function PickerButton({
         onClick={onClick}
         className={cn(
           PRESSABLE,
-          "bg-surface hoverable:bg-surface-muted rounded-control flex h-11 min-w-0 flex-1 items-center justify-center gap-2 px-2 text-sm font-semibold",
+          "bg-surface hoverable:bg-surface-muted rounded-control flex h-11 min-w-0 flex-auto items-center justify-center gap-2 px-2 text-sm font-semibold",
           invalid && "ring-expense ring-2",
         )}
       >
-        <DynamicIcon name={chosen?.icon} className="size-4 shrink-0" />
+        <DynamicIcon name={chosen?.icon} className="size-[18px] shrink-0" />
         <span className="truncate">{chosen ? chosen.name : label}</span>
       </button>
     );

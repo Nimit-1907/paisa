@@ -45,7 +45,7 @@ test("Back closes the panel, then the screen, and never leaves the app", async (
   await openAdd(page);
   await type(page, "50");
   await page.getByRole("button", { name: /Date and time/ }).click();
-  const panel = page.getByRole("dialog", { name: "Date", exact: true });
+  const panel = page.getByRole("dialog", { name: "When", exact: true });
   await expect(panel).toBeVisible();
 
   // The time and Done are both on the screen, on the smallest phone too.
@@ -258,9 +258,20 @@ for (const [width, height] of [
       return {
         amount: [...dialog.querySelectorAll("label p")].some(wide),
         types: [...dialog.querySelectorAll('[role="radio"]')].some(wide),
+        // The account's name may be cut; the other two are the app's words.
+        row: [
+          ...dialog.querySelectorAll(
+            "#occurred-at span, button[aria-label^=Details] span",
+          ),
+        ].some(wide),
         page: document.documentElement.scrollWidth > window.innerWidth,
       };
     });
-    expect(cut).toEqual({ amount: false, types: false, page: false });
+    expect(cut).toEqual({
+      amount: false,
+      types: false,
+      row: false,
+      page: false,
+    });
   });
 }

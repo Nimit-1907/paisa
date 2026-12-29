@@ -31,6 +31,7 @@ import {
   valueToTimeParts,
 } from "@/lib/date-entry";
 import { localToday } from "@/lib/dates";
+import { addDays } from "@/lib/recurrence";
 import { cn } from "@/lib/utils";
 import { dateFormat } from "@/lib/date-format";
 
@@ -227,6 +228,7 @@ export function TimeInput({
   value,
   onChange,
   hideLabel = false,
+  narrow = false,
   className,
 }: {
   id: string;
@@ -234,6 +236,8 @@ export function TimeInput({
   onChange: (next: string) => void;
   /** For a panel whose heading already says Time. */
   hideLabel?: boolean;
+  /** Smaller boxes, for a row it shares with a button. */
+  narrow?: boolean;
   className?: string;
 }) {
   const initial = valueToTimeParts(value);
@@ -303,7 +307,11 @@ export function TimeInput({
         <div
           className={cn(
             FIELD,
-            hideLabel ? "min-w-0 flex-1" : "w-[96px] shrink-0",
+            hideLabel
+              ? "min-w-0 flex-1"
+              : narrow
+                ? "w-20 shrink-0"
+                : "w-[96px] shrink-0",
             problem && "border-expense",
           )}
         >
@@ -323,7 +331,7 @@ export function TimeInput({
         </div>
         <SegmentedControl
           label="AM or PM"
-          className="w-[120px] shrink-0"
+          className={cn("shrink-0", narrow ? "w-[112px]" : "w-[120px]")}
           value={meridiem}
           onChange={(next) => {
             setMeridiem(next);
@@ -853,6 +861,117 @@ function clockLabel(time: string): string {
 }
 
 /**
+ * Add Record's panel: Today, Yesterday, the month, and the time.
+ *
+ * Shorter than {@link DatePanel}, because the day is nearly always one of
+ * the last two: those are buttons, and picking any day closes it. The time
+ * and Done share the last row.
+ */
+function WhenPanel({
+  id,
+  day,
+  time,
+  onDay,
+  onTime,
+  onDone,
+}: {
+  id: string;
+  day: string;
+  time: string;
+  /** `picked` is false while a date is being typed. */
+  onDay: (day: string, picked: boolean) => void;
+  onTime: (time: string) => void;
+  onDone: () => void;
+}) {
+  const inSheet = React.useContext(InSheet);
+  const today = useToday();
+  const [typing, setTyping] = React.useState(false);
+  const title = "text-xl font-extrabold tracking-[-0.02em]";
+
+  return (
+    <div>
+      <div className="flex min-h-11 items-center justify-between gap-2">
+        {inSheet ? (
+          <DrawerTitle className={title}>When</DrawerTitle>
+        ) : (
+          <p className={title}>When</p>
+        )}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-touch"
+          aria-pressed={typing}
+          aria-label={typing ? "Stop typing the date" : "Type the date"}
+          onClick={() => setTyping(!typing)}
+        >
+          {typing ? (
+            <CalendarDays className="size-5" aria-hidden="true" />
+          ) : (
+            <Keyboard className="size-5" aria-hidden="true" />
+          )}
+        </Button>
+      </div>
+
+      {typing ? (
+        <DateEntry
+          id={`${id}-typed`}
+          label="Date"
+          value={day}
+          focusOnMount
+          onDate={(next) => onDay(next, false)}
+        />
+      ) : (
+        <div className="flex gap-2">
+          {(
+            [
+              ["Today", today],
+              ["Yesterday", addDays(today, -1)],
+            ] as const
+          ).map(([name, date]) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={day === date}
+              onClick={() => onDay(date, true)}
+              className={cn(
+                "pressable rounded-segment h-11 px-4 text-sm font-semibold",
+                "focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]",
+                day === date
+                  ? "bg-accent-soft text-accent"
+                  : "bg-surface hoverable:bg-surface-muted",
+              )}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <Calendar
+        plain
+        className="mt-1"
+        selected={day}
+        today={today}
+        onSelect={(next) => onDay(next, true)}
+      />
+
+      <div className="mt-2 flex items-start gap-2 border-t pt-3">
+        <TimeInput
+          id={`${id}-time`}
+          narrow
+          className="min-w-0 flex-1"
+          value={time}
+          onChange={onTime}
+        />
+        <Button type="button" size="touch" onClick={onDone}>
+          Done
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
  * A moment as one button that says the day: "Today", "Mon, 9 Nov 2026".
  *
  * For Add Record. The time is already now, and rarely the question, so it
@@ -890,7 +1009,7 @@ export function DateTimeButton({
           id={id}
           aria-label={`${dayLabel}, ${clockLabel(time)}. Date and time`}
           className={cn(
-            "bg-surface text-text hoverable:bg-surface-muted rounded-control pressable flex h-11 min-w-0 flex-1 items-center justify-center gap-2 px-2 text-sm font-semibold",
+            "bg-surface text-text hoverable:bg-surface-muted rounded-control pressable flex h-11 shrink-0 grow items-center justify-center gap-2 px-2 text-sm font-semibold",
             "focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]",
             invalid && "ring-expense ring-2",
           )}
@@ -901,24 +1020,17 @@ export function DateTimeButton({
         </button>
       }
     >
-      <DatePanel
-        id={`${id}-date`}
-        label="Date"
-        value={day}
-        clearable={false}
-        onDate={(next, picked) => {
+      <WhenPanel
+        id={id}
+        day={day}
+        time={time}
+        onDay={(next, picked) => {
           onChange(`${next}T${time}`);
           if (picked) setOpen(false);
         }}
-        onClear={() => undefined}
+        onTime={(next) => onChange(`${day}T${next}`)}
         onDone={() => setOpen(false)}
-      >
-        <TimeInput
-          id={`${id}-time`}
-          value={time}
-          onChange={(next) => onChange(`${day}T${next}`)}
-        />
-      </DatePanel>
+      />
     </PickerSurface>
   );
 }
