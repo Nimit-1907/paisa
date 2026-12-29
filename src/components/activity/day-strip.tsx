@@ -98,8 +98,8 @@ export function DayStrip({
       setAt(index);
       current.current = index;
 
-      const go = () => {
-        const section = sectionFor(days[index]!);
+      const go = (oldest?: HTMLElement) => {
+        const section = sectionFor(days[index]!) ?? oldest;
         if (!section || !root.current) return;
         jumped.current = Date.now() + 400;
         const height = root.current.offsetHeight;
@@ -112,11 +112,20 @@ export function DayStrip({
       if (!sectionFor(days[index]!)) {
         // Still the day wanted by the time it has loaded?
         void onReach(days[index]!).then(() => {
-          if (current.current === index) requestAnimationFrame(go);
+          if (current.current !== index) return;
+          requestAnimationFrame(() =>
+            // Before the first record of the month: that one is the nearest.
+            go(
+              [
+                ...(list.current?.querySelectorAll<HTMLElement>("[data-day]") ??
+                  []),
+              ].at(-1),
+            ),
+          );
         });
       }
     },
-    [days, lived, onReach, sectionFor, tap],
+    [days, list, lived, onReach, sectionFor, tap],
   );
 
   React.useEffect(() => {

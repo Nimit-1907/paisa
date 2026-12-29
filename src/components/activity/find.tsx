@@ -65,8 +65,8 @@ export function Find({
   row,
   onClose,
 }: {
-  /** What to search for on arrival; empty for a blank field. */
-  initial: string;
+  /** What to search for; empty for a blank field. A new object asks again. */
+  initial: { term: string };
   timeZone: string;
   today: string;
   /** Records deleted since the search answered. */
@@ -80,10 +80,10 @@ export function Find({
   ) => React.ReactNode;
   onClose: () => void;
 }) {
-  const [query, setQuery] = React.useState(initial);
+  const [query, setQuery] = React.useState(initial.term);
   const [recent, setRecent] = React.useState<string[]>([]);
   const [results, setResults] = React.useState<Results | null>(null);
-  const [searching, setSearching] = React.useState(initial.trim() !== "");
+  const [searching, setSearching] = React.useState(initial.term.trim() !== "");
   const [error, setError] = React.useState<string | null>(null);
   const input = React.useRef<HTMLInputElement>(null);
   const typed = useTypedRecord(query, timeZone);
@@ -129,10 +129,10 @@ export function Find({
   }, []);
 
   React.useEffect(() => {
-    setQuery(initial);
+    setQuery(initial.term);
     // Read here and not while rendering: the server has no localStorage.
     setRecent(recentSearches());
-    if (initial.trim()) void search(initial.trim());
+    if (initial.term.trim()) void search(initial.term.trim());
     // A keyboard over the answer to a tapped "All 22 times" is in the way.
     else input.current?.focus({ preventScroll: true });
   }, [initial, search]);

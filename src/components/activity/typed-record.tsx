@@ -42,10 +42,15 @@ export function useTypedRecord(text: string, timeZone: string) {
     getCategoryGuesses()
       .then((result) => {
         if (result.ok) setKeywords(result.data);
+        // The next line typed asks again.
+        else asked.current = false;
       })
       // A nicety: a named category still works without it, and anything
       // else opens the sheet.
-      .catch((thrown: unknown) => console.error("[records]", thrown));
+      .catch((thrown: unknown) => {
+        console.error("[records]", thrown);
+        asked.current = false;
+      });
   }, [amountFirst]);
 
   const data = sheet.sheetData;
