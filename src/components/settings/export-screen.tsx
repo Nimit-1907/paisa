@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import {
-  ArrowRight,
+  Download,
   FileSpreadsheet,
   FileText,
   Loader2,
@@ -12,6 +12,7 @@ import { toast } from "@/lib/toast";
 
 import { HeroStat } from "@/components/shared/hero-stat";
 import { DateRangeField } from "@/components/shared/date-picker";
+import { Section } from "@/components/shared/section";
 import { Card } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -127,20 +128,16 @@ export function ExportScreen({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       {summary ? (
         <HeroStat
-          label="Ready to export"
-          value={`${summary.count} ${
-            summary.count === 1 ? "record" : "records"
-          }`}
+          label={`${summary.count === 1 ? "record" : "records"}, ready to export`}
+          value={summary.count.toLocaleString("en-IN")}
           helper={summary.span ?? "Nothing logged yet"}
         />
       ) : null}
 
-      <div className="space-y-1.5">
-        <Label>Format</Label>
-
+      <Section title="Format">
         {/* Two tiles, not two cards. The old screen was a CSV card and a PDF
             card, each with its own dates and its own button, which asked
             somebody to read both before choosing either. */}
@@ -163,24 +160,17 @@ export function ExportScreen({
                 className={cn(
                   "rounded-card pressable flex flex-col items-start gap-1 p-3 text-left",
                   "duration-[120ms] transition-[box-shadow,border-color] motion-reduce:transition-none",
-                  active
-                    ? "bg-accent-soft border-accent border"
-                    : "bg-surface border",
+                  active ? "chosen" : "panel border border-transparent",
                 )}
               >
-                <span
-                  className={cn(
-                    "rounded-control text-text flex size-9 items-center justify-center",
-                    active ? "bg-surface-muted" : "bg-surface-muted",
-                  )}
-                >
-                  <Icon className="size-[18px]" aria-hidden="true" />
+                <span className="bg-surface-muted text-text rounded-control flex size-10 items-center justify-center">
+                  <Icon className="size-5" aria-hidden="true" />
                 </span>
                 {/* rubric:allow COR-BUG the finding itself concludes "no change
                     needed for this line": the CSV range error is scoped to
                     the CSV card and the button only consults it for CSV,
                     which is the intended behaviour it describes. */}
-                <span className="text-sm font-semibold">{option.label}</span>
+                <span className="font-semibold">{option.label}</span>
                 <span className="text-text-secondary text-sm">
                   {option.description}
                 </span>
@@ -188,7 +178,7 @@ export function ExportScreen({
             );
           })}
         </div>
-      </div>
+      </Section>
 
       {format === "csv" ? (
         <Card className="space-y-3 p-4">
@@ -231,18 +221,17 @@ export function ExportScreen({
       )}
 
       <Button
-        size="touch"
+        size="main"
         className="w-full"
         disabled={busy !== null || (format === "csv" && rangeError !== null)}
         onClick={() => void download(format)}
       >
         {busy !== null ? (
           <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        ) : null}
+        ) : (
+          <Download className="size-4" aria-hidden="true" />
+        )}
         {format === "csv" ? "Download CSV" : "Download PDF"}
-        {busy === null ? (
-          <ArrowRight className="size-4" aria-hidden="true" />
-        ) : null}
       </Button>
     </div>
   );

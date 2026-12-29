@@ -15,7 +15,6 @@ export default async function SmsSetupPage() {
       <PageHeader
         back={{ href: "/review", label: "To review" }}
         title="Bank SMS"
-        description="How they reach To review"
       />
       <SmsSetup token={setup.token} lastReceivedAt={setup.lastReceivedAt} />
     </PageShell>

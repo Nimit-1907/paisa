@@ -16,7 +16,7 @@ change is logged here and in CLAUDE.md.
 
 Screenshots are at `docs/screenshots/<screen>-<width>-<theme>.png`, four per
 screen, regenerated with `node scripts/shots.mjs [screen…]`. That directory
-is gitignored — the repo carries no binaries, and the pictures that *gate* the
+is gitignored — the repo carries no binaries, and the pictures that _gate_ the
 build are the Playwright baselines in `e2e/visual.spec.ts`.
 
 ---
@@ -27,16 +27,16 @@ The words this app uses, and the ones it does not. Every label, button,
 toast, empty state and heading uses the left-hand column. Sentence case
 everywhere, second person, no jargon.
 
-| Word | Means | Never |
-| --- | --- | --- |
-| **Record** | One expense, income or transfer. | transaction, entry, item, log |
-| **Account** | Where money sits: cash, a bank, a card, a wallet. | wallet (as a general term), source |
-| **Category** | What a record was for. | tag, label |
-| **Budget** | A monthly limit on one category. | goal, cap, target |
-| **Recurring** | A rule that creates records on a schedule. | repeat (as a noun), subscription, schedule |
-| **Transfer** | Money moved between two of your own accounts. | internal transaction, move (as a noun) |
-| **Expense** / **Income** | Money out / money in. | debit, credit, spend (as a noun) |
-| **Month** | The month on screen, which the header switches. | period, cycle |
+| Word                     | Means                                             | Never                                      |
+| ------------------------ | ------------------------------------------------- | ------------------------------------------ |
+| **Record**               | One expense, income or transfer.                  | transaction, entry, item, log              |
+| **Account**              | Where money sits: cash, a bank, a card, a wallet. | wallet (as a general term), source         |
+| **Category**             | What a record was for.                            | tag, label                                 |
+| **Budget**               | A monthly limit on one category.                  | goal, cap, target                          |
+| **Recurring**            | A rule that creates records on a schedule.        | repeat (as a noun), subscription, schedule |
+| **Transfer**             | Money moved between two of your own accounts.     | internal transaction, move (as a noun)     |
+| **Expense** / **Income** | Money out / money in.                             | debit, credit, spend (as a noun)           |
+| **Month**                | The month on screen, which the header switches.   | period, cycle                              |
 
 Phrases that recur, fixed so they read the same everywhere:
 
@@ -55,13 +55,13 @@ Phrases that recur, fixed so they read the same everywhere:
 Every screen below answers all six. Where a state cannot occur, the section
 says so and why, rather than leaving a gap.
 
-| State | What it looks like |
-| --- | --- |
-| **Loading** | A skeleton in the shape of what arrives — `RowSkeleton`, `HeroSkeleton`, `CardSkeleton`. Never a spinner where a layout is known. |
-| **Empty** | Illustration or icon, one sentence, one button. `EmptyState`. |
-| **Error** | What happened in our words, and a retry. `ErrorState`. Never a database message. |
-| **Success** | The Phase 11 ending: haptic, one toast that names what happened, Undo where undoing is safe. |
-| **Partial data** | "Not enough data yet" rather than a number computed from three days. |
+| State            | What it looks like                                                                                                                |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **Loading**      | A skeleton in the shape of what arrives — `RowSkeleton`, `HeroSkeleton`, `CardSkeleton`. Never a spinner where a layout is known. |
+| **Empty**        | Illustration or icon, one sentence, one button. `EmptyState`.                                                                     |
+| **Error**        | What happened in our words, and a retry. `ErrorState`. Never a database message.                                                  |
+| **Success**      | The Phase 11 ending: haptic, one toast that names what happened, Undo where undoing is safe.                                      |
+| **Partial data** | "Not enough data yet" rather than a number computed from three days.                                                              |
 
 ---
 
@@ -152,12 +152,12 @@ checklist and the gate cannot disagree and say "done" to something the submit
 will bounce. Length is counted in code points, so eight emoji are eight
 characters to the person typing them. Measured in the browser:
 
-| typed | required | 12+ | number/symbol | not common |
-| --- | --- | --- | --- | --- |
-| *(nothing)* | not yet | *hidden until typing starts* | | |
-| `pass` | not yet | not yet | not yet | done |
-| `password` | **done** | not yet | not yet | **not yet** |
-| `kitchen table 99!` | done | done | done | done |
+| typed               | required | 12+                          | number/symbol | not common  |
+| ------------------- | -------- | ---------------------------- | ------------- | ----------- |
+| _(nothing)_         | not yet  | _hidden until typing starts_ |               |             |
+| `pass`              | not yet  | not yet                      | not yet       | done        |
+| `password`          | **done** | not yet                      | not yet       | **not yet** |
+| `kitchen table 99!` | done     | done                         | done          | done        |
 
 **Check your email**
 
@@ -237,7 +237,7 @@ survive being run twice:
    write lands, so anything failing after the account write leaves the user on
    this screen to try again — and a plain insert hands them a second HDFC each
    time. It is matched on name now.
-2. **Naming the second account "Cash"** would have found the *first* account
+2. **Naming the second account "Cash"** would have found the _first_ account
    and overwritten its opening balance with the bank's, finishing setup with
    the balance lost and no second account made. The rule lives in
    `onboardingSchema` as a cross-field refine, so the form and the action
@@ -246,11 +246,11 @@ survive being run twice:
 
 Verified against the database rather than assumed:
 
-| run | what was done | accounts afterwards |
-| --- | --- | --- |
-| first | setup with HDFC at ₹25,000 | `Cash/cash/0/sort 0`, `HDFC/bank/2500000/sort 1` |
-| retry | `display_name` set back to null, same name, ₹31,000 | still two; HDFC now `3100000` — corrected, not duplicated |
-| clash | second account named "Cash" | refused, "Give the second account a different name." under `bankName`, nothing written |
+| run   | what was done                                       | accounts afterwards                                                                    |
+| ----- | --------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| first | setup with HDFC at ₹25,000                          | `Cash/cash/0/sort 0`, `HDFC/bank/2500000/sort 1`                                       |
+| retry | `display_name` set back to null, same name, ₹31,000 | still two; HDFC now `3100000` — corrected, not duplicated                              |
+| clash | second account named "Cash"                         | refused, "Give the second account a different name." under `bankName`, nothing written |
 
 **States.** Loading is the Start-tracking button's own spinner. Empty does not
 apply — every step has a default. Error is inline under the field that caused
@@ -296,8 +296,8 @@ keyboard's own Search key is the gesture people already have. The input is
 
 **Active filters are chips you can take off.** A filter you cannot see is a
 filter you forget, and "where did my records go?" is the support question that
-follows. The count on the Filter button says *how many*; the chips say
-*which*. Each reads as a sentence fragment — "Food", "over ₹1,000",
+follows. The count on the Filter button says _how many_; the chips say
+_which_. Each reads as a sentence fragment — "Food", "over ₹1,000",
 "from 1 Nov" — because a bare value with no preposition is a guessing game
 about which field it belongs to. Removing one knows the difference between a
 single-valued parameter and a list: taking one category off leaves the others
@@ -471,6 +471,28 @@ categories stayed under.
 
 ---
 
+## The screens behind More
+
+Redesigned together on 2026-12-30, on the shared parts in
+`docs/design-system.md` section 11. What was decided for each:
+
+- **Accounts.** Two cards, "Money you have" and "Cards and loans", each in
+  your order, the second with what is owed in all. Reorder shows them as the
+  one list the order belongs to. A row holds its name in full; its actions are
+  on a hold, a right-click, and the account's own page.
+- **An account.** Its records are the same rows, and open the same sheet, as
+  on Home and Activity. A transfer into it is money in.
+- **Recurring.** What it costs a month, then Due soon, Active, what looks like
+  it repeats, and Paused. The button says "Pay", or "Got it" for money in.
+- **Lent and borrowed, Groups.** People and groups are letters in a circle.
+- **Investments.** New investment and New goal are in the header. Holdings
+  has a heading only for a kind held more than once.
+- **Goals.** The bar is violet up to the target and green at it: nearly full
+  is good news, where for a budget it is a warning.
+- **Settings.** Name, Money and dates, Preferences, Appearance, Security.
+
+What follows is older; where it disagrees, the list above is right.
+
 ## 15. Accounts (`/accounts`)
 
 **Purpose.** What you have, and where it is.
@@ -521,7 +543,7 @@ data does not apply.
     the first one.
   - Weekly rules count four times, which is how often they are actually paid
     in most months.
-- **Due soon** is the next seven days, and it comes *out* of Active rather
+- **Due soon** is the next seven days, and it comes _out_ of Active rather
   than being repeated above it. A rule in two lists is a rule somebody pauses
   twice and is surprised the second time.
 - Amounts through `Amount`; headings through `SectionHeader`.
@@ -661,18 +683,18 @@ Measured with the sidebar showing: reading screens are 768px at both 1280 and
 
 ### The shared components
 
-| Component | Replaces |
-| --- | --- |
-| `PageHeader` | Per-screen headers; now also carries back links, the offline pill and the collapsed hero |
-| `PageShell` | A single width baked into the app shell |
-| `HeroStat` / `HeroLeg` | Four hand-built hero cards (Records, Budgets, Accounts, Recurring) |
-| `SectionHeader` | Seven hand-written uppercase `<h2>`s |
-| `ListRow` | Row anatomy rebuilt per feature; now carries both swipes, the long-press menu and hover actions |
-| `StickyActionBar` | Three copies of the keyboard-inset glass footer |
-| `EmptyState` / `ErrorState` | Ad-hoc empty blocks; error states that did not exist |
-| `Amount` | `formatMoney` called directly in list rows |
-| `ColorDot` (Phase 12) | Six hand-built coloured circles |
-| `skeletons` | Loading shapes written per screen |
+| Component                   | Replaces                                                                                        |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| `PageHeader`                | Per-screen headers; now also carries back links, the offline pill and the collapsed hero        |
+| `PageShell`                 | A single width baked into the app shell                                                         |
+| `HeroStat` / `HeroSplit`    | Four hand-built hero cards (Records, Budgets, Accounts, Recurring)                              |
+| `SectionHeader`             | Seven hand-written uppercase `<h2>`s                                                            |
+| `ListRow`                   | Row anatomy rebuilt per feature; now carries both swipes, the long-press menu and hover actions |
+| `StickyActionBar`           | Three copies of the keyboard-inset glass footer                                                 |
+| `EmptyState` / `ErrorState` | Ad-hoc empty blocks; error states that did not exist                                            |
+| `Amount`                    | `formatMoney` called directly in list rows                                                      |
+| `ColorDot` (Phase 12)       | Six hand-built coloured circles                                                                 |
+| `skeletons`                 | Loading shapes written per screen                                                               |
 
 ### Microcopy
 
@@ -687,16 +709,16 @@ person, and a verb that names its object — "Save expense · ₹450", "Move
 
 Listed here rather than quietly left out.
 
-| Item | Why |
-| --- | --- |
-| **Usability test with three first-time users** (step 25) | I cannot put this app in front of three people on a real phone. It is still owed — and it is the only item here that would have found things nothing else in this phase could. |
-| **Two-pane desktop layout on Records** (step 9) | The detail is a centred dialog on desktop, which shows the same thing. `PageShell` now makes the split possible; the work is the list/detail state and the deep links into it. |
-| **Per-category detail screen** (step 13) | Needs a six-month-per-category trend query that does not exist. The donut legend already links to that category's records. |
-| **Budget detail screen** (step 14) | Day-by-day spend against an ideal pace line. |
-| **Account card grid and 30-day sparkline** (step 15) | The grid would cost drag-to-reorder, which is a working feature; the sparkline needs a per-account daily balance series. |
-| **Live preview tile in the category edit sheet** (step 17) | The icon and colour pickers show their own state already. |
-| **Rule detail timeline** (step 18) | The next five dates and the history list. Pause, Resume, Skip, Edit and Delete all exist. |
-| **Import** (step 21) | Phase 9 built Export; Import was never built, so there is no stepper to style. |
+| Item                                                       | Why                                                                                                                                                                            |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Usability test with three first-time users** (step 25)   | I cannot put this app in front of three people on a real phone. It is still owed — and it is the only item here that would have found things nothing else in this phase could. |
+| **Two-pane desktop layout on Records** (step 9)            | The detail is a centred dialog on desktop, which shows the same thing. `PageShell` now makes the split possible; the work is the list/detail state and the deep links into it. |
+| **Per-category detail screen** (step 13)                   | Needs a six-month-per-category trend query that does not exist. The donut legend already links to that category's records.                                                     |
+| **Budget detail screen** (step 14)                         | Day-by-day spend against an ideal pace line.                                                                                                                                   |
+| **Account card grid and 30-day sparkline** (step 15)       | The grid would cost drag-to-reorder, which is a working feature; the sparkline needs a per-account daily balance series.                                                       |
+| **Live preview tile in the category edit sheet** (step 17) | The icon and colour pickers show their own state already.                                                                                                                      |
+| **Rule detail timeline** (step 18)                         | The next five dates and the history list. Pause, Resume, Skip, Edit and Delete all exist.                                                                                      |
+| **Import** (step 21)                                       | Phase 9 built Export; Import was never built, so there is no stepper to style.                                                                                                 |
 
 Carried forward from earlier phases and still true: the landing page's LCP is
 2.75s against a 2.5s target, and the app icon does not carry the bar motif
@@ -717,11 +739,11 @@ and has a light and a dark baseline at 360 and 1280 in
 
 ### Shell and Records (batch a)
 
-| # | Screen | Done |
-| --- | --- | --- |
-| 9–12 | Dock, PageHeader, MonthSwitcher, sidebar | ✅ |
-| 39 | Records (`/records`) | ✅ |
-| 40 | Add record sheet | ✅ |
+| #    | Screen                                   | Done |
+| ---- | ---------------------------------------- | ---- |
+| 9–12 | Dock, PageHeader, MonthSwitcher, sidebar | ✅   |
+| 39   | Records (`/records`)                     | ✅   |
+| 40   | Add record sheet                         | ✅   |
 
 What batch (a) changed on 39–40, against the reference:
 
@@ -744,17 +766,17 @@ contain the initials drawn on it (WCAG 2.5.3).
 
 ### Records' own screens (batch b)
 
-| # | Screen | Done |
-| --- | --- | --- |
-| 41 | Edit record sheet | ✅ |
-| 42 | Record detail | ✅ |
-| 43 | Search | ✅ |
-| 44 | Filters sheet | ✅ |
+| #   | Screen            | Done |
+| --- | ----------------- | ---- |
+| 41  | Edit record sheet | ✅   |
+| 42  | Record detail     | ✅   |
+| 43  | Search            | ✅   |
+| 44  | Filters sheet     | ✅   |
 
 - **41** is the add sheet with the values in it, and Delete is confirmed now.
   The swipe and the row menu keep the toast's Undo as their net — they are
   one gesture from the list you were reading. The button at the bottom of a
-  form somebody opened to *change* a record is a different mistake, and it
+  form somebody opened to _change_ a record is a different mistake, and it
   costs a sheet-worth of typing as well as the record.
 - **42** is the amount as the hero, with the category's tile beside its name,
   the facts as field cards, a periwinkle "Repeats monthly" pill that links to
@@ -781,14 +803,14 @@ one of the eight), and the search overlay had no Escape key.
 
 ### Analysis and Budgets (batch c)
 
-| # | Screen | Done |
-| --- | --- | --- |
-| 45 | Analysis (`/analysis`) | ✅ |
-| 46 | Category detail | ✖ not built |
-| 47 | Custom range picker | ✅ |
-| 48 | Budgets (`/budgets`) | ✅ |
-| 49 | Budget detail | ✖ not built |
-| 50 | Set / edit budget sheet | ✅ |
+| #   | Screen                  | Done        |
+| --- | ----------------------- | ----------- |
+| 45  | Analysis (`/analysis`)  | ✅          |
+| 46  | Category detail         | ✖ not built |
+| 47  | Custom range picker     | ✅          |
+| 48  | Budgets (`/budgets`)    | ✅          |
+| 49  | Budget detail           | ✖ not built |
+| 50  | Set / edit budget sheet | ✅          |
 
 Analysis was not a restyle. Three of its foundations had been quietly
 broken by the Phase 14 globals rewrite and nobody had looked at the screen
@@ -840,17 +862,17 @@ Two things this batch did **not** fix, listed rather than quietly left:
 
 ### Accounts, Categories, Recurring (batch d)
 
-| # | Screen | Done |
-| --- | --- | --- |
-| 51 | Accounts (`/accounts`) | ✅ |
-| 52 | Account detail | ✅ |
-| 53 | Add / edit account sheet | ✅ |
-| 54 | Transfer sheet | ✅ (it is the add sheet on its Transfer tab, done in batch a) |
-| 55 | Categories (`/categories`) | ✅ |
-| 56 | Add / edit category sheet | ✅ |
-| 57 | Recurring (`/recurring`) | ✅ |
-| 58 | Recurring rule detail | ✅ |
-| 59 | Add / edit recurring sheet | ✅ |
+| #   | Screen                     | Done                                                          |
+| --- | -------------------------- | ------------------------------------------------------------- |
+| 51  | Accounts (`/accounts`)     | ✅                                                            |
+| 52  | Account detail             | ✅                                                            |
+| 53  | Add / edit account sheet   | ✅                                                            |
+| 54  | Transfer sheet             | ✅ (it is the add sheet on its Transfer tab, done in batch a) |
+| 55  | Categories (`/categories`) | ✅                                                            |
+| 56  | Add / edit category sheet  | ✅                                                            |
+| 57  | Recurring (`/recurring`)   | ✅                                                            |
+| 58  | Recurring rule detail      | ✅                                                            |
+| 59  | Add / edit recurring sheet | ✅                                                            |
 
 **The free colour picker is gone.** Accounts and categories choose one of the
 eight tints, which `src/lib/tokens.test.ts` checks against AA on both themes
@@ -893,14 +915,14 @@ needs a per-account daily balance series that does not exist.
 
 ### More and Settings (batch e)
 
-| # | Screen | Done |
-| --- | --- | --- |
-| 60 | More / Profile | ✅ |
-| 61 | Settings | ✅ |
-| 62 | Change password sheet, Delete account | ✅ (both already typed `DELETE`; restyled) |
-| 63 | Export | ✅ |
-| 64 | Import | ✖ never built |
-| 65 | About | ✅ |
+| #   | Screen                                | Done                                       |
+| --- | ------------------------------------- | ------------------------------------------ |
+| 60  | More / Profile                        | ✅                                         |
+| 61  | Settings                              | ✅                                         |
+| 62  | Change password sheet, Delete account | ✅ (both already typed `DELETE`; restyled) |
+| 63  | Export                                | ✅                                         |
+| 64  | Import                                | ✖ never built                              |
+| 65  | About                                 | ✅                                         |
 
 **60** is a profile hero and four groups built from `MORE_ITEMS` rather than
 beside it, so the sidebar and this screen cannot drift apart about what a
@@ -927,22 +949,22 @@ with `dark:bg-input/80` where one `bar-muted` says it for both themes.
 
 **61 keeps its Save button.** The brief asks for changes to save instantly.
 Name, currency, week start and theme save together because changing a
-currency *rescales every stored amount* — an instant save on the keystroke
+currency _rescales every stored amount_ — an instant save on the keystroke
 after picking one is a migration nobody asked for. The two switches that are
 safe to save instantly already do.
 
 ### Public, auth, onboarding, system (batch f)
 
-| # | Screen | Done |
-| --- | --- | --- |
-| 31 | Landing (`/`) | ✅ |
-| 32 | Features, FAQ, Privacy | ✅ |
-| 33–35 | Login, Sign up, Forgot / Reset | ✅ |
-| 36 | Email confirmation / callback | ✅ (a route handler plus the check-your-email notice) |
-| 37 | Onboarding | ✅ |
-| 38 | Welcome screen | ✅ |
-| 66 | 404, error, offline | ✅ |
-| 67–70 | Offline pill, update toast, install card, command palette | ✅ |
+| #     | Screen                                                    | Done                                                  |
+| ----- | --------------------------------------------------------- | ----------------------------------------------------- |
+| 31    | Landing (`/`)                                             | ✅                                                    |
+| 32    | Features, FAQ, Privacy                                    | ✅                                                    |
+| 33–35 | Login, Sign up, Forgot / Reset                            | ✅                                                    |
+| 36    | Email confirmation / callback                             | ✅ (a route handler plus the check-your-email notice) |
+| 37    | Onboarding                                                | ✅                                                    |
+| 38    | Welcome screen                                            | ✅                                                    |
+| 66    | 404, error, offline                                       | ✅                                                    |
+| 67–70 | Offline pill, update toast, install card, command palette | ✅                                                    |
 
 **The sixteen-colour palette is gone from the codebase.** `src/lib/colors.ts`
 and its tests are deleted; the landing preview and the feature crops draw

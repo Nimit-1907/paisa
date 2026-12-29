@@ -59,7 +59,7 @@ export function JoinGroup({
 
   return (
     <div className="space-y-6">
-      <section className="bg-surface rounded-card space-y-2 p-4">
+      <section className="panel rounded-card space-y-2 p-4">
         <h2 className="text-lg font-semibold">{invite.name}</h2>
         <p className="text-text-secondary text-sm">
           {invite.members.map((member) => member.name).join(", ")}

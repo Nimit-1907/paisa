@@ -38,7 +38,7 @@ function recentMonths(today: string) {
 }
 
 /**
- * "Sept 2024 – Nov 2026", or one month when that is all there is.
+ * "Sept 2024 to Nov 2026", or one month when that is all there is.
  *
  * In the user's timezone, not the server's. `occurred_at` is an instant:
  * a record at 20:00 UTC on 30 November is the 1st of December in Kolkata,
@@ -61,7 +61,7 @@ function spanLabel(
   const from = format.format(new Date(first));
   const to = format.format(new Date(last));
 
-  return from === to ? from : `${from} – ${to}`;
+  return from === to ? from : `${from} to ${to}`;
 }
 
 export default async function ExportPage() {
@@ -84,9 +84,9 @@ export default async function ExportPage() {
 
   return (
     <PageShell>
-      <PageHeader title="Export" description="Download, back up, restore" />
+      <PageHeader title="Export" />
 
-      <div className="space-y-8">
+      <div className="space-y-2">
         <ExportScreen
           defaultFrom={thisMonth.from}
           defaultTo={today}

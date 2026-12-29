@@ -23,8 +23,7 @@ import {
   SheetBody,
   SheetFooter,
 } from "@/components/shared/responsive-sheet";
-import { Pill } from "@/components/shared/pill";
-import { SectionHeader } from "@/components/shared/section-header";
+import { Section } from "@/components/shared/section";
 import { StickyActionBar } from "@/components/shared/sticky-action-bar";
 import { Card } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
@@ -196,10 +195,8 @@ export function SettingsScreen({
   }
 
   return (
-    <div className="space-y-5">
-      <section>
-        <SectionHeader className="mb-1.5" title="Profile" />
-
+    <div className="space-y-2">
+      <Section title="Profile">
         <Card className="space-y-4 p-4">
           <FormRow
             id="display-name"
@@ -219,27 +216,9 @@ export function SettingsScreen({
             )}
           </FormRow>
         </Card>
-      </section>
+      </Section>
 
-      <section>
-        <SectionHeader
-          className="mb-1.5"
-          title="Currency and format"
-          trailing={
-            // How an amount will look, as a pill: the point of this section
-            // is what the rest of the app will read like, and a sample is
-            // worth more than the code.
-            currency ? (
-              <Pill tone="accent">
-                {formatMoney(123456n, {
-                  symbol: currency.symbol,
-                  decimals: currency.decimals,
-                })}
-              </Pill>
-            ) : null
-          }
-        />
-
+      <Section title="Money and dates">
         <Card className="space-y-4 p-4">
           <div className="space-y-1.5">
             <Label htmlFor="currency">Currency</Label>
@@ -247,7 +226,7 @@ export function SettingsScreen({
               id="currency"
               type="button"
               onClick={() => setPickerOpen(true)}
-              className=" flex min-h-11 w-full items-center gap-3 rounded-control border px-3 text-left transition-colors hoverable:bg-surface-muted "
+              className="hoverable:bg-surface-muted bg-surface rounded-control flex min-h-14 w-full items-center gap-3 border px-3 text-left transition-colors"
             >
               <span className="amount text-lg font-semibold">
                 {currency?.symbol ?? "?"}
@@ -290,13 +269,6 @@ export function SettingsScreen({
               </p>
             ) : null}
           </div>
-        </Card>
-      </section>
-
-      <section>
-        <SectionHeader className="mb-1.5" title="Preferences" />
-
-        <Card className="space-y-4 p-4">
           {/* A select, not seven chips: seven 44px chips do not fit a
               360px card on one line, and almost everybody picks one of
               the first three. */}
@@ -354,14 +326,14 @@ export function SettingsScreen({
               Days, months and totals follow this zone.
             </p>
           </div>
-
-          {preferences}
         </Card>
-      </section>
+      </Section>
 
-      <section>
-        <SectionHeader className="mb-1.5" title="Appearance" />
+      <Section title="Preferences">
+        <Card className="p-4">{preferences}</Card>
+      </Section>
 
+      <Section title="Appearance">
         <Card className="p-4">
           <div
             role="radiogroup"
@@ -399,28 +371,21 @@ export function SettingsScreen({
             })}
           </div>
         </Card>
-      </section>
+      </Section>
 
-      <section>
-        <SectionHeader className="mb-1.5" title="Security" />
-        <div className="space-y-3">
+      <Section title="Security">
+        <Card className="divide-hairline divide-y px-4">
           <ChangePasswordCard />
           {appLock}
-        </div>
-        {/* Above the danger zone, not under it: the everyday way out of
-            the account should not be reached by scrolling past the
-            permanent one. */}
-        <SignOutButton className="mt-3 w-full" />
-      </section>
+        </Card>
+        {/* Above the danger zone: the everyday way out is not reached by
+            scrolling past the permanent one. */}
+        <SignOutButton className="mt-2 w-full" />
+      </Section>
 
-      <section>
-        <SectionHeader
-          className="mb-1.5"
-          title="Danger zone"
-          description="There is no undo for this one."
-        />
+      <Section title="Danger zone" description="There is no undo for this one.">
         <DeleteAccountCard email={profile.email} />
-      </section>
+      </Section>
 
       {/* Only while there is something to save: a full-width grey "Saved"
           sat on the page for ever and read as a broken button. */}
@@ -443,6 +408,8 @@ export function SettingsScreen({
                 setWeekStart(profile.weekStart);
                 setThemeValue(profile.theme);
                 setTheme(profile.theme);
+                setTimeZone(profile.timeZone);
+                setMonthStartDay(profile.monthStartDay);
                 setError(null);
                 setErrorField(null);
               }}
@@ -504,7 +471,7 @@ function TimeZoneButton({
       id={id}
       type="button"
       onClick={onClick}
-      className="hoverable:bg-surface-muted flex min-h-11 w-full items-center gap-3 rounded-control border px-3 text-left transition-colors"
+      className="hoverable:bg-surface-muted bg-surface rounded-control flex min-h-14 w-full items-center gap-3 border px-3 text-left transition-colors"
     >
       <Globe2 className="text-text size-4 shrink-0" aria-hidden="true" />
       <span className="min-w-0 flex-1">
@@ -512,7 +479,7 @@ function TimeZoneButton({
           {info.city}
         </span>
         <span className="text-text-secondary block truncate text-sm">
-          {[info.region, info.offset].filter(Boolean).join(" · ")}
+          {[info.region, info.offset].filter(Boolean).join(", ")}
         </span>
       </span>
       <ChevronRight
@@ -589,13 +556,12 @@ function TimeZoneSheet({
                       {zone.city}
                       {zone.id === device ? (
                         <span className="text-text-secondary font-normal">
-                          {" "}
-                          · this device
+                          , this device
                         </span>
                       ) : null}
                     </span>
                     <span className="text-text-secondary block text-sm">
-                      {[zone.region, zone.offset].filter(Boolean).join(" · ")}
+                      {[zone.region, zone.offset].filter(Boolean).join(", ")}
                     </span>
                   </span>
                   {active ? (
@@ -690,7 +656,7 @@ function CurrencySheet({
                       {currency.name}
                     </span>
                     <span className="text-text-secondary block text-sm">
-                      {currency.code} ·{" "}
+                      {currency.code},{" "}
                       {formatMoney(123456n, {
                         symbol: currency.symbol,
                         decimals: currency.decimals,

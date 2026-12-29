@@ -272,9 +272,9 @@ export function ReviewScreen({
         </div>
       </>
     ) : (
-      <div className="space-y-3">
+      <div className="space-y-2">
         <Button
-          variant="outline"
+          variant="secondary"
           size="touch"
           className="w-full"
           onClick={() => setPasting(true)}
@@ -282,7 +282,7 @@ export function ReviewScreen({
           <Copy className="size-4" aria-hidden="true" />
           Paste an SMS
         </Button>
-        <ul className="space-y-3" aria-label="Payments to review">
+        <ul className="space-y-2" aria-label="Payments to review">
           {shown.map((item) => {
             const draft = draftOf(
               item,
@@ -298,7 +298,7 @@ export function ReviewScreen({
                   <ContextMenuTrigger asChild>
                     <article
                       aria-label={item.payee ?? "Payment to fill in"}
-                      className="bg-surface rounded-card space-y-2.5 p-3.5"
+                      className="panel rounded-card space-y-3 p-4"
                     >
                       <button
                         type="button"
@@ -333,8 +333,8 @@ export function ReviewScreen({
                           )}
                         </span>
                         <span className="text-text-secondary block text-sm">
-                          {categoryName(draft.categoryId)} · {accountName(item)}{" "}
-                          · {day.format(new Date(item.happenedAt))}
+                          {categoryName(draft.categoryId)}, {accountName(item)},{" "}
+                          {day.format(new Date(item.happenedAt))}
                         </span>
                         {item.duplicate ? (
                           <span className="text-warning block text-sm font-semibold">
@@ -342,13 +342,13 @@ export function ReviewScreen({
                             {day.format(new Date(item.duplicate.at))}
                           </span>
                         ) : null}
-                        <span className="text-text-secondary bg-background rounded-control block px-2.5 py-2 text-sm leading-relaxed break-words">
+                        <span className="text-text-secondary bg-surface rounded-control block px-3 py-2 text-sm leading-relaxed break-words">
                           “{item.body}”
                         </span>
                       </button>
                       <div className="flex gap-2">
                         <Button
-                          variant="outline"
+                          variant="secondary"
                           size="touch"
                           className="flex-1"
                           disabled={busy === item.id}

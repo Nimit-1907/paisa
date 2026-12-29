@@ -9,7 +9,8 @@ import { toast } from "@/lib/toast";
 import { addSampleSms, renewSmsLink } from "@/actions/sms";
 import { useTimeZone } from "@/components/profile-provider";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { SectionHeader } from "@/components/shared/section-header";
+import { Section } from "@/components/shared/section";
+import { Card } from "@/components/shared/surface";
 import { SegmentedControl } from "@/components/shared/segmented-control";
 import { Button } from "@/components/ui/button";
 import { dateFormat } from "@/lib/date-format";
@@ -92,84 +93,83 @@ export function SmsSetup({
   }
 
   return (
-    <div className="space-y-6">
-      <section className="space-y-3">
-        <SegmentedControl
-          label="Your phone"
-          value={phone}
-          onChange={setPhone}
-          options={[
-            { value: "android", label: "Android" },
-            { value: "iphone", label: "iPhone" },
-          ]}
-        />
-        <SectionHeader
-          title={
-            phone === "android"
-              ? "Share a bank SMS"
-              : "Copy and paste a bank SMS"
-          }
-        />
-        <ol className="list-decimal space-y-2.5 pl-5 text-sm leading-relaxed">
-          {SHARE_STEPS[phone].map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-        <Button
-          variant="outline"
-          size="touch"
-          className="w-full"
-          disabled={sampling}
-          onClick={() =>
-            startSampling(async () => {
-              const result = await addSampleSms().catch(() => null);
-              if (!result) {
-                toast.error("Could not add the sample. Check your connection.");
-                return;
-              }
-              if (!result.ok) {
-                toast.error(result.error);
-                return;
-              }
-              toast.success("A sample message is waiting in To review");
-              router.push("/review");
-            })
-          }
-        >
-          {sampling ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : null}
-          Add a sample message
-        </Button>
-      </section>
+    <div className="space-y-2">
+      <SegmentedControl
+        label="Your phone"
+        value={phone}
+        onChange={setPhone}
+        options={[
+          { value: "android", label: "Android" },
+          { value: "iphone", label: "iPhone" },
+        ]}
+      />
+      <Section
+        title={
+          phone === "android" ? "Share a bank SMS" : "Copy and paste a bank SMS"
+        }
+      >
+        <Card className="space-y-4 p-4">
+          <ol className="list-decimal space-y-2.5 pl-5 leading-snug">
+            {SHARE_STEPS[phone].map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <Button
+            variant="secondary"
+            size="touch"
+            className="w-full"
+            disabled={sampling}
+            onClick={() =>
+              startSampling(async () => {
+                const result = await addSampleSms().catch(() => null);
+                if (!result) {
+                  toast.error(
+                    "Could not add the sample. Check your connection.",
+                  );
+                  return;
+                }
+                if (!result.ok) {
+                  toast.error(result.error);
+                  return;
+                }
+                toast.success("A sample message is waiting in To review");
+                router.push("/review");
+              })
+            }
+          >
+            {sampling ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            ) : null}
+            Add a sample message
+          </Button>
+        </Card>
+      </Section>
 
-      <section className="space-y-3">
-        <SectionHeader
-          className="min-h-11 items-center"
-          title="Forward them automatically"
-          description="Optional, with an app or Shortcut on your phone."
-          trailing={
-            <Button
-              variant="ghost"
-              size="touch"
-              className="px-3"
-              aria-expanded={forwarding}
-              onClick={() => setForwarding((open) => !open)}
-            >
-              {forwarding ? "Hide" : "Show"}
-            </Button>
-          }
-        />
+      <Section
+        title="Forward them"
+        description="With an app or Shortcut on your phone"
+        trailing={
+          <Button
+            variant="ghost"
+            size="touch"
+            className="-mr-2 px-3"
+            aria-expanded={forwarding}
+            onClick={() => setForwarding((open) => !open)}
+          >
+            {forwarding ? "Hide" : "Show"}
+          </Button>
+        }
+      >
         {forwarding ? (
-          <>
-            <div className="bg-surface rounded-card space-y-3 p-4">
-              <h3 className="text-sm font-semibold">Your private link</h3>
-              <p className="bg-background rounded-control text-text-secondary px-3 py-2.5 text-sm break-all select-all">
+          <div className="space-y-2">
+            <Card className="space-y-3 p-4">
+              <h3 className="font-semibold">Your private link</h3>
+              <p className="bg-surface rounded-control text-text-secondary px-3 py-2.5 text-sm break-all select-all">
                 {origin ? link : "…"}
               </p>
               <div className="flex gap-2">
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="touch"
                   className="flex-1"
                   onClick={() => void copy()}
@@ -182,7 +182,7 @@ export function SmsSetup({
                   {copied ? "Copied" : "Copy link"}
                 </Button>
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="touch"
                   className="flex-1"
                   disabled={renewing}
@@ -208,15 +208,17 @@ export function SmsSetup({
                   ? `Last message arrived ${when.format(new Date(lastReceivedAt))}.`
                   : "No message has arrived yet."}
               </p>
-            </div>
-            <ol className="list-decimal space-y-2.5 pl-5 text-sm leading-relaxed">
-              {FORWARD_STEPS[phone].map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-          </>
+            </Card>
+            <Card className="p-4">
+              <ol className="list-decimal space-y-2.5 pl-5 leading-snug">
+                {FORWARD_STEPS[phone].map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            </Card>
+          </div>
         ) : null}
-      </section>
+      </Section>
 
       <ConfirmDialog
         open={confirming}

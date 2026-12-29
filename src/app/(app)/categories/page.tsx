@@ -38,10 +38,7 @@ export default async function CategoriesPage() {
 
   return (
     <PageShell>
-      <PageHeader
-        title="Categories"
-        description="How spending is grouped"
-      />
+      <PageHeader title="Categories" />
       <CategoriesScreen categories={view} />
     </PageShell>
   );

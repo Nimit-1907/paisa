@@ -13,7 +13,7 @@ export default async function GroupsPage() {
 
   return (
     <PageShell>
-      <PageHeader title="Groups" description="Split bills and settle up" />
+      <PageHeader title="Groups" />
       <GroupsScreen groups={groups} myName={profile?.display_name ?? ""} />
     </PageShell>
   );

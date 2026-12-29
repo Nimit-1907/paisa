@@ -4,17 +4,24 @@ import * as React from "react";
 
 import { Plus, UsersGroup } from "@/components/icons";
 
-import { NewGroupSheet } from "@/components/groups/new-group-sheet";
 import { CurrencyScope } from "@/components/profile-provider";
 import { Amount } from "@/components/shared/amount";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ListRow } from "@/components/shared/list-row";
-import { SectionHeader } from "@/components/shared/section-header";
+import { HeadingButton } from "@/components/shared/heading-button";
+import { Initials } from "@/components/shared/initials";
+import { Section } from "@/components/shared/section";
 import { ListCard } from "@/components/shared/surface";
-import { Tile } from "@/components/shared/tile";
 import { Button } from "@/components/ui/button";
 import { groupCurrency } from "@/lib/group-currency";
 import type { GroupSummary } from "@/lib/queries/groups";
+import { lazySheet } from "@/components/shared/lazy-sheet";
+
+const NewGroupSheet = lazySheet(() =>
+  import("@/components/groups/new-group-sheet").then(
+    (file) => file.NewGroupSheet,
+  ),
+);
 
 /**
  * Every group you are in, with where you stand in each: owed, owing or
@@ -55,23 +62,15 @@ export function GroupsScreen({
   }
 
   return (
-    <div className="space-y-1.5">
-      <SectionHeader
-        className="min-h-11 items-center"
-        title="Your groups"
-        count={groups.length}
-        trailing={
-          <Button
-            variant="ghost"
-            size="touch"
-            className="px-3"
-            onClick={() => setCreating(true)}
-          >
-            <Plus className="size-4" aria-hidden="true" />
-            New group
-          </Button>
-        }
-      />
+    <Section
+      title="Your groups"
+      count={groups.length}
+      trailing={
+        <HeadingButton icon={Plus} onClick={() => setCreating(true)}>
+          New group
+        </HeadingButton>
+      }
+    >
       <ListCard>
         {groups.map((group) => {
           const net = BigInt(group.myNet);
@@ -79,10 +78,11 @@ export function GroupsScreen({
             <li key={group.id}>
               <ListRow
                 href={`/groups/${group.id}`}
-                leading={<Tile icon="HandCoins" size="md" />}
+                leading={<Initials name={group.name} />}
+                wrap
                 title={group.name}
-                subtitle={`${group.people} ${group.people === 1 ? "person" : "people"} · ${
-                  net > 0n ? "You are owed" : net < 0n ? "You owe" : "Settled"
+                subtitle={`${group.people} ${group.people === 1 ? "person" : "people"}, ${
+                  net > 0n ? "you are owed" : net < 0n ? "you owe" : "settled"
                 }`}
                 trailing={
                   net === 0n ? null : (
@@ -93,11 +93,7 @@ export function GroupsScreen({
                       )}
                     >
                       <span
-                        className={
-                          net > 0n
-                            ? "text-income text-sm font-semibold"
-                            : "text-expense text-sm font-semibold"
-                        }
+                        className={net > 0n ? "text-income" : "text-expense"}
                       >
                         <Amount value={net < 0n ? -net : net} />
                       </span>
@@ -110,6 +106,6 @@ export function GroupsScreen({
         })}
       </ListCard>
       {sheet}
-    </div>
+    </Section>
   );
 }

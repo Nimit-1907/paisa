@@ -120,10 +120,10 @@ export function AppLockCard({
   };
 
   return (
-    <section className="bg-surface rounded-card p-4">
+    <section className="py-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-semibold">App lock</h2>
+          <h3 className="font-semibold">App lock</h3>
           <p className="text-text-secondary text-sm">
             {enabled
               ? `On. Your ${length}-digit PIN is asked for when Paisa opens and after 5 minutes without use.`
@@ -132,24 +132,28 @@ export function AppLockCard({
         </div>
 
         {mode ? (
-          <Button variant="outline" size="touch" onClick={() => open(null)}>
+          <Button variant="secondary" size="touch" onClick={() => open(null)}>
             Cancel
           </Button>
         ) : enabled ? (
           <div className="flex gap-2">
             <Button
-              variant="outline"
+              variant="secondary"
               size="touch"
               onClick={() => open("change")}
             >
               Change PIN
             </Button>
-            <Button variant="outline" size="touch" onClick={() => open("off")}>
+            <Button
+              variant="secondary"
+              size="touch"
+              onClick={() => open("off")}
+            >
               Turn off
             </Button>
           </div>
         ) : (
-          <Button variant="outline" size="touch" onClick={() => open("set")}>
+          <Button variant="secondary" size="touch" onClick={() => open("set")}>
             <Lock className="size-4" aria-hidden="true" />
             Turn on
           </Button>

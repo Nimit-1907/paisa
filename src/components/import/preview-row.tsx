@@ -63,13 +63,7 @@ export function PreviewRow({
           />
         }
         title={row.note ?? "No description"}
-        subtitle={
-          <>
-            <span>{dayLabel(row.date)}</span>
-            <span aria-hidden="true">·</span>
-            <span>{income ? "Income" : "Expense"}</span>
-          </>
-        }
+        subtitle={`${dayLabel(row.date)}, ${income ? "income" : "expense"}`}
         trailing={
           <span className={income ? "text-income" : "text-expense"}>
             {income ? "+" : "−"}
@@ -78,7 +72,7 @@ export function PreviewRow({
         }
       />
 
-      <div className="bg-surface px-3 pb-3 pl-[60px]">
+      <div className="pb-3 pl-[52px]">
         <Select
           open={open}
           onOpenChange={setOpen}

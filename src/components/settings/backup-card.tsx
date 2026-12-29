@@ -8,7 +8,7 @@ import { Download, Loader2, Upload } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { SectionHeader } from "@/components/shared/section-header";
+import { Section } from "@/components/shared/section";
 import { Card } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
 import {
@@ -126,8 +126,7 @@ export function BackupCard() {
     : "";
 
   return (
-    <section aria-label="Backup" className="space-y-1.5">
-      <SectionHeader title="Backup" />
+    <Section title="Backup">
       <Card className="space-y-3 p-4">
         <p className="text-text-secondary text-sm">
           Everything in Paisa as one file: records, accounts, budgets, recurring
@@ -152,7 +151,7 @@ export function BackupCard() {
           </Button>
           <Button
             size="touch"
-            variant="outline"
+            variant="secondary"
             className="sm:flex-1"
             disabled={busy !== null}
             onClick={() => input.current?.click()}
@@ -192,6 +191,6 @@ export function BackupCard() {
         pending={busy === "restore"}
         onConfirm={() => void restore()}
       />
-    </section>
+    </Section>
   );
 }

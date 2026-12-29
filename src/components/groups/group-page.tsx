@@ -2,13 +2,11 @@
 
 import * as React from "react";
 
-import { Plus } from "@/components/icons";
-
 import { GroupScreen } from "@/components/groups/group-screen";
 import type { Posting } from "@/components/groups/types";
+import { HeaderAdd } from "@/components/layout/header-add";
 import { PageHeader } from "@/components/layout/page-header";
 import { CurrencyScope } from "@/components/profile-provider";
-import { Button } from "@/components/ui/button";
 import { groupCurrency } from "@/lib/group-currency";
 import type { GroupDetail } from "@/lib/queries/groups";
 
@@ -36,14 +34,9 @@ export function GroupPage({
         // The currency only when it is not yours: then it explains why
         // nothing here goes in your records.
         description={`${people} ${people === 1 ? "person" : "people"}${
-          posting.allowed ? "" : ` · in ${group.currencyCode}`
+          posting.allowed ? "" : `, in ${group.currencyCode}`
         }`}
-        actions={
-          <Button size="touch" onClick={() => setAdding(true)}>
-            <Plus className="size-4" aria-hidden="true" />
-            Add bill
-          </Button>
-        }
+        actions={<HeaderAdd label="Add bill" onClick={() => setAdding(true)} />}
       />
       <GroupScreen
         group={group}

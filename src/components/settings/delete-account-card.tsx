@@ -8,6 +8,7 @@ import { toast } from "@/lib/toast";
 import { useRouter } from "next/navigation";
 
 import { deleteAccount } from "@/actions/profile";
+import { Card } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -63,11 +64,11 @@ export function DeleteAccountCard({ email }: { email: string }) {
   }
 
   return (
-    <section className="border-destructive/30 bg-destructive/5 rounded-card border p-4">
-      <h2 className="text-expense flex items-center gap-1.5 text-sm font-semibold">
+    <Card as="section" className="p-4">
+      <h3 className="text-expense flex items-center gap-1.5 font-semibold">
         <TriangleAlert className="size-4" aria-hidden="true" />
         Delete account
-      </h2>
+      </h3>
       <p className="text-text-secondary mt-1 text-sm">
         Removes {email} and every record, account, budget and recurring rule
         that belongs to it. This cannot be undone. Export your records first if
@@ -136,6 +137,6 @@ export function DeleteAccountCard({ email }: { email: string }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </section>
+    </Card>
   );
 }

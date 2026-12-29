@@ -67,17 +67,17 @@ export function ChangePasswordCard() {
     errorField === field ? (error ?? undefined) : undefined;
 
   return (
-    <section className="bg-surface rounded-card p-4">
+    <section className="py-4">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold">Password</h2>
+          <h3 className="font-semibold">Password</h3>
           <p className="text-text-secondary text-sm">
             Change the password you sign in with.
           </p>
         </div>
 
         <Button
-          variant="outline"
+          variant="secondary"
           size="touch"
           aria-expanded={open}
           onClick={() => {

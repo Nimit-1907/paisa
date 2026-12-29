@@ -7,6 +7,8 @@ import { Copy, Loader2, RefreshCw, Share } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { renewInvite } from "@/actions/groups";
+import { Section } from "@/components/shared/section";
+import { Card } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -78,51 +80,50 @@ export function InviteCard({
   }
 
   return (
-    <section className="bg-surface rounded-card space-y-3 p-4">
-      <div>
-        <h2 className="text-sm font-semibold">Invite with a link</h2>
+    <Section title="Invite with a link">
+      <Card className="space-y-3 p-4">
         <p className="text-text-secondary text-sm">
           Whoever opens it signs in and joins. They can take one of the names
           here, so the bills already added are theirs.
         </p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          variant="outline"
-          size="touch"
-          className="flex-1"
-          onClick={() => void copy()}
-        >
-          <Copy className="size-4" aria-hidden="true" />
-          Copy link
-        </Button>
-        {canShare ? (
+        <div className="flex flex-wrap gap-2">
           <Button
-            variant="outline"
+            variant="secondary"
             size="touch"
             className="flex-1"
-            onClick={() => void share()}
+            onClick={() => void copy()}
           >
-            <Share className="size-4" aria-hidden="true" />
-            Share
+            <Copy className="size-4" aria-hidden="true" />
+            Copy link
           </Button>
-        ) : null}
-        {canRenew ? (
-          <Button
-            variant="ghost"
-            size="touch"
-            onClick={() => void renew()}
-            disabled={renewing}
-          >
-            {renewing ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <RefreshCw className="size-4" aria-hidden="true" />
-            )}
-            New link
-          </Button>
-        ) : null}
-      </div>
-    </section>
+          {canShare ? (
+            <Button
+              variant="secondary"
+              size="touch"
+              className="flex-1"
+              onClick={() => void share()}
+            >
+              <Share className="size-4" aria-hidden="true" />
+              Share
+            </Button>
+          ) : null}
+          {canRenew ? (
+            <Button
+              variant="ghost"
+              size="touch"
+              onClick={() => void renew()}
+              disabled={renewing}
+            >
+              {renewing ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <RefreshCw className="size-4" aria-hidden="true" />
+              )}
+              New link
+            </Button>
+          ) : null}
+        </div>
+      </Card>
+    </Section>
   );
 }

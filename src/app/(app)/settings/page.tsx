@@ -31,7 +31,7 @@ export default async function SettingsPage() {
 
   return (
     <PageShell>
-      <PageHeader title="Settings" description="Profile and preferences" />
+      <PageHeader title="Settings" />
 
       <SettingsScreen
         profile={{

@@ -22,7 +22,6 @@ import {
 import type { CategoryView } from "@/components/categories/types";
 import { Tile } from "@/components/shared/tile";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { MergeCategorySheet } from "@/components/categories/merge-category-sheet";
 import { IconPicker } from "@/components/shared/icon-picker";
 import {
   ResponsiveSheet,
@@ -36,6 +35,13 @@ import { Label } from "@/components/ui/label";
 import { DEFAULT_TINT, type TintKey, isTint, tintForName } from "@/lib/tokens";
 import { DEFAULT_CATEGORY_ICON } from "@/lib/icons";
 import type { CategoryKind } from "@/lib/schemas/categories";
+import { lazySheet } from "@/components/shared/lazy-sheet";
+
+const MergeCategorySheet = lazySheet(() =>
+  import("@/components/categories/merge-category-sheet").then(
+    (file) => file.MergeCategorySheet,
+  ),
+);
 
 /**
  * Add or edit a category.

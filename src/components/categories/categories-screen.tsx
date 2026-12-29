@@ -4,28 +4,30 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import {
-  ChevronDown,
-  ChevronRight,
-  Check,
-  GripVertical,
-  Plus,
-  Tags,
-} from "@/components/icons";
+import { Plus, Tags } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { reorderCategories } from "@/actions/categories";
-import { CategoryFormSheet } from "@/components/categories/category-form-sheet";
 import type { CategoryView } from "@/components/categories/types";
 import { Amount } from "@/components/shared/amount";
 import { EmptyState } from "@/components/shared/empty-state";
+import { Fold } from "@/components/shared/fold";
+import { ReorderButton } from "@/components/shared/heading-button";
 import { SectionHeader } from "@/components/shared/section-header";
 import { SegmentedControl } from "@/components/shared/segmented-control";
 import { DragHandle, SortableList } from "@/components/shared/sortable-list";
+import { Card } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
 import { CATEGORY_KINDS, type CategoryKind } from "@/lib/schemas/categories";
 import { cn } from "@/lib/utils";
 import { Tile } from "@/components/shared/tile";
+import { lazySheet } from "@/components/shared/lazy-sheet";
+
+const CategoryFormSheet = lazySheet(() =>
+  import("@/components/categories/category-form-sheet").then(
+    (file) => file.CategoryFormSheet,
+  ),
+);
 
 const KIND_LABELS: Record<CategoryKind, string> = {
   expense: "Expense",
@@ -47,7 +49,6 @@ export function CategoriesScreen({
   const router = useRouter();
   const [kind, setKind] = React.useState<CategoryKind>("expense");
   const [reordering, setReordering] = React.useState(false);
-  const [showArchived, setShowArchived] = React.useState(false);
   const [formOpen, setFormOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<CategoryView | undefined>();
 
@@ -81,7 +82,7 @@ export function CategoriesScreen({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <SegmentedControl
         label="Category kind"
         value={kind}
@@ -110,41 +111,10 @@ export function CategoriesScreen({
       ) : (
         <>
           <SectionHeader
-            className=""
-            // Not "Expense 13": the segmented control directly above
-            // already says which kind is showing, and a heading that
-            // repeats the control under it is a line of nothing.
-            title={`${active.length} ${
-              active.length === 1 ? "category" : "categories"
-            }`}
-            // The figures under each name are this month's: said once
-            // here rather than left to be guessed.
-            description={
-              reordering
-                ? undefined
-                : kind === "income"
-                  ? "Earned this month under each"
-                  : "Spent this month under each"
-            }
+            title={kind === "income" ? "Earned this month" : "Spent this month"}
+            count={active.length}
             trailing={
-              <Button
-                variant={reordering ? "default" : "ghost"}
-                size="touch"
-                className="px-3"
-                onClick={() => setReordering((on) => !on)}
-              >
-                {reordering ? (
-                  <>
-                    <Check className="size-4" aria-hidden="true" />
-                    Done
-                  </>
-                ) : (
-                  <>
-                    <GripVertical className="size-4" aria-hidden="true" />
-                    Reorder
-                  </>
-                )}
-              </Button>
+              <ReorderButton on={reordering} onChange={setReordering} />
             }
           />
 
@@ -161,118 +131,70 @@ export function CategoriesScreen({
                 );
                 router.refresh();
               }}
-              className="bg-surface divide-hairline divide-y overflow-hidden rounded-card"
+              className="panel rounded-card divide-hairline divide-y px-4 py-0.5"
               renderItem={(category, { handleProps, isDragging }) => (
                 <div
                   className={cn(
-                    "bg-surface flex min-h-14 items-center gap-2 pr-3 pl-1",
+                    "bg-background flex min-h-14 items-center gap-2",
                     isDragging && "bg-surface-muted",
                   )}
                 >
                   <DragHandle {...handleProps} />
                   <CategoryBadge category={category} />
-                  <span className="truncate text-sm font-semibold">
+                  <span className="truncate font-semibold">
                     {category.name}
                   </span>
                 </div>
               )}
             />
           ) : (
-            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
-              {active.map((category) => {
-                const total =
-                  category.monthTotal === null
-                    ? null
-                    : BigInt(category.monthTotal);
-                return (
+            <Card className="p-2">
+              <ul className="grid grid-cols-3 gap-1 sm:grid-cols-5 lg:grid-cols-6">
+                {active.map((category) => (
                   <li key={category.id}>
-                    <button
-                      type="button"
+                    <CategoryTile
+                      category={category}
                       onClick={() => openEdit(category)}
-                      className="bg-surface hoverable:bg-surface-muted rounded-card pressable flex w-full flex-col items-center gap-1.5 px-0.5 py-3 transition-colors"
-                    >
-                      <CategoryBadge category={category} size="lg" />
-                      {/* Two lines, hyphenated, rather than "Entertain…". */}
-                      <span className="line-clamp-2 w-full text-center text-sm font-semibold tracking-[-0.03em] break-words hyphens-auto">
-                        {category.name}
-                      </span>
-                      {/* This month, under the name. A grid of names answers
-                          "what are my categories", which is not the question
-                          anybody opens this screen with.
-
-                          Nothing at all when the totals could not be read:
-                          a dash there would say "you spent nothing", which
-                          a failed query has not earned. */}
-                      {total === null ? null : (
-                        <span className="text-text-secondary w-full truncate text-center text-sm">
-                          {/* ₹0 rather than a word: an amount slot that
-                              changes kind for one value is the
-                              inconsistency the eye catches first. */}
-                          <Amount value={total} signDisplay="never" whole />
-                        </span>
-                      )}
-                    </button>
+                    />
                   </li>
-                );
-              })}
-
-              <li>
-                <button
-                  type="button"
-                  onClick={openAdd}
-                  className="border-hairline text-text-secondary hoverable:border-hairline hoverable:text-text flex h-full min-h-[92px] w-full flex-col items-center justify-center gap-2 rounded-control border border-dashed px-2 py-3 transition-colors  "
-                >
-                  <Plus className="size-5" aria-hidden="true" />
-                  <span className="text-sm font-semibold">Add</span>
-                </button>
-              </li>
-            </ul>
+                ))}
+                <li>
+                  <button
+                    type="button"
+                    onClick={openAdd}
+                    className={CATEGORY_TILE}
+                  >
+                    <span className="bg-surface-muted rounded-control flex size-11 items-center justify-center">
+                      <Plus className="size-5" aria-hidden="true" />
+                    </span>
+                    <span className="text-sm font-semibold">Add</span>
+                  </button>
+                </li>
+              </ul>
+            </Card>
           )}
         </>
       )}
 
       {archived.length > 0 ? (
-        <section aria-label="Archived categories">
-          <button
-            type="button"
-            onClick={() => setShowArchived((open) => !open)}
-            aria-expanded={showArchived}
-            className="text-text-secondary hoverable:text-text flex min-h-11 w-full items-center gap-1.5 rounded-control px-1 text-sm font-semibold  "
-          >
-            {showArchived ? (
-              <ChevronDown className="size-4" aria-hidden="true" />
-            ) : (
-              <ChevronRight className="size-4" aria-hidden="true" />
-            )}
-            Archived ({archived.length})
-          </button>
-
-          {showArchived ? (
-            <>
-              <p className="text-text-secondary mb-2 px-1 text-sm">
-                Still shown on the records that use them, but not offered when
-                you add something new.
-              </p>
-              <ul className="grid grid-cols-3 gap-2 opacity-70 sm:grid-cols-4 lg:grid-cols-5">
-                {archived.map((category) => (
-                  <li key={category.id}>
-                    <button
-                      type="button"
-                      onClick={() => openEdit(category)}
-                      className="bg-surface hoverable:bg-surface-muted flex w-full flex-col items-center gap-2 rounded-card border border-dashed px-0.5 py-3 transition-colors  "
-                    >
-                      <CategoryBadge category={category} size="lg" />
-                      {/* Two lines, hyphenated, rather than "Entertain…". */}
-                      <span className="line-clamp-2 w-full text-center text-sm font-semibold tracking-[-0.03em] break-words hyphens-auto">
-                        {category.name}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : null}
-        </section>
+        <Fold title="Archived" count={archived.length}>
+          <Card className="p-2">
+            <p className="text-text-secondary px-2 pt-1.5 pb-2 text-sm">
+              Still shown on the records that use them, but not offered when you
+              add something new.
+            </p>
+            <ul className="grid grid-cols-3 gap-1 sm:grid-cols-5 lg:grid-cols-6">
+              {archived.map((category) => (
+                <li key={category.id}>
+                  <CategoryTile
+                    category={{ ...category, monthTotal: null }}
+                    onClick={() => openEdit(category)}
+                  />
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </Fold>
       ) : null}
 
       <CategoryFormSheet
@@ -292,6 +214,39 @@ export function CategoriesScreen({
         }
       />
     </div>
+  );
+}
+
+const CATEGORY_TILE =
+  "hoverable:bg-surface active:bg-surface rounded-control flex h-full w-full flex-col items-center gap-1.5 px-0.5 py-2.5 transition-colors";
+
+/** Its name, and what went under it this month where that is known. */
+function CategoryTile({
+  category,
+  onClick,
+}: {
+  category: CategoryView;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" onClick={onClick} className={CATEGORY_TILE}>
+      <CategoryBadge category={category} size="lg" />
+      {/* Two lines, hyphenated, rather than "Entertain…". */}
+      <span className="line-clamp-2 w-full text-center text-sm font-semibold tracking-[-0.03em] break-words hyphens-auto">
+        {category.name}
+      </span>
+      {/* Nothing when the totals could not be read: a dash would say "you
+          spent nothing", which a failed query has not earned. */}
+      {category.monthTotal === null ? null : (
+        <span className="text-text-secondary w-full truncate text-center text-sm">
+          <Amount
+            value={BigInt(category.monthTotal)}
+            signDisplay="never"
+            whole
+          />
+        </span>
+      )}
+    </button>
   );
 }
 

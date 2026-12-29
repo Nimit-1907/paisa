@@ -546,7 +546,7 @@ function CurrencyStep({
                   {currency.name}
                 </span>
                 <span className="text-text-secondary block text-sm">
-                  {currency.code} ·{" "}
+                  {currency.code},{" "}
                   {currency.decimals === 0
                     ? "no decimals"
                     : `${currency.decimals} decimals`}

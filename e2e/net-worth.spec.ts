@@ -21,15 +21,26 @@ async function addAccount(
   await fill(sheet);
   const done = page.getByRole("button", { name: "Done", exact: true });
   if (await done.isVisible()) await done.click();
-  await sheet.getByRole("button", { name: /Save|Add/ }).last().click();
+  await sheet
+    .getByRole("button", { name: /Save|Add/ })
+    .last()
+    .click();
   await expect(page.getByText("Account added")).toBeVisible();
 }
 
 async function deleteAccount(page: Page, name: string) {
-  await page.getByRole("button", { name: `Actions for ${name}` }).click();
+  // Its actions are on its own page, and on a hold or right-click of the row.
+  await page
+    .getByRole("link", { name: new RegExp(name) })
+    .click({ button: "right" });
   await page.getByRole("menuitem", { name: "Delete" }).click();
-  await page.getByRole("button", { name: /^Delete/ }).last().click();
-  await expect(page.getByRole("link", { name: new RegExp(name) })).toHaveCount(0);
+  await page
+    .getByRole("button", { name: /^Delete/ })
+    .last()
+    .click();
+  await expect(page.getByRole("link", { name: new RegExp(name) })).toHaveCount(
+    0,
+  );
 }
 
 test("a loan counts against net worth, and a card shows its limit and due day", async ({
@@ -41,19 +52,21 @@ test("a loan counts against net worth, and a card shows its limit and due day", 
   await addAccount(page, "Test loan", "Loan", async (sheet) => {
     await sheet.getByLabel("Amount owed").fill("1000");
   });
-  await expect(
-    page.getByRole("link", { name: /Test loan/ }),
-  ).toContainText("−₹1,000");
+  await expect(page.getByRole("link", { name: /Test loan/ })).toContainText(
+    "−₹1,000",
+  );
 
   await addAccount(page, "Test card", "Card", async (sheet) => {
     await sheet.getByLabel("Credit limit").fill("50000");
   });
-  await expect(
-    page.getByRole("link", { name: /Test card/ }),
-  ).toContainText("of ₹50,000");
+  await expect(page.getByRole("link", { name: /Test card/ })).toContainText(
+    "of ₹50,000",
+  );
 
   await page.getByRole("button", { name: "Show net worth" }).click();
-  await expect(page.getByText("Cards and loans")).toBeVisible();
+  await expect(
+    page.locator("dt", { hasText: "Cards and loans" }),
+  ).toBeVisible();
 
   await deleteAccount(page, "Test loan");
   await deleteAccount(page, "Test card");

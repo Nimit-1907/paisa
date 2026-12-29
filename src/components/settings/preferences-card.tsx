@@ -27,7 +27,7 @@ export function PreferencesCard({
       <PreferenceToggle
         icon={Vibrate}
         label="Haptic feedback"
-        description="A light buzz when a record is saved or deleted. Phones only. Laptops and iPhones have no way to do it."
+        description="A light buzz when a record is saved or deleted, on phones that can"
         enabled={haptics}
         onToggle={setHaptics}
         // On the way on, not on the way off: a buzz confirming that buzzing
@@ -38,7 +38,7 @@ export function PreferencesCard({
       <PreferenceToggle
         icon={IndianRupee}
         label="Show paise in lists"
-        description="Draws “.00” on amounts that have no paise. Real paise are always shown, whichever way this is set."
+        description="Adds .00 to amounts that have none. Real paise always show"
         enabled={showPaise}
         onToggle={setShowPaise}
       />

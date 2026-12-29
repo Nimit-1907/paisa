@@ -34,7 +34,7 @@ export default async function ImportPage() {
 
   return (
     <PageShell>
-      <PageHeader title="Import" description="Bring in records from a CSV" />
+      <PageHeader title="Import" />
 
       <ImportScreen
         accounts={accounts.data}

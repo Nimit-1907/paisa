@@ -1,6 +1,6 @@
 # Paisa: the design system
 
-*Phase 15: white ground, one violet, few boxes.*
+_White cards on a soft page, one violet._
 
 This is what the language **is** and why. The rules a change has to follow are
 in `CLAUDE.md`; the design it was built from, with what was tried and turned
@@ -14,51 +14,50 @@ both themes. A colour in neither file does not exist.
 ## 1. The three ideas
 
 **A figure, said as a sentence.** A screen leads with its number and the words
-that say what it is: "₹5,496 left to spend". No label above it to match up,
-no box around it. The size is the emphasis.
+that say what it is: "₹5,496 left to spend". No label above it to match up.
+The size is the emphasis.
 
-**One accent, and it means something.** Violet is *selected* or *do this*. It
+**One accent, and it means something.** Violet is _selected_ or _do this_. It
 fills one block of colour on a signature screen: what is left on Home, the
 amount on Add Record. Green, red
 and amber are kept for how the money is doing and never appear alone: there is
 always an icon or a word beside them. Spending is plain text, because
 spending is the ordinary case and red is for going over.
 
-**A card for each group.** Home, Activity and Add Record are white cards on a
-soft page: one card for what belongs together, 8px between cards, and rows
-inside one split by a hairline. Nothing else marks a group, so there is no box
-in a box and no shadow; a shadow means the thing floats, and only the bar and
-Add do. The other screens still have rows on a white page, and move over as
-each is redesigned.
+**A card for each group.** Every signed-in screen is white cards on a soft
+page: one card for what belongs together, 8px between cards, and rows inside
+one split by a hairline. Nothing else marks a group, so there is no box in a
+box and no shadow; a shadow means the thing floats, and only the bar and Add
+do.
 
-`PageShell ground` makes the page, `panel rounded-card` a card. Both move the
-tokens under them (`on-ground`, `panel` in globals.css), so a shared part is
-right in either place: on the ground `surface` is a white card, and inside a
-card `background` is the card.
+`PageShell` makes the page, `Card` and `ListCard` a card. Both move the tokens
+under them (`on-ground`, `panel` in globals.css), so a shared part is right in
+either place: on the page `surface` is a white card, and inside a card
+`background` is the card and `surface` a shade darker.
 
 ## 2. Tokens
 
-| Token | Light | Dark | What it is |
-| --- | --- | --- | --- |
-| `background` | `#ffffff` | `#0e0c15` | the page, sheets, dialogs |
-| `surface` | `#f6f5fa` | `#17141f` | panels, inputs, pills that are off |
-| `surface-muted` | `#eceaf4` | `#221e2d` | icon tiles, secondary buttons |
-| `ground` | `#f4f3f8` | `#0e0c15` | the soft page under cards |
-| `panel` | `#ffffff` | `#1a1724` | a card on it |
-| `well` | `#f6f5fa` | `#221e2d` | a box inside a card |
-| `hairline` | `#e6e3ee` | `#2d283a` | dividers |
-| `bar-muted` | `#ddd9ea` | `#322c42` | tracks, bars not being read |
-| `text` | `#16131f` | `#f2f0f7` | |
-| `text-secondary` | `#5f5a72` | `#a9a3ba` | |
-| `accent` | `#6548f0` | `#a796ff` | selected, primary, fills |
-| `accent-soft` | `#eeebff` | `#2a2350` | the current tab, highlights |
-| `hero` | `#6548f0` | `#3d3187` | Home's card, Add Record's head, flat |
-| `income` | `#08704b` | `#5ad19c` | money in |
-| `expense` | `#c2322b` | `#ff9186` | over, owed, destructive |
-| `warning` | `#8a5000` | `#f2ba57` | nearly used, as text |
-| `bar-warning` | `#e0a030` | `#f2ba57` | nearly used, as a bar |
-| `day-bar` | `#cfc6fa` | `#4b3f8a` | a day, or a month, not being read |
-| `toast` | `#ffffff` | `#322c42` | toasts and the selection bar |
+| Token            | Light     | Dark      | What it is                           |
+| ---------------- | --------- | --------- | ------------------------------------ |
+| `background`     | `#ffffff` | `#0e0c15` | the page, sheets, dialogs            |
+| `surface`        | `#f6f5fa` | `#17141f` | panels, inputs, pills that are off   |
+| `surface-muted`  | `#eceaf4` | `#221e2d` | icon tiles, secondary buttons        |
+| `ground`         | `#f4f3f8` | `#0e0c15` | the soft page under cards            |
+| `panel`          | `#ffffff` | `#1a1724` | a card on it                         |
+| `well`           | `#f6f5fa` | `#221e2d` | a box inside a card                  |
+| `hairline`       | `#e6e3ee` | `#2d283a` | dividers                             |
+| `bar-muted`      | `#ddd9ea` | `#322c42` | tracks, bars not being read          |
+| `text`           | `#16131f` | `#f2f0f7` |                                      |
+| `text-secondary` | `#5f5a72` | `#a9a3ba` |                                      |
+| `accent`         | `#6548f0` | `#a796ff` | selected, primary, fills             |
+| `accent-soft`    | `#eeebff` | `#2a2350` | the current tab, highlights          |
+| `hero`           | `#6548f0` | `#3d3187` | Home's card, Add Record's head, flat |
+| `income`         | `#08704b` | `#5ad19c` | money in                             |
+| `expense`        | `#c2322b` | `#ff9186` | over, owed, destructive              |
+| `warning`        | `#8a5000` | `#f2ba57` | nearly used, as text                 |
+| `bar-warning`    | `#e0a030` | `#f2ba57` | nearly used, as a bar                |
+| `day-bar`        | `#cfc6fa` | `#4b3f8a` | a day, or a month, not being read    |
+| `toast`          | `#ffffff` | `#322c42` | toasts and the selection bar         |
 
 A toast also has `toast-line`, `toast-action` and a soft and an ink colour for
 done, not done and news. They are in `globals.css` and `lib/tokens.ts`.
@@ -182,19 +181,28 @@ One card for the month, one for its categories. `src/components/budgets/`.
 
 One of each. A new screen uses these and draws no second version.
 
-| Part | Where | What is settled |
-| --- | --- | --- |
-| A record | `records/record-row` | 44px tile, its name first (up to two lines), then category and account. Spending has no sign, money in is green with a plus, a transfer is grey |
-| A stretch of time as the title | `layout/title-header` | Activity's month, Insights' period and Budgets: the name, a quiet line, arrows, search, profile |
-| A total that is a button | `shared/total-chip` | 52px. On is soft violet with violet words |
-| Bars to slide along | `shared/bar-strip` | One slider. A very tall bar is cut with a slanted break |
-| A category and its amount | `shared/category-line` | 40px painted tile, a 4px bar against the largest, the share where the screen says it |
-| A record, opened | `records/record-detail` | The same sheet from Home, Activity and search: facts, every time it happened, Worth it, Delete and Edit |
-| Toast | `lib/toast`, `ui/sonner` | White in light, raised in dark. One line with no full stop and at most one button. 5 seconds, or 10 with a button. Over a full screen sheet, or one with number keys: at the top, or hidden until it closes if it has a button |
-| Sheet | `shared/responsive-sheet` | From the bottom on a phone, a dialog from `lg`. 20px title, a 44px × on `surface` |
-| Confirm | `shared/confirm-dialog` | Only for what cannot be undone. Anything else happens at once, with Undo in the toast |
-| Buttons in a sheet | `size="main"` | 52px, 16px text. The wider one on the right is what the sheet is for |
-| A choice that is on | `chosen` | Soft violet, violet words and a violet line. Never a solid fill |
-| Empty and failed | `EmptyState`, `ErrorState` | 56px tile, 20px title, one line, one button |
+| Part                           | Where                      | What is settled                                                                                                                                                                                                                |
+| ------------------------------ | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A group                        | `shared/section`           | A 44px heading, an optional count, at most one action on the right (`heading-button`), and the card under it                                                                                                                   |
+| What a screen leads with       | `shared/hero-stat`         | One card: a 32px figure, the words after it, and two facts under a hairline                                                                                                                                                    |
+| A row                          | `shared/list-row`          | 64px, a 40px tile, a 16px name, a 14px quiet line, the amount on the right. Swipe, hold or right-click for its actions                                                                                                         |
+| A place to go                  | `shared/link-row`          | An icon, its name, one line and a chevron: More, Explore                                                                                                                                                                       |
+| What can be done to this       | `shared/action-row`        | Icons with a word under each, on one line, on a page about one thing                                                                                                                                                           |
+| What is true of this           | `shared/facts`             | Name on the left, value on the right                                                                                                                                                                                           |
+| A person or a group            | `shared/initials`          | Letters in a circle, so it is never read as a category                                                                                                                                                                         |
+| Put away                       | `shared/fold`              | "Archived 3", closed until asked                                                                                                                                                                                               |
+| What a screen adds             | `layout/header-add`        | A violet plus in the header, with its words from `sm`                                                                                                                                                                          |
+| A record                       | `records/record-row`       | 44px tile, its name first (up to two lines), then category and account. Spending has no sign, money in is green with a plus, a transfer is grey                                                                                |
+| A stretch of time as the title | `layout/title-header`      | Activity's month, Insights' period and Budgets: the name, a quiet line, arrows, search, profile                                                                                                                                |
+| A total that is a button       | `shared/total-chip`        | 52px. On is soft violet with violet words                                                                                                                                                                                      |
+| Bars to slide along            | `shared/bar-strip`         | One slider. A very tall bar is cut with a slanted break                                                                                                                                                                        |
+| A category and its amount      | `shared/category-line`     | 40px painted tile, a 4px bar against the largest, the share where the screen says it                                                                                                                                           |
+| A record, opened               | `records/record-detail`    | The same sheet from Home, Activity and search: facts, every time it happened, Worth it, Delete and Edit                                                                                                                        |
+| Toast                          | `lib/toast`, `ui/sonner`   | White in light, raised in dark. One line with no full stop and at most one button. 5 seconds, or 10 with a button. Over a full screen sheet, or one with number keys: at the top, or hidden until it closes if it has a button |
+| Sheet                          | `shared/responsive-sheet`  | From the bottom on a phone, a dialog from `lg`. 20px title, a 44px × on `surface`                                                                                                                                              |
+| Confirm                        | `shared/confirm-dialog`    | Only for what cannot be undone. Anything else happens at once, with Undo in the toast                                                                                                                                          |
+| Buttons in a sheet             | `size="main"`              | 52px, 16px text. The wider one on the right is what the sheet is for                                                                                                                                                           |
+| A choice that is on            | `chosen`                   | Soft violet, violet words and a violet line. Never a solid fill                                                                                                                                                                |
+| Empty and failed               | `EmptyState`, `ErrorState` | 56px tile, 20px title, one line, one button                                                                                                                                                                                    |
 
 Deleting is `useRemoveRecords`, so it reads and undoes the same everywhere.

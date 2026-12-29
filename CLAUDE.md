@@ -1,12 +1,14 @@
 # Project: "Paisa" — Mobile-first Expense Tracker (web app)
 
 ## Product
+
 A personal finance web app inspired by the Android app "MyMoney — Track Expense & Budget".
 Simple, fast, no clutter. Users log income/expenses/transfers across multiple accounts,
 set monthly category budgets, and view clean analysis charts.
 Primary device: phones (360–430px wide). Must also look good on tablet/desktop.
 
 ## Tech stack (do not deviate without asking)
+
 - Next.js 15+ (App Router, TypeScript strict, Server Components + Server Actions)
 - Supabase running LOCALLY via Supabase CLI (`supabase start`), Postgres + Auth
 - @supabase/ssr for server/client/middleware clients
@@ -33,6 +35,7 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
 - @react-pdf/renderer (PDF export)
 
 ## Engineering rules
+
 - Money is stored as BIGINT in minor units (paise/cents). Never use floats for money.
   Format only at display time using the user's currency symbol + decimal places.
 - Every table has user_id and Row Level Security: user can only access own rows.
@@ -41,14 +44,14 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
 - Generate DB types with `supabase gen types typescript --local > src/types/database.ts`
   after every migration. No `any`.
 - Folder structure:
-  src/app/(auth)/...      login, signup, forgot-password
-  src/app/(app)/...       home, records, analysis, budgets, accounts, categories, settings
-  src/components/ui       shadcn primitives
-  src/components/<feature>  feature components
-  src/lib/supabase        server.ts, client.ts, middleware.ts
-  src/lib/money.ts        parse/format helpers (minor units <-> display)
-  src/actions/<feature>.ts  server actions
-  supabase/migrations     SQL migrations (never edit DB by hand)
+  src/app/(auth)/... login, signup, forgot-password
+  src/app/(app)/... home, records, analysis, budgets, accounts, categories, settings
+  src/components/ui shadcn primitives
+  src/components/<feature> feature components
+  src/lib/supabase server.ts, client.ts, middleware.ts
+  src/lib/money.ts parse/format helpers (minor units <-> display)
+  src/actions/<feature>.ts server actions
+  supabase/migrations SQL migrations (never edit DB by hand)
 - Use optimistic UI (useOptimistic) for add/edit/delete of records.
 - Keep components small; colocate feature logic.
 - After a mutation, `router.refresh()` as usual. `RefreshWake` in the app
@@ -57,6 +60,7 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   e2e/pay-now.spec.ts still passes without it.
 
 ## Design ambition
+
 - Home and Add Record are the signature screens. Each needs one memorable
   idea.
 - Prototypes may break the visual rules below, but never the accessibility,
@@ -66,6 +70,7 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   updating. Keep it quick and respect `prefers-reduced-motion`.
 
 ## Mobile-first UX rules (non-negotiable)
+
 - Design at 360px first, then scale up. No horizontal scroll anywhere.
 - Viewport: width=device-width, initial-scale=1, viewport-fit=cover.
   Respect env(safe-area-inset-*) for the dock and sheets (iPhone notch/home bar).
@@ -167,8 +172,10 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   arrow keys), an optional `TimeInput` (digits plus AM/PM), and Today,
   Clear and Done. No native `type="date"`, `type="time"` or
   `datetime-local` anywhere, and no calendar drawn anywhere else.
-- `PageHeader` is the default header: title, one-line `description`, the
-  screen's own action, search and the profile. A screen may have its own
+- `PageHeader` is the default header: title, the screen's own action, search
+  and the profile. Its `description` is for a fact ("Weekly on Thu"), never
+  for saying what the title says. What a screen adds is `HeaderAdd` there, or
+  a `HeadingButton` on its list. A screen may have its own
   header if search and the profile stay reachable. A detail screen starts
   with its back link. Home's title is the month, with arrows to step it.
 - Every button has the `control` radius, primary included. Pills are for
@@ -190,12 +197,15 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   those gaps at zero specificity, so the child's margin silently wins and
   the gap collapses. Let the stack own the vertical gap.
 - Use `100dvh`, not `100vh`. Sticky headers with month switcher.
+- A sheet that a screen only opens on a tap is loaded with `lazySheet`, after
+  the screen. A screen with its own data has a `loading.tsx` with its real title;
+  Home, Activity, Insights and Budgets have none (the dock prefetches them).
 - Skeleton loaders, empty states with a clear call-to-action, and swipe-friendly lists.
 - Accessible: semantic HTML, aria-labels on icon buttons, visible focus, AA contrast in both themes.
 - Default currency ₹ (INR), user-changeable.
 - Colour comes from tokens, never from a literal: `grep -rn "#" src/components`
-  must find nothing. Violet is the main accent and means *selected* or *do
-  this*. Green, red and amber say how the money is doing (in, over, nearly
+  must find nothing. Violet is the main accent and means _selected_ or _do
+  this_. Green, red and amber say how the money is doing (in, over, nearly
   used) and always sit beside an icon or words.
   `src/lib/tokens.test.ts` checks every pair against AA in both themes.
   Text uses `text-text` and `text-text-secondary`.
@@ -207,13 +217,13 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   else; `rounded-lg`/`rounded-xl` belong to no size here.
 - Depth, gradients, blur and filled colour are allowed where they serve the
   screen, as tokens, and never at the cost of AA contrast or smooth scrolling.
-- Home, Activity, Insights, Budgets and Add Record are white cards on a soft page
-  (`PageShell ground`, `panel rounded-card`), one card a group, 8px between
-  them, and flat violet. "Minimal" here means calmer and better grouped, with
-  nothing taken away. A screen being redesigned moves to this look.
+- Every signed-in screen is white cards on a soft page (`PageShell`, `Card`,
+  `ListCard`): one card a group, 8px between them (`space-y-2`), a `Section`
+  heading over each, and flat violet. "Minimal" here means calmer and better
+  grouped, with nothing taken away.
 - A screen leads with its figure as a sentence, the number and then the words
-  that say what it is: "₹5,496 left to spend". `HeroStat` does this; its
-  `label` is those words.
+  that say what it is: "₹5,496 left to spend". `HeroStat` does this, as
+  the screen's first card; its `label` is those words.
 - Amounts render through `<Amount>`, never `formatMoney` called inline. It
   sets the currency symbol and the paise a size down from the digits, honours
   the user's "Show paise in lists" preference, and always leaves the exact
@@ -222,10 +232,11 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
 - Comparing categories is ranked bars (`CategoryLine`), largest first, the
   share written out. Not a donut: it needs a colour per slice and a key.
 - Reuse the shared components for controls and ordinary lists:
-  `PageHeader`, `PageShell`, `HeroStat`, `SectionHeader`, `ListRow`, `Card`,
-  `ListCard`, `HeroCard`, `Tile`, `TilePicker`, `FieldCard`,
+  `PageHeader`, `PageShell`, `HeroStat`, `Section`, `ListRow`, `LinkRow`,
+  `Card`, `ListCard`, `ActionRow`, `Facts`, `Fold`, `Initials`, `Tile`, `TilePicker`, `FieldCard`,
   `SegmentedControl`, `ProgressBar`, `DatePicker`, `DateRangeField`,
-  `Stepper`, `Pill`, `StickyActionBar`, `EmptyState`, `ErrorState`,
+  `Stepper`, `Pill`, `StickyActionBar`, `EmptyState`, `EmptyNote`,
+  `ErrorState`,
   `ConfirmDialog`, `BrandMark`, and the `Select` and dropdown-menu
   primitives. If a screen needs something one of these nearly does, change
   the shared one. A signature screen may have its own layout and components.

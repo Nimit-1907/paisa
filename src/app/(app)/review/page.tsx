@@ -22,7 +22,6 @@ export default async function ReviewPage() {
       <PageHeader
         back={{ href: "/records", label: "Activity" }}
         title="To review"
-        description="Read from your bank SMS"
       />
       <ReviewScreen
         items={items}

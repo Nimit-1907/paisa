@@ -23,13 +23,8 @@ import {
   leaveGroup,
   renameGroup,
 } from "@/actions/groups";
-import { BillSheet } from "@/components/groups/bill-sheet";
 import { InviteCard } from "@/components/groups/invite-card";
-import { PeopleSheet } from "@/components/groups/people-sheet";
-import {
-  type SettlePreset,
-  SettleSheet,
-} from "@/components/groups/settle-sheet";
+import type { SettlePreset } from "@/components/groups/settle-sheet";
 import {
   type MemberChoice,
   type Posting,
@@ -46,7 +41,10 @@ import {
   SheetBody,
   SheetFooter,
 } from "@/components/shared/responsive-sheet";
-import { SectionHeader } from "@/components/shared/section-header";
+import { ActionRow } from "@/components/shared/action-row";
+import { HeadingButton } from "@/components/shared/heading-button";
+import { Initials } from "@/components/shared/initials";
+import { Section } from "@/components/shared/section";
 import { ListCard } from "@/components/shared/surface";
 import { Tile } from "@/components/shared/tile";
 import { Button } from "@/components/ui/button";
@@ -60,6 +58,17 @@ import type {
   GroupSettlement,
 } from "@/lib/queries/groups";
 import { suggestPayments } from "@/lib/split";
+import { lazySheet } from "@/components/shared/lazy-sheet";
+
+const BillSheet = lazySheet(() =>
+  import("@/components/groups/bill-sheet").then((file) => file.BillSheet),
+);
+const PeopleSheet = lazySheet(() =>
+  import("@/components/groups/people-sheet").then((file) => file.PeopleSheet),
+);
+const SettleSheet = lazySheet(() =>
+  import("@/components/groups/settle-sheet").then((file) => file.SettleSheet),
+);
 
 const DAY = dateFormat({ timeZone: "UTC", day: "numeric", month: "short" });
 const dayOf = (iso: string) => DAY.format(new Date(`${iso}T00:00:00Z`));
@@ -237,9 +246,9 @@ export function GroupScreen({
             {...common}
             leading={<Tile icon="ReceiptText" size="md" />}
             title={bill.note}
-            subtitle={`${who(payer)} paid · ${dayOf(bill.spentOn)}`}
+            subtitle={`${who(payer)} paid, ${dayOf(bill.spentOn)}`}
             trailing={
-              <span className="text-sm font-semibold">
+              <span>
                 <Amount value={BigInt(bill.amount)} />
               </span>
             }
@@ -268,9 +277,9 @@ export function GroupScreen({
               ? "you"
               : who(byId.get(payment.toMember))
           }`}
-          subtitle={`Settling up · ${dayOf(payment.settledOn)}`}
+          subtitle={`Settling up, ${dayOf(payment.settledOn)}`}
           trailing={
-            <span className="text-sm font-semibold">
+            <span>
               <Amount value={BigInt(payment.amount)} />
             </span>
           }
@@ -280,7 +289,7 @@ export function GroupScreen({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2">
       <HeroStat
         label={
           myNet > 0n
@@ -289,39 +298,20 @@ export function GroupScreen({
               ? "you owe in this group"
               : "owed either way"
         }
-        value={
-          <span
-            className={
-              myNet > 0n
-                ? "text-income"
-                : myNet < 0n
-                  ? "text-expense"
-                  : undefined
-            }
-          >
-            <Amount value={myNet < 0n ? -myNet : myNet} />
-          </span>
-        }
+        value={<Amount value={myNet < 0n ? -myNet : myNet} />}
+        tone={myNet > 0n ? "income" : myNet < 0n ? "expense" : "default"}
       />
 
       {payments.length > 0 ? (
-        <section className="space-y-1.5">
-          <SectionHeader
-            className="min-h-11 items-center"
-            title="Settle up"
-            description="The fewest payments that square everyone."
-            trailing={
-              <Button
-                variant="ghost"
-                size="touch"
-                className="px-3"
-                onClick={() => settle()}
-              >
-                <HandCoins className="size-4" aria-hidden="true" />
-                Other
-              </Button>
-            }
-          />
+        <Section
+          title="Settle up"
+          description="The fewest payments that square everyone"
+          trailing={
+            <HeadingButton icon={HandCoins} onClick={() => settle()}>
+              Other
+            </HeadingButton>
+          }
+        >
           <ListCard>
             {payments.map((payment) => {
               const from = byId.get(payment.fromId);
@@ -331,8 +321,9 @@ export function GroupScreen({
                   key={`${payment.fromId}-${payment.toId}`}
                   className="flex min-h-16 items-center gap-3"
                 >
+                  <Initials name={from?.name ?? ""} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold">
+                    <span className="block leading-snug font-semibold">
                       {who(from)} {from?.isMe ? "pay" : "pays"}{" "}
                       {to?.isMe ? "you" : who(to)}
                     </span>
@@ -360,33 +351,26 @@ export function GroupScreen({
               );
             })}
           </ListCard>
-        </section>
+        </Section>
       ) : null}
 
-      <section className="space-y-1.5">
-        <SectionHeader
-          className="min-h-11 items-center"
-          title="People"
-          count={group.members.length}
-          trailing={
-            <Button
-              variant="ghost"
-              size="touch"
-              className="px-3"
-              onClick={() => setPeopleOpen(true)}
-            >
-              <Users className="size-4" aria-hidden="true" />
-              Manage
-            </Button>
-          }
-        />
+      <Section
+        title="People"
+        count={group.members.length}
+        trailing={
+          <HeadingButton icon={Users} onClick={() => setPeopleOpen(true)}>
+            Manage
+          </HeadingButton>
+        }
+      >
         <ListCard>
           {group.members.map((member) => {
             const net = BigInt(member.net);
             return (
               <li key={member.id} className="flex min-h-14 items-center gap-3">
+                <Initials name={member.name} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold">
+                  <span className="block truncate font-semibold">
                     {member.isMe ? "You" : member.name}
                   </span>
                   <span className="text-text-secondary block text-sm">
@@ -397,8 +381,8 @@ export function GroupScreen({
                   <span
                     className={
                       net > 0n
-                        ? "text-income text-sm font-semibold"
-                        : "text-expense text-sm font-semibold"
+                        ? "text-income font-semibold"
+                        : "text-expense font-semibold"
                     }
                   >
                     <Amount value={net < 0n ? -net : net} />
@@ -408,7 +392,7 @@ export function GroupScreen({
             );
           })}
         </ListCard>
-      </section>
+      </Section>
 
       <InviteCard
         groupId={group.id}
@@ -417,25 +401,17 @@ export function GroupScreen({
         canRenew={group.isOwner}
       />
 
-      <section className="space-y-1.5">
-        <SectionHeader
-          className="min-h-11 items-center"
-          title="Bills and payments"
-          count={items.length}
-          trailing={
-            items.length > 0 ? (
-              <Button
-                variant="ghost"
-                size="touch"
-                className="px-3"
-                onClick={() => onAddOpenChange(true)}
-              >
-                <Plus className="size-4" aria-hidden="true" />
-                Add bill
-              </Button>
-            ) : null
-          }
-        />
+      <Section
+        title="Bills and payments"
+        count={items.length}
+        trailing={
+          items.length > 0 ? (
+            <HeadingButton icon={Plus} onClick={() => onAddOpenChange(true)}>
+              Add bill
+            </HeadingButton>
+          ) : null
+        }
+      >
         {items.length > 0 ? (
           <ListCard>{items.map(row)}</ListCard>
         ) : (
@@ -456,42 +432,37 @@ export function GroupScreen({
             }
           />
         )}
-      </section>
+      </Section>
 
-      <section className="space-y-1.5">
-        <SectionHeader title="Group" />
-        <div className="flex flex-wrap gap-2">
-          {group.isOwner ? (
-            <>
-              <Button
-                variant="outline"
-                size="touch"
-                onClick={() => setRenaming(true)}
-              >
-                <Pencil className="size-4" aria-hidden="true" />
-                Rename
-              </Button>
-              <Button
-                variant="outline"
-                size="touch"
-                onClick={() => setEnding(true)}
-              >
-                <Trash2 className="size-4" aria-hidden="true" />
-                Delete group
-              </Button>
-            </>
-          ) : (
-            <Button
-              variant="outline"
-              size="touch"
-              onClick={() => setEnding(true)}
-            >
-              <LogOut className="size-4" aria-hidden="true" />
-              Leave group
-            </Button>
-          )}
-        </div>
-      </section>
+      <Section title="Group">
+        <ActionRow
+          label="This group"
+          actions={
+            group.isOwner
+              ? [
+                  {
+                    label: "Rename",
+                    icon: Pencil,
+                    onAction: () => setRenaming(true),
+                  },
+                  {
+                    label: "Delete group",
+                    icon: Trash2,
+                    tone: "destructive",
+                    onAction: () => setEnding(true),
+                  },
+                ]
+              : [
+                  {
+                    label: "Leave group",
+                    icon: LogOut,
+                    tone: "destructive",
+                    onAction: () => setEnding(true),
+                  },
+                ]
+          }
+        />
+      </Section>
 
       <BillSheet
         open={addOpen || editingBill !== null}
@@ -638,7 +609,7 @@ function ItemSheet({
             ))}
             <li className="flex min-h-12 items-center justify-between gap-3">
               <span className="text-sm font-semibold">Total</span>
-              <span className="text-sm font-semibold">
+              <span>
                 <Amount value={BigInt(item.bill.amount)} />
               </span>
             </li>

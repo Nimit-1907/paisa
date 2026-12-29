@@ -22,7 +22,7 @@ import {
 import type { ImportAccount, ImportCategory } from "@/components/import/types";
 import { useCurrency } from "@/components/profile-provider";
 import { EmptyState } from "@/components/shared/empty-state";
-import { SectionHeader } from "@/components/shared/section-header";
+import { Section } from "@/components/shared/section";
 import { StickyActionBar } from "@/components/shared/sticky-action-bar";
 import { Card } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
@@ -339,7 +339,7 @@ export function ImportScreen({
   }
 
   return (
-    <div className="space-y-4 pb-4">
+    <div className="space-y-2 pb-4">
       {done ? (
         <Card className="flex items-start gap-3 p-4" as="section">
           <CheckCircle2
@@ -364,22 +364,19 @@ export function ImportScreen({
         </Card>
       ) : null}
 
-      <section className="space-y-2">
-        <SectionHeader title="File" />
+      <Section title="File">
         <FileStep
           fileName={file?.name ?? null}
           onFile={(chosen) => void readFile(chosen)}
         />
-      </section>
+      </Section>
 
       {file && mapping ? (
         <>
-          <section className="space-y-2">
-            <SectionHeader
-              className=""
-              title="Columns"
-              description="Matched from the header row. Change any that are wrong."
-            />
+          <Section
+            title="Columns"
+            description="Matched from the header row. Change any that are wrong"
+          >
             <ColumnStep
               headers={file.parsed.headers}
               mapping={mapping}
@@ -393,7 +390,7 @@ export function ImportScreen({
               onAccount={setAccountId}
               problem={problem}
             />
-          </section>
+          </Section>
 
           {built ? (
             <PreviewStep
