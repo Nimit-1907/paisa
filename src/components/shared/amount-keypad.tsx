@@ -363,7 +363,7 @@ function scrollParent(node: HTMLElement): HTMLElement {
   return document.scrollingElement as HTMLElement;
 }
 
-/** Long enough for the click that closed the pad to land first. */
+/** For a pad closed by something other than a tap. */
 const GIVE_BACK_AFTER = 300;
 let givingBack: (() => void) | null = null;
 
@@ -378,7 +378,9 @@ let givingBack: (() => void) | null = null;
  *
  * Not at once, though. A tap on a button takes focus from the field before
  * the click lands, and giving the room back in between moved the page: the
- * button slid out from under the finger and the tap was lost.
+ * button slid out from under the finger and the tap was lost. So it goes
+ * back straight after that click, before a phone keyboard can open for the
+ * next field and be scrolled for a page about to shrink.
  */
 export function useKeepAboveKeypad(
   field: React.RefObject<HTMLElement | null>,
@@ -418,9 +420,13 @@ export function useKeepAboveKeypad(
       window.cancelAnimationFrame(frame);
       if (!restore) return;
       const giveBack = restore;
-      const timer = window.setTimeout(() => givingBack?.(), GIVE_BACK_AFTER);
+      const run = () => givingBack?.();
+      const afterClick = () => window.setTimeout(run, 0);
+      const timer = window.setTimeout(run, GIVE_BACK_AFTER);
+      window.addEventListener("click", afterClick, { once: true });
       givingBack = () => {
         window.clearTimeout(timer);
+        window.removeEventListener("click", afterClick);
         givingBack = null;
         giveBack();
       };

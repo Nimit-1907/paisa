@@ -31,9 +31,12 @@ export function StickyActionBar({
   children: React.ReactNode;
 }) {
   const keyboard = useKeyboardInset();
+  const ref = React.useRef<HTMLDivElement>(null);
+  useFieldClearOfBar(ref, variant === "page" && keyboard > 0, keyboard);
 
   return (
     <div
+      ref={ref}
       className={cn(
         "bg-surface sticky bottom-0 z-10 flex gap-2 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
         variant === "sheet" &&
@@ -51,6 +54,43 @@ export function StickyActionBar({
       {children}
     </div>
   );
+}
+
+/**
+ * Keeps the field being typed in out from under the lifted bar.
+ *
+ * The browser scrolls a focused field just clear of the keyboard, and knows
+ * nothing about the bar standing on top of it.
+ */
+function useFieldClearOfBar(
+  bar: React.RefObject<HTMLElement | null>,
+  active: boolean,
+  keyboard: number,
+) {
+  React.useEffect(() => {
+    if (!active) return;
+
+    const reveal = () => {
+      const field = document.activeElement;
+      if (!bar.current || !field?.matches("input, textarea")) return;
+      const covered =
+        field.getBoundingClientRect().bottom >
+        bar.current.getBoundingClientRect().top - 8;
+      if (covered) field.scrollIntoView({ block: "center" });
+    };
+
+    let frame = window.requestAnimationFrame(reveal);
+    const onFocus = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(reveal);
+    };
+    document.addEventListener("focusin", onFocus);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener("focusin", onFocus);
+    };
+  }, [bar, active, keyboard]);
 }
 
 /**
