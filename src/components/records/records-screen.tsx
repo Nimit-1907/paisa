@@ -35,6 +35,7 @@ import { MonthStrip } from "@/components/records/month-strip";
 import { FilteredHero } from "@/components/records/filtered-hero";
 import { RangeChip } from "@/components/records/range-chip";
 import { DueLine } from "@/components/records/due-line";
+import { SmsReviewLine } from "@/components/records/sms-review-line";
 import type { DueSoon } from "@/lib/due-soon";
 import { type DaySpend, MonthStar } from "@/components/records/month-star";
 import { SectionHeader } from "@/components/shared/section-header";
@@ -116,6 +117,8 @@ export type RecordsScreenProps = {
   range: { label: string } | null;
   /** Bills due in the next few days; null when none, or not this month. */
   due: DueSoon | null;
+  /** Bank SMS waiting for review. */
+  smsPending: number;
   /** What the filtered list adds up to, over every match. */
   totals: { income: string; expense: string; records: number };
 };
@@ -147,6 +150,7 @@ export function RecordsScreen({
   startDay,
   range,
   due,
+  smsPending,
   totals,
 }: RecordsScreenProps) {
   const router = useRouter();
@@ -882,6 +886,8 @@ export function RecordsScreen({
           </CollapsingHeader>
 
           <div className="mt-4 space-y-4">
+            {smsPending > 0 ? <SmsReviewLine count={smsPending} /> : null}
+
             {due ? <DueLine soon={due} today={today} /> : null}
 
             <TimeZoneBanner saved={timeZone} />

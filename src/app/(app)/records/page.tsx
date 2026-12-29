@@ -19,6 +19,7 @@ import { rangeLabel } from "@/lib/records-window";
 import { cycleBounds, cycleDayNumber } from "@/lib/cycle";
 import { cardBills, debtsDue, dueSoon } from "@/lib/due-soon";
 import { getPeople } from "@/lib/queries/people";
+import { getPendingSmsCount } from "@/lib/queries/sms";
 import { getRecurringRules } from "@/lib/queries/recurring";
 import { expenseThrough } from "@/lib/month-trend";
 import { localToday } from "@/lib/recurring-check";
@@ -87,6 +88,7 @@ export default async function RecordsPage({
     totals,
     rules,
     people,
+    smsPending,
   ] = await Promise.all([
     getMonthTransactions({
       year: month.year,
@@ -126,6 +128,8 @@ export default async function RecordsPage({
     isCurrentMonth && !range && activeFilterCount === 0
       ? getPeople()
       : Promise.resolve([]),
+    // Bank SMS waiting for review, for the strip under the card.
+    getPendingSmsCount(),
   ]);
 
   // On the month you are in, last month counts only as far as this one has
@@ -174,6 +178,7 @@ export default async function RecordsPage({
               )
             : null
         }
+        smsPending={smsPending}
         totals={{
           income: totals.income.toString(),
           expense: totals.expense.toString(),
