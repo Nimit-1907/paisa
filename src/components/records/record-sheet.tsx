@@ -1153,7 +1153,7 @@ export function RecordSheet({
               />
             )}
 
-            <div className="panel rounded-card divide-hairline flex shrink-0 divide-x">
+            <div className="panel rounded-card [&>*+*]:before:bg-hairline flex shrink-0 [&>*+*]:relative [&>*+*]:before:absolute [&>*+*]:before:inset-y-3 [&>*+*]:before:left-0 [&>*+*]:before:w-px">
               {type === "transfer" ? null : (
                 <AccountPicker
                   id="account"

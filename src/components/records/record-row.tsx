@@ -74,6 +74,9 @@ export function RecordRow({
       ? record.accountName
       : `${category}, ${record.accountName}`;
 
+  // Activity has the date beside every row, so its tiles give up a little.
+  const tile = inset ? "size-9" : "size-10";
+
   const edit = { label: "Edit", icon: Pencil, onAction: onEdit };
   const remove = {
     label: "Delete",
@@ -97,12 +100,16 @@ export function RecordRow({
         selecting && picked ? (
           <span
             aria-hidden="true"
-            className="bg-accent text-on-accent rounded-control flex size-10 items-center justify-center"
+            className={cn(
+              "bg-accent text-on-accent rounded-control flex items-center justify-center",
+              tile,
+            )}
           >
             <Check className="size-5" />
           </span>
         ) : (
           <Tile
+            className={tile}
             tinted
             tint={transfer ? null : record.categoryTint}
             icon={transfer ? "ArrowLeftRight" : record.categoryIcon}
