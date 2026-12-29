@@ -77,6 +77,6 @@ test("a category merges into another, records and all", async ({ page }) => {
       .eq("name", NAME);
     expect(left).toHaveLength(0);
   } finally {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
   }
 });

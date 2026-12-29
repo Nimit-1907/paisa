@@ -70,6 +70,6 @@ test("a backup, and a restore that only adds", async ({ page }) => {
       .eq("id", victim);
     expect(back.data).toHaveLength(1);
   } finally {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
   }
 });

@@ -74,6 +74,6 @@ test("several records deleted, or moved, with one Undo", async ({ page }) => {
       })
       .toBe(JSON.stringify(before.data));
   } finally {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
   }
 });

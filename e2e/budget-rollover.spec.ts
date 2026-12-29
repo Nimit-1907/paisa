@@ -19,7 +19,7 @@ test.afterAll(async () => {
     .from("budgets")
     .update({ rollover: false })
     .eq("rollover", true);
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" });
   // Loud: a Food budget left rolling shifts every later budget spec.
   if (error)
     throw new Error(`cleanup: rollover reset failed: ${error.message}`);
