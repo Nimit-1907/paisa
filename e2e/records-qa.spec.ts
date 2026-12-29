@@ -18,7 +18,6 @@ test("the share target names its encoding, so Chrome stops warning", async ({
   request,
 }) => {
   const manifest = await (await request.get("/manifest.webmanifest")).json();
-  expect(manifest.share_target.enctype).toBe(
-    "application/x-www-form-urlencoded",
-  );
+  // The one encoding that can carry a picture.
+  expect(manifest.share_target.enctype).toBe("multipart/form-data");
 });
