@@ -1636,6 +1636,19 @@ export type Database = {
           category_id: string
         }[]
       }
+      category_series: {
+        Args: {
+          p_bucket: string
+          p_from: string
+          p_kind: Database["public"]["Enums"]["category_kind"]
+          p_to: string
+        }
+        Returns: {
+          bucket_start: string
+          category_id: string
+          total: number
+        }[]
+      }
       category_totals: {
         Args: {
           p_kind: Database["public"]["Enums"]["category_kind"]

@@ -4,46 +4,62 @@ import { type RecurringRule, scheduleOf } from "@/lib/recurring-rule";
 /** Days of a month gone before a projection is worth showing. */
 export const PROJECTION_MIN_DAYS = 3;
 
+type BillRule = Pick<
+  RecurringRule,
+  | "type"
+  | "active"
+  | "amount"
+  | "categoryId"
+  | "nextRunOn"
+  | "frequency"
+  | "interval"
+  | "startDate"
+  | "anchorDay"
+  | "endDate"
+  | "skippedDates"
+>;
+
 /**
- * What recurring rules will still take between now and the end of the
- * month, in minor units: active expense rules, every occurrence from where
- * each rule's cursor stands (which is past whatever it already posted) to
- * the month's last day. `inCategories`, when given, keeps only those
- * categories, for a screen that counts budgeted categories alone.
+ * Each payment recurring rules will still take before the month ends:
+ * active expense rules, every occurrence from where each rule's cursor
+ * stands (which is past whatever it already posted) to the last day.
+ */
+export function billsToCome(
+  rules: BillRule[],
+  monthEnd: string,
+): { on: string; categoryId: string | null; amount: bigint }[] {
+  return rules
+    .filter((rule) => rule.active && rule.type === "expense")
+    .flatMap((rule) =>
+      occurrencesBetween(scheduleOf(rule), rule.nextRunOn, monthEnd).map(
+        (on) => ({
+          on,
+          categoryId: rule.categoryId,
+          amount: BigInt(rule.amount),
+        }),
+      ),
+    );
+}
+
+/**
+ * Those payments added up, in minor units. `inCategories`, when given,
+ * keeps only those categories, for a screen that counts budgeted
+ * categories alone.
  */
 export function billsStillDue(
-  rules: Pick<
-    RecurringRule,
-    | "type"
-    | "active"
-    | "amount"
-    | "categoryId"
-    | "nextRunOn"
-    | "frequency"
-    | "interval"
-    | "startDate"
-    | "anchorDay"
-    | "endDate"
-    | "skippedDates"
-  >[],
+  rules: BillRule[],
   monthEnd: string,
   inCategories?: Set<string>,
 ): bigint {
   let total = 0n;
-  for (const rule of rules) {
-    if (!rule.active || rule.type !== "expense") continue;
+  for (const bill of billsToCome(rules, monthEnd)) {
     if (
       inCategories &&
-      (!rule.categoryId || !inCategories.has(rule.categoryId))
+      (!bill.categoryId || !inCategories.has(bill.categoryId))
     ) {
       continue;
     }
-    const dates = occurrencesBetween(
-      scheduleOf(rule),
-      rule.nextRunOn,
-      monthEnd,
-    );
-    total += BigInt(rule.amount) * BigInt(dates.length);
+    total += bill.amount;
   }
   return total;
 }

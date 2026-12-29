@@ -6,17 +6,7 @@ import { MonthSheet } from "@/components/activity/month-sheet";
 import { MonthSwipe } from "@/components/layout/month-swipe";
 import { TitleHeader } from "@/components/layout/title-header";
 import type { MonthBounds } from "@/hooks/use-month-nav";
-import { cycleBounds } from "@/lib/cycle";
-import { dateFormat } from "@/lib/date-format";
-
-const SHORT = dateFormat({ timeZone: "UTC", day: "numeric", month: "short" });
-
-/** "20 Dec to 19 Jan", for a month that starts on payday. */
-function cycleLabel(year: number, month: number, startDay: number): string {
-  const { startsOn, endsOn } = cycleBounds(year, month, startDay);
-  const day = (on: string) => SHORT.format(new Date(`${on}T00:00:00Z`));
-  return `${day(startsOn)} to ${day(endsOn)}`;
-}
+import { cycleLabel } from "@/lib/cycle";
 
 /**
  * The month is the title, as on Home, and tapping it chooses another.

@@ -79,7 +79,11 @@ const monthStart = (year: number, month: number) =>
  * what recurring rules posted this month in the hero's scope, which only
  * the projection uses and which the page keeps out of the client's props.
  */
-export type BudgetMonthWithBills = BudgetMonth & { recurringSpent: string };
+export type BudgetMonthWithBills = BudgetMonth & {
+  recurringSpent: string;
+  /** The same, for each category that has any. */
+  recurringByCategory: Record<string, string>;
+};
 
 export async function getBudgetMonth({
   year,
@@ -187,7 +191,13 @@ export async function getBudgetMonth({
     return {
       // Worked out once rather than inside the comparator, which would do it
       // O(n log n) times.
-      ratio: amount > 0n ? Number((spent * 1000n) / amount) : 0,
+      // A budget overspent down to nothing is over with the first rupee.
+      ratio:
+        amount > 0n
+          ? Number((spent * 1000n) / amount)
+          : spent > 0n
+            ? Number.MAX_SAFE_INTEGER
+            : 0,
       line: {
         categoryId: row.category_id,
         name: row.category?.name ?? "Category",
@@ -213,7 +223,11 @@ export async function getBudgetMonth({
 
   const budgeted = new Set(lines.map((line) => line.categoryId));
   let recurringSpent = 0n;
+  const recurringByCategory: Record<string, string> = {};
   for (const row of recurring.data) {
+    if (row.category_id) {
+      recurringByCategory[row.category_id] = fromDb(row.spent).toString();
+    }
     if (limit.data || (row.category_id && budgeted.has(row.category_id))) {
       recurringSpent += fromDb(row.spent);
     }
@@ -223,6 +237,7 @@ export async function getBudgetMonth({
     lines,
     monthLimit: limit.data ? fromDb(limit.data.amount).toString() : null,
     recurringSpent: recurringSpent.toString(),
+    recurringByCategory,
     scope: limit.data
       ? {
           limited: true,

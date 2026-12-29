@@ -8,7 +8,15 @@
  * cycle.test.ts holds the same dates as payday-month.test.sql.
  */
 
+import { dateFormat } from "@/lib/date-format";
 import { dayDifference } from "@/lib/recurrence";
+
+const SHORT = dateFormat({ timeZone: "UTC", day: "numeric", month: "short" });
+
+/** "31 Dec", from a local `yyyy-mm-dd`. */
+export function shortDay(on: string): string {
+  return SHORT.format(new Date(`${on}T00:00:00Z`));
+}
 
 /** The day a month starts on when the profile does not say: the 1st. */
 export const DEFAULT_START_DAY = 1;
@@ -55,4 +63,14 @@ export function cycleDayNumber(
   const { year, month } = cycleOf(day, startDay);
   const { startsOn } = cycleBounds(year, month, startDay);
   return dayDifference(startsOn, day) + 1;
+}
+
+/** "20 Dec to 19 Jan", for a month that starts on payday. */
+export function cycleLabel(
+  year: number,
+  month: number,
+  startDay: number,
+): string {
+  const { startsOn, endsOn } = cycleBounds(year, month, startDay);
+  return `${shortDay(startsOn)} to ${shortDay(endsOn)}`;
 }

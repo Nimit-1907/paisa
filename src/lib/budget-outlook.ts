@@ -1,8 +1,17 @@
-import type { BudgetOutlook } from "@/components/budgets/budgets-screen";
 import { billsStillDue, projectMonth, safePerDay } from "@/lib/budget-pace";
 import { cycleBounds, cycleDayNumber } from "@/lib/cycle";
 import type { BudgetMonth } from "@/lib/queries/budgets";
 import type { RecurringRule } from "@/lib/recurring-rule";
+
+/** Looking ahead in the running month; minor units as text. */
+export type BudgetOutlook = {
+  /** Recurring expenses still to come before the month ends. */
+  billsDue: string;
+  /** Safe to spend a day once those are set aside; null once over. */
+  perDay: string | null;
+  /** Where the month ends at this pace; null while too early to say. */
+  projected: string | null;
+};
 
 /**
  * What the budget figure is called. With only some categories budgeted it is

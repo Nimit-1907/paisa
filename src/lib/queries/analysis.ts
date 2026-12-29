@@ -16,6 +16,7 @@ import {
   shiftPeriod,
 } from "@/lib/period";
 import { addDays, dayDifference } from "@/lib/recurrence";
+import type { SeriesRow } from "@/lib/replay";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
@@ -222,6 +223,9 @@ function elapsedDays(
   return Math.max(0, dayDifference(from, to) + 1);
 }
 
+/** The most rows the API gives back at once. */
+const PAGE = 1000;
+
 /** The local day of the earliest record, or null while there is none. */
 export const getFirstRecordDay = cache(
   async (timeZone: string): Promise<string | null> => {
@@ -413,6 +417,38 @@ export async function getWeeklyRecap(
     usual: (priorSpent / 4n).toString(),
     top: top ? { name: top.name, spent: top.spent.toString() } : null,
   };
+}
+
+/** What each category came to on each day, or in each month, of a stretch. */
+export async function getCategorySeries(
+  period: Pick<Period, "from" | "to">,
+  bucket: "day" | "month",
+  kind: AnalysisKind,
+): Promise<SeriesRow[]> {
+  const supabase = await createClient();
+  // The API returns a thousand rows at a time, and a busy month can pass it.
+  const rows: SeriesRow[] = [];
+  for (;;) {
+    const { data, error } = await supabase
+      .rpc("category_series", {
+        p_from: period.from,
+        p_to: period.to,
+        p_bucket: bucket,
+        p_kind: kind,
+      })
+      .order("bucket_start")
+      .order("category_id")
+      .range(rows.length, rows.length + PAGE - 1);
+    if (error) throw new Error(error.message);
+    for (const row of data) {
+      rows.push({
+        on: row.bucket_start,
+        categoryId: row.category_id,
+        total: fromDb(row.total).toString(),
+      });
+    }
+    if (data.length < PAGE) return rows;
+  }
 }
 
 /** Where a stretch of days went, biggest first. */
