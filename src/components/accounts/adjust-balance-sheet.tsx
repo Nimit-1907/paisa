@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Check, Loader2 } from "@/components/icons";
+import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { adjustAccountBalance } from "@/actions/accounts";
@@ -165,9 +165,7 @@ export function AdjustBalanceSheet({
         >
           {saving ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Check className="size-4" aria-hidden="true" />
-          )}
+          ) : null}
           Adjust
         </Button>
       </SheetFooter>

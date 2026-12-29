@@ -77,7 +77,7 @@ test("lend, borrow, settle, and see it everywhere it belongs", async ({
   const sheet = page.getByRole("dialog");
   await sheet.locator("#settle-amount").fill("500");
   await putKeypadAway(page);
-  await sheet.getByRole("button", { name: "Save the settlement" }).click();
+  await sheet.getByRole("button", { name: "Save payment" }).click();
   await expect(sheet).toContainText("₹700");
   await page.keyboard.press("Escape");
 

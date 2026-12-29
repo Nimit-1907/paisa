@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Check, Loader2 } from "@/components/icons";
+import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { createRecurringRule, updateRecurringRule } from "@/actions/recurring";
@@ -260,7 +260,7 @@ export function RuleSheet({
       title={rule ? "Edit recurring" : "New recurring"}
       description={
         rule
-          ? "Changes apply to future occurrences only"
+          ? "Changes apply to future dates only"
           : "Added automatically on each due date"
       }
     >
@@ -425,9 +425,7 @@ export function RuleSheet({
         >
           {saving ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Check className="size-4" aria-hidden="true" />
-          )}
+          ) : null}
           {rule ? "Save changes" : "Add recurring"}
         </Button>
       </SheetFooter>

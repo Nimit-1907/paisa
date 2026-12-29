@@ -1,5 +1,6 @@
 "use client";
 
+import { choicePill } from "@/lib/choice-pill";
 import { cn } from "@/lib/utils";
 
 /**
@@ -57,9 +58,7 @@ export function SegmentedControl<T extends string>({
                     "max-[345px]:px-1.5 focus-visible:outline-on-hero px-3",
                     active ? "bg-on-hero text-hero" : "text-on-hero",
                   )
-                : active
-                  ? "chosen"
-                  : "bg-surface text-text hoverable:bg-surface-muted",
+                : choicePill(active),
             )}
           >
             {option.label}

@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { GoalDetail } from "@/components/investments/goal-detail";
-import { NewInvestmentButton } from "@/components/investments/new-investment-button";
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
 import {
@@ -55,16 +54,6 @@ export default async function GoalPage({
       <PageHeader
         title={goal?.name ?? "No goal"}
         description={goal && !goal.targetAmount ? "No target set" : undefined}
-        actions={
-          mine.length > 0 ? (
-            <NewInvestmentButton
-              inHeader
-              goals={goals}
-              today={today}
-              goalId={goal?.id ?? null}
-            />
-          ) : null
-        }
         back={{ href: "/investments/goals", label: "Back to goals" }}
       />
       <GoalDetail goal={goal} investments={mine} goals={goals} today={today} />

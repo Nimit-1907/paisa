@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import {
   Check,
@@ -90,18 +91,14 @@ export function GroupScreen({
   group,
   today,
   posting,
-  addOpen,
-  onAddOpenChange,
 }: {
   group: GroupDetail;
   today: string;
   posting: Posting;
-  /** The header's Add bill, which lives outside this component. */
-  addOpen: boolean;
-  onAddOpenChange: (open: boolean) => void;
 }) {
   const router = useRouter();
   const currency = useCurrency();
+  const [adding, setAdding] = React.useState(false);
   const [settleOpen, setSettleOpen] = React.useState(false);
   const [preset, setPreset] = React.useState<SettlePreset | undefined>();
   const [peopleOpen, setPeopleOpen] = React.useState(false);
@@ -288,6 +285,17 @@ export function GroupScreen({
     );
   }
 
+  // Coloured by what it means to you, as in Lent and borrowed: green is
+  // coming to you, red is yours to pay, and between two others it is neither.
+  function toneOf(member: (typeof group.members)[number]): string | undefined {
+    if (member.isMe) return myNet > 0n ? "text-income" : "text-expense";
+    if (payments.some((p) => p.fromId === member.id && byId.get(p.toId)?.isMe))
+      return "text-income";
+    if (payments.some((p) => p.toId === member.id && byId.get(p.fromId)?.isMe))
+      return "text-expense";
+    return undefined;
+  }
+
   return (
     <div className="space-y-2">
       <HeroStat
@@ -300,6 +308,34 @@ export function GroupScreen({
         }
         value={<Amount value={myNet < 0n ? -myNet : myNet} />}
         tone={myNet > 0n ? "income" : myNet < 0n ? "expense" : "default"}
+      />
+
+      <ActionRow
+        label="This group"
+        actions={
+          group.isOwner
+            ? [
+                {
+                  label: "Rename",
+                  icon: Pencil,
+                  onAction: () => setRenaming(true),
+                },
+                {
+                  label: "Delete",
+                  icon: Trash2,
+                  tone: "destructive",
+                  onAction: () => setEnding(true),
+                },
+              ]
+            : [
+                {
+                  label: "Leave",
+                  icon: LogOut,
+                  tone: "destructive",
+                  onAction: () => setEnding(true),
+                },
+              ]
+        }
       />
 
       {payments.length > 0 ? (
@@ -355,6 +391,34 @@ export function GroupScreen({
       ) : null}
 
       <Section
+        title="Bills and payments"
+        count={items.length}
+        trailing={
+          items.length > 0 ? (
+            <HeadingButton icon={Plus} onClick={() => setAdding(true)}>
+              Add bill
+            </HeadingButton>
+          ) : null
+        }
+      >
+        {items.length > 0 ? (
+          <ListCard>{items.map(row)}</ListCard>
+        ) : (
+          <EmptyState
+            icon={Receipt}
+            title="No bills yet"
+            description="Add the first one: who paid, how much, and who it was for."
+            action={
+              <Button size="touch" onClick={() => setAdding(true)}>
+                <Plus className="size-4" aria-hidden="true" />
+                Add bill
+              </Button>
+            }
+          />
+        )}
+      </Section>
+
+      <Section
         title="People"
         count={group.members.length}
         trailing={
@@ -378,13 +442,7 @@ export function GroupScreen({
                   </span>
                 </span>
                 {net !== 0n ? (
-                  <span
-                    className={
-                      net > 0n
-                        ? "text-income font-semibold"
-                        : "text-expense font-semibold"
-                    }
-                  >
+                  <span className={cn("font-semibold", toneOf(member))}>
                     <Amount value={net < 0n ? -net : net} />
                   </span>
                 ) : null}
@@ -401,74 +459,11 @@ export function GroupScreen({
         canRenew={group.isOwner}
       />
 
-      <Section
-        title="Bills and payments"
-        count={items.length}
-        trailing={
-          items.length > 0 ? (
-            <HeadingButton icon={Plus} onClick={() => onAddOpenChange(true)}>
-              Add bill
-            </HeadingButton>
-          ) : null
-        }
-      >
-        {items.length > 0 ? (
-          <ListCard>{items.map(row)}</ListCard>
-        ) : (
-          <EmptyState
-            icon={Receipt}
-            title="No bills yet"
-            description="Add the first one: who paid, how much, and who it was for."
-            action={
-              // Outline: the header's Add bill is this screen's one accent.
-              <Button
-                variant="outline"
-                size="touch"
-                onClick={() => onAddOpenChange(true)}
-              >
-                <Plus className="size-4" aria-hidden="true" />
-                Add a bill
-              </Button>
-            }
-          />
-        )}
-      </Section>
-
-      <Section title="Group">
-        <ActionRow
-          label="This group"
-          actions={
-            group.isOwner
-              ? [
-                  {
-                    label: "Rename",
-                    icon: Pencil,
-                    onAction: () => setRenaming(true),
-                  },
-                  {
-                    label: "Delete group",
-                    icon: Trash2,
-                    tone: "destructive",
-                    onAction: () => setEnding(true),
-                  },
-                ]
-              : [
-                  {
-                    label: "Leave group",
-                    icon: LogOut,
-                    tone: "destructive",
-                    onAction: () => setEnding(true),
-                  },
-                ]
-          }
-        />
-      </Section>
-
       <BillSheet
-        open={addOpen || editingBill !== null}
+        open={adding || editingBill !== null}
         onOpenChange={(next) => {
           if (next) return;
-          onAddOpenChange(false);
+          setAdding(false);
           setEditingBill(null);
         }}
         groupId={group.id}

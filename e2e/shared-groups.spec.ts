@@ -102,7 +102,7 @@ test("a group splits a bill, takes a member by link, and settles up", async ({
   await page.getByRole("button", { name: "Add", exact: true }).click();
   // Typed and not added still counts.
   await people.fill("Chitra");
-  await page.getByRole("button", { name: "Make the group" }).click();
+  await page.getByRole("button", { name: "Add group" }).click();
   await expect(page.getByRole("heading", { name: GROUP })).toBeVisible();
 
   // ₹900, equally, paid from an account: ₹600 owed back.
@@ -119,7 +119,7 @@ test("a group splits a bill, takes a member by link, and settles up", async ({
     .getByRole("dialog", { name: "Choose a category" })
     .getByText("Food", { exact: true })
     .click();
-  await sheet.getByRole("button", { name: "Save bill" }).click();
+  await sheet.getByRole("button", { name: "Add bill" }).click();
   await expect(page.getByText("Dinner added")).toBeVisible();
   await expect(page.getByText("owed to you in this group")).toBeVisible();
   await expect(

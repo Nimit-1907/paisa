@@ -375,7 +375,9 @@ function AccountRow({
     );
   }
   if (account.type === "card" && account.dueDay) {
-    facts.push(`due ${shortDay(nextDueDate(account.dueDay, today))}`);
+    facts.push(
+      `due\u00a0${shortDay(nextDueDate(account.dueDay, today)).replace(" ", "\u00a0")}`,
+    );
   }
   if (
     !cardLine &&

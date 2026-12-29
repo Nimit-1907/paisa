@@ -4,14 +4,13 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Check, Loader2, Trash2 } from "@/components/icons";
+import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
-import { createGoal, deleteGoal, updateGoal } from "@/actions/investments";
+import { createGoal, updateGoal } from "@/actions/investments";
 import { useCurrency } from "@/components/profile-provider";
 import { AmountInput } from "@/components/shared/amount-input";
 import { DatePicker } from "@/components/shared/date-picker";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import {
   ResponsiveSheet,
   SheetBody,
@@ -46,7 +45,6 @@ export function GoalSheet({
   goal,
   goalCount,
   onCreated,
-  onDeleted,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -54,8 +52,6 @@ export function GoalSheet({
   goal: InvestmentGoal | null;
   goalCount: number;
   onCreated?: (id: string) => void;
-  /** After a delete, e.g. leave the goal's own page. */
-  onDeleted?: () => void;
 }) {
   const router = useRouter();
   const currency = useCurrency();
@@ -67,7 +63,6 @@ export function GoalSheet({
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [field, setField] = React.useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] = React.useState(false);
 
   const goalId = goal?.id ?? null;
 
@@ -128,27 +123,6 @@ export function GoalSheet({
     }
   }
 
-  async function remove() {
-    if (!goal) return;
-    setSaving(true);
-    try {
-      const result = await deleteGoal({ id: goal.id });
-      if (!result.ok) {
-        toast.error(result.error);
-        return;
-      }
-      toast.success(
-        `Goal ${goal.name} deleted. Its investments are under No goal.`,
-      );
-      setConfirmDelete(false);
-      onOpenChange(false);
-      if (onDeleted) onDeleted();
-      else router.refresh();
-    } finally {
-      setSaving(false);
-    }
-  }
-
   return (
     <>
       <ResponsiveSheet
@@ -203,19 +177,6 @@ export function GoalSheet({
             />
           ) : null}
 
-          {goal ? (
-            <Button
-              variant="outline"
-              size="touch"
-              className="text-expense"
-              onClick={() => setConfirmDelete(true)}
-              disabled={saving}
-            >
-              <Trash2 className="size-4" aria-hidden="true" />
-              Delete goal
-            </Button>
-          ) : null}
-
           {error && !field ? (
             <p role="alert" className="text-expense text-sm">
               {error}
@@ -241,22 +202,11 @@ export function GoalSheet({
           >
             {saving ? (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <Check className="size-4" aria-hidden="true" />
-            )}
-            {goal ? "Save" : "Add goal"}
+            ) : null}
+            {goal ? "Save changes" : "Add goal"}
           </Button>
         </SheetFooter>
       </ResponsiveSheet>
-
-      <ConfirmDialog
-        open={confirmDelete}
-        onOpenChange={setConfirmDelete}
-        title={`Delete ${goal?.name ?? "this goal"}?`}
-        description="Its investments and their entries stay, under No goal."
-        pending={saving}
-        onConfirm={() => void remove()}
-      />
     </>
   );
 }

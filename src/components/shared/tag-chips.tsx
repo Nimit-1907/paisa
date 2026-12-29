@@ -2,6 +2,7 @@
 
 import { X } from "@/components/icons";
 
+import { choicePill } from "@/lib/choice-pill";
 import { PRESSABLE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -39,10 +40,8 @@ export function TagChips({
             onClick={() => onToggle(name)}
             className={cn(
               PRESSABLE,
-              "flex h-11 max-w-full items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold disabled:opacity-50",
-              on
-                ? "chosen border-transparent"
-                : "bg-surface-muted text-text-secondary border-transparent",
+              "flex h-11 max-w-full items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold disabled:opacity-50",
+              choicePill(on),
             )}
           >
             {on ? <X className="size-3.5 shrink-0" aria-hidden="true" /> : null}

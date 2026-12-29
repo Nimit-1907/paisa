@@ -6,7 +6,8 @@ import Link from "next/link";
 
 import { Plus, Target } from "@/components/icons";
 
-import { HeaderAdd } from "@/components/layout/header-add";
+import { HeadingButton } from "@/components/shared/heading-button";
+import { Section } from "@/components/shared/section";
 import { useFormatMoney } from "@/components/profile-provider";
 import { Amount } from "@/components/shared/amount";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -51,30 +52,38 @@ export function GoalsScreen({
   }
 
   return (
-    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-      {rows.map((row) => (
-        <li key={row.goal?.id ?? "none"}>
-          <GoalCard row={row} />
-        </li>
-      ))}
-    </ul>
+    <Section
+      title="Your goals"
+      count={goals.length}
+      trailing={<NewGoalButton onHeading goalCount={goals.length} />}
+    >
+      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {rows.map((row) => (
+          <li key={row.goal?.id ?? "none"}>
+            <GoalCard row={row} />
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }
 
 /** "New goal", with its sheet. */
 export function NewGoalButton({
   goalCount,
-  inHeader = false,
+  onHeading = false,
 }: {
   goalCount: number;
-  inHeader?: boolean;
+  onHeading?: boolean;
 }) {
   const [creating, setCreating] = React.useState(false);
 
   return (
     <>
-      {inHeader ? (
-        <HeaderAdd label="New goal" onClick={() => setCreating(true)} />
+      {onHeading ? (
+        <HeadingButton icon={Plus} onClick={() => setCreating(true)}>
+          New goal
+        </HeadingButton>
       ) : (
         <Button size="touch" onClick={() => setCreating(true)}>
           <Plus className="size-4" aria-hidden="true" />
@@ -95,7 +104,7 @@ function GoalCard({ row }: { row: GoalTotal }) {
   const formatMoney = useFormatMoney();
   // Investments with no goal are a bucket, not a goal: named as one and
   // drawn with a dashed edge, so the card does not read as a goal you set.
-  const name = row.goal?.name ?? "Not in a goal";
+  const name = row.goal?.name ?? "No goal";
   const unassigned = row.goal === null;
   const percent = Math.round(row.percent);
   const target = row.goal?.targetAmount ?? null;

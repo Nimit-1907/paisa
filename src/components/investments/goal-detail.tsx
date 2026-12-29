@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Pencil, Target } from "@/components/icons";
+import { Pencil, Target, Trash2 } from "@/components/icons";
 
 import { InvestmentList } from "@/components/investments/investment-list";
 import { NewInvestmentButton } from "@/components/investments/new-investment-button";
@@ -14,7 +14,10 @@ import { EmptyNote, EmptyState } from "@/components/shared/empty-state";
 import { HeroStat } from "@/components/shared/hero-stat";
 import { ProgressBar } from "@/components/shared/progress-bar";
 import { Section } from "@/components/shared/section";
-import { Button } from "@/components/ui/button";
+import { ActionRow } from "@/components/shared/action-row";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { deleteGoal } from "@/actions/investments";
+import { toast } from "@/lib/toast";
 import { type GoalPlan, goalMonthLabel, goalPlan } from "@/lib/goal-plan";
 import { cn } from "@/lib/utils";
 import {
@@ -48,6 +51,28 @@ export function GoalDetail({
   const formatMoney = useFormatMoney();
   const currency = useCurrency();
   const [editing, setEditing] = React.useState(false);
+  const [confirming, setConfirming] = React.useState(false);
+  const [deleting, setDeleting] = React.useState(false);
+
+  async function remove() {
+    if (!goal) return;
+    setDeleting(true);
+    try {
+      const result = await deleteGoal({ id: goal.id });
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success(`${goal.name} deleted`);
+      setConfirming(false);
+      router.push("/investments/goals");
+    } catch (thrown) {
+      console.error("[investments]", thrown);
+      toast.error("Could not delete that. Check your connection.");
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   const open = investments.filter((i) => i.status === "open");
   const closed = investments.filter((i) => i.status === "closed");
@@ -116,15 +141,22 @@ export function GoalDetail({
       </HeroStat>
 
       {goal ? (
-        <Button
-          size="touch"
-          variant="secondary"
-          className="w-full"
-          onClick={() => setEditing(true)}
-        >
-          <Pencil className="size-4" aria-hidden="true" />
-          Edit goal
-        </Button>
+        <ActionRow
+          label="This goal"
+          actions={[
+            {
+              label: "Edit",
+              icon: Pencil,
+              onAction: () => setEditing(true),
+            },
+            {
+              label: "Delete",
+              icon: Trash2,
+              tone: "destructive",
+              onAction: () => setConfirming(true),
+            },
+          ]}
+        />
       ) : null}
 
       {investments.length === 0 ? (
@@ -142,7 +174,18 @@ export function GoalDetail({
         />
       ) : (
         <>
-          <Section title="Open" count={open.length}>
+          <Section
+            title="Open"
+            count={open.length}
+            trailing={
+              <NewInvestmentButton
+                onHeading
+                goals={goals}
+                today={today}
+                goalId={goal?.id ?? null}
+              />
+            }
+          >
             {open.length > 0 ? (
               <InvestmentList investments={open} goals={goals} today={today} />
             ) : (
@@ -163,13 +206,22 @@ export function GoalDetail({
       )}
 
       {goal ? (
-        <GoalSheet
-          open={editing}
-          onOpenChange={setEditing}
-          goal={goal}
-          goalCount={goals.length}
-          onDeleted={() => router.push("/investments/goals")}
-        />
+        <>
+          <GoalSheet
+            open={editing}
+            onOpenChange={setEditing}
+            goal={goal}
+            goalCount={goals.length}
+          />
+          <ConfirmDialog
+            open={confirming}
+            onOpenChange={setConfirming}
+            title={`Delete ${goal.name}?`}
+            description="Its investments and their entries stay, under No goal."
+            pending={deleting}
+            onConfirm={() => void remove()}
+          />
+        </>
       ) : null}
     </div>
   );

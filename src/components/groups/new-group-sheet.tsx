@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { useRouter } from "next/navigation";
-import { Check, Loader2, Plus, X } from "@/components/icons";
+import { Loader2, Plus, X } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { createGroup } from "@/actions/groups";
@@ -223,10 +223,8 @@ export function NewGroupSheet({
         >
           {saving ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Check className="size-4" aria-hidden="true" />
-          )}
-          Make the group
+          ) : null}
+          Add group
         </Button>
       </SheetFooter>
     </ResponsiveSheet>

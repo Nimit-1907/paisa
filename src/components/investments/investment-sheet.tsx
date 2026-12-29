@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Check, Loader2 } from "@/components/icons";
+import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { createInvestment, updateInvestment } from "@/actions/investments";
@@ -41,6 +41,7 @@ import {
   nextInstallment,
 } from "@/lib/investments";
 import { occurrenceOn } from "@/lib/recurrence";
+import { choicePill } from "@/lib/choice-pill";
 import { cn } from "@/lib/utils";
 
 type Ends = "never" | "count" | "date";
@@ -392,9 +393,7 @@ export function InvestmentSheet({
                     className={cn(
                       "pressable flex h-11 items-center rounded-full px-3.5 text-sm font-semibold",
                       "duration-[120ms] transition-[background-color,box-shadow,border-color] motion-reduce:transition-none",
-                      active
-                        ? "chosen"
-                        : "bg-surface-muted text-text-secondary hoverable:bg-hairline border border-transparent",
+                      choicePill(active),
                     )}
                   >
                     {option.name}
@@ -728,10 +727,8 @@ export function InvestmentSheet({
         >
           {saving ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Check className="size-4" aria-hidden="true" />
-          )}
-          {editing ? "Save" : "Add investment"}
+          ) : null}
+          {editing ? "Save changes" : "Add investment"}
         </Button>
       </SheetFooter>
     </ResponsiveSheet>

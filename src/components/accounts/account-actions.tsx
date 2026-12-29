@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import {
   Archive,
   ArchiveRestore,
-  EllipsisVertical,
   Pencil,
   Scale,
   Trash2,
@@ -16,16 +15,9 @@ import { toast } from "@/lib/toast";
 
 import { deleteAccount, setAccountArchived } from "@/actions/accounts";
 import type { AccountView } from "@/components/accounts/types";
+import { ActionRow } from "@/components/shared/action-row";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import type { RowAction } from "@/components/shared/list-row";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { lazySheet } from "@/components/shared/lazy-sheet";
 
 const AccountFormSheet = lazySheet(() =>
@@ -207,7 +199,7 @@ export function useAccountActions({
   return { actionsFor, working, dialogs };
 }
 
-/** The menu on an account's own screen, which owns its edit sheet. */
+/** The row on an account's own screen, which owns its edit sheet. */
 export function AccountActions({ account }: { account: AccountView }) {
   const router = useRouter();
   const [editing, setEditing] = React.useState(false);
@@ -218,33 +210,15 @@ export function AccountActions({ account }: { account: AccountView }) {
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon-touch"
-            aria-label={`Actions for ${account.name}`}
-            disabled={working}
-          >
-            <EllipsisVertical className="size-5" aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
-
-        <DropdownMenuContent align="end">
-          {actionsFor(account).map((action) => (
-            <React.Fragment key={action.label}>
-              {action.tone === "destructive" ? <DropdownMenuSeparator /> : null}
-              <DropdownMenuItem
-                variant={action.tone}
-                onSelect={action.onAction}
-              >
-                <action.icon aria-hidden="true" />
-                {action.label}
-              </DropdownMenuItem>
-            </React.Fragment>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <ActionRow
+        label="This account"
+        actions={actionsFor(account).map((action) => ({
+          ...action,
+          // Four to a row leaves room for one word each.
+          label: action.label === "Adjust balance" ? "Adjust" : action.label,
+          disabled: working,
+        }))}
+      />
       {dialogs}
       <AccountFormSheet
         open={editing}

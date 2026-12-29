@@ -155,10 +155,7 @@ test("signup, onboarding, records, budget, recurring, analysis, export", async (
         .getByRole("button", { name: "Add a bank account" })
         .boundingBox();
       if (!box) throw new Error("no bank button");
-      await page.touchscreen.tap(
-        box.x + box.width / 2,
-        box.y + box.height / 2,
-      );
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
       await expect(page.getByLabel("Balance right now")).toBeVisible();
       await page.getByRole("button", { name: "Remove" }).click();
     }
@@ -279,7 +276,7 @@ test("signup, onboarding, records, budget, recurring, analysis, export", async (
     await expect(sheet(page)).toBeHidden();
 
     await expect(page.getByText(RENT_NOTE).first()).toBeVisible();
-    await expect(page.getByText(/Monthly on day \d+/)).toBeVisible();
+    await expect(page.getByText(/Monthly on the \d+/)).toBeVisible();
 
     // It starts today, so today's occurrence is taken from the account as
     // the rule is saved rather than at tomorrow's catch-up.

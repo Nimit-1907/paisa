@@ -104,22 +104,32 @@ export function PeopleScreen({
 
   function row(person: PersonBalance) {
     const owed = BigInt(person.owed);
-    const due =
-      person.dueOn && owed !== 0n
-        ? `, due ${DUE.format(new Date(`${person.dueOn}T00:00:00Z`))}`
-        : "";
+    const day = person.dueOn
+      ? DUE.format(new Date(`${person.dueOn}T00:00:00Z`)).replace(" ", "\u00a0")
+      : "";
+    const late = person.dueOn !== null && person.dueOn < today;
+    const due = !day ? null : late ? (
+      <>
+        , <span className="text-expense font-semibold">late since {day}</span>
+      </>
+    ) : (
+      `, due ${day}`
+    );
     return (
       <li key={person.id}>
         <ListRow
+          wrapSubtitle
           onClick={() => setOpenId(person.id)}
           leading={<Initials name={person.name} />}
           title={person.name}
           subtitle={
-            owed > 0n
-              ? `Owes you${due}`
-              : owed < 0n
-                ? `You owe${due}`
-                : "Settled"
+            owed > 0n ? (
+              <>Owes you{due}</>
+            ) : owed < 0n ? (
+              <>You owe{due}</>
+            ) : (
+              "Settled"
+            )
           }
           trailing={
             <span

@@ -259,7 +259,7 @@ export function ReviewScreen({
         />
         <div className="flex flex-wrap justify-center gap-x-2">
           <Button asChild variant="ghost" size="touch">
-            <Link href="/review/setup">How to add bank SMS</Link>
+            <Link href="/review/setup?from=review">How to add bank SMS</Link>
           </Button>
           <Button
             variant="ghost"
@@ -410,7 +410,7 @@ export function ReviewScreen({
 
         <div className="flex flex-wrap justify-center gap-x-4">
           <Button asChild variant="ghost" size="touch">
-            <Link href="/review/setup">How to add bank SMS</Link>
+            <Link href="/review/setup?from=review">How to add bank SMS</Link>
           </Button>
         </div>
       </div>
@@ -478,14 +478,14 @@ function PasteSheet({
       <SheetFooter>
         <Button
           variant="outline"
-          size="touch"
+          size="main"
           className="flex-1"
           onClick={() => onOpenChange(false)}
         >
           Cancel
         </Button>
         <Button
-          size="touch"
+          size="main"
           className="flex-1"
           disabled={saving || text.trim() === ""}
           onClick={() =>
@@ -503,7 +503,7 @@ function PasteSheet({
               toast.success(
                 result.data.duplicate
                   ? "That SMS is already here"
-                  : "Added to To review",
+                  : "Added for review",
               );
               onOpenChange(false);
               onAdded();
@@ -513,7 +513,7 @@ function PasteSheet({
           {saving ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
           ) : null}
-          Add to To review
+          Add for review
         </Button>
       </SheetFooter>
     </ResponsiveSheet>
@@ -635,14 +635,14 @@ function ReviewSheet({
           <SheetFooter>
             <Button
               variant="outline"
-              size="touch"
+              size="main"
               className="flex-1"
               onClick={onClose}
             >
               Cancel
             </Button>
             <Button
-              size="touch"
+              size="main"
               className="flex-1"
               disabled={!ready || busy}
               onClick={() => void onApprove(item, draft)}

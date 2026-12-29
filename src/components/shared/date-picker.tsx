@@ -32,6 +32,7 @@ import {
 } from "@/lib/date-entry";
 import { localToday } from "@/lib/dates";
 import { addDays } from "@/lib/recurrence";
+import { choicePill } from "@/lib/choice-pill";
 import { cn } from "@/lib/utils";
 import { dateFormat } from "@/lib/date-format";
 
@@ -1175,9 +1176,7 @@ export function RangePresetPills({
             className={cn(
               "pressable flex h-11 items-center rounded-full px-3 text-sm font-semibold",
               "duration-[120ms] transition-[background-color,box-shadow,border-color] motion-reduce:transition-none",
-              active
-                ? "chosen"
-                : "bg-surface-muted text-text-secondary hoverable:bg-hairline border border-transparent",
+              choicePill(active),
             )}
           >
             {preset.label}

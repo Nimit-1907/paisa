@@ -17,6 +17,7 @@ import {
   nextOccurrence,
   occurrenceOn,
   occurrencesBetween,
+  ordinal,
   type RecurrenceSchedule,
 } from "@/lib/recurrence";
 import type { TintKey } from "@/lib/tokens";
@@ -217,12 +218,6 @@ const MONTHS = [
   "Nov",
   "Dec",
 ];
-
-function ordinal(n: number): string {
-  const teen = n % 100;
-  if (teen >= 11 && teen <= 13) return `${n}th`;
-  return `${n}${({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
-}
 
 /** "Monthly on the 5th", "Quarterly on the 10th", "Yearly on 5 Apr". */
 export function describeCadence(

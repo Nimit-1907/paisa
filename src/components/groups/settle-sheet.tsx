@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { useRouter } from "next/navigation";
-import { Check, Loader2 } from "@/components/icons";
+import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { settleUp } from "@/actions/groups";
@@ -258,9 +258,7 @@ export function SettleSheet({
         >
           {saving ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Check className="size-4" aria-hidden="true" />
-          )}
+          ) : null}
           Save payment
         </Button>
       </SheetFooter>

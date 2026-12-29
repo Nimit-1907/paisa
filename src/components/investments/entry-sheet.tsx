@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Check, Loader2 } from "@/components/icons";
+import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { createEntry, updateEntry } from "@/actions/investments";
@@ -307,10 +307,8 @@ export function EntrySheet({
         >
           {saving ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Check className="size-4" aria-hidden="true" />
-          )}
-          Save
+          ) : null}
+          {entry ? "Save changes" : "Save"}
         </Button>
       </SheetFooter>
     </ResponsiveSheet>

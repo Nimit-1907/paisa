@@ -63,8 +63,8 @@ export function ShareLanding({ text }: { text: string }) {
         }
         toast.success(
           result.data.duplicate
-            ? "That SMS is already in To review"
-            : "Added to To review",
+            ? "That SMS is already waiting for review"
+            : "Added for review",
         );
         router.replace("/review");
       })
@@ -77,7 +77,7 @@ export function ShareLanding({ text }: { text: string }) {
   return (
     <PageShell>
       <p className="text-text-secondary py-10 text-center text-sm">
-        {bank ? "Adding the SMS to To review…" : "Opening the shared payment…"}
+        {bank ? "Adding the SMS for review…" : "Opening the shared payment…"}
       </p>
     </PageShell>
   );

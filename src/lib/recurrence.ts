@@ -279,8 +279,15 @@ export function weekdayOf(day: string): number {
   return new Date(Date.UTC(at.year, at.month - 1, at.date)).getUTCDay();
 }
 
+/** "1st", "22nd", "13th". */
+export function ordinal(n: number): string {
+  const teen = n % 100;
+  if (teen >= 11 && teen <= 13) return `${n}th`;
+  return `${n}${({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
+}
+
 /**
- * How a rule reads in a list: "Every 2 weeks on Mon", "Monthly on day 31".
+ * How a rule reads in a list: "Every 2 weeks on Mon", "Monthly on the 31st".
  *
  * Built here rather than in the component so the phrasing is tested, and so
  * the list, the detail page and the Upcoming strip cannot drift apart.
@@ -303,8 +310,8 @@ export function describeSchedule(schedule: RecurrenceSchedule): string {
 
     case "monthly":
       return interval === 1
-        ? `Monthly on day ${anchor}`
-        : `Every ${interval} months on day ${anchor}`;
+        ? `Monthly on the ${ordinal(anchor)}`
+        : `Every ${interval} months on the ${ordinal(anchor)}`;
 
     case "yearly": {
       const month = MONTHS[(start?.month ?? 1) - 1];

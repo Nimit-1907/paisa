@@ -151,13 +151,7 @@ function RecordFacts({
         )}
       >
         {income ? "+" : ""}
-        {/* Always exact here. A list can trim ".00"; the place opened to
-            check an amount cannot. */}
-        <Amount
-          value={BigInt(record.amount)}
-          signDisplay="never"
-          paise="show"
-        />
+        <Amount value={BigInt(record.amount)} signDisplay="never" />
       </p>
 
       <dl className="divide-hairline mt-3 divide-y border-y">

@@ -116,14 +116,14 @@ async function queueOwnSms(
 ): Promise<ActionResult<{ status: string }>> {
   const supabase = await createClient();
   const { data: token, error } = await supabase.rpc("sms_link", {});
-  if (error) return failFromDb(error, "Could not add it to To review.");
+  if (error) return failFromDb(error, "Could not add it for review.");
 
   const { data, error: receiveError } = await supabase.rpc(
     "receive_sms",
     receiveArgs(token, body, sender),
   );
   if (receiveError)
-    return failFromDb(receiveError, "Could not add it to To review.");
+    return failFromDb(receiveError, "Could not add it for review.");
   if (data === "limit")
     return fail("Too many messages today. Try again tomorrow.");
 

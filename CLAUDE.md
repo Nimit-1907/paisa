@@ -179,8 +179,8 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   `datetime-local` anywhere, and no calendar drawn anywhere else.
 - `PageHeader` is the default header: title, the screen's own action, search
   and the profile. Its `description` is for a fact ("Weekly on Thu"), never
-  for saying what the title says. What a screen adds is `HeaderAdd` there, or
-  a `HeadingButton` on its list. A screen may have its own
+  for saying what the title says. What a screen adds is a
+  `HeadingButton` on its list, never a second plus in the header. A screen may have its own
   header if search and the profile stay reachable. A detail screen starts
   with its back link. Home's title is the month, with arrows to step it.
 - Every button has the `control` radius, primary included. Pills are for

@@ -334,7 +334,7 @@ function RuleItem({
   const now = {
     income: { word: "Got it", name: "Got it" },
     transfer: { word: "Move", name: "Move now" },
-    expense: { word: "Pay", name: "Pay now" },
+    expense: { word: "Mark paid", name: "Mark paid" },
   }[rule.type];
 
   const edit: RowAction = { label: "Edit", icon: Pencil, onAction: onEdit };
@@ -352,6 +352,19 @@ function RuleItem({
   if (onResume) menu.push({ label: "Resume", icon: Play, onAction: onResume });
   menu.push(remove);
 
+  const amount = (
+    <span
+      className={cn(
+        rule.type === "income" && "text-income",
+        rule.type === "transfer" && "text-text-secondary",
+        !rule.active && "text-text-secondary",
+      )}
+    >
+      {rule.type === "income" ? "+" : ""}
+      <Amount value={BigInt(rule.amount)} signDisplay="never" />
+    </span>
+  );
+
   return (
     <li className="flex items-center gap-3">
       <div className="min-w-0 flex-1">
@@ -367,18 +380,7 @@ function RuleItem({
           subtitle={`${describeSchedule(scheduleOf(rule))}, ${rule.accountName}${
             rule.active && !rule.dueOn ? ". Finished" : ""
           }`}
-          trailing={
-            <span
-              className={cn(
-                rule.type === "income" && "text-income",
-                rule.type === "transfer" && "text-text-secondary",
-                !rule.active && "text-text-secondary",
-              )}
-            >
-              {rule.type === "income" ? "+" : ""}
-              <Amount value={BigInt(rule.amount)} signDisplay="never" />
-            </span>
-          }
+          trailing={onPayNow ? undefined : amount}
           swipeRight={edit}
           swipeLeft={remove}
           menu={menu}
@@ -387,18 +389,19 @@ function RuleItem({
 
       {/* The rest of what a rule can do is on its own page, one tap away. */}
       {onPayNow ? (
-        <Button
-          variant="secondary"
-          size="touch"
-          className="shrink-0 px-3"
-          disabled={pending}
-          onClick={onPayNow}
-          aria-label={
-            rule.type === "income" ? `Got it: ${title}` : `Pay now: ${title}`
-          }
-        >
-          {now.word}
-        </Button>
+        <div className="flex shrink-0 flex-col items-end py-1.5 font-semibold">
+          {amount}
+          <Button
+            variant="ghost"
+            size="touch"
+            className="bg-accent-soft text-accent mt-1 px-3"
+            disabled={pending}
+            onClick={onPayNow}
+            aria-label={`${now.word}: ${title}`}
+          >
+            {now.word}
+          </Button>
+        </div>
       ) : null}
     </li>
   );

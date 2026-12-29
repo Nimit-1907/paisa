@@ -62,17 +62,21 @@ export function HoldingsScreen({
 
   return (
     <div className="space-y-2">
-      {closedCount > 0 ? (
+      <div className="flex min-h-11 items-center justify-between gap-2">
         <SegmentedControl
           label="Open or closed"
           value={tab}
           onChange={setTab}
           options={[
             { value: "open", label: "Open" },
-            { value: "closed", label: `Closed ${closedCount}` },
+            {
+              value: "closed",
+              label: closedCount > 0 ? `Closed ${closedCount}` : "Closed",
+            },
           ]}
         />
-      ) : null}
+        <NewInvestmentButton onHeading goals={goals} today={today} />
+      </div>
 
       {groups.length === 0 ? (
         <EmptyNote>

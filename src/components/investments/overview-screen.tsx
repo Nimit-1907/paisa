@@ -74,7 +74,11 @@ export function OverviewScreen({
           </>
         }
       />
-      <Section title="Coming up" count="next 30 days">
+      <Section
+        title="Coming up"
+        description="Next 30 days"
+        trailing={<NewInvestmentButton onHeading goals={goals} today={today} />}
+      >
         <ComingUpList items={upcoming} />
       </Section>
 

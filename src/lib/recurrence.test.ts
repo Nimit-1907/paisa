@@ -236,7 +236,7 @@ describe("occurrencesBetween", () => {
 
 describe("describeSchedule", () => {
   it("words each frequency the way the list reads it", () => {
-    expect(describeSchedule({ ...monthly31 })).toBe("Monthly on day 31");
+    expect(describeSchedule({ ...monthly31 })).toBe("Monthly on the 31st");
     expect(describeSchedule(fortnightly)).toBe("Every 2 weeks on Mon");
     expect(describeSchedule(leapDay)).toBe("Yearly on 29 Feb");
     expect(
@@ -266,7 +266,7 @@ describe("describeSchedule", () => {
         interval: 3,
         startDate: "2026-11-05",
       }),
-    ).toBe("Every 3 months on day 5");
+    ).toBe("Every 3 months on the 5th");
   });
 });
 

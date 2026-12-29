@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { Plus } from "@/components/icons";
 
-import { HeaderAdd } from "@/components/layout/header-add";
+import { HeadingButton } from "@/components/shared/heading-button";
 import { Button } from "@/components/ui/button";
 import type { InvestmentGoal } from "@/lib/investments";
 import { lazySheet } from "@/components/shared/lazy-sheet";
@@ -20,21 +20,23 @@ export function NewInvestmentButton({
   goals,
   today,
   goalId = null,
-  inHeader = false,
+  onHeading = false,
 }: {
   goals: InvestmentGoal[];
   today: string;
   /** Start the new investment in this goal. */
   goalId?: string | null;
-  /** In the screen's header: a plus on a phone. */
-  inHeader?: boolean;
+  /** On a section's heading: violet words. */
+  onHeading?: boolean;
 }) {
   const [open, setOpen] = React.useState(false);
 
   return (
     <>
-      {inHeader ? (
-        <HeaderAdd label="New investment" onClick={() => setOpen(true)} />
+      {onHeading ? (
+        <HeadingButton icon={Plus} onClick={() => setOpen(true)}>
+          New investment
+        </HeadingButton>
       ) : (
         <Button size="touch" onClick={() => setOpen(true)}>
           <Plus className="size-4" aria-hidden="true" />

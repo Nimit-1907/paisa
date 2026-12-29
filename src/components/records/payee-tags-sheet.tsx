@@ -168,7 +168,7 @@ export function PayeeTagsSheet({
                         onClick={() => setDraftPayee(hint)}
                         className={cn(
                           PRESSABLE,
-                          "bg-surface-muted hoverable:bg-hairline h-11 max-w-[16rem] truncate rounded-full px-3.5 text-sm",
+                          "bg-surface hoverable:bg-surface-muted h-11 max-w-[16rem] truncate rounded-full px-3.5 text-sm",
                         )}
                       >
                         {hint}

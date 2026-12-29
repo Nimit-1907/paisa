@@ -115,7 +115,6 @@ export default async function AccountDetailPage({
         description={`${ACCOUNT_TYPE_LABELS[account.type]} account${
           account.archived ? ", archived" : ""
         }`}
-        actions={<AccountActions account={view} />}
       />
 
       <div className="space-y-2">
@@ -140,6 +139,8 @@ export default async function AccountDetailPage({
             </>
           }
         />
+
+        <AccountActions account={view} />
 
         {transactions.length === 0 ? (
           <EmptyState

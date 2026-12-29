@@ -158,7 +158,11 @@ test("an investment ledger: goals, a SIP that posts itself, a redemption and a p
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   await sheet(page).getByRole("radio", { name: GOAL }).click();
   await typeAmount(page, "Amount", "7500");
-  await sheet(page).getByRole("button", { name: "Save" }).click();
+  await sheet(page)
+    .getByRole("button", {
+      name: /^(Save|Save changes|Add investment|Add goal)$/,
+    })
+    .click();
   await expect(page.getByRole("region", { name: "Schedule" })).toContainText(
     "7,500",
   );
@@ -186,7 +190,11 @@ test("an investment ledger: goals, a SIP that posts itself, a redemption and a p
   await expect(sheet(page).getByText(/takes out more than/)).toBeVisible();
   await typeAmount(page, "Amount", "20000");
   await expect(sheet(page).getByText(/takes out more than/)).toHaveCount(0);
-  await sheet(page).getByRole("button", { name: "Save" }).click();
+  await sheet(page)
+    .getByRole("button", {
+      name: /^(Save|Save changes|Add investment|Add goal)$/,
+    })
+    .click();
 
   const hero = page.getByRole("region", { name: "Net invested" });
   await expect(hero).toContainText("30,000");
@@ -262,11 +270,7 @@ test("an investment ledger: goals, a SIP that posts itself, a redemption and a p
   await page.getByRole("link", { name: new RegExp(GOAL) }).click();
   await page.waitForURL(/\/investments\/goals\/[0-9a-f-]+/);
   await hydrated(page);
-  await page.getByRole("button", { name: "Edit goal" }).click();
-  await sheet(page)
-    .first()
-    .getByRole("button", { name: "Delete goal" })
-    .click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
   await confirmDialog(page)
     .getByRole("button", { name: "Delete", exact: true })
     .click();

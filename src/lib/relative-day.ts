@@ -23,7 +23,7 @@ export function dayLabel(day: string): string {
     month: "short",
   });
 
-  return formatter.format(new Date(`${day}T00:00:00Z`));
+  return formatter.format(new Date(`${day}T00:00:00Z`)).replace(",", "");
 }
 
 /**

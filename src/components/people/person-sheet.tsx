@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Check, Loader2, Plus, Trash2 } from "@/components/icons";
+import { Loader2, Plus, Trash2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import {
@@ -245,10 +245,8 @@ export function PersonSheet({
             >
               {busy ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <Check className="size-4" aria-hidden="true" />
-              )}
-              Save the settlement
+              ) : null}
+              Save payment
             </Button>
           </div>
         ) : null}

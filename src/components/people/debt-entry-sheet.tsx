@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Check, Loader2 } from "@/components/icons";
+import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { recordDebt } from "@/actions/people";
@@ -168,7 +168,7 @@ export function DebtEntrySheet({
                       key={person.id}
                       type="button"
                       onClick={() => setName(person.name)}
-                      className="bg-surface-muted text-text hoverable:bg-hairline flex h-11 items-center rounded-full px-3.5 text-sm font-semibold"
+                      className="bg-surface text-text hoverable:bg-surface-muted flex h-11 items-center rounded-full px-3.5 text-sm font-semibold"
                     >
                       {person.name}
                     </button>
@@ -263,9 +263,7 @@ export function DebtEntrySheet({
         >
           {saving ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Check className="size-4" aria-hidden="true" />
-          )}
+          ) : null}
           {direction === "lent" ? "Save money lent" : "Save money borrowed"}
         </Button>
       </SheetFooter>

@@ -26,7 +26,7 @@ test("Recurring's due-soon rule can be paid now, and Undo puts it back", async (
     .filter({ hasText: "Metro card top-up" });
   await expect(row).toContainText(DUE_DAY);
 
-  await row.getByRole("button", { name: /Pay now/ }).click();
+  await row.getByRole("button", { name: /Mark paid/ }).click();
   await expect(page.getByText("Paid early")).toBeVisible();
 
   // Paid: the rule has moved on a week, out of the next seven days.
@@ -35,7 +35,7 @@ test("Recurring's due-soon rule can be paid now, and Undo puts it back", async (
   // Undo deletes the record and the schedule comes back to the same day.
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(row).toContainText(DUE_DAY);
-  await expect(row.getByRole("button", { name: /Pay now/ })).toBeVisible();
+  await expect(row.getByRole("button", { name: /Mark paid/ })).toBeVisible();
 });
 
 /*
@@ -46,7 +46,9 @@ test("Recurring's due-soon rule can be paid now, and Undo puts it back", async (
 test("a payment and its Undo show at once, every time", async ({ page }) => {
   await signIn(page);
   await page.goto("/recurring");
-  const pay = page.getByRole("button", { name: "Pay now: Metro card top-up" });
+  const pay = page.getByRole("button", {
+    name: "Mark paid: Metro card top-up",
+  });
   await expect(pay).toBeVisible();
 
   for (let round = 0; round < 10; round++) {

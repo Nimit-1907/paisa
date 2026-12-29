@@ -168,7 +168,7 @@ test("a bank SMS shared or pasted into Paisa waits in To review", async ({
   // Shared from Messages: the share sheet lands on /share with the text.
   await page.goto(`/share?text=${encodeURIComponent(sms("55.00", "33"))}`);
   await page.waitForURL(/\/review$/);
-  await expect(page.getByText("Added to To review")).toBeVisible();
+  await expect(page.getByText("Added for review")).toBeVisible();
   await expect(
     page.getByRole("article", { name: PAYEE }).filter({ hasText: "₹55" }),
   ).toBeVisible();
@@ -182,8 +182,8 @@ test("a bank SMS shared or pasted into Paisa waits in To review", async ({
   await page.getByRole("button", { name: "Paste an SMS" }).click();
   const sheet = page.getByRole("dialog", { name: "Paste a bank SMS" });
   await sheet.getByLabel(/The SMS/).fill(sms("66.00", "44"));
-  await sheet.getByRole("button", { name: "Add to To review" }).click();
-  await expect(page.getByText("Added to To review")).toBeVisible();
+  await sheet.getByRole("button", { name: "Add for review" }).click();
+  await expect(page.getByText("Added for review")).toBeVisible();
   await expect(
     page.getByRole("article", { name: PAYEE }).filter({ hasText: "₹66" }),
   ).toBeVisible();

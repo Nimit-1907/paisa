@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 
 import { InvestmentsTabs } from "@/components/investments/investments-tabs";
 import { OverviewScreen } from "@/components/investments/overview-screen";
-import { NewInvestmentButton } from "@/components/investments/new-investment-button";
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
 import {
@@ -25,14 +24,7 @@ export default async function InvestmentsPage() {
 
   return (
     <PageShell>
-      <PageHeader
-        title="Investments"
-        actions={
-          investments.length > 0 ? (
-            <NewInvestmentButton inHeader goals={goals} today={today} />
-          ) : null
-        }
-      />
+      <PageHeader title="Investments" />
       <InvestmentsTabs />
       <OverviewScreen
         investments={investments}

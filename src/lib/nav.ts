@@ -49,6 +49,8 @@ export const NAV_ITEMS: NavItem[] = [
       "/groups",
       "/payees",
       "/recurring",
+      // Under /review in the address, but opened from More.
+      "/review/setup",
       "/settings",
     ],
   },
@@ -187,6 +189,12 @@ export function isNavItemActive(
   pathname: string,
   { includeOwned = true }: { includeOwned?: boolean } = {},
 ): boolean {
-  const paths = includeOwned ? [item.href, ...(item.owns ?? [])] : [item.href];
-  return paths.some((path) => isPathActive(path, pathname));
+  if (!includeOwned) return isPathActive(item.href, pathname);
+  const best = (of: NavItem) =>
+    [of.href, ...(of.owns ?? [])]
+      .filter((path) => isPathActive(path, pathname))
+      .reduce((longest, path) => Math.max(longest, path.length), 0);
+  const mine = best(item);
+  // The closest match wins, so /review/setup is More's and not Activity's.
+  return mine > 0 && NAV_ITEMS.every((other) => best(other) <= mine);
 }

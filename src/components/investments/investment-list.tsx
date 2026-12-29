@@ -133,9 +133,12 @@ export function InvestmentRow({
         ? meta.long
         : null;
 
+  const kind =
+    showKind && (schedule || investment.maturityDate) ? meta.label : null;
   const subtitle = [
-    showKind && (schedule || investment.maturityDate) ? meta.label : null,
-    detail,
+    kind,
+    // After the kind it is the middle of the line: "SIP, monthly on the 10th".
+    kind && detail ? detail.charAt(0).toLowerCase() + detail.slice(1) : detail,
     investment.platform,
   ]
     .filter(Boolean)

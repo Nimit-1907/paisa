@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { useRouter } from "next/navigation";
-import { Check, Loader2 } from "@/components/icons";
+import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { addBill, editBill } from "@/actions/groups";
@@ -409,10 +409,8 @@ export function BillSheet({
         >
           {saving ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Check className="size-4" aria-hidden="true" />
-          )}
-          {editing ? "Save changes" : "Save bill"}
+          ) : null}
+          {editing ? "Save changes" : "Add bill"}
         </Button>
       </SheetFooter>
     </ResponsiveSheet>
