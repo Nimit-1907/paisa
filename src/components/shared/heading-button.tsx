@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 /** The one action on a section's heading: quiet, with its icon. */
 export function HeadingButton({
   icon: ButtonIcon,
+  variant = "ghost",
   children,
   ...props
 }: Omit<
@@ -15,7 +16,13 @@ export function HeadingButton({
   icon: Icon;
 }) {
   return (
-    <Button variant="ghost" size="touch" className="-mr-2 px-3" {...props}>
+    <Button
+      variant={variant}
+      size="touch"
+      // Words line up with the card's edge; a filled button does so itself.
+      className={variant === "ghost" ? "-mr-2 px-3" : "-mr-1 px-3"}
+      {...props}
+    >
       <ButtonIcon className="size-4" aria-hidden="true" />
       {children}
     </Button>
