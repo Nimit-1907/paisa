@@ -2,6 +2,10 @@ import { expect, test } from "@playwright/test";
 
 import { signIn } from "./sign-in";
 
+// The chips are in Add Record where there is room for them; on a shorter
+// phone they are on Home alone.
+test.use({ viewport: { width: 390, height: 844 } });
+
 test("holding a quick-add chip saves it at once", async ({ page }) => {
   await signIn(page);
   await page.goto("/records");

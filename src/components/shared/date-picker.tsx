@@ -2,12 +2,7 @@
 
 import * as React from "react";
 
-import {
-  CalendarClock,
-  CalendarDays,
-  Clock,
-  Keyboard,
-} from "@/components/icons";
+import { CalendarClock, CalendarDays, Keyboard } from "@/components/icons";
 import { Popover as PopoverPrimitive, Slot } from "radix-ui";
 
 import { useTimeZone } from "@/components/profile-provider";
@@ -22,6 +17,7 @@ import {
   DrawerDescription,
   DrawerTitle,
 } from "@/components/ui/drawer";
+import { useBackLayer } from "@/hooks/use-back-layer";
 import { useIsDesktop } from "@/hooks/use-media-query";
 import {
   type Meridiem,
@@ -35,6 +31,7 @@ import {
   valueToTimeParts,
 } from "@/lib/date-entry";
 import { localToday } from "@/lib/dates";
+import { addDays } from "@/lib/recurrence";
 import { cn } from "@/lib/utils";
 import { dateFormat } from "@/lib/date-format";
 
@@ -43,8 +40,8 @@ import { dateFormat } from "@/lib/date-format";
  *
  *  - `DatePicker`: one day, on a field card that opens the date panel.
  *  - `DateTimePicker`: the same, with a time under the calendar.
- *  - `DateTimeRow`: a moment as two plain buttons, date and time, for the
- *    bottom of the Add Record screen.
+ *  - `DateTimeButton`: the same again, on one button that says the day, for
+ *    Add Record.
  *  - `DateRangeField`: the preset pills and a From and To pair of
  *    `DatePicker`s, for the filters, Analysis and Export.
  *
@@ -231,6 +228,7 @@ export function TimeInput({
   value,
   onChange,
   hideLabel = false,
+  narrow = false,
   className,
 }: {
   id: string;
@@ -238,6 +236,8 @@ export function TimeInput({
   onChange: (next: string) => void;
   /** For a panel whose heading already says Time. */
   hideLabel?: boolean;
+  /** Smaller boxes, for a row it shares with a button. */
+  narrow?: boolean;
   className?: string;
 }) {
   const initial = valueToTimeParts(value);
@@ -307,7 +307,11 @@ export function TimeInput({
         <div
           className={cn(
             FIELD,
-            hideLabel ? "min-w-0 flex-1" : "w-[96px] shrink-0",
+            hideLabel
+              ? "min-w-0 flex-1"
+              : narrow
+                ? "w-20 shrink-0"
+                : "w-[96px] shrink-0",
             problem && "border-expense",
           )}
         >
@@ -327,7 +331,7 @@ export function TimeInput({
         </div>
         <SegmentedControl
           label="AM or PM"
-          className="w-[120px] shrink-0"
+          className={cn("shrink-0", narrow ? "w-[112px]" : "w-[120px]")}
           value={meridiem}
           onChange={(next) => {
             setMeridiem(next);
@@ -396,6 +400,7 @@ function PickerSurface({
   const isDesktop = useIsDesktop();
   // The sheet has no trigger of its own to hand focus back to.
   useFocusReturn(!isDesktop && open);
+  useBackLayer(open, () => onOpenChange(false));
 
   if (isDesktop) {
     return (
@@ -440,7 +445,11 @@ function PickerSurface({
             Choose the {label.toLowerCase()}.
           </DrawerDescription>
           <InSheet.Provider value={true}>
-            <div className="mx-auto w-full max-w-sm pt-4">{children}</div>
+            {/* A calendar with a time under it is taller than a 640px phone:
+                it scrolls there, with Done always in reach. */}
+            <div className="mx-auto min-h-0 w-full max-w-sm flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pt-2">
+              {children}
+            </div>
           </InSheet.Provider>
         </DrawerContent>
       </Drawer>
@@ -513,6 +522,7 @@ function DatePanel({
   /** The time row, for `DateTimePicker`. */
   children?: React.ReactNode;
 }) {
+  const inSheet = React.useContext(InSheet);
   const today = useToday();
   const todayAllowed = (!min || today >= min) && (!max || today <= max);
   const [typing, setTyping] = React.useState(false);
@@ -557,6 +567,12 @@ function DatePanel({
         </Button>
       </div>
 
+      {/* Above the calendar in a sheet: under it, a 640px phone would hide
+          that there is a time at all. */}
+      {children && inSheet ? (
+        <div className="mb-1 border-t pt-2">{children}</div>
+      ) : null}
+
       <div className="border-t pt-2">
         <Calendar
           selected={value}
@@ -568,9 +584,16 @@ function DatePanel({
         />
       </div>
 
-      {children ? <div className="mt-2 border-t pt-3">{children}</div> : null}
+      {children && !inSheet ? (
+        <div className="mt-2 border-t pt-3">{children}</div>
+      ) : null}
 
-      <div className="mt-2 flex items-center gap-1 border-t pt-3">
+      <div
+        className={cn(
+          "mt-2 flex items-center gap-1 border-t pt-3",
+          inSheet && "bg-background sticky bottom-0 z-10",
+        )}
+      >
         <Button
           type="button"
           variant="ghost"
@@ -837,136 +860,187 @@ function clockLabel(time: string): string {
     : time;
 }
 
-const ROW_BUTTON = cn(
-  "bg-surface text-text hoverable:bg-surface-muted flex h-11 shrink-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold",
-  "focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]",
-);
+/**
+ * Add Record's panel: Today, Yesterday, the month, and the time.
+ *
+ * Shorter than {@link DatePanel}, because the day is nearly always one of
+ * the last two: those are buttons, and picking any day closes it. The time
+ * and Done share the last row.
+ */
+function WhenPanel({
+  id,
+  day,
+  time,
+  onDay,
+  onTime,
+  onDone,
+}: {
+  id: string;
+  day: string;
+  time: string;
+  /** `picked` is false while a date is being typed. */
+  onDay: (day: string, picked: boolean) => void;
+  onTime: (time: string) => void;
+  onDone: () => void;
+}) {
+  const inSheet = React.useContext(InSheet);
+  const today = useToday();
+  const [typing, setTyping] = React.useState(false);
+  const title = "text-xl font-extrabold tracking-[-0.02em]";
+
+  return (
+    <div>
+      <div className="flex min-h-11 items-center justify-between gap-2">
+        {inSheet ? (
+          <DrawerTitle className={title}>When</DrawerTitle>
+        ) : (
+          <p className={title}>When</p>
+        )}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-touch"
+          aria-pressed={typing}
+          aria-label={typing ? "Stop typing the date" : "Type the date"}
+          onClick={() => setTyping(!typing)}
+        >
+          {typing ? (
+            <CalendarDays className="size-5" aria-hidden="true" />
+          ) : (
+            <Keyboard className="size-5" aria-hidden="true" />
+          )}
+        </Button>
+      </div>
+
+      {typing ? (
+        <DateEntry
+          id={`${id}-typed`}
+          label="Date"
+          value={day}
+          focusOnMount
+          onDate={(next) => onDay(next, false)}
+        />
+      ) : (
+        <div className="flex gap-2">
+          {(
+            [
+              ["Today", today],
+              ["Yesterday", addDays(today, -1)],
+            ] as const
+          ).map(([name, date]) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={day === date}
+              onClick={() => onDay(date, true)}
+              className={cn(
+                "pressable rounded-segment h-11 px-4 text-sm font-semibold",
+                "focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]",
+                day === date
+                  ? "bg-accent-soft text-accent"
+                  : "bg-surface hoverable:bg-surface-muted",
+              )}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <Calendar
+        plain
+        className="mt-1"
+        selected={day}
+        today={today}
+        onSelect={(next) => onDay(next, true)}
+      />
+
+      <div className="mt-2 flex items-start gap-2 border-t pt-3">
+        <TimeInput
+          id={`${id}-time`}
+          narrow
+          className="min-w-0 flex-1"
+          value={time}
+          onChange={onTime}
+        />
+        <Button type="button" size="touch" onClick={onDone}>
+          Done
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 /**
- * A moment as two pills, date and time, side by side.
+ * A moment as one button that says the day: "Today", "Mon, 9 Nov 2026".
  *
- * Part of the row of pills on the Add Record screen. Each opens the same panel the
- * rest of the app uses: the date one the date panel (picking a day closes
- * it), the time one the typed time with AM and PM.
+ * For Add Record. The time is already now, and rarely the question, so it
+ * is in the panel under the calendar and in the button's accessible name
+ * rather than a second button on the row. Picking a day closes the panel.
  */
-export function DateTimeRow({
+export function DateTimeButton({
   id,
   value,
   onChange,
   invalid = false,
-  className,
 }: {
   id: string;
   /** Local `yyyy-mm-ddThh:mm`. */
   value: string;
   onChange: (next: string) => void;
   invalid?: boolean;
-  className?: string;
 }) {
-  const [dateOpen, setDateOpen] = React.useState(false);
-  const [timeOpen, setTimeOpen] = React.useState(false);
+  const [open, setOpen] = React.useState(false);
   const today = useToday();
   const [rawDay = "", rawTime = ""] = value.split("T");
   const day = rawDay || today;
   const time = rawTime.slice(0, 5) || "00:00";
   const dayLabel = dayButtonLabel(day, today);
-  const timeLabel = clockLabel(time);
 
   return (
-    <div
-      className={cn(
-        "flex shrink-0 gap-2",
-        invalid && "ring-expense rounded-full ring-2",
-        className,
-      )}
+    <PickerSurface
+      open={open}
+      onOpenChange={setOpen}
+      label="Date and time"
+      side="top"
+      trigger={
+        <button
+          type="button"
+          id={id}
+          aria-label={`${dayLabel}, ${clockLabel(time)}. Date and time`}
+          className={cn(
+            "bg-surface text-text hoverable:bg-surface-muted rounded-control pressable flex h-11 shrink-0 grow items-center justify-center gap-2 px-2 text-sm font-semibold",
+            "focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]",
+            invalid && "ring-expense ring-2",
+          )}
+        >
+          <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
+          {/* "Today" alone: the date beside it is one everybody knows. */}
+          <span className="truncate">{shortDay(dayLabel)}</span>
+        </button>
+      }
     >
-      <PickerSurface
-        open={dateOpen}
-        onOpenChange={setDateOpen}
-        label="Date"
-        side="top"
-        trigger={
-          <button
-            type="button"
-            id={id}
-            aria-label={`Date, ${dayLabel}`}
-            className={ROW_BUTTON}
-          >
-            <CalendarDays
-              className="text-text-secondary size-4 shrink-0"
-              aria-hidden="true"
-            />
-            {/* Today needs no date beside it, and without one the time
-                fits on the row. The accessible name keeps both. */}
-            <span className="truncate">
-              {day === today ? "Today" : dayLabel}
-            </span>
-          </button>
-        }
-      >
-        <DatePanel
-          id={`${id}-date`}
-          label="Date"
-          value={day}
-          clearable={false}
-          onDate={(next, picked) => {
-            onChange(`${next}T${time}`);
-            if (picked) setDateOpen(false);
-          }}
-          onClear={() => undefined}
-          onDone={() => setDateOpen(false)}
-        />
-      </PickerSurface>
-
-      <PickerSurface
-        open={timeOpen}
-        onOpenChange={setTimeOpen}
-        label="Time"
-        side="top"
-        align="end"
-        autoFocusCalendar={false}
-        className="w-[300px]"
-        trigger={
-          <button
-            type="button"
-            aria-label={`Time, ${timeLabel}`}
-            className={ROW_BUTTON}
-          >
-            <Clock
-              className="text-text-secondary size-4 shrink-0"
-              aria-hidden="true"
-            />
-            <span className="truncate">{timeLabel}</span>
-          </button>
-        }
-      >
-        <div className="px-1 pb-3">
-          <PanelLabel>Time</PanelLabel>
-          <div className="mt-1">
-            <PanelFigure>{timeLabel}</PanelFigure>
-          </div>
-        </div>
-        <div className="border-t pt-3">
-          <TimeInput
-            id={`${id}-time`}
-            hideLabel
-            value={time}
-            onChange={(next) => onChange(`${day}T${next}`)}
-          />
-        </div>
-        <div className="mt-3 flex justify-end border-t pt-3">
-          <Button
-            type="button"
-            size="touch"
-            className="px-6"
-            onClick={() => setTimeOpen(false)}
-          >
-            Done
-          </Button>
-        </div>
-      </PickerSurface>
-    </div>
+      <WhenPanel
+        id={id}
+        day={day}
+        time={time}
+        onDay={(next, picked) => {
+          onChange(`${next}T${time}`);
+          if (picked) setOpen(false);
+        }}
+        onTime={(next) => onChange(`${day}T${next}`)}
+        onDone={() => setOpen(false)}
+      />
+    </PickerSurface>
   );
+}
+
+/** "Today" from "Today, 16 Nov"; "9 Nov" from "Mon, 9 Nov 2026". */
+function shortDay(label: string): string {
+  const [first = "", rest = ""] = label.split(", ");
+  return first === "Yesterday" || first === "Today"
+    ? first
+    : rest.replace(/ \d{4}$/, "");
 }
 
 /**

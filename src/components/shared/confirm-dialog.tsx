@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { Loader2 } from "@/components/icons";
 
+import { useBackLayer } from "@/hooks/use-back-layer";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -50,6 +51,8 @@ export function ConfirmDialog({
    */
   onConfirm?: () => void;
 }) {
+  useBackLayer(open, () => onOpenChange(false));
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-sm">

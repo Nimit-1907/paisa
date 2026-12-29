@@ -5,6 +5,13 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
+ * Add Record on a phone turned on its side splits into two columns; on one
+ * too short for all of it, the whole screen scrolls and Save stays put.
+ */
+@custom-variant on-side (@media (orientation: landscape) and (max-height: 500px));
+@custom-variant too-short (@media (orientation: portrait) and (max-height: 629px));
+
+/*
  * `hoverable:`, hover styles, only where there is a pointer to hover with.
  *
  * Tailwind's built-in variant compiles to a bare `:hover`, and a touchscreen
@@ -64,7 +71,9 @@
   --color-on-accent: var(--on-accent);
   --color-accent-soft: var(--accent-soft);
   --color-hero: var(--hero);
+  --color-hero-bottom: var(--hero-bottom);
   --color-on-hero: var(--on-hero);
+  --color-on-cta: var(--on-cta);
   --color-dock: var(--dock);
   --color-warning: var(--warning);
   --color-bar-warning: var(--bar-warning);
@@ -105,7 +114,7 @@
   --color-preview-dark-line: var(--preview-dark-line);
 
   /* ── Shape ─────────────────────────────────────────────────────────── */
-  --radius-hero: 20px;
+  --radius-hero: 24px;
   --radius-card: 16px;
   --radius-toast: 14px;
   --radius-control: 12px;
@@ -124,6 +133,8 @@
 
   /* The one shadow, for what floats: the tab bar, menus, the selection bar. */
   --shadow-float: 0 0 0 1px var(--hairline), 0 10px 30px rgb(22 19 31 / 0.12);
+  /* Under the round Add button: its own violet, spilled on the page. */
+  --shadow-cta: 0 10px 26px rgb(101 72 240 / 0.4);
 
   /*
    * The label above a number, the size of text-xs: 11px read as fine print
@@ -162,6 +173,14 @@
   --on-accent: #ffffff;
   --accent-soft: #eeebff;
   --hero: #6548f0;
+  --hero-top: #6f52fa;
+  --hero-bottom: #4a2fd0;
+  --cta: #6548f0;
+  --cta-top: #6f52fa;
+  --cta-bottom: #4a2fd0;
+  --on-cta: #ffffff;
+  /* The icon on a tint: the tint's own hue, this light. See tile-tint. */
+  --tile-ink: 0.42;
   --background: #ffffff;
   --surface: #f6f5fa;
   --surface-muted: #eceaf4;
@@ -226,6 +245,9 @@
   --on-accent: #0e0c15;
   --accent-soft: #2a2350;
   --hero: #2b2362;
+  --hero-top: #4a3aa6;
+  --hero-bottom: #271f5c;
+  --tile-ink: 0.88;
   --background: #0e0c15;
   --surface: #17141f;
   --surface-muted: #221e2d;
@@ -283,12 +305,71 @@
 }
 
 /*
- * Clearance under the floating dock: 12px inset + 60px dock + breathing
+ * Clearance under the floating dock: 16px inset + 64px dock + breathing
  * room, plus the home bar. The dock is the only fixed furniture now, the
  * separate FAB is gone, since the Add button lives in its centre.
  */
 @utility pb-dock {
-  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(5.75rem + max(1rem, env(safe-area-inset-bottom)));
+}
+
+/* The violet lit from the top left: Home's card and Add Record's head. */
+@utility bg-hero-glow {
+  background-color: var(--hero);
+  background-image: radial-gradient(
+    120% 130% at 8% 0,
+    var(--hero-top),
+    var(--hero) 46%,
+    var(--hero-bottom)
+  );
+}
+
+/* Add and Save: the same violet, the same in both themes. */
+@utility bg-cta-glow {
+  background-color: var(--cta);
+  background-image: radial-gradient(
+    120% 130% at 8% 0,
+    var(--cta-top),
+    var(--cta) 46%,
+    var(--cta-bottom)
+  );
+}
+
+/*
+ * A tinted circle with its icon in the tint's own hue. Set `--tile` to one
+ * of the tints. Neutral has almost no hue, so its icon stays near ink.
+ */
+@utility tile-tint {
+  background-color: var(--tile);
+  color: var(--text);
+  color: oklch(from var(--tile) var(--tile-ink) min(c* 3, 0.125) h);
+}
+
+/*
+ * A row that slides sideways to the screen's edge on a phone, and wraps on
+ * a desktop, where nobody drags. The gutter is PageShell's.
+ */
+@utility slide-row {
+  /* Holds the screen-reader text inside, which is positioned: without this
+     it escapes the scroll and widens the page. */
+  position: relative;
+  display: flex;
+  gap: 0.625rem;
+  margin-inline: -1rem;
+  padding: 2px 1rem 4px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1rem;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
 }
 
 /* A flat surface with a hairline: the default for everything else. */

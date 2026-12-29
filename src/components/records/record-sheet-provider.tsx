@@ -194,6 +194,28 @@ export function RecordSheetProvider({
     [loaded, accounts.length, lastSavedId],
   );
 
+  /** Takes back a record that was just saved. True when it is gone. */
+  const undoSaved = React.useCallback(
+    async (id: string) => {
+      try {
+        const undone = await deleteTransaction({ id });
+        if (!undone.ok) {
+          toast.error(undone.error);
+          return false;
+        }
+        forgetRef.current?.(id);
+        return true;
+      } catch (thrown) {
+        console.error("[records]", thrown);
+        toast.error("Could not undo that. Check your connection.");
+        return false;
+      } finally {
+        router.refresh();
+      }
+    },
+    [router],
+  );
+
   /**
    * Every save ends the same way, wherever the sheet was opened from.
    *
@@ -250,23 +272,11 @@ export function RecordSheetProvider({
           .catch((thrown: unknown) => console.error("[records]", thrown));
       }
 
-      const undo = {
-        label: "Undo",
-        onClick: () => {
-          void (async () => {
-            try {
-              const undone = await deleteTransaction({ id: saved });
-              if (!undone.ok) toast.error(undone.error);
-              else forgetRef.current?.(saved);
-            } catch (thrown) {
-              console.error("[records]", thrown);
-              toast.error("Could not undo that. Check your connection.");
-            } finally {
-              router.refresh();
-            }
-          })();
-        },
-      };
+      const undo = { label: "Undo", onClick: () => void undoSaved(saved) };
+
+      // Save & new says it itself, beside the amount, with its Undo. A
+      // toast as well only for what that line does not say.
+      if (context.another && !first && !alert) return result;
 
       toast.success(
         first
@@ -291,7 +301,9 @@ export function RecordSheetProvider({
           // budget, that is what the toast says; otherwise the receipt.
           description:
             alert ?? (parts.filter(Boolean).join(" · ") || undefined),
-          action: undo,
+          // After Save & new the sheet has the Undo: two could each delete
+          // the same record, and only its own puts the entry back.
+          action: context.another ? undefined : undo,
         },
       );
 
@@ -303,8 +315,8 @@ export function RecordSheetProvider({
       currency.decimals,
       firstRecordSeen,
       formatMoney,
-      router,
       tap,
+      undoSaved,
     ],
   );
 
@@ -385,6 +397,7 @@ export function RecordSheetProvider({
           defaultType={addType}
           onSubmit={submit}
           onDelete={remove}
+          onUndo={undoSaved}
           timeZone={timeZone}
         />
       </React.Suspense>

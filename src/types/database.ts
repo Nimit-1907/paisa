@@ -1334,6 +1334,21 @@ export type Database = {
         }
         Returns: string
       }
+      edit_split_bill: {
+        Args: {
+          p_account_id?: string
+          p_amount: number
+          p_bill: string
+          p_category_id?: string
+          p_note: string
+          p_occurred_at?: string
+          p_paid_by: string
+          p_shares: Json
+          p_spent_on: string
+          p_split: string
+        }
+        Returns: undefined
+      }
       delete_split_bill: {
         Args: { p_bill: string }
         Returns: undefined
@@ -1544,6 +1559,15 @@ export type Database = {
           total_expense: number
           total_income: number
           month_start: string
+        }[]
+      }
+      note_memory: {
+        Args: { p_limit?: number }
+        Returns: {
+          note: string
+          type: Database["public"]["Enums"]["transaction_type"]
+          category_id: string
+          used: number
         }[]
       }
       note_suggestions: {

@@ -238,6 +238,62 @@ export async function getMonthTransactions({
   };
 }
 
+/** One spend, as the opened rows of "Where it went" show it. */
+export type TopSpend = {
+  id: string;
+  /** Its note, or who was paid; null when it has neither. */
+  name: string | null;
+  on: string;
+  amount: string;
+};
+
+/** The largest few spends of each category in a month, by category id. */
+export async function getTopSpends({
+  categoryIds,
+  year,
+  month,
+  timeZone,
+  startDay,
+  each = 3,
+}: {
+  categoryIds: string[];
+  year: number;
+  month: number;
+  timeZone: string;
+  startDay: number;
+  each?: number;
+}): Promise<Record<string, TopSpend[]>> {
+  const supabase = await createClient();
+  const window = recordsWindow({ year, month, timeZone, startDay });
+
+  const lists = await Promise.all(
+    categoryIds.map(async (categoryId) => {
+      let query = supabase
+        .from("transactions")
+        .select("id, amount, note, payee, occurred_at")
+        .eq("type", "expense")
+        .eq("category_id", categoryId);
+      if (window.startsAt) query = query.gte("occurred_at", window.startsAt);
+      if (window.endsAt) query = query.lt("occurred_at", window.endsAt);
+      const { data, error } = await query
+        .order("amount", { ascending: false })
+        .order("id")
+        .limit(each);
+      if (error) throw new Error(error.message);
+      return [
+        categoryId,
+        data.map((row) => ({
+          id: row.id,
+          name: row.note ?? row.payee,
+          on: instantToLocal(row.occurred_at, timeZone).slice(0, 10),
+          amount: fromDb(row.amount).toString(),
+        })),
+      ] as const;
+    }),
+  );
+  return Object.fromEntries(lists);
+}
+
 export type RecordTotals = {
   /** Over every record the list would show, not only the loaded page. */
   income: bigint;

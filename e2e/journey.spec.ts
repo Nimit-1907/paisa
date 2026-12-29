@@ -103,10 +103,10 @@ function sheet(page: Page) {
   );
 }
 
-/** The Add Record screen's Save: "Save expense", "Save transfer". */
+/** The Add Record screen's Save: "Save ₹250 to Food", "Move ₹500 to Cash". */
 async function saveRecord(page: Page) {
   await sheet(page)
-    .getByRole("button", { name: /^Save (expense|income|transfer)$/ })
+    .getByRole("button", { name: /^(Save|Move) ₹/ })
     .click();
 }
 
@@ -224,12 +224,12 @@ test("signup, onboarding, records, budget, recurring, analysis, export", async (
 
   await test.step("an untouched sheet closes without asking", async () => {
     // The account is pre-selected now; opening and cancelling must still
-    // count as no change, or every look at the sheet asks to discard.
+    // count as no change, or every look at the sheet offers Resume.
     await page.getByRole("button", { name: "Add record" }).first().click();
     await expect(sheet(page)).toBeVisible();
     await sheet(page).getByRole("button", { name: "Cancel" }).click();
     await expect(sheet(page)).toBeHidden();
-    await expect(page.getByText("Discard changes?")).toHaveCount(0);
+    await expect(page.getByText("Your entry is kept")).toHaveCount(0);
   });
 
   await test.step("add a transfer", async () => {

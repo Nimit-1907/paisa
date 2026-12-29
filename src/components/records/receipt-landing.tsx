@@ -14,7 +14,7 @@ import {
 import { useUnlocked } from "@/components/app-lock/use-unlocked";
 import { PageShell } from "@/components/layout/page-shell";
 import { useCurrency, useTimeZone } from "@/components/profile-provider";
-import { CategoryStrip } from "@/components/records/category-strip";
+import { CategoryChoices } from "@/components/records/category-choices";
 import { ReceiptPicture } from "@/components/records/receipt-picture";
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -153,12 +153,6 @@ export function ReceiptLanding({ again = false }: { again?: boolean }) {
   const expenses = (sheet.sheetData?.categories ?? []).filter(
     (category) => category.kind === "expense",
   );
-  const usual = sheet.sheetData?.entryDefaults?.suggestedCategoryIds ?? [];
-  const rank = (id: string) => {
-    const at = usual.indexOf(id);
-    return at < 0 ? usual.length : at;
-  };
-
   return (
     <PageShell>
       <div className="flex flex-col gap-6 pt-6">
@@ -180,9 +174,9 @@ export function ReceiptLanding({ again = false }: { again?: boolean }) {
           </div>
         </div>
         {expenses.length > 0 ? (
-          <CategoryStrip
+          <CategoryChoices
             id="receipt-category"
-            categories={expenses.sort((a, b) => rank(a.id) - rank(b.id))}
+            categories={expenses}
             value={categoryId}
             onChange={setCategoryId}
           />

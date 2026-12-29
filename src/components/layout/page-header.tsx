@@ -38,6 +38,8 @@ type PageHeaderProps = {
   /** The one-line summary shown once the hero has scrolled away. */
   compact?: React.ReactNode;
   compactShown?: boolean;
+  /** Home's month is set larger: it is the name of the page and its date. */
+  large?: boolean;
   className?: string;
 };
 
@@ -64,6 +66,7 @@ export function PageHeader({
   back,
   compact,
   compactShown = false,
+  large = false,
   className,
 }: PageHeaderProps) {
   const inner = (
@@ -91,6 +94,7 @@ export function PageHeader({
               className={cn(
                 "leading-tight font-extrabold tracking-[-0.015em]",
                 back ? "line-clamp-2 text-xl break-words" : "truncate text-xl",
+                large && "text-[28px] leading-[1.1] tracking-[-0.02em]",
               )}
             >
               {title}

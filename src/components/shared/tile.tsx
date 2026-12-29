@@ -1,7 +1,8 @@
 import { DynamicIcon } from "@/components/shared/dynamic-icon";
+import { tintVar } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 
-/** What every tile sits on. The stored tint is kept, and no longer painted. */
+/** What a tile sits on unless a screen asks for its tint. */
 const NEUTRAL = "bg-surface-muted";
 
 const SIZES = {
@@ -13,19 +14,26 @@ const SIZES = {
 /**
  * The icon tile beside an account, a category or a record.
  *
- * Neutral on purpose: sixteen tints down a list said nothing the icon did
- * not, and colour now only ever says how the money is doing.
+ * Neutral on purpose nearly everywhere: sixteen tints down a long list said
+ * nothing the icon did not.
  *
  * Decorative, the name is always written beside it.
  */
 export function Tile({
   icon,
+  tint,
+  tinted = false,
   size = "md",
   className,
   children,
 }: {
-  /** Still passed and stored, no longer painted: tiles are neutral. */
+  /** The stored colour. Painted only with `tinted`. */
   tint?: string | null;
+  /**
+   * Home and Add Record paint it: the same few categories come back every
+   * day there, and the colour is how they are found.
+   */
+  tinted?: boolean;
   icon: string | null;
   size?: keyof typeof SIZES;
   className?: string;
@@ -38,11 +46,16 @@ export function Tile({
     <span
       aria-hidden="true"
       className={cn(
-        "text-text relative flex shrink-0 items-center justify-center",
+        "relative flex shrink-0 items-center justify-center",
         sizes.box,
-        NEUTRAL,
+        tinted ? "tile-tint" : cn("text-text", NEUTRAL),
         className,
       )}
+      style={
+        tinted
+          ? ({ "--tile": tintVar(tint) } as React.CSSProperties)
+          : undefined
+      }
     >
       <DynamicIcon name={icon} className={sizes.icon} />
       {children}

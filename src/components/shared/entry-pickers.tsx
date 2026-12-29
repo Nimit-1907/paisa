@@ -33,6 +33,8 @@ export type AccountOption = {
    * this crosses the RSC boundary, which cannot carry one.
    */
   balance?: string | null;
+  /** A card or a loan: below zero is what it is for, not a warning. */
+  owes?: boolean;
 };
 
 export type CategoryOption = AccountOption & { kind: "income" | "expense" };
@@ -211,13 +213,17 @@ export function CategoryGrid({
 export function TypeTabs({
   value,
   onChange,
+  tone,
 }: {
+  /** `hero` on Add Record's violet head. */
+  tone?: "plain" | "hero";
   value: "expense" | "income" | "transfer";
   onChange: (next: "expense" | "income" | "transfer") => void;
 }) {
   return (
     <SegmentedControl
       label="Record type"
+      tone={tone}
       value={value}
       onChange={onChange}
       options={[

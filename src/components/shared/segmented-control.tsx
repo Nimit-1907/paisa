@@ -14,6 +14,7 @@ export function SegmentedControl<T extends string>({
   options,
   onChange,
   label,
+  tone = "plain",
   className,
 }: {
   value: T;
@@ -21,6 +22,8 @@ export function SegmentedControl<T extends string>({
   onChange: (next: T) => void;
   /** Names the group for a screen reader. */
   label: string;
+  /** `hero`: on the violet, one dark track with the chosen pill white. */
+  tone?: "plain" | "hero";
   className?: string;
 }) {
   return (
@@ -28,7 +31,9 @@ export function SegmentedControl<T extends string>({
       role="radiogroup"
       aria-label={label}
       className={cn(
-        "-m-0.5 flex gap-2 overflow-x-auto p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        tone === "hero"
+          ? "rounded-segment flex bg-black/15"
+          : "-m-0.5 flex gap-2 overflow-x-auto p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
       )}
     >
@@ -47,9 +52,14 @@ export function SegmentedControl<T extends string>({
               // thumb hits on the screen it is used most (the add sheet),
               // and CLAUDE.md's floor is not negotiable against a mockup.
               "rounded-segment pressable flex h-11 shrink-0 items-center justify-center px-3.5 text-sm font-semibold",
-              active
-                ? "bg-accent text-on-accent"
-                : "bg-surface text-text hoverable:bg-surface-muted",
+              tone === "hero"
+                ? cn(
+                    "max-[345px]:px-1.5 focus-visible:outline-on-hero px-3",
+                    active ? "bg-on-hero text-hero" : "text-on-hero",
+                  )
+                : active
+                  ? "bg-accent text-on-accent"
+                  : "bg-surface text-text hoverable:bg-surface-muted",
             )}
           >
             {option.label}

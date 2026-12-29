@@ -210,7 +210,7 @@ export function PinKeypad({
 const KEY = cn(
   PRESSABLE,
   "rounded-control flex items-center justify-center select-none",
-  "text-2xl font-medium tabular-nums",
+  "text-2xl font-semibold tabular-nums",
   // Tall enough for a thumb at 44px, and taller when the screen has room:
   // a 4×4 pad at 56px is the whole bottom third of an 844px phone.
   "h-[clamp(44px,6.6dvh,56px)]",
@@ -278,7 +278,7 @@ function BackspaceKey({
       }}
       className={cn(KEY, "text-text")}
     >
-      <Delete className="size-[26px]" aria-hidden="true" />
+      <Delete className="size-[22px]" aria-hidden="true" />
     </button>
   );
 }

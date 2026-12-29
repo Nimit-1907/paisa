@@ -67,8 +67,17 @@ export function AmountDisplay({
   onEnter,
   inputRef,
   replaceNext = false,
+  onHero = false,
+  describedBy,
 }: AmountProps & {
   layout?: "hero" | "box";
+  /**
+   * Drawn on the violet of Add Record: plain ink, no sign (the type pills
+   * say which way it goes), shrunk to fit rather than cut short, and no
+   * message of its own: `describedBy` names the caller's line.
+   */
+  onHero?: boolean;
+  describedBy?: string;
   /** `dock`: a pad slides up while focused (touch only). `none`: the caller draws one. */
   keypad?: "dock" | "none";
   /** Put the caret in the amount when the sheet opens. */
@@ -109,6 +118,17 @@ export function AmountDisplay({
           ? "text-text-secondary"
           : "text-text";
 
+  const figureRef = React.useRef<HTMLParagraphElement>(null);
+  React.useLayoutEffect(() => {
+    const node = figureRef.current;
+    if (!node || !onHero) return;
+    // Measured at full size each time, so deleting a digit grows it back.
+    node.style.fontSize = "";
+    if (node.scrollWidth <= node.clientWidth) return;
+    const size = Number.parseFloat(getComputedStyle(node).fontSize);
+    node.style.fontSize = `${Math.floor((size * node.clientWidth) / node.scrollWidth) - 1}px`;
+  }, [value, onHero]);
+
   const message = error ?? (result && !result.ok ? result.error : null);
   const messageId = "amount-field-message";
 
@@ -125,7 +145,7 @@ export function AmountDisplay({
       autoFocus={focusOnOpen}
       aria-label="Amount"
       aria-invalid={invalid || undefined}
-      aria-describedby={message ? messageId : undefined}
+      aria-describedby={describedBy ?? (message ? messageId : undefined)}
       value={value}
       onChange={(event) =>
         onChange(cleanAmount(event.target.value, currency.decimals, value))
@@ -158,6 +178,7 @@ export function AmountDisplay({
 
   const figure = (
     <p
+      ref={figureRef}
       aria-hidden="true"
       className={cn(
         "font-extrabold text-text truncate leading-none tracking-[-0.03em] tabular-nums",
@@ -168,16 +189,22 @@ export function AmountDisplay({
         // nothing else would say so. Steady rather than blinking.
         "after:bg-accent after:ml-1 after:inline-block after:h-[0.78em] after:w-[3px] after:translate-y-[0.06em] after:opacity-0 peer-focus:after:opacity-100",
         !value && "text-text-secondary",
+        onHero &&
+          "text-on-hero after:bg-on-hero mt-1 text-[clamp(44px,8.6dvh,64px)] leading-[1.15] font-semibold tracking-[-0.04em] [@media(max-height:700px)]:mt-0 [@media(max-height:700px)]:text-[48px] [@media(max-height:700px)]:leading-none",
+        // A finger needs no caret: the keypad is right there. A keyboard does.
+        onHero && "pointer-coarse:after:hidden",
+        onHero && !value && "opacity-75",
       )}
     >
-      <span className={cn("amount-unit", value && toneClass)}>
-        {tone === "income" ? "+" : tone === "expense" ? "−" : ""}
+      <span className={cn("amount-unit", value && !onHero && toneClass)}>
+        {onHero ? "" : tone === "income" ? "+" : tone === "expense" ? "−" : ""}
         {currency.symbol}
       </span>
       <span
         className={cn(
           // Drawn as selected text is: the next key types over it.
-          replaceNext && value && "bg-surface-muted rounded-segment px-1",
+          replaceNext && value && (onHero ? "bg-black/20" : "bg-surface-muted"),
+          replaceNext && value && "rounded-segment px-1",
         )}
       >
         {value
@@ -246,13 +273,16 @@ export function AmountDisplay({
           "block px-2 text-center",
           // The outline is the message under reduced motion, where the
           // shake never fires; with motion on, both happen.
-          invalid && "rounded-card ring-expense ring-2",
+          invalid &&
+            (onHero
+              ? "rounded-card ring-on-hero ring-2"
+              : "rounded-card ring-expense ring-2"),
           shaking && "shake",
         )}
       >
         {input}
         {figure}
-        {messageLine}
+        {onHero ? null : messageLine}
       </label>
 
       {keypad === "dock" && touch && dock.open ? (

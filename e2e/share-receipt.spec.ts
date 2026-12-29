@@ -32,7 +32,9 @@ test("a shared receipt fills Add Record, and saves nothing by itself", async ({
     page.getByRole("dialog").getByRole("button", { name: picked }).first(),
   ).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("dialog")).toContainText("28 Nov");
-  await expect(page.getByRole("dialog")).toContainText("7:42");
+  await expect(
+    page.getByRole("button", { name: /28 Nov.*7:42 pm.*Date and time/i }),
+  ).toBeVisible();
   await expect(page).toHaveURL(/\/records$/);
 
   // The picture stayed on the phone, and no copy is left behind.
@@ -57,7 +59,8 @@ test("the receipt sits by the amount, opens larger, and all of it fits a small p
   await sharePicture(page, await drawReceipt(browser));
   await expect(page.getByLabel("Amount")).toHaveValue("450");
 
-  const save = page.getByRole("button", { name: /^Save/ });
+  // What the button says until a category is picked.
+  const save = page.getByRole("button", { name: "Choose a category" });
   await expect(save).toBeInViewport({ ratio: 1 });
   const overflows = await page
     .getByRole("dialog")

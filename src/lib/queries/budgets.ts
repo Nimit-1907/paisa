@@ -1,7 +1,8 @@
 import "server-only";
 
 import { fromDb } from "@/lib/money";
-import { cycleBounds, cycleDayNumber } from "@/lib/cycle";
+import { cycleBounds, cycleDayNumber, cycleOf } from "@/lib/cycle";
+import type { MonthLeft } from "@/lib/sheet-data";
 import { createClient } from "@/lib/supabase/server";
 
 export type BudgetLine = {
@@ -112,34 +113,34 @@ export async function getBudgetMonth({
     previousLimit,
     carries,
   ] = await Promise.all([
-      supabase
-        .from("budgets")
-        .select(
-          "category_id, amount, rollover, category:categories(name, icon, tint, archived)",
-        )
-        .eq("month", start),
-      supabase.rpc("month_summary", { p_month: start }).maybeSingle(),
-      supabase
-        .from("month_budgets")
-        .select("amount")
-        .eq("month", start)
-        .maybeSingle(),
-      supabase.rpc("month_recurring_spent", { p_month: start }),
-      // Only budgets copying would bring: archived categories are skipped.
-      supabase
-        .from("budgets")
-        .select("id, category:categories!inner(archived)", {
-          count: "exact",
-          head: true,
-        })
-        .eq("month", previous)
-        .eq("category.archived", false),
-      supabase
-        .from("month_budgets")
-        .select("id", { count: "exact", head: true })
-        .eq("month", previous),
-      supabase.rpc("budget_carry", { p_month: start }),
-    ]);
+    supabase
+      .from("budgets")
+      .select(
+        "category_id, amount, rollover, category:categories(name, icon, tint, archived)",
+      )
+      .eq("month", start),
+    supabase.rpc("month_summary", { p_month: start }).maybeSingle(),
+    supabase
+      .from("month_budgets")
+      .select("amount")
+      .eq("month", start)
+      .maybeSingle(),
+    supabase.rpc("month_recurring_spent", { p_month: start }),
+    // Only budgets copying would bring: archived categories are skipped.
+    supabase
+      .from("budgets")
+      .select("id, category:categories!inner(archived)", {
+        count: "exact",
+        head: true,
+      })
+      .eq("month", previous)
+      .eq("category.archived", false),
+    supabase
+      .from("month_budgets")
+      .select("id", { count: "exact", head: true })
+      .eq("month", previous),
+    supabase.rpc("budget_carry", { p_month: start }),
+  ]);
 
   if (budgets.error) throw new Error(budgets.error.message);
   if (summary.error) throw new Error(summary.error.message);
@@ -244,6 +245,45 @@ export async function getBudgetMonth({
       : cycle.startsOn < today
         ? 100
         : null,
+  };
+}
+
+/**
+ * What the running month's limit has left: the same limit and the same
+ * total expense `getBudgetMonth` compares when a month limit is set, so Add
+ * Record and Budgets cannot disagree. Null without one, or if it cannot be
+ * read: the sheet then talks about the account instead.
+ */
+export async function getMonthLeft(
+  today: string,
+  startDay: number,
+): Promise<MonthLeft | null> {
+  const supabase = await createClient();
+  const { year, month } = cycleOf(today, startDay);
+  const start = monthStart(year, month);
+  const [limit, summary] = await Promise.all([
+    supabase
+      .from("month_budgets")
+      .select("amount")
+      .eq("month", start)
+      .maybeSingle(),
+    supabase.rpc("month_summary", { p_month: start }).maybeSingle(),
+  ]);
+
+  const error = limit.error ?? summary.error;
+  if (error) {
+    console.error("[records]", error.message);
+    return null;
+  }
+  if (!limit.data) return null;
+
+  const { startsOn, endsOn } = cycleBounds(year, month, startDay);
+  return {
+    left: (
+      fromDb(limit.data.amount) - fromDb(summary.data?.total_expense ?? 0)
+    ).toString(),
+    startsOn,
+    endsOn,
   };
 }
 

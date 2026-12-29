@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getVerifiedUser, verifyHs256 } from "./verify";
+import { SessionCheckError, getVerifiedUser, verifyHs256 } from "./verify";
 
 const TEST_KEY = "fake-test-signing-key-not-a-real-one-000000";
 const NOW = Date.UTC(2026, 10, 16, 12, 0, 0);
@@ -117,6 +117,37 @@ describe("getVerifiedUser", () => {
     process.env.SUPABASE_JWT_SECRET = TEST_KEY;
     const token = await sign({ ...valid, exp: Date.now() / 1000 + 600 });
     expect(await getVerifiedUser(client(token, { active: false }))).toBeNull();
+  });
+
+  describe("when the check gets no answer", () => {
+    const bad = { data: null, error: { message: "bad gateway" }, status: 502 };
+    const yes = { data: true, error: null, status: 200 };
+
+    async function withAnswers(...answers: object[]) {
+      process.env.SUPABASE_JWT_SECRET = TEST_KEY;
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
+      const token = await sign({ ...valid, exp: Date.now() / 1000 + 600 });
+      const rpc = vi.fn();
+      for (const answer of answers) rpc.mockResolvedValueOnce(answer);
+      return { rpc, ask: { ...client(token), rpc } as never };
+    }
+
+    it("asks once more", async () => {
+      const { ask } = await withAnswers(bad, yes);
+      expect((await getVerifiedUser(ask))?.id).toBe(valid.sub);
+    });
+
+    it("then says so: neither signed in nor signed out", async () => {
+      const { ask, rpc } = await withAnswers(bad, bad);
+      await expect(getVerifiedUser(ask)).rejects.toThrow(SessionCheckError);
+      expect(rpc).toHaveBeenCalledTimes(2);
+    });
+
+    it("takes a refused token as signed out", async () => {
+      const { ask, rpc } = await withAnswers({ ...bad, status: 401 });
+      expect(await getVerifiedUser(ask)).toBeNull();
+      expect(rpc).toHaveBeenCalledTimes(1);
+    });
   });
 
   it("refuses another issuer's token", async () => {

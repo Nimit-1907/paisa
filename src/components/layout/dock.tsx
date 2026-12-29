@@ -26,7 +26,7 @@ export function Dock() {
   return (
     <nav
       aria-label="Main"
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(0.625rem+env(safe-area-inset-bottom))] z-40 flex items-center justify-center gap-2 px-3 lg:hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex items-center justify-center gap-2.5 px-4 lg:hidden"
     >
       <ul className="bg-dock rounded-dock shadow-float pointer-events-auto grid h-16 max-w-md flex-1 grid-cols-4 gap-0.5 p-1.5">
         {NAV_ITEMS.map((item) => (
@@ -40,9 +40,9 @@ export function Dock() {
         onClick={() => sheet.openAdd()}
         disabled={!sheet.ready}
         aria-label="Add record"
-        className="bg-accent text-on-accent shadow-float pressable pointer-events-auto flex size-16 shrink-0 items-center justify-center rounded-full"
+        className="bg-cta-glow text-on-cta shadow-cta pressable pointer-events-auto flex size-[62px] shrink-0 items-center justify-center rounded-full"
       >
-        <Plus className="size-[26px]" aria-hidden="true" />
+        <Plus className="size-7" aria-hidden="true" />
       </button>
     </nav>
   );

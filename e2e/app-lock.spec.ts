@@ -82,8 +82,12 @@ test("the app lock asks for the PIN and locks itself when idle", async ({
   await tab.clock.fastForward("05:30");
   await expect(tab.getByText("Paisa is locked")).toBeVisible();
 
-  const response = await tab.request.get("/api/backup");
-  expect(response.status()).toBe(423);
+  // Told as the cover comes down, so it can be a moment behind it.
+  await expect
+    .poll(async () => (await tab.request.get("/api/backup")).status(), {
+      timeout: 3000,
+    })
+    .toBe(423);
 
   await tab.reload();
   await expect(tab.getByText("Paisa is locked")).toBeVisible();

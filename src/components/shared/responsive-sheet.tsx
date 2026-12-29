@@ -21,6 +21,7 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { StickyActionBar } from "@/components/shared/sticky-action-bar";
+import { useBackLayer } from "@/hooks/use-back-layer";
 import { useIsDesktop } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
@@ -48,6 +49,7 @@ export function ResponsiveSheet({
 }) {
   const isDesktop = useIsDesktop();
   useFocusReturn(open);
+  useBackLayer(open, () => onOpenChange(false));
 
   if (isDesktop) {
     return (

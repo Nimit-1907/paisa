@@ -27,11 +27,15 @@ export function expenseThrough(
 }
 
 const SHORT_MONTH = dateFormat({ timeZone: "UTC", month: "short" });
+const LONG_MONTH = dateFormat({ timeZone: "UTC", month: "long" });
 
-function dayMonth(day: string): { date: number; month: string } {
+function dayMonth(
+  day: string,
+  format = SHORT_MONTH,
+): { date: number; month: string } {
   return {
     date: Number(day.slice(8, 10)),
-    month: SHORT_MONTH.format(new Date(`${day}T00:00:00Z`)),
+    month: format.format(new Date(`${day}T00:00:00Z`)),
   };
 }
 
@@ -47,10 +51,13 @@ export function comparedWith(
   month: number,
   today: string,
   startDay = 1,
+  /** In a sentence: "1 to 17 October". */
+  words = false,
 ): string {
+  const format = words ? LONG_MONTH : SHORT_MONTH;
   const previous =
     month === 1 ? { year: year - 1, month: 12 } : { year, month: month - 1 };
-  const name = SHORT_MONTH.format(
+  const name = format.format(
     new Date(Date.UTC(previous.year, previous.month - 1, 1)),
   );
 
@@ -62,11 +69,13 @@ export function comparedWith(
   const through = Math.min(cycleDayNumber(today, startDay), bounds.days);
   const end = addDays(bounds.startsOn, through - 1);
 
-  const from = dayMonth(bounds.startsOn);
-  const to = dayMonth(end);
+  const from = dayMonth(bounds.startsOn, format);
+  const to = dayMonth(end, format);
+  const dash = words ? " to " : "–";
   if (through === 1) return `${from.date} ${from.month}`;
-  if (from.month === to.month) return `${from.date}–${to.date} ${to.month}`;
-  return `${from.date} ${from.month}–${to.date} ${to.month}`;
+  if (from.month === to.month)
+    return `${from.date}${dash}${to.date} ${to.month}`;
+  return `${from.date} ${from.month}${dash}${to.date} ${to.month}`;
 }
 
 /**
