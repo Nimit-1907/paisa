@@ -436,57 +436,23 @@ data does not apply.
 
 ---
 
-## 13. Analysis (`/analysis`)
+## 13. Insights (`/analysis`)
 
-**Purpose.** Answer three questions in order: how much a day, where it went,
-and when.
+Rebuilt in the Minimal look. How it is put together is in
+`docs/design-system.md`, "Insights".
 
-**Layout decisions**
-
-- The period control (Week | Month | Year | Range with arrows) and the
-  plain-sentence insight were built in Phases 8 and 10 and are unchanged.
-- **A bento grid**: two columns on a phone, six from `lg`. Six because the one
-  card worth more room is the donut — it is the answer to "where did it go",
-  and at a third of the width its labels collide. The four stat tiles sit
-  two-by-two beside it; the two time charts take half the width each, since
-  they are read left to right and want length more than height.
-- `SummaryCards` returns a **fragment**, not a grid of its own. These four are
-  cells in the screen's bento, so the page places them; a nested grid would
-  make them one cell wearing four hats and they would not line up with the
-  cards beside them.
-- The tiles stretch to the donut's height, so their content is vertically
-  centred. Content pinned to the top of a 317px card reads as a mistake;
-  centred, the empty space is margin.
-- Every card is the shared `bento` anatomy, and every figure goes through
-  `Amount` — the donut's legend was printing `₹22,000.00` beside rows that
-  were not.
-- "View as table" was already on each chart, and the chart colours were
-  already the app's own tokens rather than hex strings, so a fill resolves
-  against the element's computed style and follows light and dark without a
-  theme hook.
-
-**Measured** at 390 / 768 / 1280 / 1536: the grid is 2 columns up to 768 and
-6 from 1280; the donut is 637×646 at 1280 and 764×646 at 1536; the four tiles
-are 150px and 182px wide; the two time charts are exactly half the row each;
-no horizontal overflow at any width.
+**Purpose.** Answer three questions in order: how much, on what, and when.
 
 **States.** No loading boundary: the dock prefetches the whole screen, and a
-skeleton above it delayed every cold open by React's ~300ms reveal throttle
-for a page the server renders in ~60ms. The three plots mount a moment after
-the screen paints (`shared/deferred.tsx`), in placeholders of their own
-height. Empty is "Nothing in this period" with an Add record button. Error and
-offline belong to the shell. Success does not apply — nothing here writes.
-Partial data: the "average per day" divides by the days that have *happened*,
-not the days on the calendar, and says "so far"; "vs previous" says "nothing
-to compare" rather than printing a percentage against zero.
+skeleton delayed every cold open for a page the server renders in ~60ms. The
+balance chart mounts a moment after the screen paints (`shared/deferred.tsx`),
+in a placeholder of its own height. Nothing in the period is an `EmptyState`
+with Add record. Nothing on one side says so in the sentence, and the cards
+about that side are left out.
 
-**Not done: the per-category detail screen.** The spec asks for a tap on a
-category to open a six-month trend with its records and its budget. The donut's
-legend already links to that category's records, which is the part that
-exists; the six-month trend needs a query that does not exist yet. It is
-listed in the gaps at the end of this document rather than half-built.
-
-**Screenshots.** `analysis-390-light`, `analysis-1280-light`.
+**Partial data.** The average divides by the days that have happened since the
+first record, and says "so far". The change is measured against as many days
+of the period before, which are named beside it.
 
 ---
 

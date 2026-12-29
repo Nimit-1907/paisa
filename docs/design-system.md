@@ -137,13 +137,37 @@ goes to its day. `src/components/activity/`.
 - **Picking several.** Hold a record, or Filter, then Select. The bar takes the
   dock's place.
 
-## 9. The shared parts
+## 9. Insights
+
+One period and one side of it, in the order the questions come.
+`src/components/analysis/`.
+
+- **The period** (`period-header`, `period-sheet`). The title, as the month is
+  on Home and Activity. A tap opens Week, Month, Year and Range, each with
+  what was spent. The next arrow is there only when there is a next.
+- **The answer** (`period-totals`). Spent and Received are the switch. One
+  sentence names what most of it was. Then the average day, and the change
+  since the same days before: under 5% is "About the same".
+- **Last week** (`weekly-recap`). Only beside a week or month with today in it.
+- **Where it went** (`category-list`). Home's rows with the share. Five, then
+  Show all.
+- **Day by day** (`spending-calendar`, `period-bars`). A month is a calendar,
+  darker for more. A week, a year or a range is bars to slide along. The line
+  above names the biggest until another is picked, and opens its records.
+- **Balance** (`balance-line`). Up to today. The axis keeps as many decimals as
+  its three labels need to differ.
+
+## 10. The shared parts
 
 One of each. A new screen uses these and draws no second version.
 
 | Part | Where | What is settled |
 | --- | --- | --- |
 | A record | `records/record-row` | 44px tile, its name first (up to two lines), then category and account. Spending has no sign, money in is green with a plus, a transfer is grey |
+| A stretch of time as the title | `layout/title-header` | Activity's month and Insights' period: the name, a quiet line, arrows, search, profile |
+| A total that is a button | `shared/total-chip` | 52px. On is soft violet with violet words |
+| Bars to slide along | `shared/bar-strip` | One slider. A very tall bar is cut with a slanted break |
+| A category and its amount | `shared/category-line` | 40px painted tile, a 4px bar against the largest, the share where the screen says it |
 | A record, opened | `records/record-detail` | The same sheet from Home, Activity and search: facts, every time it happened, Worth it, Delete and Edit |
 | Toast | `lib/toast`, `ui/sonner` | White in light, raised in dark. One line with no full stop and at most one button. 5 seconds, or 10 with a button |
 | Sheet | `shared/responsive-sheet` | From the bottom on a phone, a dialog from `lg`. 20px title, a 44px × on `surface` |

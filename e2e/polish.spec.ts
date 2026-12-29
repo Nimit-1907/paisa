@@ -29,7 +29,7 @@ const WIDTHS = [320, 360, 390, 430, 768, 1024, 1280, 1536];
 const SCREENS = [
   { path: "/home", ready: /^[A-Z][a-z]+$/ },
   { path: "/records", ready: /^[A-Z][a-z]+$/ },
-  { path: "/analysis", ready: "Insights" },
+  { path: "/analysis", ready: /^[A-Z][a-z]+$/ },
   { path: "/budgets", ready: "Budgets" },
   { path: "/accounts", ready: "Accounts" },
   { path: "/recurring", ready: "Recurring" },
@@ -96,7 +96,11 @@ test.describe("polish", () => {
       for (const screen of SCREENS) {
         await page.goto(screen.path);
         await expect(
-          page.getByRole("heading", { level: 1, name: screen.ready, exact: true }),
+          page.getByRole("heading", {
+            level: 1,
+            name: screen.ready,
+            exact: true,
+          }),
         ).toBeVisible();
 
         const results = await new AxeBuilder({ page })
@@ -123,7 +127,11 @@ test.describe("polish", () => {
       for (const screen of SCREENS) {
         await page.goto(screen.path);
         await expect(
-          page.getByRole("heading", { level: 1, name: screen.ready, exact: true }),
+          page.getByRole("heading", {
+            level: 1,
+            name: screen.ready,
+            exact: true,
+          }),
         ).toBeVisible();
 
         const overflow = await page.evaluate(
@@ -141,7 +149,11 @@ test.describe("polish", () => {
     for (const screen of SCREENS) {
       await page.goto(screen.path);
       await expect(
-        page.getByRole("heading", { level: 1, name: screen.ready, exact: true }),
+        page.getByRole("heading", {
+          level: 1,
+          name: screen.ready,
+          exact: true,
+        }),
       ).toBeVisible();
 
       expect(await smallTargets(page), `${screen.path}`).toEqual([]);

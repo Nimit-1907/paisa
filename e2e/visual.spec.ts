@@ -32,7 +32,7 @@ import { signIn } from "./sign-in";
 const SCREENS = [
   { path: "/home", heading: /^[A-Z][a-z]+$/ },
   { path: "/records", heading: /^[A-Z][a-z]+$/ },
-  { path: "/analysis", heading: "Insights" },
+  { path: "/analysis", heading: /^[A-Z][a-z]+$/ },
   { path: "/budgets", heading: "Budgets" },
   { path: "/accounts", heading: "Accounts" },
   { path: "/categories", heading: "Categories" },
@@ -156,15 +156,17 @@ for (const size of WIDTHS) {
         for (const screen of SCREENS) {
           await page.goto(screen.path);
           await expect(
-            page.getByRole("heading", { level: 1, name: screen.heading, exact: true }),
+            page.getByRole("heading", {
+              level: 1,
+              name: screen.heading,
+              exact: true,
+            }),
           ).toBeVisible();
           await page.waitForTimeout(SETTLE);
 
           await expect(page).toHaveScreenshot(
             `${screen.path.slice(1)}-${theme}-${size.label}.png`,
-            screen.mask
-              ? { ...SHOT, mask: [page.locator(screen.mask)] }
-              : SHOT,
+            screen.mask ? { ...SHOT, mask: [page.locator(screen.mask)] } : SHOT,
           );
         }
       });

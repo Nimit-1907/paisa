@@ -306,7 +306,7 @@ test("signup, onboarding, records, budget, recurring, analysis, export", async (
   await test.step("analysis shows the same numbers", async () => {
     await page.goto("/analysis");
 
-    // The donut's legend is the per-category breakdown.
+    // Where it went is the per-category breakdown.
     await expect(
       page.getByRole("link", { name: /Rent/ }).first(),
     ).toBeVisible();
@@ -318,7 +318,7 @@ test("signup, onboarding, records, budget, recurring, analysis, export", async (
      * ₹250 food + ₹12,000 rent, and not the ₹500 transfer.
      *
      * The total against `main` because it appears once; Food's own figure
-     * against Food's own legend row, since ₹250.00 shows up in several
+     * against Food's own row, since ₹250.00 shows up in several
      * places on this screen.
      */
     await expect(page.locator("main")).toContainText("₹12,250.00");

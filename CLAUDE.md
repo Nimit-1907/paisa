@@ -87,6 +87,16 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   that goes to it, and the ledger. Its parts are in `components/activity`.
   Search takes the header's place, looks in every month, and saves a record
   typed amount first ("250 chai"). It is the app's one search.
+- Insights (`/analysis`) is one period and one side: the period is the title
+  (tap for a week, month, year or range, each with what was spent), Spent and
+  Received are the switch, and under them one sentence, the average day and
+  the change since the period before. Under 5% is "About the same". Then where
+  it went, day by day, the balance and the tags. Every row opens Activity on
+  exactly the records it was added up from.
+- A header whose title is a stretch of time is `TitleHeader` (Activity,
+  Insights). A total that is also a button is `TotalChip`, bars to slide along
+  are `BarStrip` with `useBarSlide`, and a category with its amount and bar is
+  `CategoryLine`.
 - One record row (`RecordRow`) and one record sheet (`RecordDetail`) on Home,
   Activity and search. Holding a record picks it and starts choosing several;
   a mouse gets the menu. Deleting is `useRemoveRecords`, with Undo.
@@ -181,7 +191,7 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   else; `rounded-lg`/`rounded-xl` belong to no size here.
 - Depth, gradients, blur and filled colour are allowed where they serve the
   screen, as tokens, and never at the cost of AA contrast or smooth scrolling.
-- Home, Activity and Add Record are white cards on a soft page
+- Home, Activity, Insights and Add Record are white cards on a soft page
   (`PageShell ground`, `panel rounded-card`), one card a group, 8px between
   them, and flat violet. "Minimal" here means calmer and better grouped, with
   nothing taken away. A screen being redesigned moves to this look.
@@ -193,7 +203,7 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   the user's "Show paise in lists" preference, and always leaves the exact
   figure in the accessibility tree. `formatMoney` stays correct for strings:
   toasts, aria-labels, chart tooltips.
-- Comparing categories is ranked bars (`CategoryBars`), largest first, the
+- Comparing categories is ranked bars (`CategoryLine`), largest first, the
   share written out. Not a donut: it needs a colour per slice and a key.
 - Reuse the shared components for controls and ordinary lists:
   `PageHeader`, `PageShell`, `HeroStat`, `SectionHeader`, `ListRow`, `Card`,
@@ -205,7 +215,7 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   the shared one. A signature screen may have its own layout and components.
 - How wide a screen is belongs to the screen: `<PageShell>` is 768px for
   anything you read down and `width="wide"` (1200px) for the bento grids on
-  Analysis, Budgets and Accounts. The app shell sets no width.
+  Budgets and Accounts. Home and Insights are wide, capped at 1040px. The app shell sets no width.
 - Every action on a row is reachable three ways — swipe, long-press or
   right-click menu, and a visible control. Nothing lives only behind a
   gesture.

@@ -11,12 +11,14 @@ test("last week's recap, and putting it away", async ({ page }) => {
   await page.goto("/analysis");
 
   const recap = page.getByRole("region", { name: "Last week" });
-  await expect(recap).toContainText(/spent/);
-  await expect(recap).toContainText(/usual week/i);
+  await expect(recap).toContainText(/last week/);
+  await expect(recap).toContainText(/usual/i);
 
-  await recap.getByRole("button", { name: "Hide last week's recap" }).click();
+  await recap.getByRole("button", { name: "Hide last week" }).click();
   await expect(recap).toBeHidden();
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Insights" })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Where it went" }),
+  ).toBeVisible();
   await expect(page.getByRole("region", { name: "Last week" })).toHaveCount(0);
 });
