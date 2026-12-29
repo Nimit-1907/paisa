@@ -88,6 +88,8 @@ test("the app lock asks for the PIN and locks itself when idle", async ({
       timeout: 3000,
     })
     .toBe(423);
+  const replay = "/api/replay?from=2026-12-01&to=2026-12-31&kind=expense";
+  expect((await tab.request.get(replay)).ok()).toBe(false);
 
   await tab.reload();
   await expect(tab.getByText("Paisa is locked")).toBeVisible();

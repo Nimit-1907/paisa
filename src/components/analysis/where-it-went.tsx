@@ -2,12 +2,12 @@
 
 import * as React from "react";
 
-import { loadReplay } from "@/actions/analysis";
 import { CategoryList } from "@/components/analysis/category-list";
 import { CategoryReplay } from "@/components/analysis/category-replay";
 import { Section } from "@/components/analysis/section";
 import { Loader2, RotateCcw } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { loadReplay } from "@/lib/load-replay";
 import { bucketFor, type Period, periodBuckets } from "@/lib/period";
 import type { AnalysisData } from "@/lib/queries/analysis";
 import { buildReplay, type Replay } from "@/lib/replay";
@@ -54,18 +54,14 @@ export function WhereItWent({
   async function start() {
     setLoading(true);
     try {
-      const result = await loadReplay({
+      const rows = await loadReplay({
         from: period.from,
         to: period.to,
         kind,
       });
-      if (!result.ok) {
-        toast.error(result.error);
-        return;
-      }
       // Another period was chosen while this one was on its way.
       if (latest.current !== view) return;
-      setLoaded({ view, replay: buildReplay(buckets, result.data, today) });
+      setLoaded({ view, replay: buildReplay(buckets, rows, today) });
     } catch (thrown) {
       console.error("[analysis]", thrown);
       toast.error("Could not load the replay. Check your connection.");

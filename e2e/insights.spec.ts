@@ -166,3 +166,14 @@ test("Replay does not start again on coming back to its month", async ({
   await expect(card.getByRole("button", { name: "Replay" })).toBeVisible();
   await expect(strip).toHaveCount(0);
 });
+
+test("Replay asks again when its first request is lost", async ({ page }) => {
+  let asked = 0;
+  await page.route("**/api/replay?*", (route) =>
+    ++asked === 1 ? route.abort() : route.continue(),
+  );
+  const card = page.getByRole("region", { name: "Where it went" });
+  await card.getByRole("button", { name: "Replay" }).click();
+  await expect(card.getByRole("slider", { name: "Replay" })).toBeVisible();
+  expect(asked).toBe(2);
+});
