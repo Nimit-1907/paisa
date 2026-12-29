@@ -99,6 +99,8 @@ export function GrowthScreen({
                   <ListRow
                     href={`/investments/goals/${row.goal?.id ?? "none"}`}
                     title={row.goal?.name ?? "No goal"}
+                    wrap
+                    wrapSubtitle
                     subtitle={[
                       row.added > 0
                         ? `+${whole(row.added)} from today`

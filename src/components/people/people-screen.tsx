@@ -156,7 +156,7 @@ export function PeopleScreen({
             <HeroSplit
               label="Owed to you"
               value={
-                <span className="text-income">
+                <span className={owedToYou > 0n ? "text-income" : undefined}>
                   <Amount value={owedToYou} whole />
                 </span>
               }
@@ -164,7 +164,7 @@ export function PeopleScreen({
             <HeroSplit
               label="You owe"
               value={
-                <span className="text-expense">
+                <span className={youOwe > 0n ? "text-expense" : undefined}>
                   <Amount value={youOwe} whole />
                 </span>
               }

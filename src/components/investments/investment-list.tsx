@@ -148,9 +148,7 @@ export function InvestmentRow({
       href={`/investments/${investment.id}`}
       leading={<Tile tint={meta.tint} icon={meta.icon} />}
       title={investment.name}
-      subtitle={
-        subtitle ? <span className="truncate">{subtitle}</span> : undefined
-      }
+      subtitle={subtitle || undefined}
       trailing={<Amount value={BigInt(investment.net)} />}
       trailingMeta={
         investment.status === "closed" ? (
