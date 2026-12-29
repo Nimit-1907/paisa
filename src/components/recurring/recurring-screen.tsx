@@ -2,14 +2,8 @@
 
 import * as React from "react";
 
-import Link from "next/link";
-
 import {
-  CalendarDays,
   Check,
-  CalendarRange,
-  EllipsisVertical,
-  type Icon,
   Pause,
   Pencil,
   Play,
@@ -19,13 +13,15 @@ import {
   Trash2,
 } from "@/components/icons";
 import { Amount } from "@/components/shared/amount";
-import { EmptyState } from "@/components/shared/empty-state";
+import { EmptyNote, EmptyState } from "@/components/shared/empty-state";
 import { HeroSplit, HeroStat } from "@/components/shared/hero-stat";
-import { SectionHeader } from "@/components/shared/section-header";
+import { HeadingButton } from "@/components/shared/heading-button";
+import { ListRow, type RowAction } from "@/components/shared/list-row";
+import { Section } from "@/components/shared/section";
 import { DeleteRuleDialog } from "@/components/recurring/delete-rule-dialog";
 import { DateTile } from "@/components/shared/date-tile";
 import { ListCard } from "@/components/shared/surface";
-import { type RulePrefill, RuleSheet } from "@/components/recurring/rule-sheet";
+import type { RulePrefill } from "@/components/recurring/rule-sheet";
 import { RecurringSuggestions } from "@/components/recurring/recurring-suggestions";
 import type { SuggestedRule } from "@/lib/recurring-suggest";
 import { useRuleActions } from "@/components/recurring/use-rule-actions";
@@ -34,23 +30,20 @@ import type {
   CategoryOption,
 } from "@/components/shared/entry-pickers";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { DUE_SOON_DAYS } from "@/lib/due-soon";
-import { describeSchedule } from "@/lib/recurrence";
 import {
   type RecurringRule,
   ruleTitle,
   scheduleOf,
 } from "@/lib/recurring-rule";
-import { dayDifference } from "@/lib/recurrence";
+import { dayDifference, describeSchedule } from "@/lib/recurrence";
 import { deductionTotals } from "@/lib/recurring-summary";
 import { cn } from "@/lib/utils";
+import { lazySheet } from "@/components/shared/lazy-sheet";
+
+const RuleSheet = lazySheet(() =>
+  import("@/components/recurring/rule-sheet").then((file) => file.RuleSheet),
+);
 
 /**
  * The Recurring screen.
@@ -116,15 +109,9 @@ export function RecurringScreen({
   // On the first list's heading, where Budgets and Accounts keep theirs. The
   // filled button is for the empty screen, where it is the one thing to do.
   const quietNewButton = (
-    <Button
-      variant="ghost"
-      size="touch"
-      className="px-3"
-      onClick={() => setCreating(true)}
-    >
-      <Plus className="size-4" aria-hidden="true" />
+    <HeadingButton icon={Plus} onClick={() => setCreating(true)}>
       New recurring
-    </Button>
+    </HeadingButton>
   );
 
   const offers = (
@@ -150,7 +137,7 @@ export function RecurringScreen({
 
   if (rules.length === 0) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-2">
         {offers}
         <EmptyState
           icon={Repeat}
@@ -179,21 +166,15 @@ export function RecurringScreen({
   const totals = deductionTotals(rules);
 
   return (
-    <div className="space-y-6">
-      {/*
-        What repeating expenses take, in the three spans people budget in.
-
-        The month leads, because it is the span the rest of the app is
-        built around; the week and the year sit under it. Expenses only:
-        a salary is not a deduction, and folding it in would make a figure
-        that is neither what goes out nor what is left.
-      */}
+    <div className="space-y-2">
+      {/* Expenses only: a salary is not a deduction, and adding it in would
+          make a figure that is neither what goes out nor what is left. */}
       <HeroStat
-        label="A month, recurring"
+        label="a month, repeating"
         value={<Amount value={totals.monthly} signDisplay="never" whole />}
         helper={`${totals.count} active ${
           totals.count === 1 ? "expense" : "expenses"
-        } · ${
+        }, ${
           dueSoon.length > 0
             ? `${dueSoon.length} due in the next 7 days`
             : "nothing due in the next 7 days"
@@ -201,15 +182,11 @@ export function RecurringScreen({
         split={
           <>
             <HeroSplit
-              icon={<CalendarDays className="size-3.5" aria-hidden="true" />}
-              tint="bg-surface-muted"
-              label="Per week"
+              label="A week"
               value={<Amount value={totals.weekly} signDisplay="never" whole />}
             />
             <HeroSplit
-              icon={<CalendarRange className="size-3.5" aria-hidden="true" />}
-              tint="bg-surface-muted"
-              label="Per year"
+              label="A year"
               value={<Amount value={totals.yearly} signDisplay="never" whole />}
             />
           </>
@@ -217,7 +194,7 @@ export function RecurringScreen({
       />
 
       {dueSoon.length > 0 ? (
-        <Section
+        <RuleGroup
           title="Due soon"
           count={dueSoon.length}
           trailing={quietNewButton}
@@ -237,10 +214,10 @@ export function RecurringScreen({
               onPayNow={rule.dueOn ? () => void payNow(rule) : undefined}
             />
           ))}
-        </Section>
+        </RuleGroup>
       ) : null}
 
-      <Section
+      <RuleGroup
         title="Active"
         count={later.length}
         empty={
@@ -264,13 +241,13 @@ export function RecurringScreen({
             onSkip={rule.dueOn ? () => void skip(rule) : undefined}
           />
         ))}
-      </Section>
+      </RuleGroup>
 
       {/* After the rules themselves: an offer is not what this screen is for. */}
       {offers}
 
       {paused.length > 0 ? (
-        <Section title="Paused" count={paused.length}>
+        <RuleGroup title="Paused" count={paused.length}>
           {paused.map((rule) => (
             <RuleItem
               key={rule.id}
@@ -284,7 +261,7 @@ export function RecurringScreen({
               onResume={() => void resume(rule)}
             />
           ))}
-        </Section>
+        </RuleGroup>
       ) : null}
 
       {sheet}
@@ -307,7 +284,7 @@ export function RecurringScreen({
   );
 }
 
-function Section({
+function RuleGroup({
   title,
   count,
   empty,
@@ -322,24 +299,13 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-label={title}>
-      <SectionHeader
-        className="mb-1.5 min-h-11 items-center"
-        title={title}
-        count={count}
-        trailing={trailing}
-      />
-
-      {count === 0 ? (
-        empty ? (
-          <p className="text-text-secondary bg-surface rounded-card border border-dashed px-4 py-6 text-center text-sm">
-            {empty}
-          </p>
-        ) : null
-      ) : (
+    <Section title={title} count={count} trailing={trailing}>
+      {count > 0 ? (
         <ListCard>{children}</ListCard>
-      )}
-    </section>
+      ) : empty ? (
+        <EmptyNote>{empty}</EmptyNote>
+      ) : null}
+    </Section>
   );
 }
 
@@ -364,135 +330,76 @@ function RuleItem({
   onPayNow?: () => void;
 }) {
   const title = ruleTitle(rule);
+  // Money coming in is not paid, and neither is moving your own.
+  const now = {
+    income: { word: "Got it", name: "Got it" },
+    transfer: { word: "Move", name: "Move now" },
+    expense: { word: "Pay", name: "Pay now" },
+  }[rule.type];
+
+  const edit: RowAction = { label: "Edit", icon: Pencil, onAction: onEdit };
+  const remove: RowAction = {
+    label: "Delete",
+    icon: Trash2,
+    tone: "destructive",
+    onAction: onDelete,
+  };
+  const menu: RowAction[] = [edit];
+  if (onPayNow) menu.push({ label: now.name, icon: Check, onAction: onPayNow });
+  if (onSkip)
+    menu.push({ label: "Skip next", icon: SkipForward, onAction: onSkip });
+  if (onPause) menu.push({ label: "Pause", icon: Pause, onAction: onPause });
+  if (onResume) menu.push({ label: "Resume", icon: Play, onAction: onResume });
+  menu.push(remove);
 
   return (
-    <li className="flex items-stretch">
-      <Link
-        href={`/recurring/${rule.id}`}
-        className="hoverable:bg-surface-muted flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 transition-colors"
-      >
-        <DateTile day={rule.dueOn} dimmed={!rule.active} />
-
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold">{title}</span>
-          {/* Two short lines rather than one cut off: beside an amount and
-              Pay there is no room for both at 360px. */}
-          <span className="text-text-secondary block text-sm">
-            {describeSchedule(scheduleOf(rule))}
-          </span>
-          <span className="text-text-secondary block truncate text-sm">
-            {rule.accountName}
-          </span>
-          {/* Only when the tile cannot say it. The date tile carries the
-              next occurrence, so "Next on Thu, 3 Dec" beside a tile reading
-              "3 DEC" is the same fact twice; what it cannot show is a rule
-              that has stopped. */}
-          {rule.active && rule.dueOn ? null : (
-            <span className="text-text-secondary block truncate text-sm">
-              {rule.active ? "Finished" : "Paused"}
+    <li className="flex items-center gap-3">
+      <div className="min-w-0 flex-1">
+        <ListRow
+          wrap
+          wrapSubtitle
+          pending={pending}
+          href={`/recurring/${rule.id}`}
+          leading={<DateTile day={rule.dueOn} dimmed={!rule.active} />}
+          title={title}
+          // The tile has the next date; what it cannot show is a rule that
+          // has stopped.
+          subtitle={`${describeSchedule(scheduleOf(rule))}, ${rule.accountName}${
+            rule.active && !rule.dueOn ? ". Finished" : ""
+          }`}
+          trailing={
+            <span
+              className={cn(
+                rule.type === "income" && "text-income",
+                rule.type === "transfer" && "text-text-secondary",
+                !rule.active && "text-text-secondary",
+              )}
+            >
+              {rule.type === "income" ? "+" : ""}
+              <Amount value={BigInt(rule.amount)} signDisplay="never" />
             </span>
-          )}
-        </span>
+          }
+          swipeRight={edit}
+          swipeLeft={remove}
+          menu={menu}
+        />
+      </div>
 
-        <span
-          className={cn(
-            "amount shrink-0 text-right text-sm font-semibold",
-            rule.type === "income" && "text-income",
-            rule.type === "transfer" && "text-transfer",
-            !rule.active && "text-text-secondary",
-          )}
-        >
-          {rule.type === "income" ? "+" : rule.type === "expense" ? "−" : ""}
-          <Amount value={BigInt(rule.amount)} signDisplay="never" />
-        </span>
-      </Link>
-
-      {/* The visible route; the menu below has it too. */}
+      {/* The rest of what a rule can do is on its own page, one tap away. */}
       {onPayNow ? (
         <Button
-          variant="outline"
+          variant="secondary"
           size="touch"
-          className="my-auto ml-2 shrink-0 px-3"
+          className="shrink-0 px-3"
           disabled={pending}
           onClick={onPayNow}
-          aria-label={`Pay now: ${title}`}
+          aria-label={
+            rule.type === "income" ? `Got it: ${title}` : `Pay now: ${title}`
+          }
         >
-          {/* Short, so the rule's name keeps its room at 360px; the
-              accessible name says the whole thing. */}
-          Pay
+          {now.word}
         </Button>
       ) : null}
-
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon-touch"
-            className="my-auto shrink-0"
-            aria-label={`Actions for ${title}`}
-            disabled={pending}
-          >
-            <EllipsisVertical className="size-4" aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
-
-        <DropdownMenuContent align="end" className="w-56">
-          <MenuItem icon={Pencil} label="Edit" onSelect={onEdit} />
-
-          {onPayNow ? (
-            <MenuItem icon={Check} label="Pay now" onSelect={onPayNow} />
-          ) : null}
-
-          {onSkip ? (
-            <MenuItem
-              icon={SkipForward}
-              label="Skip next occurrence"
-              onSelect={onSkip}
-            />
-          ) : null}
-
-          {onPause ? (
-            <MenuItem icon={Pause} label="Pause" onSelect={onPause} />
-          ) : null}
-
-          {onResume ? (
-            <MenuItem icon={Play} label="Resume" onSelect={onResume} />
-          ) : null}
-
-          <DropdownMenuSeparator />
-
-          <MenuItem
-            icon={Trash2}
-            label="Delete"
-            onSelect={onDelete}
-            variant="destructive"
-          />
-        </DropdownMenuContent>
-      </DropdownMenu>
     </li>
-  );
-}
-
-/** A menu row with a thumb-sized target (CLAUDE.md: >= 44px). */
-function MenuItem({
-  icon: Icon,
-  label,
-  onSelect,
-  variant,
-}: {
-  icon: Icon;
-  label: string;
-  onSelect: () => void;
-  variant?: "default" | "destructive";
-}) {
-  return (
-    <DropdownMenuItem
-      variant={variant}
-      onSelect={onSelect}
-      className="min-h-11 gap-2 px-2"
-    >
-      <Icon className="size-4" aria-hidden="true" />
-      {label}
-    </DropdownMenuItem>
   );
 }

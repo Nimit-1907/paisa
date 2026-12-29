@@ -94,7 +94,7 @@ export default async function BudgetsPage({
     : null;
 
   return (
-    <PageShell ground width="wide" className="lg:max-w-[1040px]">
+    <PageShell width="wide" className="lg:max-w-[1040px]">
       <BudgetsHeader {...month} startDay={startDay} />
 
       <BudgetsScreen

@@ -62,7 +62,7 @@ export const MORE_GROUPS = [
       {
         href: "/budgets",
         label: "Budgets",
-        description: "A monthly limit for each category",
+        description: "A limit for each category",
         icon: Target,
       },
       {
@@ -131,7 +131,7 @@ export const MORE_GROUPS = [
       {
         href: "/import",
         label: "Import",
-        description: "From a bank or another app's CSV",
+        description: "From a bank or app CSV",
         icon: Upload,
       },
       {

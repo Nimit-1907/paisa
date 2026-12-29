@@ -7,14 +7,18 @@ import { useRouter } from "next/navigation";
 import { Pause, Pencil, Play, SkipForward, Trash2 } from "@/components/icons";
 
 import { DeleteRuleDialog } from "@/components/recurring/delete-rule-dialog";
-import { RuleSheet } from "@/components/recurring/rule-sheet";
 import { useRuleActions } from "@/components/recurring/use-rule-actions";
 import type {
   AccountOption,
   CategoryOption,
 } from "@/components/shared/entry-pickers";
-import { Button } from "@/components/ui/button";
+import { ActionRow } from "@/components/shared/action-row";
 import { type RecurringRule, ruleTitle } from "@/lib/recurring-rule";
+import { lazySheet } from "@/components/shared/lazy-sheet";
+
+const RuleSheet = lazySheet(() =>
+  import("@/components/recurring/rule-sheet").then((file) => file.RuleSheet),
+);
 
 /**
  * Edit, pause, skip and delete for one rule.
@@ -40,59 +44,44 @@ export function RuleActions({
   const [deleting, setDeleting] = React.useState(false);
 
   return (
-    <div className="mt-4 grid grid-cols-2 gap-2">
-      <Button
-        variant="outline"
-        size="touch"
-        onClick={() => setEditing(true)}
-        disabled={pending}
-      >
-        <Pencil className="size-4" aria-hidden="true" />
-        Edit
-      </Button>
-
-      {rule.active ? (
-        <Button
-          variant="outline"
-          size="touch"
-          onClick={() => void pause(rule)}
-          disabled={pending}
-        >
-          <Pause className="size-4" aria-hidden="true" />
-          Pause
-        </Button>
-      ) : (
-        <Button
-          variant="outline"
-          size="touch"
-          onClick={() => void resume(rule)}
-          disabled={pending}
-        >
-          <Play className="size-4" aria-hidden="true" />
-          Resume
-        </Button>
-      )}
-
-      <Button
-        variant="outline"
-        size="touch"
-        onClick={() => void skip(rule)}
-        disabled={pending || !rule.active || !rule.dueOn}
-      >
-        <SkipForward className="size-4" aria-hidden="true" />
-        Skip next
-      </Button>
-
-      <Button
-        variant="outline"
-        size="touch"
-        className="text-expense hoverable:text-expense"
-        onClick={() => setDeleting(true)}
-        disabled={pending}
-      >
-        <Trash2 className="size-4" aria-hidden="true" />
-        Delete
-      </Button>
+    <>
+      <ActionRow
+        label="What to do with this rule"
+        actions={[
+          {
+            label: "Edit",
+            icon: Pencil,
+            onAction: () => setEditing(true),
+            disabled: pending,
+          },
+          rule.active
+            ? {
+                label: "Pause",
+                icon: Pause,
+                onAction: () => void pause(rule),
+                disabled: pending,
+              }
+            : {
+                label: "Resume",
+                icon: Play,
+                onAction: () => void resume(rule),
+                disabled: pending,
+              },
+          {
+            label: "Skip next",
+            icon: SkipForward,
+            onAction: () => void skip(rule),
+            disabled: pending || !rule.active || !rule.dueOn,
+          },
+          {
+            label: "Delete",
+            icon: Trash2,
+            tone: "destructive",
+            onAction: () => setDeleting(true),
+            disabled: pending,
+          },
+        ]}
+      />
 
       <RuleSheet
         open={editing}
@@ -118,6 +107,6 @@ export function RuleActions({
           );
         }}
       />
-    </div>
+    </>
   );
 }

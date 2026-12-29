@@ -6,6 +6,7 @@ import { Search, User } from "@/components/icons";
 
 import { useDisplayName } from "@/components/profile-provider";
 import { Button } from "@/components/ui/button";
+import { initials } from "@/lib/initials";
 
 /**
  * Search, from any screen.
@@ -49,12 +50,7 @@ export function HeaderProfile() {
 
   // Two letters at most. Somebody who has not set a name gets the icon:
   // a word in a 44px circle at 12px clips, and initials are what it means.
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
+  const letters = initials(name);
 
   return (
     <Link
@@ -63,14 +59,14 @@ export function HeaderProfile() {
       // about what is drawn, and a label without the visible text is one
       // somebody using voice control cannot say.
       aria-label={
-        initials
-          ? `${initials}. Your profile and settings`
+        letters
+          ? `${letters}. Your profile and settings`
           : "Your profile and settings"
       }
       className="bg-accent-soft text-accent pressable flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
     >
-      {initials ? (
-        <span aria-hidden="true">{initials}</span>
+      {letters ? (
+        <span aria-hidden="true">{letters}</span>
       ) : (
         <User className="size-4" aria-hidden="true" />
       )}

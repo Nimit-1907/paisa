@@ -64,10 +64,9 @@ export default async function AccountsPage() {
   }));
 
   return (
-    <PageShell width="wide">
+    <PageShell width="wide" className="lg:max-w-[1040px]">
       <PageHeader
         title="Accounts"
-        description="Your balances"
         actions={
           <TransferButton
             accountCount={view.filter((account) => !account.archived).length}

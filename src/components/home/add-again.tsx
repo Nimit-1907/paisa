@@ -51,7 +51,6 @@ export function AddAgain({
   return (
     <section aria-label="Add again">
       <SectionHeader
-        large
         title="Add again"
         trailing={
           <span className="text-text-secondary text-sm">One tap saves it</span>

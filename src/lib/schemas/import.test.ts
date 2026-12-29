@@ -31,8 +31,10 @@ describe("importRecordsSchema", () => {
   it("accepts a well-formed import", () => {
     expect(importRecordsSchema.safeParse(valid).success).toBe(true);
     expect(
-      importRecordsSchema.safeParse({ ...valid, rows: [{ ...row, note: null }] })
-        .success,
+      importRecordsSchema.safeParse({
+        ...valid,
+        rows: [{ ...row, note: null }],
+      }).success,
     ).toBe(true);
   });
 

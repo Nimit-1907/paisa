@@ -84,7 +84,7 @@ export default async function RecordsPage({
 
   return (
     // Reading width, and on a wide screen room for the record panel too.
-    <PageShell ground className="lg:max-w-[1200px]">
+    <PageShell className="lg:max-w-[1200px]">
       <ActivityScreen
         bounds={{ ...month, startDay }}
         days={daysBetween(startsOn, endsOn)}

@@ -56,7 +56,7 @@ export default async function InvestmentPage({
         title={investment.name}
         description={[KIND_META[investment.kind].long, investment.platform]
           .filter(Boolean)
-          .join(" · ")}
+          .join(", ")}
         back={{ href: "/investments/holdings", label: "Back to holdings" }}
       />
 

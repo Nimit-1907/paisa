@@ -26,16 +26,16 @@ import {
   setInvestmentPaused,
   skipNextInstallment,
 } from "@/actions/investments";
-import { EntrySheet } from "@/components/investments/entry-sheet";
-import { InvestmentSheet } from "@/components/investments/investment-sheet";
-import { PayoutSheet } from "@/components/investments/payout-sheet";
 import { Amount } from "@/components/shared/amount";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { formatDay } from "@/components/shared/date-picker";
 import { HeroSplit, HeroStat } from "@/components/shared/hero-stat";
 import { ListRow } from "@/components/shared/list-row";
 import { Pill } from "@/components/shared/pill";
-import { SectionHeader } from "@/components/shared/section-header";
+import { ActionRow } from "@/components/shared/action-row";
+import { EmptyNote } from "@/components/shared/empty-state";
+import { Fact } from "@/components/shared/facts";
+import { Section } from "@/components/shared/section";
 import { Card, ListCard } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
 import { useFormatMoney } from "@/components/profile-provider";
@@ -49,6 +49,23 @@ import {
 } from "@/lib/investments";
 import { dayDifference } from "@/lib/recurrence";
 import { cn } from "@/lib/utils";
+import { lazySheet } from "@/components/shared/lazy-sheet";
+
+const EntrySheet = lazySheet(() =>
+  import("@/components/investments/entry-sheet").then(
+    (file) => file.EntrySheet,
+  ),
+);
+const InvestmentSheet = lazySheet(() =>
+  import("@/components/investments/investment-sheet").then(
+    (file) => file.InvestmentSheet,
+  ),
+);
+const PayoutSheet = lazySheet(() =>
+  import("@/components/investments/payout-sheet").then(
+    (file) => file.PayoutSheet,
+  ),
+);
 
 type EntryAction =
   { type: "upsert"; entry: InvestmentEntry } | { type: "remove"; id: string };
@@ -158,7 +175,7 @@ export function InvestmentDetail({
   const since = items.length > 0 ? items[items.length - 1]?.occurredOn : null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2">
       <HeroStat
         label="Net invested"
         value={<Amount value={BigInt(net)} whole />}
@@ -174,18 +191,14 @@ export function InvestmentDetail({
               : null,
         ]
           .filter(Boolean)
-          .join(" · ")}
+          .join(", ")}
         split={
           <>
             <HeroSplit
-              icon={<ArrowDownLeft className="size-3.5" aria-hidden="true" />}
-              tint="bg-income-soft"
               label="Invested"
               value={<Amount value={BigInt(invested)} />}
             />
             <HeroSplit
-              icon={<ArrowUpRight className="size-3.5" aria-hidden="true" />}
-              tint="bg-surface-muted"
               label="Redeemed"
               value={<Amount value={BigInt(redeemed)} />}
             />
@@ -207,7 +220,7 @@ export function InvestmentDetail({
           </Button>
           <Button
             size="touch"
-            variant="outline"
+            variant="secondary"
             onClick={() => setEntrySheet({ entry: null, type: "redeem" })}
           >
             <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -217,7 +230,7 @@ export function InvestmentDetail({
       ) : open ? null : (
         <Button
           size="touch"
-          variant="outline"
+          variant="secondary"
           className="w-full"
           disabled={pending}
           onClick={() =>
@@ -229,21 +242,48 @@ export function InvestmentDetail({
         </Button>
       )}
 
+      <ActionRow
+        label="This investment"
+        actions={[
+          {
+            label: "Edit",
+            icon: Pencil,
+            onAction: () => setEditOpen(true),
+          },
+          ...(open
+            ? [
+                {
+                  label: "Close",
+                  icon: Archive,
+                  onAction: () => setConfirm("close"),
+                  disabled: pending,
+                },
+              ]
+            : []),
+          {
+            label: "Delete",
+            icon: Trash2,
+            tone: "destructive" as const,
+            onAction: () => setConfirm("delete"),
+            disabled: pending,
+          },
+        ]}
+      />
+
       {investment.maturityDate ? (
-        <section aria-label="Maturity" className="space-y-1.5">
-          <SectionHeader title="Maturity" />
+        <Section title="Maturity">
           <Card>
-            <dl className="divide-hairline divide-y">
+            <dl className="divide-hairline divide-y px-4 py-0.5">
               {investment.interestRate !== null ? (
-                <Row label="Rate">{investment.interestRate}% a year</Row>
+                <Fact label="Rate">{investment.interestRate}% a year</Fact>
               ) : null}
               {investment.tenureMonths !== null ? (
-                <Row label="Tenure">
+                <Fact label="Tenure">
                   {investment.tenureMonths}{" "}
                   {investment.tenureMonths === 1 ? "month" : "months"}
-                </Row>
+                </Fact>
               ) : null}
-              <Row label="Matures on">
+              <Fact label="Matures on">
                 <span className="flex items-center justify-end gap-1.5">
                   {formatDay(investment.maturityDate)}
                   {open && maturityDays !== null && maturityDays <= 30 ? (
@@ -256,17 +296,17 @@ export function InvestmentDetail({
                     </Pill>
                   ) : null}
                 </span>
-              </Row>
-              <Row label="Maturity amount">
+              </Fact>
+              <Fact label="Maturity amount">
                 {investment.maturityAmount !== null ? (
                   <Amount value={BigInt(investment.maturityAmount)} />
                 ) : (
                   <span className="text-text-secondary">Not entered</span>
                 )}
-              </Row>
+              </Fact>
             </dl>
             {open ? (
-              <div className="border-t p-3">
+              <div className="border-hairline border-t p-3">
                 <Button
                   size="touch"
                   className="w-full"
@@ -279,29 +319,27 @@ export function InvestmentDetail({
               </div>
             ) : null}
           </Card>
-        </section>
+        </Section>
       ) : null}
 
       {schedule ? (
-        <section aria-label="Schedule" className="space-y-1.5">
-          <SectionHeader
-            className=""
-            title="Schedule"
-            trailing={schedule.paused ? <Pill>Paused</Pill> : null}
-          />
+        <Section
+          title="Schedule"
+          trailing={schedule.paused ? <Pill>Paused</Pill> : null}
+        >
           <Card>
-            <dl className="divide-hairline divide-y">
-              <Row label="Instalment">
+            <dl className="divide-hairline divide-y px-4 py-0.5">
+              <Fact label="Instalment">
                 <Amount value={BigInt(schedule.amount)} />
-              </Row>
-              <Row label="Repeats">
+              </Fact>
+              <Fact label="Repeats">
                 {describeCadence(
                   schedule.cadence,
                   schedule.startDate,
                   schedule.anchorDay,
                 )}
-              </Row>
-              <Row label="Next">
+              </Fact>
+              <Fact label="Next">
                 {next
                   ? formatDay(next)
                   : !open
@@ -309,8 +347,8 @@ export function InvestmentDetail({
                     : schedule.paused
                       ? "Paused"
                       : "Finished"}
-              </Row>
-              <Row label="Ends">
+              </Fact>
+              <Fact label="Ends">
                 {schedule.endDate
                   ? `${formatDay(schedule.endDate)}${
                       schedule.installmentsTotal
@@ -318,13 +356,13 @@ export function InvestmentDetail({
                         : ""
                     }`
                   : "Never"}
-              </Row>
+              </Fact>
             </dl>
             {open ? (
-              <div className="flex flex-wrap gap-2 border-t p-3">
+              <div className="border-hairline flex flex-wrap gap-2 border-t p-3">
                 <Button
                   size="touch"
-                  variant="outline"
+                  variant="secondary"
                   className="flex-1"
                   disabled={pending}
                   onClick={() =>
@@ -350,7 +388,7 @@ export function InvestmentDetail({
                 {next ? (
                   <Button
                     size="touch"
-                    variant="outline"
+                    variant="secondary"
                     className="flex-1"
                     disabled={pending}
                     onClick={() =>
@@ -367,14 +405,13 @@ export function InvestmentDetail({
               </div>
             ) : null}
           </Card>
-        </section>
+        </Section>
       ) : null}
 
-      <section aria-label="Details" className="space-y-1.5">
-        <SectionHeader title="Details" />
+      <Section title="Details">
         <Card>
-          <dl className="divide-hairline divide-y">
-            <Row label="Goal">
+          <dl className="divide-hairline divide-y px-4 py-0.5">
+            <Fact label="Goal">
               {goal ? (
                 <span className="flex items-center justify-end gap-1.5">
                   {goal.name}
@@ -382,32 +419,33 @@ export function InvestmentDetail({
               ) : (
                 <span className="text-text-secondary">No goal</span>
               )}
-            </Row>
-            <Row label="Platform or bank">
+            </Fact>
+            <Fact label="Platform or bank">
               {investment.platform ?? (
                 <span className="text-text-secondary">None</span>
               )}
-            </Row>
-            <Row label="Folio or account no.">
+            </Fact>
+            <Fact label="Folio or account no.">
               {investment.folio ? (
                 <span className="tabular-nums">{investment.folio}</span>
               ) : (
                 <span className="text-text-secondary">None</span>
               )}
-            </Row>
-            {investment.note ? <Row label="Note">{investment.note}</Row> : null}
+            </Fact>
+            {investment.note ? (
+              <Fact label="Note">{investment.note}</Fact>
+            ) : null}
           </dl>
         </Card>
-      </section>
+      </Section>
 
-      <section aria-label="Entries" className="space-y-1.5">
-        <SectionHeader title="Entries" count={items.length} />
+      <Section title="Entries" count={items.length}>
         {items.length === 0 ? (
-          <p className="text-text-secondary bg-surface rounded-card border border-dashed px-4 py-6 text-center text-sm">
+          <EmptyNote>
             {schedule && open
               ? `Nothing yet. The first instalment posts on ${next ? formatDay(next) : "its date"}.`
               : "Nothing yet. Add what you invested with Invest."}
-          </p>
+          </EmptyNote>
         ) : (
           <ListCard>
             {items.map((entry) => {
@@ -421,16 +459,16 @@ export function InvestmentDetail({
                       <span
                         aria-hidden="true"
                         className={cn(
-                          "rounded-control text-text flex size-9 items-center justify-center",
+                          "rounded-control text-text flex size-10 items-center justify-center",
                           entry.type === "invest"
                             ? "bg-income-soft"
                             : "bg-surface-muted",
                         )}
                       >
                         {entry.type === "invest" ? (
-                          <ArrowDownLeft className="size-4" />
+                          <ArrowDownLeft className="size-5" />
                         ) : (
-                          <ArrowUpRight className="size-4" />
+                          <ArrowUpRight className="size-5" />
                         )}
                       </span>
                     }
@@ -440,13 +478,13 @@ export function InvestmentDetail({
                       <span className="truncate">
                         {formatDay(entry.occurredOn)}
                         {entry.units !== null
-                          ? ` · ${entry.units} units${
+                          ? `, ${entry.units} units${
                               entry.price !== null
                                 ? ` at ${formatMoney(BigInt(entry.price))}`
                                 : ""
                             }`
                           : ""}
-                        {entry.note ? ` · ${entry.note}` : ""}
+                        {entry.note ? `, ${entry.note}` : ""}
                       </span>
                     }
                     trailing={
@@ -484,39 +522,7 @@ export function InvestmentDetail({
             })}
           </ListCard>
         )}
-      </section>
-
-      <div className={cn("grid gap-2", open ? "grid-cols-3" : "grid-cols-2")}>
-        <Button
-          size="touch"
-          variant="outline"
-          onClick={() => setEditOpen(true)}
-        >
-          <Pencil className="size-4" aria-hidden="true" />
-          Edit
-        </Button>
-        {open ? (
-          <Button
-            size="touch"
-            variant="outline"
-            disabled={pending}
-            onClick={() => setConfirm("close")}
-          >
-            <Archive className="size-4" aria-hidden="true" />
-            Close
-          </Button>
-        ) : null}
-        <Button
-          size="touch"
-          variant="outline"
-          className="text-expense"
-          disabled={pending}
-          onClick={() => setConfirm("delete")}
-        >
-          <Trash2 className="size-4" aria-hidden="true" />
-          Delete
-        </Button>
-      </div>
+      </Section>
 
       {entrySheet ? (
         <EntrySheet
@@ -610,23 +616,6 @@ export function InvestmentDetail({
           }
         }}
       />
-    </div>
-  );
-}
-
-function Row({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex min-h-11 items-center justify-between gap-3 px-4 py-2.5 text-sm">
-      <dt className="text-text-secondary shrink-0">{label}</dt>
-      <dd className="min-w-0 text-right font-semibold break-words">
-        {children}
-      </dd>
     </div>
   );
 }

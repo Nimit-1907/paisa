@@ -8,7 +8,6 @@ import { Pencil, Trash2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { deleteInvestment } from "@/actions/investments";
-import { InvestmentSheet } from "@/components/investments/investment-sheet";
 import { Amount } from "@/components/shared/amount";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { ListRow } from "@/components/shared/list-row";
@@ -21,6 +20,13 @@ import {
   KIND_META,
 } from "@/lib/investments";
 import { dateFormat } from "@/lib/date-format";
+import { lazySheet } from "@/components/shared/lazy-sheet";
+
+const InvestmentSheet = lazySheet(() =>
+  import("@/components/investments/investment-sheet").then(
+    (file) => file.InvestmentSheet,
+  ),
+);
 
 /**
  * A list of investments, each a row that opens its page, with Edit and
@@ -133,10 +139,12 @@ export function InvestmentRow({
     investment.platform,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 
   return (
     <ListRow
+      wrap
+      wrapSubtitle
       href={`/investments/${investment.id}`}
       leading={<Tile tint={meta.tint} icon={meta.icon} />}
       title={investment.name}

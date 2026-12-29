@@ -54,7 +54,7 @@ export default async function AnalysisPage({
   ]);
 
   return (
-    <PageShell ground width="wide" className="lg:max-w-[1040px]">
+    <PageShell width="wide" className="lg:max-w-[1040px]">
       <PeriodHeader
         period={period}
         today={today}

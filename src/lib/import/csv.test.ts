@@ -20,7 +20,8 @@ describe("parseCsv", () => {
   });
 
   it("keeps a delimiter, a newline and an escaped quote inside quotes", () => {
-    const text = 'Date,Note\n01/11/2026,"Rent, November"\n02/11/2026,"Said ""hi""\nthen left"\n';
+    const text =
+      'Date,Note\n01/11/2026,"Rent, November"\n02/11/2026,"Said ""hi""\nthen left"\n';
 
     expect(parseCsv(text).rows).toEqual([
       { line: 2, cells: ["01/11/2026", "Rent, November"] },
@@ -29,7 +30,9 @@ describe("parseCsv", () => {
   });
 
   it("handles CRLF line endings and a missing final newline", () => {
-    expect(parseCsv("Date,Amount\r\n01/11/2026,10\r\n02/11/2026,20").rows).toEqual([
+    expect(
+      parseCsv("Date,Amount\r\n01/11/2026,10\r\n02/11/2026,20").rows,
+    ).toEqual([
       { line: 2, cells: ["01/11/2026", "10"] },
       { line: 3, cells: ["02/11/2026", "20"] },
     ]);
@@ -43,10 +46,16 @@ describe("parseCsv", () => {
   });
 
   it("detects a semicolon delimiter from the header", () => {
-    const parsed = parseCsv("Date;Amount;Note\n01/11/2026;-1,50;Bread, white\n");
+    const parsed = parseCsv(
+      "Date;Amount;Note\n01/11/2026;-1,50;Bread, white\n",
+    );
 
     expect(parsed.delimiter).toBe(";");
-    expect(parsed.rows[0]?.cells).toEqual(["01/11/2026", "-1,50", "Bread, white"]);
+    expect(parsed.rows[0]?.cells).toEqual([
+      "01/11/2026",
+      "-1,50",
+      "Bread, white",
+    ]);
   });
 
   it("does not count a quoted semicolon when detecting", () => {
@@ -54,7 +63,9 @@ describe("parseCsv", () => {
   });
 
   it("skips blank lines but keeps counting them", () => {
-    const parsed = parseCsv("Date,Amount\n\n01/11/2026,10\n , \n\r\n02/11/2026,20\n\n");
+    const parsed = parseCsv(
+      "Date,Amount\n\n01/11/2026,10\n , \n\r\n02/11/2026,20\n\n",
+    );
 
     expect(parsed.rows).toEqual([
       { line: 3, cells: ["01/11/2026", "10"] },
@@ -63,16 +74,26 @@ describe("parseCsv", () => {
   });
 
   it("skips blank lines before the header", () => {
-    expect(parseCsv("\n\nDate,Amount\n1,2\n").headers).toEqual(["Date", "Amount"]);
+    expect(parseCsv("\n\nDate,Amount\n1,2\n").headers).toEqual([
+      "Date",
+      "Amount",
+    ]);
   });
 
   it("trims the header names", () => {
-    expect(parseCsv(" Date , Amount \n1,2").headers).toEqual(["Date", "Amount"]);
+    expect(parseCsv(" Date , Amount \n1,2").headers).toEqual([
+      "Date",
+      "Amount",
+    ]);
   });
 
   it("answers an empty file with no headers and no rows", () => {
     expect(parseCsv("")).toEqual({ delimiter: ",", headers: [], rows: [] });
-    expect(parseCsv("﻿\r\n")).toEqual({ delimiter: ",", headers: [], rows: [] });
+    expect(parseCsv("﻿\r\n")).toEqual({
+      delimiter: ",",
+      headers: [],
+      rows: [],
+    });
   });
 
   it("reads a lone carriage return as a line ending", () => {

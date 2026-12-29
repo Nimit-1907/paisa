@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { GoalDetail } from "@/components/investments/goal-detail";
+import { NewInvestmentButton } from "@/components/investments/new-investment-button";
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
 import {
@@ -53,21 +54,20 @@ export default async function GoalPage({
     <PageShell>
       <PageHeader
         title={goal?.name ?? "No goal"}
-        description={
-          goal
-            ? goal.targetAmount
-              ? `Target ${formatTarget(goal.targetAmount)}`
-              : "No target set"
-            : "Investments without a goal"
+        description={goal && !goal.targetAmount ? "No target set" : undefined}
+        actions={
+          mine.length > 0 ? (
+            <NewInvestmentButton
+              inHeader
+              goals={goals}
+              today={today}
+              goalId={goal?.id ?? null}
+            />
+          ) : null
         }
         back={{ href: "/investments/goals", label: "Back to goals" }}
       />
       <GoalDetail goal={goal} investments={mine} goals={goals} today={today} />
     </PageShell>
   );
-}
-
-/** Whole rupees for the header; the hero below has the exact figure. */
-function formatTarget(minor: number): string {
-  return `₹${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(Math.round(minor / 100))}`;
 }

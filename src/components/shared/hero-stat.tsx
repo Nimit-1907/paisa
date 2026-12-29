@@ -1,49 +1,35 @@
-"use client";
-
 import * as React from "react";
 
-import { HeroCard } from "@/components/shared/surface";
+import { Card } from "@/components/shared/surface";
 import { cn } from "@/lib/utils";
 
 /**
- * The one figure a screen is built around, read as a sentence.
- *
- * The number first, the words that say what it is straight after it:
- * "₹5,496 left to spend". Then a helper line, whatever the screen adds, and
- * a panel of two supporting figures. Every screen uses exactly one.
+ * What a screen leads with: one card whose figure starts a sentence,
+ * "₹40,072 a month, recurring", with what explains it underneath.
  */
 export function HeroStat({
   label,
-  trend,
   value,
+  tone = "default",
+  trend,
   helper,
   split,
-  flat = false,
   children,
   className,
 }: {
-  /**
-   * "Left to spend", "Total balance". Sentence case, no.
-   *
-   * A node rather than a string because the record detail puts the
-   * category's tile beside its name here, and that is the same line doing
-   * the same job.
-   */
+  /** The words after the figure. */
   label: React.ReactNode;
-  /** Top-right pill: "12% less than Oct". */
-  trend?: React.ReactNode;
-  /** The figure, already formatted, usually an `<Amount>`. */
+  /** The figure, usually an `<Amount>` or `<RollingAmount>`. */
   value: React.ReactNode;
+  /** Red when the figure is bad news, green when it is money coming. */
+  tone?: "default" | "expense" | "income";
+  /** A pill under the figure: "Paused", "12% less than Oct". */
+  trend?: React.ReactNode;
   /** One quiet line under the figure. */
   helper?: React.ReactNode;
-  /** The two-up row at the bottom, divided by hairlines. */
+  /** Two `HeroSplit`s, side by side under a hairline. */
   split?: React.ReactNode;
-  /**
-   * Drops the accent, for the rare screen where something else is the one
-   * bold card, the month recap on the first open of a new month.
-   */
-  flat?: boolean;
-  /** Bars, a progress track, anything between the helper and the split. */
+  /** A bar, a choice, a row that opens something. */
   children?: React.ReactNode;
   className?: string;
 }) {
@@ -55,76 +41,51 @@ export function HeroStat({
       : label;
 
   return (
-    <HeroCard
-      flat={flat}
+    <Card
+      as="section"
       aria-labelledby={labelId}
-      // Padding is on the parts, not the card: the split row runs edge to
-      // edge and its hairline has to reach both sides.
-      className={cn("p-0", className)}
+      className={cn("px-4 pt-3 pb-3", className)}
     >
-      <div className={flat ? "p-4" : undefined}>
-        <p className="min-w-0">
-          <span className="mr-2 text-[40px] leading-[1.15] font-semibold tracking-[-0.025em]">
-            {value}
-          </span>
-          <span id={labelId} className="text-text-secondary text-lg">
-            {words}
-          </span>
-        </p>
-        {trend ? <div className="mt-1">{trend}</div> : null}
-        {helper ? (
-          <p className="text-text-secondary mt-1 text-sm">{helper}</p>
-        ) : null}
+      <p
+        className={cn(
+          "flex flex-wrap items-baseline gap-x-1.5 gap-y-1 leading-tight font-semibold",
+          tone === "expense" && "text-expense",
+          tone === "income" && "text-income",
+        )}
+      >
+        <span className="text-[32px] leading-none font-extrabold tracking-[-0.03em]">
+          {value}
+        </span>
+        <span id={labelId}>{words}</span>
+      </p>
+      {trend ? <div className="mt-2">{trend}</div> : null}
+      {helper ? (
+        <p className="text-text-secondary mt-1.5 text-sm">{helper}</p>
+      ) : null}
 
-        {children}
-      </div>
+      {children}
 
       {split ? (
-        <div className="bg-surface rounded-card mt-4 grid grid-cols-2">
+        <dl className="border-hairline mt-3 grid grid-cols-2 gap-6 border-t pt-2.5">
           {split}
-        </div>
+        </dl>
       ) : null}
-    </HeroCard>
+    </Card>
   );
 }
 
-/**
- * One half of the hero's split row.
- *
- * Income and Spent on Records, in and out on an account. Each carries its
- * own tinted arrow tile, because the two are read as a pair and the tiles
- * are what makes the pairing legible before the numbers are.
- */
+/** One half of the lead card's second row: a figure over what it is. */
 export function HeroSplit({
-  icon,
   label,
   value,
-  tint,
-  className,
 }: {
-  icon: React.ReactNode;
-  label: string;
+  label: React.ReactNode;
   value: React.ReactNode;
-  /** A `bg-tint-*` class for the icon tile. */
-  tint: string;
-  className?: string;
 }) {
   return (
-    <div className={cn("flex items-center gap-3 p-4", className)}>
-      <span
-        aria-hidden="true"
-        className={cn(
-          "text-text flex size-9 shrink-0 items-center justify-center rounded-control",
-          tint,
-        )}
-      >
-        {icon}
-      </span>
-
-      <span className="min-w-0">
-        <span className="text-text-secondary block text-sm">{label}</span>
-        <span className="block truncate text-base font-semibold">{value}</span>
-      </span>
+    <div className="flex min-w-0 flex-col-reverse justify-end">
+      <dt className="text-text-secondary text-sm">{label}</dt>
+      <dd className="font-semibold">{value}</dd>
     </div>
   );
 }

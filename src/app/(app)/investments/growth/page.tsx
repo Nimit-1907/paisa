@@ -18,11 +18,9 @@ export default async function GrowthPage() {
 
   return (
     <PageShell>
-      <PageHeader title="Growth" description="What goes in, years ahead" />
-      <div className="space-y-6">
-        <InvestmentsTabs />
-        <GrowthScreen investments={investments} goals={goals} today={today} />
-      </div>
+      <PageHeader title="Growth" />
+      <InvestmentsTabs />
+      <GrowthScreen investments={investments} goals={goals} today={today} />
     </PageShell>
   );
 }

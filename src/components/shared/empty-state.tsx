@@ -1,5 +1,6 @@
 import type { Icon } from "@/components/icons";
 
+import { Card } from "@/components/shared/surface";
 import { cn } from "@/lib/utils";
 
 type EmptyStateProps = {
@@ -37,5 +38,14 @@ export function EmptyState({
       </p>
       {action ? <div className="mt-[18px]">{action}</div> : null}
     </div>
+  );
+}
+
+/** An empty group on a screen that has others: one line, in a card's place. */
+export function EmptyNote({ children }: { children: React.ReactNode }) {
+  return (
+    <Card as="div" className="text-text-secondary px-4 py-5 text-sm">
+      {children}
+    </Card>
   );
 }

@@ -77,7 +77,6 @@ export function BudgetList({
   return (
     <section aria-label="By category">
       <SectionHeader
-        large
         title={
           moved ? (
             <span>

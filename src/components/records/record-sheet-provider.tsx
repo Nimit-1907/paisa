@@ -20,12 +20,16 @@ import {
 import { useRemoveRecords } from "@/hooks/use-remove-records";
 import { parseAmount } from "@/lib/amount";
 import { EMPTY_SHEET_DATA, type SheetData } from "@/lib/sheet-data";
-import {
-  type RecordDraft,
-  RecordSheet,
-  type RecordSubmit,
+import type {
+  RecordDraft,
+  RecordSubmit,
 } from "@/components/records/record-sheet";
 import type { TransactionType } from "@/lib/schemas/transactions";
+import { lazySheet } from "@/components/shared/lazy-sheet";
+
+const RecordSheet = lazySheet(() =>
+  import("@/components/records/record-sheet").then((file) => file.RecordSheet),
+);
 
 type RecordSheetContextValue = {
   /** Opens a blank sheet, optionally on the Income or Transfer tab. */

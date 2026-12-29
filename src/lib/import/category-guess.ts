@@ -78,7 +78,10 @@ export function buildKeywordMap(history: HistoryRecord[]): KeywordMap {
     if (!keyword) continue;
 
     const byCategory = counts[record.type].get(keyword) ?? new Map();
-    byCategory.set(record.categoryId, (byCategory.get(record.categoryId) ?? 0) + 1);
+    byCategory.set(
+      record.categoryId,
+      (byCategory.get(record.categoryId) ?? 0) + 1,
+    );
     counts[record.type].set(keyword, byCategory);
   }
 

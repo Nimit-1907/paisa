@@ -30,7 +30,7 @@ export function InvestmentsTabs() {
   return (
     <nav
       aria-label="Investments"
-      className="-m-0.5 flex gap-1.5 overflow-x-auto p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="-mx-0.5 -mt-1 mb-2 flex gap-1.5 overflow-x-auto p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {TABS.map((tab) => {
         const current = active(tab.href);
@@ -40,7 +40,7 @@ export function InvestmentsTabs() {
             href={tab.href}
             aria-current={current ? "page" : undefined}
             className={cn(
-              "rounded-segment pressable flex h-11 shrink-0 items-center justify-center px-3 text-sm font-semibold",
+              "rounded-segment pressable flex h-11 shrink-0 items-center justify-center px-2.5 text-sm min-[380px]:px-3.5 font-semibold",
               current
                 ? "chosen"
                 : "bg-surface text-text hoverable:bg-surface-muted",

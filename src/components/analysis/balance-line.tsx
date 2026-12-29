@@ -121,7 +121,6 @@ export function BalanceLine({
   return (
     <section aria-label="Balance" className="mt-4 min-w-0 lg:col-span-2">
       <SectionHeader
-        large
         title="Balance"
         trailing={
           <DropdownMenu>

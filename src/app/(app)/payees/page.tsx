@@ -25,11 +25,7 @@ export default async function PayeesPage() {
 
   return (
     <PageShell>
-      <PageHeader
-        title="Payees"
-        description="Paid most this past year"
-        back={{ href: "/more", label: "Back to More" }}
-      />
+      <PageHeader title="Payees" description="Paid most this past year" />
 
       {payees.length === 0 ? (
         <EmptyState
@@ -43,11 +39,20 @@ export default async function PayeesPage() {
             <li key={payee.name}>
               <ListRow
                 href={`/records?search=1&term=${encodeURIComponent(payee.name)}`}
-                leading={<Tile icon={payee.categoryIcon} />}
+                leading={
+                  <Tile
+                    tinted
+                    tint={payee.categoryTint}
+                    icon={payee.categoryIcon}
+                  />
+                }
+                wrap
                 title={payee.name}
                 subtitle={[
                   `${payee.count} ${payee.count === 1 ? "time" : "times"}`,
-                  payee.categoryName ? `usually ${payee.categoryName}` : null,
+                  payee.categoryName && payee.count > 1
+                    ? `usually ${payee.categoryName}`
+                    : payee.categoryName,
                 ]
                   .filter(Boolean)
                   .join(", ")}

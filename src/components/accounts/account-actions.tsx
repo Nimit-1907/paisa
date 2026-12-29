@@ -15,10 +15,9 @@ import {
 import { toast } from "@/lib/toast";
 
 import { deleteAccount, setAccountArchived } from "@/actions/accounts";
-import { AccountFormSheet } from "@/components/accounts/account-form-sheet";
-import { AdjustBalanceSheet } from "@/components/accounts/adjust-balance-sheet";
 import type { AccountView } from "@/components/accounts/types";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import type { RowAction } from "@/components/shared/list-row";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -27,38 +26,42 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { lazySheet } from "@/components/shared/lazy-sheet";
+
+const AccountFormSheet = lazySheet(() =>
+  import("@/components/accounts/account-form-sheet").then(
+    (file) => file.AccountFormSheet,
+  ),
+);
+const AdjustBalanceSheet = lazySheet(() =>
+  import("@/components/accounts/adjust-balance-sheet").then(
+    (file) => file.AdjustBalanceSheet,
+  ),
+);
 
 type Dialog = "archive" | "delete" | "cannot-delete";
 
 /**
- * Edit, Archive and Delete for one account: the same menu on the list row
- * and on the account's own screen.
+ * Edit, Adjust balance, Archive and Delete for an account: one list of
+ * actions and one set of dialogs, however many accounts are on screen.
  *
- * There used to be two, and they disagreed. The row had Delete and the
- * detail did not; the row's Delete was a disabled item reading "Delete (has
- * records)" for most accounts; and Archive acted on a single tap from a
- * 28px item sitting directly on top of Delete. A thumb aiming for Delete on
- * a phone could archive the account with nothing to stop it.
- *
- * So, one rule each:
  *  - Archive hides, so it asks first. Restore only brings something back,
  *    so it does not.
- *  - Delete is always a live item, set apart below a divider. It confirms
- *    when the account is empty and explains when it is not, and the
- *    explanation has no Archive button in it: choosing Delete never ends in
- *    an archive.
+ *  - Delete is always live. It confirms when the account is empty and
+ *    explains when it is not, and the explanation has no Archive button in
+ *    it: choosing Delete never ends in an archive.
  */
-export function AccountMenu({
-  account,
+export function useAccountActions({
   onEdit,
   onDeleted,
 }: {
-  account: AccountView;
-  onEdit: () => void;
+  onEdit: (account: AccountView) => void;
   /** Where to go once the account no longer exists. */
   onDeleted?: () => void;
 }) {
   const router = useRouter();
+  // Kept after its dialog shuts, so the words do not change on the way out.
+  const [account, setAccount] = React.useState<AccountView | null>(null);
   const [dialog, setDialog] = React.useState<Dialog | null>(null);
   const [working, setWorking] = React.useState(false);
   const [adjusting, setAdjusting] = React.useState(false);
@@ -68,7 +71,12 @@ export function AccountMenu({
   const shown = React.useRef<Dialog>("archive");
   if (dialog) shown.current = dialog;
 
-  async function setArchived(archived: boolean) {
+  function ask(about: AccountView, next: Dialog) {
+    setAccount(about);
+    setDialog(next);
+  }
+
+  async function setArchived(account: AccountView, archived: boolean) {
     setWorking(true);
     try {
       const result = await setAccountArchived({ id: account.id, archived });
@@ -89,7 +97,7 @@ export function AccountMenu({
     }
   }
 
-  async function remove() {
+  async function remove(account: AccountView) {
     setWorking(true);
     try {
       const result = await deleteAccount({ id: account.id });
@@ -118,59 +126,45 @@ export function AccountMenu({
 
   const which = dialog ?? shown.current;
 
-  return (
+  /** The same actions for a row's menu and the account's own screen. */
+  function actionsFor(account: AccountView): RowAction[] {
+    return [
+      { label: "Edit", icon: Pencil, onAction: () => onEdit(account) },
+      ...(account.archived
+        ? [
+            {
+              label: "Restore",
+              icon: ArchiveRestore,
+              onAction: () => void setArchived(account, false),
+            },
+          ]
+        : [
+            {
+              label: "Adjust balance",
+              icon: Scale,
+              onAction: () => {
+                setAccount(account);
+                setAdjusting(true);
+              },
+            },
+            {
+              label: "Archive",
+              icon: Archive,
+              onAction: () => ask(account, "archive"),
+            },
+          ]),
+      {
+        label: "Delete",
+        icon: Trash2,
+        tone: "destructive",
+        onAction: () =>
+          ask(account, account.usageCount > 0 ? "cannot-delete" : "delete"),
+      },
+    ];
+  }
+
+  const dialogs = account ? (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon-touch"
-            aria-label={`Actions for ${account.name}`}
-            disabled={working}
-          >
-            <EllipsisVertical className="size-5" aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
-
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={onEdit}>
-            <Pencil aria-hidden="true" />
-            Edit
-          </DropdownMenuItem>
-
-          {account.archived ? null : (
-            <DropdownMenuItem onSelect={() => setAdjusting(true)}>
-              <Scale aria-hidden="true" />
-              Adjust balance
-            </DropdownMenuItem>
-          )}
-
-          {account.archived ? (
-            <DropdownMenuItem onSelect={() => void setArchived(false)}>
-              <ArchiveRestore aria-hidden="true" />
-              Restore
-            </DropdownMenuItem>
-          ) : (
-            <DropdownMenuItem onSelect={() => setDialog("archive")}>
-              <Archive aria-hidden="true" />
-              Archive
-            </DropdownMenuItem>
-          )}
-
-          <DropdownMenuSeparator />
-
-          <DropdownMenuItem
-            variant="destructive"
-            onSelect={() =>
-              setDialog(account.usageCount > 0 ? "cannot-delete" : "delete")
-            }
-          >
-            <Trash2 aria-hidden="true" />
-            Delete
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-
       <AdjustBalanceSheet
         open={adjusting}
         onOpenChange={setAdjusting}
@@ -186,7 +180,7 @@ export function AccountMenu({
           confirmLabel="Archive"
           tone="default"
           pending={working}
-          onConfirm={() => void setArchived(true)}
+          onConfirm={() => void setArchived(account, true)}
         />
       ) : which === "delete" ? (
         <ConfirmDialog
@@ -196,7 +190,7 @@ export function AccountMenu({
           description="This account has no records, so nothing else changes. This cannot be undone."
           confirmLabel="Delete"
           pending={working}
-          onConfirm={() => void remove()}
+          onConfirm={() => void remove(account)}
         />
       ) : (
         <ConfirmDialog
@@ -208,21 +202,50 @@ export function AccountMenu({
         />
       )}
     </>
-  );
+  ) : null;
+
+  return { actionsFor, working, dialogs };
 }
 
 /** The menu on an account's own screen, which owns its edit sheet. */
 export function AccountActions({ account }: { account: AccountView }) {
   const router = useRouter();
   const [editing, setEditing] = React.useState(false);
+  const { actionsFor, working, dialogs } = useAccountActions({
+    onEdit: () => setEditing(true),
+    onDeleted: () => router.replace("/accounts"),
+  });
 
   return (
     <>
-      <AccountMenu
-        account={account}
-        onEdit={() => setEditing(true)}
-        onDeleted={() => router.replace("/accounts")}
-      />
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon-touch"
+            aria-label={`Actions for ${account.name}`}
+            disabled={working}
+          >
+            <EllipsisVertical className="size-5" aria-hidden="true" />
+          </Button>
+        </DropdownMenuTrigger>
+
+        <DropdownMenuContent align="end">
+          {actionsFor(account).map((action) => (
+            <React.Fragment key={action.label}>
+              {action.tone === "destructive" ? <DropdownMenuSeparator /> : null}
+              <DropdownMenuItem
+                variant={action.tone}
+                onSelect={action.onAction}
+              >
+                <action.icon aria-hidden="true" />
+                {action.label}
+              </DropdownMenuItem>
+            </React.Fragment>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {dialogs}
       <AccountFormSheet
         open={editing}
         onOpenChange={setEditing}

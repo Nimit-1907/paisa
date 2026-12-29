@@ -272,9 +272,9 @@ export function PersonSheet({
                       {KIND_LABEL[movement.kind]}
                     </span>
                     <span className="text-text-secondary block truncate text-sm">
-                      {when.format(new Date(movement.occurredAt))} ·{" "}
+                      {when.format(new Date(movement.occurredAt))},{" "}
                       {movement.accountName}
-                      {movement.note ? ` · ${movement.note}` : ""}
+                      {movement.note ? `, ${movement.note}` : ""}
                     </span>
                   </span>
                   <span className="amount shrink-0 text-sm font-semibold">

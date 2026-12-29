@@ -71,6 +71,8 @@ type ListRowProps = {
   inset?: boolean;
   /** The title may take a second line rather than be cut. */
   wrap?: boolean;
+  /** The quiet line may too, where every word of it is needed. */
+  wrapSubtitle?: boolean;
   /**
    * Held under a finger, in place of the menu, which a mouse still has. For
    * a list that picks several at once: holding one is how that starts.
@@ -113,6 +115,7 @@ export function ListRow({
   hoverActions,
   dense = false,
   wrap = false,
+  wrapSubtitle = false,
   inset = false,
   onHold,
   className,
@@ -235,8 +238,19 @@ export function ListRow({
           {titleBadge}
         </span>
         {subtitle ? (
-          <span className="text-text-secondary flex items-center gap-1 truncate text-sm">
-            {subtitle}
+          <span
+            className={cn(
+              "text-text-secondary text-sm",
+              wrapSubtitle
+                ? "line-clamp-2 break-words"
+                : "flex items-center gap-1 truncate",
+            )}
+          >
+            {typeof subtitle === "string" && !wrapSubtitle ? (
+              <span className="truncate">{subtitle}</span>
+            ) : (
+              subtitle
+            )}
           </span>
         ) : null}
       </span>

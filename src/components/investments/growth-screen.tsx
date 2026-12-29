@@ -2,16 +2,15 @@
 
 import * as React from "react";
 
-import Link from "next/link";
-
-import { PauseCircle, TrendingUp } from "@/components/icons";
+import { TrendingUp } from "@/components/icons";
 
 import { NewInvestmentButton } from "@/components/investments/new-investment-button";
 import { useFormatMoney } from "@/components/profile-provider";
 import { Amount } from "@/components/shared/amount";
 import { EmptyState } from "@/components/shared/empty-state";
 import { HeroStat } from "@/components/shared/hero-stat";
-import { SectionHeader } from "@/components/shared/section-header";
+import { ListRow } from "@/components/shared/list-row";
+import { Section } from "@/components/shared/section";
 import { SegmentedControl } from "@/components/shared/segmented-control";
 import { Card, ListCard } from "@/components/shared/surface";
 import { Tile } from "@/components/shared/tile";
@@ -62,80 +61,69 @@ export function GrowthScreen({
   }
 
   return (
-    <div className="space-y-6">
-      <SegmentedControl
-        label="How far ahead"
-        value={String(years) as `${Horizon}`}
-        onChange={(next) => setYears(Number(next) as Horizon)}
-        options={HORIZONS.map((value) => ({
-          value: String(value) as `${Horizon}`,
-          label: `${value}y`,
-        }))}
-      />
-
+    <div className="space-y-2">
       <HeroStat
-        label={`Put in by ${until}`}
+        label={`put in by ${until}`}
         value={<Amount value={BigInt(projection.total)} whole />}
         helper={
           projection.added > 0
             ? `${whole(projection.added)} more than today's ${whole(projection.now)}`
             : `The same as today: nothing is set to repeat`
         }
-      />
+      >
+        <div className="mt-3 [&_button]:min-w-11">
+          <SegmentedControl
+            label="How far ahead"
+            value={String(years) as `${Horizon}`}
+            onChange={(next) => setYears(Number(next) as Horizon)}
+            options={HORIZONS.map((value) => ({
+              value: String(value) as `${Horizon}`,
+              label: `${value}y`,
+            }))}
+          />
+        </div>
+      </HeroStat>
 
-      <p className="text-text-secondary px-1 text-sm">
+      <p className="text-text-secondary px-1 pt-1 text-sm">
         Counts what you have in today plus every instalment your schedules will
         post by then. No returns are assumed, and payouts are not predicted.
       </p>
 
       {projection.byGoal.length > 0 ? (
-        <section aria-label="By goal" className="space-y-1.5">
-          <SectionHeader title="By goal" />
+        <Section title="By goal">
           <ListCard>
             {projection.byGoal.map((row) => {
               const target = row.goal?.targetAmount ?? null;
               return (
                 <li key={row.goal?.id ?? "none"}>
-                  <Link
+                  <ListRow
                     href={`/investments/goals/${row.goal?.id ?? "none"}`}
-                    className="hoverable:bg-surface-muted flex min-h-16 items-center gap-3 py-2"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold">
-                        {row.goal?.name ?? "No goal"}
-                      </span>
-                      <span className="text-text-secondary block truncate text-sm">
-                        {[
-                          row.added > 0
-                            ? `+${whole(row.added)} from today`
-                            : "No instalments",
-                          target
-                            ? row.total >= target
-                              ? "target reached"
-                              : `${Math.round((row.total / target) * 100)}% of target`
-                            : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </span>
-                    </span>
-                    <span className="shrink-0 text-sm font-semibold">
-                      <Amount value={BigInt(row.total)} whole />
-                    </span>
-                  </Link>
+                    title={row.goal?.name ?? "No goal"}
+                    subtitle={[
+                      row.added > 0
+                        ? `+${whole(row.added)} from today`
+                        : "No instalments",
+                      target
+                        ? row.total >= target
+                          ? "target reached"
+                          : `${Math.round((row.total / target) * 100)}% of target`
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                    trailing={<Amount value={BigInt(row.total)} whole />}
+                  />
                 </li>
               );
             })}
           </ListCard>
-        </section>
+        </Section>
       ) : null}
 
-      <section aria-label="What keeps adding" className="space-y-1.5">
-        <SectionHeader
-          className=""
-          title="What keeps adding"
-          description={`Instalments from now to ${until}`}
-        />
+      <Section
+        title="What keeps adding"
+        description={`Instalments from now to ${until}`}
+      >
         {projection.contributors.length === 0 ? (
           <Card className="space-y-3 p-4 text-center">
             <p className="text-text-secondary text-sm">
@@ -154,68 +142,56 @@ export function GrowthScreen({
               const schedule = investment.schedule;
               return (
                 <li key={investment.id}>
-                  <Link
+                  <ListRow
+                    wrap
                     href={`/investments/${investment.id}`}
-                    className="hoverable:bg-surface-muted flex min-h-16 items-center gap-3 py-2"
-                  >
-                    <Tile tint={meta.tint} icon={meta.icon} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold">
-                        {investment.name}
-                      </span>
-                      <span className="text-text-secondary block truncate text-sm">
-                        {schedule ? `${whole(schedule.amount)} × ` : ""}
-                        {contributor.count}
-                        {contributor.endsOn
-                          ? `, ends ${formatMonthYear(contributor.endsOn)}`
-                          : ""}
-                      </span>
-                    </span>
-                    <span className="shrink-0 text-sm font-semibold">
-                      +<Amount value={BigInt(contributor.added)} whole />
-                    </span>
-                  </Link>
+                    leading={<Tile tint={meta.tint} icon={meta.icon} />}
+                    title={investment.name}
+                    subtitle={`${schedule ? `${whole(schedule.amount)} × ` : ""}${contributor.count}${
+                      contributor.endsOn
+                        ? `, ends ${formatMonthYear(contributor.endsOn)}`
+                        : ""
+                    }`}
+                    trailing={
+                      <>
+                        +<Amount value={BigInt(contributor.added)} whole />
+                      </>
+                    }
+                  />
                 </li>
               );
             })}
           </ListCard>
         )}
-      </section>
+      </Section>
 
       {projection.paused.length > 0 ? (
-        <section aria-label="Paused" className="space-y-1.5">
-          <SectionHeader
-            className=""
-            title="Paused"
-            description="Not counted until you resume them"
-          />
+        <Section title="Paused" description="Not counted until you resume them">
           <ListCard>
             {projection.paused.map((investment) => (
               <li key={investment.id}>
-                <Link
+                <ListRow
+                  wrap
                   href={`/investments/${investment.id}`}
-                  className="hoverable:bg-surface-muted flex min-h-14 items-center gap-3 py-2"
-                >
-                  <PauseCircle
-                    className="text-text-secondary size-5 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">
-                    {investment.name}
-                  </span>
-                  {investment.schedule ? (
-                    <span className="text-text-secondary shrink-0 text-sm">
-                      {whole(investment.schedule.amount)}{" "}
-                      {CADENCE_LABELS[
-                        investment.schedule.cadence
-                      ].toLowerCase()}
-                    </span>
-                  ) : null}
-                </Link>
+                  leading={
+                    <Tile
+                      tint={KIND_META[investment.kind].tint}
+                      icon={KIND_META[investment.kind].icon}
+                    />
+                  }
+                  title={investment.name}
+                  subtitle={
+                    investment.schedule
+                      ? `${whole(investment.schedule.amount)} ${CADENCE_LABELS[
+                          investment.schedule.cadence
+                        ].toLowerCase()}`
+                      : undefined
+                  }
+                />
               </li>
             ))}
           </ListCard>
-        </section>
+        </Section>
       ) : null}
     </div>
   );

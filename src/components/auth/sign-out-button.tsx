@@ -7,20 +7,14 @@ import { Loader2, LogOut } from "@/components/icons";
 import { signOut } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
 
-/**
- * Sign out, in expense text on a plain surface.
- *
- * The `destructive` variant rather than the colour of the thing it is:
- * signing out loses nothing, but it is the one row in the Account group
- * that ends the session, and the brief asks for it to read that way.
- */
+/** Sign out. Not red: it loses nothing, and red says money or danger. */
 export function SignOutButton({ className }: { className?: string }) {
   const [pending, startTransition] = React.useTransition();
 
   return (
     <Button
       type="button"
-      variant="destructive"
+      variant="secondary"
       size="touch"
       className={className}
       disabled={pending}

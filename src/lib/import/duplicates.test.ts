@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { countKeys, duplicateKey, markDuplicates } from "@/lib/import/duplicates";
+import {
+  countKeys,
+  duplicateKey,
+  markDuplicates,
+} from "@/lib/import/duplicates";
 
 /**
  * Re-uploading a statement must never book anything twice, and two real
@@ -31,9 +35,9 @@ describe("countKeys", () => {
 
 describe("markDuplicates", () => {
   it("passes rows with nothing like them", () => {
-    expect(markDuplicates([row("expense", 100n, "2026-11-01")], new Map())).toEqual([
-      false,
-    ]);
+    expect(
+      markDuplicates([row("expense", 100n, "2026-11-01")], new Map()),
+    ).toEqual([false]);
   });
 
   it("marks a row the account already has, by type, amount and date", () => {

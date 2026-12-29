@@ -1,99 +1,68 @@
 import type { Metadata } from "next";
 
-import Link from "next/link";
-
-import { ChevronRight, User } from "@/components/icons";
+import { User } from "@/components/icons";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
 import { InstallButton } from "@/components/pwa/install-button";
-import { SectionHeader } from "@/components/shared/section-header";
-import { HeroCard, ListCard } from "@/components/shared/surface";
+import { LinkRow } from "@/components/shared/link-row";
+import { Section } from "@/components/shared/section";
+import { Card, ListCard } from "@/components/shared/surface";
+import { initials } from "@/lib/initials";
 import { MORE_GROUPS } from "@/lib/nav";
 import { getProfile, getSessionUser } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "More" };
 
-/**
- * The destinations, in the four groups the brief names.
- *
- * Built from `MORE_ITEMS` rather than beside it, so the sidebar and this
- * screen cannot drift apart about what a screen is called.
- */
+/** Every screen that is not on the bar, from the list the sidebar uses. */
 export default async function MorePage() {
   const [profile, user] = await Promise.all([getProfile(), getSessionUser()]);
 
-  // Two letters at most, as in the header's avatar.
-  const initials = (profile?.display_name ?? "")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
+  const name = profile?.display_name ?? "";
 
   return (
     <PageShell>
-      <PageHeader title="More" description="Plans, accounts and settings" />
+      <PageHeader title="More" />
 
-      {/* The one bold card: who is signed in. Everything below it is a
-          place to go, and a list of destinations has no hero in it. */}
-      <HeroCard flat className="flex items-center gap-3">
-        <span className="bg-accent-soft text-accent flex size-12 shrink-0 items-center justify-center rounded-full text-base font-semibold">
-          {initials || <User className="size-5" aria-hidden="true" />}
+      <Card className="flex items-center gap-3 px-4 py-3">
+        <span
+          aria-hidden="true"
+          className="bg-accent-soft text-accent flex size-12 shrink-0 items-center justify-center rounded-full font-semibold"
+        >
+          {initials(name) || <User className="size-5" />}
         </span>
         <div className="min-w-0">
-          <p className="font-extrabold truncate text-xl tracking-[-0.02em]">
-            {profile?.display_name ?? "Your account"}
+          <p className="truncate text-xl font-extrabold tracking-[-0.02em]">
+            {name || "Your account"}
           </p>
           <p className="text-text-secondary truncate text-sm">{user?.email}</p>
         </div>
-      </HeroCard>
+      </Card>
 
-      {/*
-        From lg up the sidebar lists every one of these destinations and
-        carries the theme toggle, so the page keeps only what the sidebar
-        does not: who is signed in, and install.
-      */}
-      {MORE_GROUPS.map((group) => (
-        <section key={group.title} className="mt-6 lg:hidden">
-          <SectionHeader className="mb-1.5" title={group.title} />
-
-          <ListCard>
-            {group.items.map((item) => {
-              const Icon = item.icon;
-              return (
+      {/* From lg the sidebar lists every one of these, so the page keeps
+          only what the sidebar does not: who is signed in, and install. */}
+      <div className="mt-2 space-y-2 lg:hidden">
+        {MORE_GROUPS.map((group) => (
+          <Section key={group.title} title={group.title}>
+            <ListCard>
+              {group.items.map((item) => (
                 <li key={item.href}>
-                  <Link
+                  <LinkRow
                     href={item.href}
-                    className="hoverable:bg-surface-muted flex min-h-16 items-center gap-3 py-2.5 transition-colors"
-                  >
-                    <span className="bg-surface-muted text-text rounded-control flex size-10 shrink-0 items-center justify-center">
-                      <Icon className="size-5" aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold">{item.label}</span>
-                      {/* Wraps rather than cuts: the description is the
-                          only thing saying what is behind the row. */}
-                      <span className="text-text-secondary block text-sm">
-                        {item.description}
-                      </span>
-                    </span>
-                    <ChevronRight
-                      className="text-text-secondary size-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                  </Link>
+                    icon={item.icon}
+                    title={item.label}
+                    detail={item.description}
+                  />
                 </li>
-              );
-            })}
-          </ListCard>
-        </section>
-      ))}
+              ))}
+            </ListCard>
+          </Section>
+        ))}
+      </div>
 
-      {/* Theme and Sign out live in Settings alone: one place for each,
-          and this screen stays an index of where to go. Install is here
-          because it is about the app on this device, not the account. */}
-      <div className="mt-5">
+      {/* Theme and Sign out are in Settings alone. Install is here because
+          it is about the app on this device, not the account. */}
+      <div className="mt-4">
         <InstallButton />
       </div>
     </PageShell>

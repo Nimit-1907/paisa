@@ -10,7 +10,7 @@ import type {
   AccountOption,
   CategoryOption,
 } from "@/components/shared/entry-pickers";
-import { SectionHeader } from "@/components/shared/section-header";
+import { Section } from "@/components/shared/section";
 import { ListCard } from "@/components/shared/surface";
 import { Tile } from "@/components/shared/tile";
 import { Button } from "@/components/ui/button";
@@ -63,12 +63,7 @@ export function RecurringSuggestions({
   }
 
   return (
-    <section aria-label="Looks like it repeats" className="space-y-1.5">
-      <SectionHeader
-        className=""
-        title="Looks like it repeats"
-        count={shown.length}
-      />
+    <Section title="Looks like it repeats" count={shown.length}>
       <ListCard>
         {shown.map((suggestion) => {
           const category = categories.find(
@@ -77,47 +72,39 @@ export function RecurringSuggestions({
           const account = accounts.find(
             (each) => each.id === suggestion.accountId,
           );
-          const every =
-            suggestion.frequency === "weekly" ? "Weekly" : "Monthly";
+          const income = suggestion.type === "income";
           return (
-            <li key={suggestion.key} className="space-y-2 py-3">
-              <div className="flex items-center gap-3">
-                <Tile tinted tint={category?.tint} icon={category?.icon ?? null} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold">
-                    {suggestion.label}
-                  </span>
-                  <span className="text-text-secondary block truncate text-sm">
-                    {every}, added {suggestion.seen} times
-                  </span>
-                </span>
-                <span
-                  className={cn(
-                    "amount shrink-0 text-sm font-semibold",
-                    suggestion.type === "income" && "text-income",
-                  )}
-                >
-                  <Amount
-                    value={BigInt(suggestion.amount)}
-                    signDisplay="never"
-                  />
-                </span>
+            <li key={suggestion.key} className="space-y-2.5 py-3">
+              <div className="flex gap-3">
+                <Tile
+                  tinted
+                  tint={category?.tint}
+                  icon={category?.icon ?? null}
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-baseline justify-between gap-3 font-semibold">
+                    <span className="line-clamp-2 leading-snug break-words">
+                      {suggestion.label}
+                    </span>
+                    <span className={cn("shrink-0", income && "text-income")}>
+                      {income ? "+" : ""}
+                      <Amount
+                        value={BigInt(suggestion.amount)}
+                        signDisplay="never"
+                      />
+                    </span>
+                  </p>
+                  <p className="text-text-secondary text-sm">
+                    {suggestion.frequency === "weekly" ? "Weekly" : "Monthly"},
+                    added {suggestion.seen} times
+                    {account
+                      ? ` ${income ? "to" : "from"} ${account.name}`
+                      : ""}
+                    . Next would be {dayLabel(suggestion.nextOn)}
+                  </p>
+                </div>
               </div>
-              <p className="text-text-secondary text-sm">
-                {account
-                  ? `${suggestion.type === "income" ? "Into" : "From"} ${account.name}. `
-                  : ""}
-                Next would be {dayLabel(suggestion.nextOn)}.
-              </p>
               <div className="flex gap-2">
-                <Button
-                  variant="ghost"
-                  size="touch"
-                  className="flex-1"
-                  onClick={() => void dismiss(suggestion.key)}
-                >
-                  Not a repeat
-                </Button>
                 <Button
                   // Quiet, not filled: up to three of these are on screen.
                   variant="secondary"
@@ -127,11 +114,19 @@ export function RecurringSuggestions({
                 >
                   Make it recurring
                 </Button>
+                <Button
+                  variant="ghost"
+                  size="touch"
+                  className="text-text-secondary px-3"
+                  onClick={() => void dismiss(suggestion.key)}
+                >
+                  Not a repeat
+                </Button>
               </div>
             </li>
           );
         })}
       </ListCard>
-    </section>
+    </Section>
   );
 }

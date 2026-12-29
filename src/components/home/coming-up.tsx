@@ -63,7 +63,6 @@ export function ComingUp({
   return (
     <section aria-label="Coming up">
       <SectionHeader
-        large
         title="Coming up"
         // The row runs off the side, so the title says how many there are.
         count={`${unpaid} ${unpaid === 1 ? "bill" : "bills"}`}

@@ -43,7 +43,10 @@ const pointsAreGrouping = (text: string) =>
  * ("1,234.56"). Anything that mixes the two ways ("1,234,5", "1.23,45") is
  * refused rather than read one way or the other.
  */
-function normaliseSeparators(body: string, decimalComma: boolean): string | null {
+function normaliseSeparators(
+  body: string,
+  decimalComma: boolean,
+): string | null {
   const last = [...body.matchAll(SEPARATOR)].at(-1);
   if (!last || last.index === undefined) return body;
 

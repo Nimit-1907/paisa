@@ -30,10 +30,7 @@ export default async function RecurringPage() {
 
   return (
     <PageShell>
-      <PageHeader
-        title="Recurring"
-        description="Bills and income that repeat"
-      />
+      <PageHeader title="Recurring" />
 
       <RecurringScreen
         rules={rules}

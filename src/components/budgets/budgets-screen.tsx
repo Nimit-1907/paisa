@@ -167,7 +167,7 @@ export function BudgetsScreen({
               />
             ) : (
               <section aria-label="By category">
-                <SectionHeader large title="By category" />
+                <SectionHeader title="By category" />
                 <div className="panel rounded-card px-4">
                   <LimitRow icon={Plus} onClick={() => openSheet(null)}>
                     Set a budget to see where the limit goes

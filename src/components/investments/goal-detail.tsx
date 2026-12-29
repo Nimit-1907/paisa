@@ -6,15 +6,14 @@ import { useRouter } from "next/navigation";
 
 import { Pencil, Target } from "@/components/icons";
 
-import { GoalSheet } from "@/components/investments/goal-sheet";
 import { InvestmentList } from "@/components/investments/investment-list";
 import { NewInvestmentButton } from "@/components/investments/new-investment-button";
 import { useCurrency, useFormatMoney } from "@/components/profile-provider";
 import { Amount } from "@/components/shared/amount";
-import { EmptyState } from "@/components/shared/empty-state";
+import { EmptyNote, EmptyState } from "@/components/shared/empty-state";
 import { HeroStat } from "@/components/shared/hero-stat";
 import { ProgressBar } from "@/components/shared/progress-bar";
-import { SectionHeader } from "@/components/shared/section-header";
+import { Section } from "@/components/shared/section";
 import { Button } from "@/components/ui/button";
 import { type GoalPlan, goalMonthLabel, goalPlan } from "@/lib/goal-plan";
 import { cn } from "@/lib/utils";
@@ -23,6 +22,11 @@ import {
   type InvestmentGoal,
   projectContributions,
 } from "@/lib/investments";
+import { lazySheet } from "@/components/shared/lazy-sheet";
+
+const GoalSheet = lazySheet(() =>
+  import("@/components/investments/goal-sheet").then((file) => file.GoalSheet),
+);
 
 /**
  * One goal: how much is in it, how far it is from its target, what keeps
@@ -75,13 +79,13 @@ export function GoalDetail({
     formatMoney(BigInt(Math.round(value)), { whole: true });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2">
       <HeroStat
-        label={goal ? "In this goal" : "Not in any goal"}
+        label={goal ? "saved" : "not in any goal"}
         value={<Amount value={BigInt(net)} whole />}
         helper={
           monthly > 0
-            ? `${whole(monthly)} a month going in · ${whole(inFiveYears.total)} put in by ${inFiveYears.until.slice(0, 4)}`
+            ? `${whole(monthly)} a month going in`
             : `${open.length} open ${open.length === 1 ? "investment" : "investments"}`
         }
       >
@@ -90,6 +94,7 @@ export function GoalDetail({
             <ProgressBar
               percent={percent}
               label={`${Math.round(percent)}% of target`}
+              tone="towards"
             />
             <p className="text-text-secondary text-sm">
               {percent >= 100
@@ -98,63 +103,61 @@ export function GoalDetail({
                     goal?.targetDate
                       ? ` by ${goalMonthLabel(goal.targetDate)}`
                       : ""
-                  } · ${whole(target - net)} to go`}
+                  }, ${whole(target - net)} to go`}
             </p>
             {plan ? <PlanLine plan={plan} whole={whole} /> : null}
           </div>
         ) : null}
+        {monthly > 0 ? (
+          <p className="text-text-secondary mt-1.5 text-sm">
+            {whole(inFiveYears.total)} put in by {inFiveYears.until.slice(0, 4)}
+          </p>
+        ) : null}
       </HeroStat>
 
-      <div className="flex flex-wrap justify-end gap-2">
-        {goal ? (
-          <Button
-            size="touch"
-            variant="outline"
-            onClick={() => setEditing(true)}
-          >
-            <Pencil className="size-4" aria-hidden="true" />
-            Edit goal
-          </Button>
-        ) : null}
-        <NewInvestmentButton
-          goals={goals}
-          today={today}
-          goalId={goal?.id ?? null}
-        />
-      </div>
+      {goal ? (
+        <Button
+          size="touch"
+          variant="secondary"
+          className="w-full"
+          onClick={() => setEditing(true)}
+        >
+          <Pencil className="size-4" aria-hidden="true" />
+          Edit goal
+        </Button>
+      ) : null}
 
       {investments.length === 0 ? (
         <EmptyState
           icon={Target}
           title="Nothing in this goal yet"
           description="Add an investment here, or move one in with its Edit."
+          action={
+            <NewInvestmentButton
+              goals={goals}
+              today={today}
+              goalId={goal?.id ?? null}
+            />
+          }
         />
       ) : (
         <>
-          <section aria-label="Open" className="space-y-1.5">
-            <SectionHeader title="Open" count={open.length} />
+          <Section title="Open" count={open.length}>
             {open.length > 0 ? (
               <InvestmentList investments={open} goals={goals} today={today} />
             ) : (
-              <p className="text-text-secondary bg-surface rounded-card border border-dashed px-4 py-6 text-center text-sm">
-                Nothing open in this goal.
-              </p>
+              <EmptyNote>Nothing open in this goal.</EmptyNote>
             )}
-          </section>
+          </Section>
 
           {closed.length > 0 ? (
-            <section aria-label="Closed" className="space-y-1.5">
-              <SectionHeader
-                className=""
-                title="Closed"
-                count={closed.length}
-              />
+            <Section title="Closed" count={closed.length}>
               <InvestmentList
                 investments={closed}
                 goals={goals}
                 today={today}
               />
-            </section>
+            </Section>
           ) : null}
         </>
       )}
@@ -195,7 +198,7 @@ function PlanLine({
   return (
     <p className="text-sm">
       <span className="text-text-secondary">
-        {whole(plan.needed)} a month needed ·{" "}
+        {whole(plan.needed)} a month needed.{" "}
       </span>
       <span
         className={cn(
@@ -209,13 +212,12 @@ function PlanLine({
       </span>
       {plan.status === "behind" ? (
         <span className="text-text-secondary">
-          {" "}
-          ·{" "}
+          {". "}
           {plan.reachedBy
-            ? `at this rate, ${goalMonthLabel(plan.reachedBy)}`
+            ? `At this rate, ${goalMonthLabel(plan.reachedBy)}`
             : plan.farOff
-              ? "at this rate, more than 50 years away"
-              : "nothing going in yet"}
+              ? "At this rate, more than 50 years away"
+              : "Nothing going in yet"}
         </span>
       ) : null}
     </p>

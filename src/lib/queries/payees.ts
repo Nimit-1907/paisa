@@ -19,7 +19,7 @@ export async function getPayeeTotals(since: string): Promise<PayeeTotal[]> {
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await supabase
       .from("transactions")
-      .select("payee, amount, category:categories(name, icon)")
+      .select("payee, amount, category:categories(name, icon, tint)")
       .eq("type", "expense")
       .not("payee", "is", null)
       .gte("occurred_at", since)
@@ -34,6 +34,7 @@ export async function getPayeeTotals(since: string): Promise<PayeeTotal[]> {
         amount: fromDb(row.amount).toString(),
         categoryName: row.category?.name ?? null,
         categoryIcon: row.category?.icon ?? null,
+        categoryTint: row.category?.tint ?? null,
       })),
     );
     if (data.length < PAGE) return payeeTotals(records);

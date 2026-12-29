@@ -139,27 +139,25 @@ export async function getInvestmentEntries(
   }));
 }
 
-export const getInvestmentGoals = cache(
-  async (): Promise<InvestmentGoal[]> => {
-    const supabase = await createClient();
+export const getInvestmentGoals = cache(async (): Promise<InvestmentGoal[]> => {
+  const supabase = await createClient();
 
-    const { data, error } = await supabase
-      .from("investment_goals")
-      .select("id, name, tint, target_amount, target_date")
-      .order("sort_order")
-      .order("created_at");
+  const { data, error } = await supabase
+    .from("investment_goals")
+    .select("id, name, tint, target_amount, target_date")
+    .order("sort_order")
+    .order("created_at");
 
-    if (error) throw new Error(error.message);
+  if (error) throw new Error(error.message);
 
-    return data.map((row) => ({
-      id: row.id,
-      name: row.name,
-      tint: isTint(row.tint) ? row.tint : "neutral",
-      targetAmount: row.target_amount,
-      targetDate: row.target_date,
-    }));
-  },
-);
+  return data.map((row) => ({
+    id: row.id,
+    name: row.name,
+    tint: isTint(row.tint) ? row.tint : "neutral",
+    targetAmount: row.target_amount,
+    targetDate: row.target_date,
+  }));
+});
 
 /**
  * What went into open investments this calendar month, `from` being the

@@ -2,13 +2,7 @@
 
 import * as React from "react";
 
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Calendar,
-  Repeat,
-  Wallet,
-} from "@/components/icons";
+import { Calendar, Repeat, Wallet } from "@/components/icons";
 
 import { FieldCard } from "@/components/shared/field-card";
 import { HeroSplit, HeroStat } from "@/components/shared/hero-stat";
@@ -17,7 +11,7 @@ import { Pill } from "@/components/shared/pill";
 import { ProgressBar } from "@/components/shared/progress-bar";
 import { SectionHeader } from "@/components/shared/section-header";
 import { SegmentedControl } from "@/components/shared/segmented-control";
-import { Card, HeroCard, ListCard } from "@/components/shared/surface";
+import { Card, ListCard } from "@/components/shared/surface";
 import { Tile } from "@/components/shared/tile";
 import { TilePicker } from "@/components/shared/tile-picker";
 import { TintPicker } from "@/components/shared/tint-picker";
@@ -197,18 +191,8 @@ function Heroes() {
         helper="₹1,153 a day · 16 days left"
         split={
           <>
-            <HeroSplit
-              tint="bg-tint-mint"
-              icon={<ArrowDownLeft className="size-3.5" />}
-              label="Income"
-              value="+₹62,000"
-            />
-            <HeroSplit
-              tint="bg-tint-rose"
-              icon={<ArrowUpRight className="size-3.5" />}
-              label="Spent"
-              value="−₹43,550"
-            />
+            <HeroSplit label="Income" value="+₹62,000" />
+            <HeroSplit label="Spent" value="−₹43,550" />
           </>
         }
       >
@@ -481,7 +465,7 @@ function Feedback() {
         <Skeleton className="h-3 w-32" />
       </Card>
 
-      <HeroCard className="text-center">
+      <Card className="p-4 text-center">
         <p className="text-sm font-semibold">Nothing here yet</p>
         <p className="text-text-secondary mt-1 text-xs">
           One sentence, one button.
@@ -489,7 +473,7 @@ function Feedback() {
         <Button size="touch" className="mt-3">
           Add record
         </Button>
-      </HeroCard>
+      </Card>
     </Group>
   );
 }

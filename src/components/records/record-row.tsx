@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 export function RecordRow({
   record,
   when,
+  account,
   term,
   pending = false,
   highlight = false,
@@ -45,6 +46,11 @@ export function RecordRow({
   record: TransactionRow;
   /** Its day, where the list around it does not already say. */
   when?: string;
+  /**
+   * The account whose page this is. Its name is not repeated on every row,
+   * and a transfer into it is money in.
+   */
+  account?: string;
   /** A searched word, marked where it is found. */
   term?: string;
   /** True while the row is still being saved. */
@@ -65,13 +71,16 @@ export function RecordRow({
   onSelect?: () => void;
 }) {
   const transfer = record.type === "transfer";
-  const income = record.type === "income";
+  const income =
+    record.type === "income" || (transfer && record.toAccountId === account);
   const name = recordName(record);
   const category = record.categoryName ?? "No category";
-  const under =
-    name === category
-      ? record.accountName
-      : `${category}, ${record.accountName}`;
+  const under = [
+    name === category ? null : category,
+    account ? null : record.accountName,
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   // Activity has the date beside every row, so its tiles give up a little.
   const tile = inset ? "size-9" : "size-10";
@@ -135,7 +144,14 @@ export function RecordRow({
         </>
       }
       subtitle={
-        transfer ? (
+        transfer && account ? (
+          <span className="truncate">
+            {when ? `${when}, ` : ""}
+            {income
+              ? `from ${record.accountName}`
+              : `to ${record.toAccountName ?? ""}`}
+          </span>
+        ) : transfer ? (
           // Each account gives up its end, so where the money went is never
           // the part that is cut.
           <span className="flex min-w-0 whitespace-pre">
@@ -150,7 +166,7 @@ export function RecordRow({
           </span>
         ) : (
           <span className="truncate">
-            {when ? `${when}, ` : ""}
+            {[when, under].filter(Boolean).length === 2 ? `${when}, ` : when}
             <Marked text={under} term={term} />
           </span>
         )
@@ -159,7 +175,7 @@ export function RecordRow({
         <span
           className={cn(
             income && "text-income",
-            transfer && "text-text-secondary",
+            transfer && !income && "text-text-secondary",
           )}
         >
           {income ? "+" : ""}

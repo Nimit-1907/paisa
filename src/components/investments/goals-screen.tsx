@@ -6,7 +6,7 @@ import Link from "next/link";
 
 import { Plus, Target } from "@/components/icons";
 
-import { GoalSheet } from "@/components/investments/goal-sheet";
+import { HeaderAdd } from "@/components/layout/header-add";
 import { useFormatMoney } from "@/components/profile-provider";
 import { Amount } from "@/components/shared/amount";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -19,7 +19,11 @@ import {
   type InvestmentGoal,
 } from "@/lib/investments";
 import { goalMonthLabel } from "@/lib/goal-plan";
-import { cn } from "@/lib/utils";
+import { lazySheet } from "@/components/shared/lazy-sheet";
+
+const GoalSheet = lazySheet(() =>
+  import("@/components/investments/goal-sheet").then((file) => file.GoalSheet),
+);
 
 /**
  * What the money is for. One card per goal, each opening the goal's own
@@ -33,53 +37,57 @@ export function GoalsScreen({
   investments: Investment[];
   goals: InvestmentGoal[];
 }) {
-  const [creating, setCreating] = React.useState(false);
   const rows = goalTotals(goals, investments);
-
-  const newGoal = (
-    <Button size="touch" onClick={() => setCreating(true)}>
-      <Plus className="size-4" aria-hidden="true" />
-      New goal
-    </Button>
-  );
-
-  const sheet = (
-    <GoalSheet
-      open={creating}
-      onOpenChange={setCreating}
-      goal={null}
-      goalCount={goals.length}
-    />
-  );
 
   if (goals.length === 0) {
     return (
-      <>
-        <EmptyState
-          icon={Target}
-          title="No goals yet"
-          description="Retirement, a house, an emergency fund: give your investments a purpose, and set a target if you have one."
-          action={newGoal}
-        />
-        {sheet}
-      </>
+      <EmptyState
+        icon={Target}
+        title="No goals yet"
+        description="Retirement, a house, an emergency fund: give your investments a purpose, and set a target if you have one."
+        action={<NewGoalButton goalCount={goals.length} />}
+      />
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-end">{newGoal}</div>
+    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      {rows.map((row) => (
+        <li key={row.goal?.id ?? "none"}>
+          <GoalCard row={row} />
+        </li>
+      ))}
+    </ul>
+  );
+}
 
-      <ul className="grid grid-cols-1 gap-2.5 pr-1 sm:grid-cols-2">
-        {rows.map((row) => (
-          <li key={row.goal?.id ?? "none"}>
-            <GoalCard row={row} />
-          </li>
-        ))}
-      </ul>
+/** "New goal", with its sheet. */
+export function NewGoalButton({
+  goalCount,
+  inHeader = false,
+}: {
+  goalCount: number;
+  inHeader?: boolean;
+}) {
+  const [creating, setCreating] = React.useState(false);
 
-      {sheet}
-    </div>
+  return (
+    <>
+      {inHeader ? (
+        <HeaderAdd label="New goal" onClick={() => setCreating(true)} />
+      ) : (
+        <Button size="touch" onClick={() => setCreating(true)}>
+          <Plus className="size-4" aria-hidden="true" />
+          New goal
+        </Button>
+      )}
+      <GoalSheet
+        open={creating}
+        onOpenChange={setCreating}
+        goal={null}
+        goalCount={goalCount}
+      />
+    </>
   );
 }
 
@@ -95,48 +103,42 @@ function GoalCard({ row }: { row: GoalTotal }) {
   return (
     <Link
       href={`/investments/goals/${row.goal?.id ?? "none"}`}
-      className={cn(
-        "bg-surface rounded-card pressable hoverable:bg-surface-muted flex flex-col gap-2.5 p-4",
-        unassigned && "border border-dashed",
-      )}
+      className="panel rounded-card pressable flex h-full flex-col px-4 py-3"
     >
-      <span className="flex min-w-0 items-center justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-sm font-semibold">{name}</span>
+      <span className="flex items-baseline justify-between gap-3">
+        <span className="line-clamp-2 min-w-0 font-semibold break-words">
+          {name}
         </span>
         <span className="text-text-secondary shrink-0 text-sm">
           {row.count} {row.count === 1 ? "investment" : "investments"}
         </span>
       </span>
 
-      <span className="text-xl font-semibold">
+      <span className="mt-1.5 text-2xl leading-none font-extrabold tracking-[-0.02em]">
         <Amount value={BigInt(row.net)} whole />
       </span>
 
       {/* A bar only against a target. A share of everything invested
           drawn the same way read as progress towards something. */}
       {row.basis === "target" && target ? (
-        <>
-          <ProgressBar
-            percent={row.percent}
-            label={`${name}: ${percent}% of target`}
-          />
-          <span className="text-text-secondary text-sm">
-            {percent >= 100
-              ? `Target of ${formatMoney(BigInt(target), { whole: true })} reached`
-              : `${percent}% of ${formatMoney(BigInt(target), { whole: true })}${
-                  row.goal?.targetDate
-                    ? ` by ${goalMonthLabel(row.goal.targetDate)}`
-                    : ""
-                }, ${formatMoney(BigInt(Math.max(0, target - row.net)), { whole: true })} to go`}
-          </span>
-        </>
-      ) : (
-        <span className="text-text-secondary text-sm">
-          {unassigned ? "" : "No target · "}
-          {percent}% of everything invested
-        </span>
-      )}
+        <ProgressBar
+          className="mt-3"
+          percent={row.percent}
+          label={`${name}: ${percent}% of target`}
+          tone="towards"
+        />
+      ) : null}
+      <span className="text-text-secondary mt-2 text-sm">
+        {row.basis === "target" && target
+          ? percent >= 100
+            ? `Target of ${formatMoney(BigInt(target), { whole: true })} reached`
+            : `${percent}% of ${formatMoney(BigInt(target), { whole: true })}${
+                row.goal?.targetDate
+                  ? ` by ${goalMonthLabel(row.goal.targetDate)}`
+                  : ""
+              }, ${formatMoney(BigInt(Math.max(0, target - row.net)), { whole: true })} to go`
+          : `${percent}% of everything invested${unassigned ? "" : ", no target"}`}
+      </span>
     </Link>
   );
 }

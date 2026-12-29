@@ -22,7 +22,7 @@ export function Section({
       aria-label={title}
       className={cn("mt-4 min-w-0 scroll-mt-2", wide && "lg:col-span-2")}
     >
-      <SectionHeader large title={title} trailing={trailing} />
+      <SectionHeader title={title} trailing={trailing} />
       <div className={cn("panel rounded-card px-4 py-1", className)}>
         {children}
       </div>

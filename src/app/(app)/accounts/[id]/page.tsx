@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { notFound } from "next/navigation";
 
-import { ArrowDownLeft, ArrowUpRight, Receipt } from "@/components/icons";
+import { Receipt } from "@/components/icons";
 
 import { AccountActions } from "@/components/accounts/account-actions";
 import { Amount } from "@/components/shared/amount";
 import type { AccountView } from "@/components/accounts/types";
 import { EmptyState } from "@/components/shared/empty-state";
 import { HeroSplit, HeroStat } from "@/components/shared/hero-stat";
-import { SectionHeader } from "@/components/shared/section-header";
+import { AccountRecords } from "@/components/accounts/account-records";
+import { LinkRow } from "@/components/shared/link-row";
+import { ListRow } from "@/components/shared/list-row";
+import { Section } from "@/components/shared/section";
+import { getAccountRecords } from "@/lib/queries/transactions";
 import { ListCard } from "@/components/shared/surface";
 import { AddRecordButton } from "@/components/records/add-record-button";
 import { PageHeader } from "@/components/layout/page-header";
@@ -23,13 +26,10 @@ import {
   getAccountBalance,
   getAccountMonthFlow,
   getAccountOtherMovements,
-  getAccountTransactions,
   getAccountUsage,
   isUuid,
 } from "@/lib/queries/accounts";
 import { ACCOUNT_TYPE_LABELS } from "@/lib/schemas/accounts";
-import { cn } from "@/lib/utils";
-import { Tile } from "@/components/shared/tile";
 import { dateFormat } from "@/lib/date-format";
 
 /** How many records the page lists before pointing at Records. */
@@ -75,7 +75,7 @@ export default async function AccountDetailPage({
   const [balance, flow, transactions, usageCount, others] = await Promise.all([
     getAccountBalance(id),
     getAccountMonthFlow(id, monthStart),
-    getAccountTransactions(id, ACCOUNT_RECORDS_SHOWN),
+    getAccountRecords(id, ACCOUNT_RECORDS_SHOWN),
     getAccountUsage(id),
     getAccountOtherMovements(id, profile?.timezone ?? "Asia/Kolkata"),
   ]);
@@ -105,21 +105,6 @@ export default async function AccountDetailPage({
     timeZone: profile?.timezone ?? "Asia/Kolkata",
   });
 
-  // Grouped by month, newest first, the way Records reads: fifty rows in
-  // one undivided list gave no sense of when anything happened.
-  const monthName = dateFormat({
-    month: "long",
-    year: "numeric",
-    timeZone: profile?.timezone ?? "Asia/Kolkata",
-  });
-  const months: { label: string; rows: typeof transactions }[] = [];
-  for (const transaction of transactions) {
-    const label = monthName.format(new Date(transaction.occurredAt));
-    const last = months[months.length - 1];
-    if (last && last.label === label) last.rows.push(transaction);
-    else months.push({ label, rows: [transaction] });
-  }
-
   return (
     <PageShell>
       <PageHeader
@@ -128,176 +113,89 @@ export default async function AccountDetailPage({
         // "Cash account" rather than "Cash" under a title that may already
         // be "Cash".
         description={`${ACCOUNT_TYPE_LABELS[account.type]} account${
-          account.archived ? " · Archived" : ""
+          account.archived ? ", archived" : ""
         }`}
         actions={<AccountActions account={view} />}
       />
 
-      <HeroStat
-        label="Balance"
-        value={
-          <span className={balance < 0n ? "text-expense" : undefined}>
-            <Amount value={balance} />
-          </span>
-        }
-        helper="In and out below are for this month"
-        split={
-          <>
-            <HeroSplit
-              label="In"
-              tint="bg-surface-muted"
-              icon={<ArrowDownLeft className="size-3.5" />}
-              value={
-                <span className="text-income">
-                  <Amount value={flow.moneyIn} whole />
-                </span>
-              }
-            />
-            <HeroSplit
-              label="Out"
-              tint="bg-surface-muted"
-              icon={<ArrowUpRight className="size-3.5" />}
-              value={<Amount value={flow.moneyOut} whole />}
-            />
-          </>
-        }
-      />
+      <div className="space-y-2">
+        <HeroStat
+          label={account.type === "loan" ? "Still owed" : "In this account"}
+          value={<Amount value={balance} />}
+          tone={balance < 0n ? "expense" : "default"}
+          split={
+            <>
+              <HeroSplit
+                label="In this month"
+                value={
+                  <span className="text-income">
+                    <Amount value={flow.moneyIn} whole />
+                  </span>
+                }
+              />
+              <HeroSplit
+                label="Out this month"
+                value={<Amount value={flow.moneyOut} whole />}
+              />
+            </>
+          }
+        />
 
-      {transactions.length === 0 ? (
-        <>
-          <SectionHeader className="mt-5 mb-1.5" title="Records" />
+        {transactions.length === 0 ? (
           <EmptyState
             icon={Receipt}
             title="Nothing here yet"
             description="Records booked against this account will show up here."
             action={<AddRecordButton />}
           />
-        </>
-      ) : (
-        <>
-          {months.map((group) => (
-            <section
-              key={group.label}
-              aria-label={group.label}
-              className="mt-5"
-            >
-              <SectionHeader
-                className="mb-1.5"
-                title={group.label}
-                count={group.rows.length}
-              />
-              <ListCard>
-                {group.rows.map((transaction) => (
-                  <li
-                    key={transaction.id}
-                    className="flex min-h-14 items-center gap-3 py-2"
-                  >
-                    <Tile
-                      tinted
-                      tint={
-                        transaction.type === "transfer"
-                          ? null
-                          : transaction.categoryTint
-                      }
-                      icon={
-                        transaction.type === "transfer"
-                          ? "ArrowLeftRight"
-                          : transaction.categoryIcon
-                      }
-                    />
+        ) : (
+          <AccountRecords accountId={account.id} rows={transactions} />
+        )}
 
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold">
-                        {transaction.note ??
-                          transaction.categoryName ??
-                          (transaction.type === "transfer"
-                            ? "Transfer"
-                            : "Record")}
-                      </span>
-                      <span className="text-text-secondary block truncate text-sm">
-                        {dateFormatter.format(new Date(transaction.occurredAt))}
-                        {transaction.counterparty
-                          ? ` · ${transaction.signedAmount > 0n ? "from" : "to"} ${transaction.counterparty}`
-                          : transaction.categoryName
-                            ? ` · ${transaction.categoryName}`
-                            : ""}
-                      </span>
-                    </span>
-
-                    <span
-                      className={cn(
-                        "amount shrink-0 text-sm font-semibold",
-                        transaction.signedAmount > 0n
-                          ? "text-income"
-                          : "text-text",
-                      )}
-                    >
-                      <Amount
-                        value={transaction.signedAmount}
-                        signDisplay="always"
-                      />
-                    </span>
-                  </li>
-                ))}
-              </ListCard>
-            </section>
-          ))}
-
-          {transactions.length >= ACCOUNT_RECORDS_SHOWN ? (
-            <p className="text-text-secondary mt-3 px-1 text-sm">
-              The latest {ACCOUNT_RECORDS_SHOWN} records.{" "}
-              <Link
+        {transactions.length >= ACCOUNT_RECORDS_SHOWN ? (
+          <ListCard>
+            <li>
+              <LinkRow
                 href={`/records?account=${account.id}`}
-                className="text-text inline-flex min-h-11 items-center font-semibold underline underline-offset-2"
-              >
-                See this account in Records
-              </Link>
-            </p>
-          ) : null}
-        </>
-      )}
-      {/* Lending and investing move this account's balance without being
+                icon={Receipt}
+                title="See all in Activity"
+                detail={`The latest ${ACCOUNT_RECORDS_SHOWN} are here`}
+              />
+            </li>
+          </ListCard>
+        ) : null}
+
+        {/* Lending and investing move this account's balance without being
           records: listed here so a balance never changes with nothing on
           its own screen to say why. */}
-      {others.length > 0 ? (
-        <section aria-label="Lending and investing" className="mt-6">
-          <SectionHeader
-            className="mb-1.5"
-            title="Lending and investing"
-            count={others.length}
-          />
-          <ListCard>
-            {others.map((movement) => (
-              <li key={movement.id}>
-                <Link
-                  href={movement.href}
-                  className="hoverable:bg-surface-muted flex min-h-14 items-center gap-3 py-2"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold">
-                      {movement.label}
-                    </span>
-                    <span className="text-text-secondary block text-sm">
-                      {dateFormatter.format(new Date(movement.at))}
-                    </span>
-                  </span>
-                  <span
-                    className={cn(
-                      "amount shrink-0 text-sm font-semibold",
-                      movement.signedAmount > 0n ? "text-income" : "text-text",
-                    )}
-                  >
-                    <Amount
-                      value={movement.signedAmount}
-                      signDisplay="always"
-                    />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ListCard>
-        </section>
-      ) : null}
+        {others.length > 0 ? (
+          <Section title="Lending and investing" count={others.length}>
+            <ListCard>
+              {others.map((movement) => (
+                <li key={movement.id}>
+                  <ListRow
+                    href={movement.href}
+                    title={movement.label}
+                    subtitle={dateFormatter.format(new Date(movement.at))}
+                    trailing={
+                      <span
+                        className={
+                          movement.signedAmount > 0n ? "text-income" : undefined
+                        }
+                      >
+                        <Amount
+                          value={movement.signedAmount}
+                          signDisplay="always"
+                        />
+                      </span>
+                    }
+                  />
+                </li>
+              ))}
+            </ListCard>
+          </Section>
+        ) : null}
+      </div>
     </PageShell>
   );
 }

@@ -21,10 +21,7 @@ export default async function LentBorrowedPage() {
 
   return (
     <PageShell>
-      <PageHeader
-        title="Lent and borrowed"
-        description="Money between you and people"
-      />
+      <PageHeader title="Lent and borrowed" />
       <PeopleScreen
         people={people}
         accounts={accounts.map((account) => ({

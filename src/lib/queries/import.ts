@@ -102,7 +102,11 @@ export async function getKeywordMap(
   const since = localToInstant(`${yearAgo}T00:00`, timeZone);
   if (!since) return { expense: {}, income: {} };
 
-  const history: { type: string; note: string | null; categoryId: string | null }[] = [];
+  const history: {
+    type: string;
+    note: string | null;
+    categoryId: string | null;
+  }[] = [];
 
   for (let page = 0; page < HISTORY_PAGES; page += 1) {
     const { data, error } = await supabase
@@ -120,7 +124,11 @@ export async function getKeywordMap(
 
     for (const row of data) {
       if (row.category_id && activeCategoryIds.has(row.category_id)) {
-        history.push({ type: row.type, note: row.note, categoryId: row.category_id });
+        history.push({
+          type: row.type,
+          note: row.note,
+          categoryId: row.category_id,
+        });
       }
     }
 

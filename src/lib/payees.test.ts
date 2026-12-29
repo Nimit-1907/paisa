@@ -7,6 +7,7 @@ const paid = (payee: string | null, amount: string, category = "Food") => ({
   amount,
   categoryName: category,
   categoryIcon: `${category}-icon`,
+  categoryTint: "mint",
 });
 
 describe("payeeTotals", () => {
@@ -39,6 +40,7 @@ describe("payeeTotals", () => {
     expect(row).toMatchObject({
       categoryName: "Groceries",
       categoryIcon: "Groceries-icon",
+      categoryTint: "mint",
     });
   });
 

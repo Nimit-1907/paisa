@@ -270,11 +270,9 @@ export default async function HomePage({
   }
 
   return (
-    <PageShell ground width="wide" className="lg:max-w-[1040px]">
+    <PageShell width="wide" className="lg:max-w-[1040px]">
       <PageHeader
         title={name}
-        large
-        className="mb-0 lg:pt-5"
         description={
           running
             ? `${daysAfter} ${daysAfter === 1 ? "day" : "days"} left`
@@ -387,7 +385,7 @@ export default async function HomePage({
           {firstRun ? null : (
             <div className="min-w-0">
               <section aria-label="Where it went" className="mt-4 lg:mt-0">
-                <SectionHeader large title="Where it went" />
+                <SectionHeader title="Where it went" />
                 <div className="panel rounded-card px-4 pt-3 pb-1">
                   {previous > 0n ? (
                     <p className="text-text-secondary text-sm">
@@ -463,7 +461,6 @@ export default async function HomePage({
 
               <section aria-label="Recent records" className="mt-4">
                 <SectionHeader
-                  large
                   title={running ? "Recent" : `Last records of ${name}`}
                   action={{
                     href: running

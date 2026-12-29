@@ -1148,17 +1148,30 @@ export function RangePresetPills({
   onSelect: (range: { from: string; to: string }) => void;
   className?: string;
 }) {
+  // Two names can mean the same days: on the 30th, "Last 30 days" is "This
+  // month". Only one is on, the one tapped if either was.
+  const [tapped, setTapped] = React.useState<string | null>(null);
+  const options = presets ?? rangePresets(today);
+  const matching = options.filter(
+    (preset) => from === preset.from && to === preset.to,
+  );
+  const on =
+    matching.find((preset) => preset.label === tapped) ?? matching.at(-1);
+
   return (
     <div className={cn("flex flex-wrap gap-1.5", className)}>
-      {(presets ?? rangePresets(today)).map((preset) => {
-        const active = from === preset.from && to === preset.to;
+      {options.map((preset) => {
+        const active = preset === on;
 
         return (
           <button
             key={preset.label}
             type="button"
             aria-pressed={active}
-            onClick={() => onSelect({ from: preset.from, to: preset.to })}
+            onClick={() => {
+              setTapped(preset.label);
+              onSelect({ from: preset.from, to: preset.to });
+            }}
             className={cn(
               "pressable flex h-11 items-center rounded-full px-3 text-sm font-semibold",
               "duration-[120ms] transition-[background-color,box-shadow,border-color] motion-reduce:transition-none",

@@ -275,6 +275,25 @@ export async function getMonthTransactions({
 }
 
 /** One spend, as the opened rows of "Where it went" show it. */
+/** An account's newest records: its own, and transfers into it. */
+export async function getAccountRecords(
+  accountId: string,
+  limit: number,
+): Promise<TransactionRow[]> {
+  if (!UUID.test(accountId)) throw new Error("Not an account id.");
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("transactions")
+    .select(SELECT)
+    .or(`account_id.eq.${accountId},to_account_id.eq.${accountId}`)
+    .order("occurred_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(limit);
+
+  if (error) throw new Error(error.message);
+  return (data as unknown as JoinedRow[]).map(toRow);
+}
+
 export type TopSpend = {
   id: string;
   /** Its note, or who was paid; null when it has neither. */

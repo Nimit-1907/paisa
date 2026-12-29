@@ -1,25 +1,13 @@
 "use client";
 
-import * as React from "react";
-
-import { useRouter } from "next/navigation";
-
-import { useTimeZone } from "@/components/profile-provider";
-import { RecordDetail } from "@/components/records/record-detail";
 import { RecordRow } from "@/components/records/record-row";
-import { useRecordSheet } from "@/components/records/record-sheet-provider";
-import { ListCard } from "@/components/shared/surface";
-import { BackLayers } from "@/hooks/use-back-layer";
-import { useRemoveRecords } from "@/hooks/use-remove-records";
+import { useRecordList } from "@/components/records/use-record-list";
+import { Card } from "@/components/shared/surface";
 import { instantToLocal } from "@/lib/dates";
 import { dayName } from "@/lib/day-name";
 import type { TransactionRow } from "@/lib/queries/transactions";
-import { draftOf } from "@/lib/record-draft";
 
-/**
- * The last few records under the day each was on. The rows, and the sheet a
- * tap opens, are Activity's own.
- */
+/** The last few records under the day each was on. */
 export function HomeRecords({
   rows,
   today,
@@ -28,27 +16,7 @@ export function HomeRecords({
   rows: TransactionRow[];
   today: string;
 }) {
-  const sheet = useRecordSheet();
-  const router = useRouter();
-  const timeZone = useTimeZone();
-  const [openId, setOpenId] = React.useState<string | null>(null);
-  const [gone, setGone] = React.useState<string[]>([]);
-
-  const remove = useRemoveRecords<TransactionRow>({
-    onGone: (records) =>
-      setGone((ids) => [...ids, ...records.map((record) => record.id)]),
-    onBack: (records) =>
-      setGone((ids) =>
-        ids.filter((id) => !records.some((record) => record.id === id)),
-      ),
-  });
-
-  const shown = rows.filter((row) => !gone.includes(row.id));
-  const open = shown.find((row) => row.id === openId) ?? null;
-  const edit = (record: TransactionRow) => {
-    setOpenId(null);
-    sheet.openEdit(draftOf(record, timeZone));
-  };
+  const { shown, timeZone, rowProps, detail } = useRecordList(rows);
 
   const days: { on: string; rows: TransactionRow[] }[] = [];
   for (const row of shown) {
@@ -59,48 +27,26 @@ export function HomeRecords({
   }
 
   return (
-    <BackLayers.Provider value={true}>
+    <>
       {shown.length > 0 ? (
-        <div className="panel rounded-card px-4 pb-1">
+        <Card className="px-4 pb-1">
           {days.map((day) => (
             <div key={day.on}>
               <h3 className="text-text-secondary pt-3 pb-0.5 text-sm font-semibold">
                 {dayName(day.on, today)}
               </h3>
-              <ListCard>
+              <ul className="divide-hairline divide-y">
                 {day.rows.map((record) => (
                   <li key={record.id}>
-                    <RecordRow
-                      record={record}
-                      highlight={record.id === sheet.lastSavedId}
-                      onOpen={() => setOpenId(record.id)}
-                      onEdit={() => edit(record)}
-                      onDelete={() => remove([record])}
-                    />
+                    <RecordRow {...rowProps(record)} />
                   </li>
                 ))}
-              </ListCard>
+              </ul>
             </div>
           ))}
-        </div>
+        </Card>
       ) : null}
-
-      <RecordDetail
-        record={open}
-        timeZone={timeZone}
-        onOpenChange={(next) => {
-          if (!next) setOpenId(null);
-        }}
-        onEdit={() => open && edit(open)}
-        onDelete={() => {
-          if (!open) return;
-          setOpenId(null);
-          remove([open]);
-        }}
-        onAll={(name) =>
-          router.push(`/records?search=1&term=${encodeURIComponent(name)}`)
-        }
-      />
-    </BackLayers.Provider>
+      {detail}
+    </>
   );
 }

@@ -3,13 +3,8 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /**
- * The line that starts a group.
- *
- * "Due soon", "Not budgeted", "Today", a label on the left, an optional
- * count beside it, and at most one action on the right. Sentence case, like
- * everything else: the labels were a mix of Title Case and sentence case
- * across six screens, and the inconsistency is more noticeable than either
- * choice.
+ * The line over a card: what the group is, an optional count beside it, and
+ * at most one action on the right. Sentence case, like everything else.
  */
 export function SectionHeader({
   title,
@@ -17,7 +12,6 @@ export function SectionHeader({
   description,
   action,
   trailing,
-  large = false,
   className,
 }: {
   title: React.ReactNode;
@@ -28,15 +22,13 @@ export function SectionHeader({
   action?: { href: string; label: string };
   /** Anything else on the right: a day total, a toggle. */
   trailing?: React.ReactNode;
-  /** Home's sections: on a row of their own height. */
-  large?: boolean;
   className?: string;
 }) {
   return (
     <div
       className={cn(
-        "flex justify-between gap-3",
-        large ? "min-h-11 items-center px-1" : "items-baseline",
+        "flex min-h-11 items-center justify-between gap-3 px-1",
+        description && "pt-1.5 pb-2",
         className,
       )}
     >
@@ -55,14 +47,14 @@ export function SectionHeader({
           ) : null}
         </h2>
         {description ? (
-          <p className="text-text-secondary mt-0.5 text-sm">{description}</p>
+          <p className="text-text-secondary text-sm">{description}</p>
         ) : null}
       </div>
 
       {action ? (
         <Link
           href={action.href}
-          className="text-accent rounded-control -my-3 flex min-h-11 shrink-0 items-center text-sm font-semibold"
+          className="text-accent rounded-control flex min-h-11 shrink-0 items-center text-sm font-semibold"
         >
           {action.label}
         </Link>

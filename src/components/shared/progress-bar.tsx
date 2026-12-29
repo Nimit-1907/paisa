@@ -26,6 +26,7 @@ export function ProgressBar({
   percent,
   label,
   pace = null,
+  tone = "limit",
   className,
 }: {
   /** 0–100+. Values over 100 clamp the bar but change its colour. */
@@ -34,6 +35,11 @@ export function ProgressBar({
   label: string;
   /** How far through its month the budget is, 0–100. See above. */
   pace?: number | null;
+  /**
+   * `towards` for a goal, where nearly full is good news: violet all the
+   * way, and green once it is reached.
+   */
+  tone?: "limit" | "towards";
   className?: string;
 }) {
   const clamped = Math.max(0, Math.min(100, percent));
@@ -63,7 +69,15 @@ export function ProgressBar({
         className={cn(
           "h-full rounded-full",
           "duration-500 ease-out transition-[width] motion-reduce:transition-none",
-          over ? "bg-expense" : close ? "bg-bar-warning" : "bg-accent",
+          tone === "towards"
+            ? percent >= 100
+              ? "bg-income"
+              : "bg-accent"
+            : over
+              ? "bg-expense"
+              : close
+                ? "bg-bar-warning"
+                : "bg-accent",
         )}
         style={{ width: `${width}%` }}
       />

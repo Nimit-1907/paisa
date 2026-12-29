@@ -1,28 +1,30 @@
 "use client";
 
 import * as React from "react";
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  HandCoins,
-  Plus,
-} from "@/components/icons";
+import { HandCoins, Plus } from "@/components/icons";
 
-import {
-  type AccountChoice,
-  DebtEntrySheet,
-} from "@/components/people/debt-entry-sheet";
-import { PersonSheet } from "@/components/people/person-sheet";
+import type { AccountChoice } from "@/components/people/debt-entry-sheet";
 import { Amount } from "@/components/shared/amount";
-import { EmptyState } from "@/components/shared/empty-state";
+import { EmptyNote, EmptyState } from "@/components/shared/empty-state";
 import { HeroSplit, HeroStat } from "@/components/shared/hero-stat";
 import { ListRow } from "@/components/shared/list-row";
-import { SectionHeader } from "@/components/shared/section-header";
+import { HeadingButton } from "@/components/shared/heading-button";
+import { Initials } from "@/components/shared/initials";
+import { Section } from "@/components/shared/section";
 import { ListCard } from "@/components/shared/surface";
-import { Tile } from "@/components/shared/tile";
 import { Button } from "@/components/ui/button";
 import { dateFormat } from "@/lib/date-format";
 import type { PersonBalance } from "@/lib/queries/people";
+import { lazySheet } from "@/components/shared/lazy-sheet";
+
+const DebtEntrySheet = lazySheet(() =>
+  import("@/components/people/debt-entry-sheet").then(
+    (file) => file.DebtEntrySheet,
+  ),
+);
+const PersonSheet = lazySheet(() =>
+  import("@/components/people/person-sheet").then((file) => file.PersonSheet),
+);
 
 const DUE = dateFormat({ timeZone: "UTC", day: "numeric", month: "short" });
 
@@ -104,19 +106,13 @@ export function PeopleScreen({
     const owed = BigInt(person.owed);
     const due =
       person.dueOn && owed !== 0n
-        ? ` · due ${DUE.format(new Date(`${person.dueOn}T00:00:00Z`))}`
+        ? `, due ${DUE.format(new Date(`${person.dueOn}T00:00:00Z`))}`
         : "";
     return (
       <li key={person.id}>
         <ListRow
           onClick={() => setOpenId(person.id)}
-          leading={
-            <Tile
-              tint={owed > 0n ? "mint" : owed < 0n ? "rose" : "neutral"}
-              icon="HandCoins"
-              size="md"
-            />
-          }
+          leading={<Initials name={person.name} />}
           title={person.name}
           subtitle={
             owed > 0n
@@ -129,10 +125,10 @@ export function PeopleScreen({
             <span
               className={
                 owed > 0n
-                  ? "text-income text-sm font-semibold"
+                  ? "text-income"
                   : owed < 0n
-                    ? "text-expense text-sm font-semibold"
-                    : "text-text-secondary text-sm"
+                    ? "text-expense"
+                    : "text-text-secondary"
               }
             >
               <Amount value={owed < 0n ? -owed : owed} />
@@ -144,19 +140,20 @@ export function PeopleScreen({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2">
       <HeroStat
-        label={net >= 0n ? "owed to you in all" : "you owe in all"}
-        value={
-          <span className={net < 0n ? "text-expense" : undefined}>
-            <Amount value={net < 0n ? -net : net} whole />
-          </span>
+        label={
+          net > 0n
+            ? "owed to you in all"
+            : net < 0n
+              ? "you owe in all"
+              : "owed either way"
         }
+        value={<Amount value={net < 0n ? -net : net} whole />}
+        tone={net < 0n ? "expense" : "default"}
         split={
           <>
             <HeroSplit
-              tint="bg-surface-muted"
-              icon={<ArrowDownLeft className="size-3.5" />}
               label="Owed to you"
               value={
                 <span className="text-income">
@@ -165,8 +162,6 @@ export function PeopleScreen({
               }
             />
             <HeroSplit
-              tint="bg-surface-muted"
-              icon={<ArrowUpRight className="size-3.5" />}
               label="You owe"
               value={
                 <span className="text-expense">
@@ -178,37 +173,26 @@ export function PeopleScreen({
         }
       />
 
-      <section className="space-y-1.5">
-        <SectionHeader
-          className="min-h-11 items-center"
-          title="Open"
-          count={open.length}
-          trailing={
-            <Button
-              variant="ghost"
-              size="touch"
-              className="px-3"
-              onClick={addNew}
-            >
-              <Plus className="size-4" aria-hidden="true" />
-              Add
-            </Button>
-          }
-        />
+      <Section
+        title="Open"
+        count={open.length}
+        trailing={
+          <HeadingButton icon={Plus} onClick={addNew}>
+            Add
+          </HeadingButton>
+        }
+      >
         {open.length > 0 ? (
           <ListCard>{open.map(row)}</ListCard>
         ) : (
-          <p className="text-text-secondary px-1 text-sm">
-            Nothing owed either way.
-          </p>
+          <EmptyNote>Nothing owed either way.</EmptyNote>
         )}
-      </section>
+      </Section>
 
       {settled.length > 0 ? (
-        <section className="space-y-1.5">
-          <SectionHeader className="" title="Settled" count={settled.length} />
+        <Section title="Settled" count={settled.length}>
           <ListCard>{settled.map(row)}</ListCard>
-        </section>
+        </Section>
       ) : null}
 
       {/* Keyed by person: each one starts with an empty history of their

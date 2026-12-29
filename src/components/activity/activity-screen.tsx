@@ -13,8 +13,6 @@ import { TotalsBar } from "@/components/activity/totals-bar";
 import { useRecordList } from "@/components/activity/use-record-list";
 import { ReceiptText, SlidersHorizontal } from "@/components/icons";
 import { ActiveFilters } from "@/components/records/active-filters";
-import { FiltersSheet } from "@/components/records/filters-sheet";
-import { MoveRecordsSheet } from "@/components/records/move-records-sheet";
 import { PullToRefresh } from "@/components/records/pull-to-refresh";
 import {
   RecordDetail,
@@ -53,6 +51,18 @@ import {
 } from "@/lib/schemas/transactions";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { lazySheet } from "@/components/shared/lazy-sheet";
+
+const FiltersSheet = lazySheet(() =>
+  import("@/components/records/filters-sheet").then(
+    (file) => file.FiltersSheet,
+  ),
+);
+const MoveRecordsSheet = lazySheet(() =>
+  import("@/components/records/move-records-sheet").then(
+    (file) => file.MoveRecordsSheet,
+  ),
+);
 
 const MONTH = dateFormat({ timeZone: "UTC", month: "long" });
 const KINDS: Kind[] = ["expense", "income", "transfer"];

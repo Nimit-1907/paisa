@@ -2,6 +2,7 @@ export type PaidRecord = {
   payee: string | null;
   amount: string;
   categoryIcon: string | null;
+  categoryTint: string | null;
   categoryName: string | null;
 };
 
@@ -13,6 +14,7 @@ export type PayeeTotal = {
   /** The category this payee is usually booked to. */
   categoryName: string | null;
   categoryIcon: string | null;
+  categoryTint: string | null;
 };
 
 /**
@@ -28,7 +30,10 @@ export function payeeTotals(records: readonly PaidRecord[]): PayeeTotal[] {
       name: string;
       total: bigint;
       count: number;
-      categories: Map<string, { times: number; icon: string | null }>;
+      categories: Map<
+        string,
+        { times: number; icon: string | null; tint: string | null }
+      >;
     }
   >();
 
@@ -49,6 +54,7 @@ export function payeeTotals(records: readonly PaidRecord[]): PayeeTotal[] {
       entry.categories.set(record.categoryName, {
         times: (seen?.times ?? 0) + 1,
         icon: record.categoryIcon,
+        tint: record.categoryTint,
       });
     }
     byName.set(key, entry);
@@ -70,6 +76,7 @@ export function payeeTotals(records: readonly PaidRecord[]): PayeeTotal[] {
         count,
         categoryName: usual?.[0] ?? null,
         categoryIcon: usual?.[1].icon ?? null,
+        categoryTint: usual?.[1].tint ?? null,
       };
     });
 }
