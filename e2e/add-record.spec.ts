@@ -233,6 +233,138 @@ test("a save that fails keeps the entry, even after leaving with Back", async ({
   await expect(amount(page)).toHaveValue("60");
 });
 
+/** Holds the next save until told to let it through or drop it. */
+async function holdSave(page: Page) {
+  let end: ((how: "continue" | "abort") => void) | null = null;
+  await page.route("**/home", async (route) => {
+    if (route.request().method() !== "POST" || end) return route.fallback();
+    const how = await new Promise<"continue" | "abort">((resolve) => {
+      end = resolve;
+    });
+    await route[how]();
+  });
+  return {
+    started: () => expect.poll(() => end !== null).toBe(true),
+    finish: (how: "continue" | "abort") => end!(how),
+  };
+}
+
+test("a save that fails after Add is opened again keeps both entries", async ({
+  page,
+}) => {
+  await openAdd(page);
+  await type(page, "60");
+  await categories(page).getByRole("button").first().click();
+  const held = await holdSave(page);
+  await page.getByRole("button", { name: /^Save ₹60/ }).click();
+  await held.started();
+  await page.goBack();
+  await expect(sheet(page)).toBeHidden();
+
+  // The new entry is its own: not saving, and not told of the other's error.
+  await openAdd(page);
+  await type(page, "7");
+  await expect(saveNew(page)).toBeEnabled();
+  const failed = page.waitForEvent("requestfailed");
+  held.finish("abort");
+  await failed;
+  // The kept entry waits: a toast cannot be tapped behind the sheet.
+  await page.waitForTimeout(500);
+  await expect(amount(page)).toHaveValue("7");
+  await expect(status(page)).not.toContainText("Not saved");
+  await type(page, "1");
+  await expect(amount(page)).toHaveValue("71");
+
+  await sheet(page).getByRole("button", { name: "Cancel" }).click();
+  await expect(sheet(page)).toBeHidden();
+  const kept = page.locator("[data-sonner-toast]");
+  await expect(kept.filter({ hasText: "₹60" })).toBeVisible();
+  await expect(kept).toHaveCount(2);
+
+  // It outlasts opening Add once more, and comes back as it was.
+  await openAdd(page);
+  await sheet(page).getByRole("button", { name: "Cancel" }).click();
+  await kept
+    .filter({ hasText: "₹60" })
+    .getByRole("button", { name: "Resume" })
+    .click();
+  await expect(amount(page)).toHaveValue("60");
+  await expect(
+    page.getByRole("button", { name: /^Save ₹60 to/ }),
+  ).toBeVisible();
+});
+
+test("a save that lands after Add is opened again leaves the new entry", async ({
+  page,
+}) => {
+  const payee = `E2E late ${Date.now()}`;
+  await openAdd(page);
+  await type(page, "61");
+  await categories(page).getByRole("button").first().click();
+  await sheet(page).getByLabel("Note", { exact: true }).fill(payee);
+  const held = await holdSave(page);
+  try {
+    await page.getByRole("button", { name: /^Save ₹61/ }).click();
+    await held.started();
+    await page.goBack();
+    await expect(sheet(page)).toBeHidden();
+
+    await openAdd(page);
+    await type(page, "8");
+    held.finish("continue");
+    await expect(page.getByText(/^Saved ₹61/)).toBeAttached();
+    await page.waitForTimeout(500);
+    await expect(sheet(page)).toBeVisible();
+    await expect(amount(page)).toHaveValue("8");
+  } finally {
+    await deleteDemoRows([
+      { table: "transactions", column: "note", pattern: "E2E late %" },
+    ]);
+  }
+});
+
+test("an edit that fails comes back as that edit, not as a new record", async ({
+  page,
+}) => {
+  const recent = page.getByRole("region", { name: "Recent" });
+  await recent.getByRole("listitem").first().getByRole("button").last().click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Edit", exact: true })
+    .click();
+  const edit = page.getByRole("dialog", { name: /^Edit / });
+  await expect(edit).toBeVisible();
+  const title = (
+    await edit
+      .getByText(/^Edit /)
+      .last()
+      .innerText()
+  ).trim();
+  await edit.getByLabel("Note", { exact: true }).fill("E2E kept edit");
+  const held = await holdSave(page);
+  await edit.getByRole("button", { name: "Save changes" }).click();
+  await held.started();
+  await page.goBack();
+  await expect(edit).toBeHidden();
+
+  await openAdd(page);
+  const failed = page.waitForEvent("requestfailed");
+  held.finish("abort");
+  await failed;
+  await sheet(page).getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("button", { name: "Resume" }).click();
+
+  await expect(edit).toBeVisible();
+  await expect(edit).toContainText(title);
+  await expect(edit.getByLabel("Note", { exact: true })).toHaveValue(
+    "E2E kept edit",
+  );
+  await expect(
+    edit.getByRole("button", { name: "Save changes" }),
+  ).toBeVisible();
+  // Nothing was saved, so there is nothing to tidy up.
+});
+
 test("Save & new past a budget says so, with one Undo", async ({ page }) => {
   await openAdd(page);
   await type(page, "900000");

@@ -80,5 +80,7 @@ export async function deleteDemoRows(
       );
     }
   }
-  await supabase.auth.signOut();
+  // This client only: the default signs the demo user out everywhere, a test
+  // running beside this one included.
+  await supabase.auth.signOut({ scope: "local" });
 }
