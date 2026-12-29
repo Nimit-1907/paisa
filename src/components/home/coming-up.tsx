@@ -37,7 +37,11 @@ export function ComingUp({
   async function pay(bill: ComingBill, button: Element) {
     if (!bill.rule || pending) return;
     landing.from(button);
-    const result = await payNow(bill.rule);
+    // An Undo before the refresh lands: the bill never leaves the list, so
+    // nothing else would take its Paid away.
+    const result = await payNow(bill.rule, () =>
+      setPaid((keys) => keys.filter((key) => key !== bill.key)),
+    );
     if (!result) return;
     setPaid((keys) => [...keys, bill.key]);
     if (result.made) landing.saved(result.made);
@@ -54,13 +58,15 @@ export function ComingUp({
     });
   }, [present]);
 
+  const unpaid = bills.filter((bill) => !paid.includes(bill.key)).length;
+
   return (
     <section aria-label="Coming up">
       <SectionHeader
         large
         title="Coming up"
         // The row runs off the side, so the title says how many there are.
-        count={`${bills.length} ${bills.length === 1 ? "bill" : "bills"}`}
+        count={`${unpaid} ${unpaid === 1 ? "bill" : "bills"}`}
         trailing={
           <span className="text-text-secondary text-sm">
             <Amount value={BigInt(total)} whole />{" "}

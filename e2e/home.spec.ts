@@ -162,6 +162,29 @@ test("a bill just paid cannot be paid again while Home catches up", async ({
   await expect(pay).toHaveCount(unpaid);
 });
 
+test("an Undo quicker than the refresh does not leave the bill Paid", async ({
+  page,
+}) => {
+  const list = page.getByRole("region", { name: "Coming up" });
+  const pay = list.getByRole("button", { name: /^Mark paid/ });
+  const label = (await pay.first().getAttribute("aria-label"))!;
+  const unpaid = await pay.count();
+
+  // Every refreshed Home arrives late, so the Undo is always first.
+  await page.route("**/home*", async (route) => {
+    if (route.request().method() === "GET") {
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }
+    await route.continue();
+  });
+  await pay.first().click();
+  await expect(list.getByRole("status")).toHaveText("Paid");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(list.getByRole("button", { name: label })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(pay).toHaveCount(unpaid);
+});
+
 test("a category opens on its largest spends", async ({ page }) => {
   const went = page.getByRole("region", { name: "Where it went" });
   const first = went.getByRole("button").first();
