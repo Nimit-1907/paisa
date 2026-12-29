@@ -111,7 +111,9 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
 - A note written before picks the category it had last (`note_memory`), until
   one is picked by hand.
 - Add Record never asks before closing. What was typed is kept, and the
-  toast's Resume puts it back.
+  toast's Resume puts it back. A save that fails after its entry has left the
+  screen is offered back the same way, as the edit or the new record it was,
+  once no other entry is open. A save never touches an entry but its own.
 - On Add Record the phone's Back closes the panel on top, then the screen,
   never the app: `useBackLayer`. Each layer's history step is made by the
   tap that opens it, because Chrome on Android skips steps no tap made.
