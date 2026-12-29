@@ -65,30 +65,40 @@ const posting = {
   categoryId: uuid.optional(),
 };
 
+const billFields = {
+  groupId: uuid,
+  note: z
+    .string()
+    .trim()
+    .min(1, "Say what it was for.")
+    .max(80, "That is a bit long."),
+  /** Decimal text in the group's currency. */
+  amount: z.string().trim().min(1, "Enter an amount."),
+  spentOn: day,
+  paidBy: uuid,
+  split: z.enum(["equal", "exact"]),
+  /** Equal: who shares it. Exact: each person's amount, as decimal text. */
+  shares: z
+    .array(z.object({ memberId: uuid, amount: z.string().trim().optional() }))
+    .min(1, "Split it between at least one person.")
+    .max(GROUP_LIMIT),
+  ...posting,
+};
+
+const shareNeedsCategory = {
+  check: (value: { accountId?: string; categoryId?: string }) =>
+    !value.accountId || Boolean(value.categoryId),
+  message: { message: "Pick a category for your share.", path: ["categoryId"] },
+};
+
 export const addBillSchema = z
-  .object({
-    groupId: uuid,
-    note: z
-      .string()
-      .trim()
-      .min(1, "Say what it was for.")
-      .max(80, "That is a bit long."),
-    /** Decimal text in the group's currency. */
-    amount: z.string().trim().min(1, "Enter an amount."),
-    spentOn: day,
-    paidBy: uuid,
-    split: z.enum(["equal", "exact"]),
-    /** Equal: who shares it. Exact: each person's amount, as decimal text. */
-    shares: z
-      .array(z.object({ memberId: uuid, amount: z.string().trim().optional() }))
-      .min(1, "Split it between at least one person.")
-      .max(GROUP_LIMIT),
-    ...posting,
-  })
-  .refine((value) => !value.accountId || Boolean(value.categoryId), {
-    message: "Pick a category for your share.",
-    path: ["categoryId"],
-  });
+  .object(billFields)
+  .refine(shareNeedsCategory.check, shareNeedsCategory.message);
+
+/** The same bill, again: everything it says can change. */
+export const editBillSchema = z
+  .object({ ...billFields, billId: uuid })
+  .refine(shareNeedsCategory.check, shareNeedsCategory.message);
 
 export const settleSchema = z
   .object({
@@ -110,4 +120,5 @@ export const settlementIdSchema = z.object({ settlementId: uuid });
 export type CreateGroupInput = z.input<typeof createGroupSchema>;
 export type JoinGroupInput = z.input<typeof joinGroupSchema>;
 export type AddBillInput = z.input<typeof addBillSchema>;
+export type EditBillInput = z.input<typeof editBillSchema>;
 export type SettleInput = z.input<typeof settleSchema>;

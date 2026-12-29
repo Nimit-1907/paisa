@@ -36,6 +36,7 @@ const SCREENS = [
   { path: "/investments", ready: "Investments" },
   { path: "/investments/goals", ready: "Goals" },
   { path: "/lent-borrowed", ready: "Lent and borrowed" },
+  { path: "/groups", ready: "Groups" },
   { path: "/payees", ready: "Payees" },
   { path: "/categories", ready: "Categories" },
   { path: "/more", ready: "More" },
@@ -111,8 +112,10 @@ test.describe("polish", () => {
     });
   }
 
-  test("no screen scrolls sideways at any supported width", async ({ page }) => {
-    for (const width of WIDTHS) {
+  // One test per width: all eight in one test ran out of the time limit on
+  // a dev server compiling each route, and a failure now names its width.
+  for (const width of WIDTHS) {
+    test(`no screen scrolls sideways at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
 
       for (const screen of SCREENS) {
@@ -127,8 +130,8 @@ test.describe("polish", () => {
 
         expect(overflow, `${screen.path} at ${width}px`).toBeLessThanOrEqual(0);
       }
-    }
-  });
+    });
+  }
 
   test("tap targets are thumb-sized on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 });

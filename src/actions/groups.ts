@@ -19,12 +19,14 @@ import { localToday } from "@/lib/recurring-check";
 import {
   type AddBillInput,
   type CreateGroupInput,
+  type EditBillInput,
   type JoinGroupInput,
   type SettleInput,
   addBillSchema,
   addMemberSchema,
   billIdSchema,
   createGroupSchema,
+  editBillSchema,
   groupIdSchema,
   joinGroupSchema,
   memberIdSchema,
@@ -34,6 +36,7 @@ import {
   settlementIdSchema,
 } from "@/lib/schemas/groups";
 import { createClient } from "@/lib/supabase/server";
+import type { Database } from "@/types/database";
 
 /*
  * Shared groups. Every write is one database function (see the
@@ -57,6 +60,7 @@ const READABLE = [
   "a member who uses paisa leaves by themselves",
   "only they can change their own name",
   "only the person who added a bill can delete it",
+  "only the person who added a bill can change it",
   "only the person who recorded it can delete it",
   "this group is in another currency",
   "the shares add up to",
@@ -276,14 +280,25 @@ export async function joinGroup(
 
 // ------------------------------------------------------------ bills, settling
 
-export async function addBill(
-  input: AddBillInput,
-): Promise<ActionResult<{ billId: string }>> {
-  const parsed = parseInput(addBillSchema, input);
-  if (!parsed.ok) return parsed;
-  const value = parsed.data;
+/** The bill's own arguments, shared by adding and editing. */
+type BillArgs = Omit<
+  Database["public"]["Functions"]["add_split_bill"]["Args"],
+  "p_group"
+>;
 
-  const supabase = await createClient();
+type BillValue = AddBillInput & {
+  amount: string;
+  shares: { memberId: string; amount?: string }[];
+};
+
+/**
+ * What add_split_bill and edit_split_bill both take, from a validated bill:
+ * amounts in the group's minor units, and the posting with its local time.
+ */
+async function billArgs(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  value: BillValue,
+): Promise<ActionResult<BillArgs>> {
   const { data: group, error: groupLoad } = await supabase
     .from("split_groups")
     .select("decimal_places")
@@ -315,8 +330,7 @@ export async function addBill(
   const timeZone = profile?.timezone ?? DEFAULT_TIME_ZONE;
   const at = value.accountId ? instantFor(value.spentOn, timeZone) : null;
 
-  const { data, error } = await supabase.rpc("add_split_bill", {
-    p_group: value.groupId,
+  return ok({
     p_note: value.note,
     p_amount: toDb(amount),
     p_spent_on: value.spentOn,
@@ -331,11 +345,53 @@ export async function addBill(
         }
       : {}),
   });
+}
+
+export async function addBill(
+  input: AddBillInput,
+): Promise<ActionResult<{ billId: string }>> {
+  const parsed = parseInput(addBillSchema, input);
+  if (!parsed.ok) return parsed;
+  const value = parsed.data;
+
+  const supabase = await createClient();
+  const built = await billArgs(supabase, value);
+  if (!built.ok) return built;
+
+  const { data, error } = await supabase.rpc("add_split_bill", {
+    p_group: value.groupId,
+    ...built.data,
+  });
   if (error) return groupError(error, "Could not save the bill. Try again.");
 
   revalidateGroups(value.groupId);
   if (value.accountId) revalidateMoney();
   return ok({ billId: data });
+}
+
+/**
+ * Changes a bill you added. What it put in your records before is taken
+ * back and posted again as it now is, so every balance stays right.
+ */
+export async function editBill(input: EditBillInput): Promise<ActionResult> {
+  const parsed = parseInput(editBillSchema, input);
+  if (!parsed.ok) return parsed;
+  const value = parsed.data;
+
+  const supabase = await createClient();
+  const built = await billArgs(supabase, value);
+  if (!built.ok) return built;
+
+  const { error } = await supabase.rpc("edit_split_bill", {
+    p_bill: value.billId,
+    ...built.data,
+  });
+  if (error) return groupError(error, "Could not save the bill. Try again.");
+
+  revalidateGroups(value.groupId);
+  // Even without an account now: the old version may have posted.
+  revalidateMoney();
+  return ok();
 }
 
 export async function deleteBill(input: {

@@ -98,6 +98,7 @@ export function GroupScreen({
   const [peopleOpen, setPeopleOpen] = React.useState(false);
   const [openItem, setOpenItem] = React.useState<Item | null>(null);
   const [removing, setRemoving] = React.useState<Item | null>(null);
+  const [editingBill, setEditingBill] = React.useState<GroupBill | null>(null);
   const [deletingItem, setDeletingItem] = React.useState(false);
   const [renaming, setRenaming] = React.useState(false);
   const [ending, setEnding] = React.useState(false);
@@ -187,22 +188,40 @@ export function GroupScreen({
           onAction: () => setRemoving(item),
         }
       : undefined;
+    // A bill you added can change; a payment is deleted and recorded again.
+    const edit: RowAction | undefined =
+      item.kind === "bill" && item.bill.mine
+        ? {
+            label: "Edit",
+            icon: Pencil,
+            onAction: () => setEditingBill(item.bill),
+          }
+        : undefined;
+    const menu = [edit, remove].filter((action): action is RowAction =>
+      Boolean(action),
+    );
     const common = {
       onClick: () => setOpenItem(item),
       swipeLeft: remove,
-      menu: remove ? [remove] : undefined,
-      hoverActions: remove ? (
-        <Button
-          variant="ghost"
-          size="icon-touch"
-          aria-label="Delete"
-          onClick={(event) => {
-            event.stopPropagation();
-            setRemoving(item);
-          }}
-        >
-          <Trash2 className="size-4" aria-hidden="true" />
-        </Button>
+      swipeRight: edit,
+      menu: menu.length ? menu : undefined,
+      hoverActions: menu.length ? (
+        <>
+          {menu.map((action) => (
+            <Button
+              key={action.label}
+              variant="ghost"
+              size="icon-touch"
+              aria-label={action.label}
+              onClick={(event) => {
+                event.stopPropagation();
+                action.onAction();
+              }}
+            >
+              <action.icon className="size-4" aria-hidden="true" />
+            </Button>
+          ))}
+        </>
       ) : undefined,
     };
 
@@ -475,12 +494,17 @@ export function GroupScreen({
       </section>
 
       <BillSheet
-        open={addOpen}
-        onOpenChange={onAddOpenChange}
+        open={addOpen || editingBill !== null}
+        onOpenChange={(next) => {
+          if (next) return;
+          onAddOpenChange(false);
+          setEditingBill(null);
+        }}
         groupId={group.id}
         members={choices}
         today={today}
         posting={posting}
+        editing={editingBill}
       />
       <SettleSheet
         open={settleOpen}
@@ -502,6 +526,10 @@ export function GroupScreen({
         onClose={() => setOpenItem(null)}
         members={byId}
         onDelete={(item) => setRemoving(item)}
+        onEdit={(bill) => {
+          setOpenItem(null);
+          setEditingBill(bill);
+        }}
       />
       <RenameGroupSheet
         open={renaming}
@@ -559,11 +587,13 @@ function ItemSheet({
   onClose,
   members,
   onDelete,
+  onEdit,
 }: {
   item: Item | null;
   onClose: () => void;
   members: Map<string, MemberChoice>;
   onDelete: (item: Item) => void;
+  onEdit: (bill: GroupBill) => void;
 }) {
   const mine = item
     ? item.kind === "bill"
@@ -620,7 +650,7 @@ function ItemSheet({
         ) : null}
         {item && !mine ? (
           <p className="text-text-secondary text-sm">
-            Only the person who added it can delete it.
+            Only the person who added it can change or delete it.
           </p>
         ) : null}
       </SheetBody>
@@ -633,6 +663,17 @@ function ItemSheet({
         >
           Close
         </Button>
+        {item?.kind === "bill" && mine ? (
+          <Button
+            variant="outline"
+            size="touch"
+            className="flex-1"
+            onClick={() => onEdit(item.bill)}
+          >
+            <Pencil className="size-4" aria-hidden="true" />
+            Edit
+          </Button>
+        ) : null}
         {item && mine ? (
           <Button
             variant="destructive"
