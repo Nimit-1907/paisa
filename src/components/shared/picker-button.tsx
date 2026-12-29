@@ -90,7 +90,8 @@ export function PickerButton({
         )}
       >
         <span className="text-text-secondary text-sm">{label}</span>
-        <span className="w-full truncate text-lg font-semibold">
+        {/* Two lines: accounts at one bank begin with the same words. */}
+        <span className="line-clamp-2 w-full text-base leading-snug font-semibold break-words">
           {chosen ? chosen.name : "Choose"}
         </span>
         <span id={`${id}-detail`} className="flex w-full min-w-0 flex-col">

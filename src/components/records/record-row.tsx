@@ -68,9 +68,8 @@ export function RecordRow({
   const income = record.type === "income";
   const name = recordName(record);
   const category = record.categoryName ?? "No category";
-  const under = transfer
-    ? `${record.accountName} to ${record.toAccountName}`
-    : name === category
+  const under =
+    name === category
       ? record.accountName
       : `${category}, ${record.accountName}`;
 
@@ -136,10 +135,25 @@ export function RecordRow({
         </>
       }
       subtitle={
-        <span className="truncate">
-          {when ? `${when}, ` : ""}
-          <Marked text={under} term={term} />
-        </span>
+        transfer ? (
+          // Each account gives up its end, so where the money went is never
+          // the part that is cut.
+          <span className="flex min-w-0 whitespace-pre">
+            {when ? <span className="shrink-0">{when}, </span> : null}
+            <span className="truncate">
+              <Marked text={record.accountName} term={term} />
+            </span>
+            <span className="shrink-0"> to </span>
+            <span className="truncate">
+              <Marked text={record.toAccountName ?? ""} term={term} />
+            </span>
+          </span>
+        ) : (
+          <span className="truncate">
+            {when ? `${when}, ` : ""}
+            <Marked text={under} term={term} />
+          </span>
+        )
       }
       trailing={
         <span

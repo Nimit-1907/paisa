@@ -35,6 +35,7 @@ export function MonthSheet({
   const { maxYear, maxMonth } = bounds;
   const [year, setYear] = React.useState(bounds.year);
   const [spent, setSpent] = React.useState<Record<number, string[]>>({});
+  const [failed, setFailed] = React.useState(false);
 
   React.useEffect(() => {
     if (open) setYear(bounds.year);
@@ -44,14 +45,18 @@ export function MonthSheet({
   React.useEffect(() => {
     if (!open) return;
     let current = true;
+    setFailed(false);
     loadYearSpending({ year })
       .then((result) => {
-        if (current && result.ok) {
-          setSpent((all) => ({ ...all, [year]: result.data }));
-        }
+        if (!current) return;
+        if (result.ok) setSpent((all) => ({ ...all, [year]: result.data }));
+        else setFailed(true);
       })
       // The months can still be chosen without their figures.
-      .catch((thrown: unknown) => console.error("[records]", thrown));
+      .catch((thrown: unknown) => {
+        console.error("[records]", thrown);
+        if (current) setFailed(true);
+      });
     return () => {
       current = false;
     };
@@ -115,7 +120,9 @@ export function MonthSheet({
               >
                 {name}
                 <span className="text-text-secondary block min-h-[18px] text-sm font-medium">
-                  {ahead || !spent[year] ? null : amount > 0n ? (
+                  {ahead || (failed && !spent[year]) ? null : !spent[year] ? (
+                    <span className="bg-surface-muted rounded-control mx-auto mt-1 block h-3 w-12 animate-pulse motion-reduce:animate-none" />
+                  ) : amount > 0n ? (
                     <Amount
                       value={amount}
                       signDisplay="never"

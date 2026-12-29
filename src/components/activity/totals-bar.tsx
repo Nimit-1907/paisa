@@ -54,24 +54,29 @@ export function TotalsBar({
               on && "bg-accent-soft text-accent",
             )}
           >
-            <span className="block text-base leading-6 font-semibold tracking-[-0.02em] whitespace-nowrap">
+            <span className="block text-base leading-6 font-semibold tracking-[-0.02em] whitespace-nowrap max-[340px]:text-sm max-[340px]:leading-6">
               <Amount
                 value={amount}
                 signDisplay="never"
                 whole
-                // Six figures do not fit a third of a phone.
-                compact={amount >= 10_000_000n}
+                // Seven figures do not fit a third of a phone.
+                compact={amount >= 100_000_000n}
               />
             </span>
-            <span className={cn("block text-sm", !on && "text-text-secondary")}>
+            <span
+              className={cn(
+                "flex items-center gap-1 text-sm",
+                !on && "text-text-secondary",
+              )}
+            >
               {label}
+              {on ? (
+                <X
+                  className="size-3.5 shrink-0 max-[340px]:hidden"
+                  aria-hidden="true"
+                />
+              ) : null}
             </span>
-            {on ? (
-              <X
-                className="absolute right-1.5 bottom-2 size-3.5"
-                aria-hidden="true"
-              />
-            ) : null}
           </button>
         );
       })}

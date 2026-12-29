@@ -10,6 +10,9 @@ export type TileOption = {
   tint: string | null;
 };
 
+/** "Transport" fits a quarter of a phone; "Entertainment" does not. */
+const LONG_WORD = 9;
+
 /**
  * The grid of icon tiles: categories, accounts, icons, tints.
  *
@@ -26,7 +29,7 @@ export function TilePicker({
   value,
   onChange,
   label,
-  columns = 4,
+  columns,
   multiple = false,
   tinted = false,
   extra,
@@ -37,6 +40,7 @@ export function TilePicker({
   value: string | string[] | null;
   onChange: (id: string) => void;
   label: string;
+  /** Four, or three when a name has a word too long for a quarter. */
   columns?: 3 | 4;
   /** Checkboxes rather than radios, for the filter sheet. */
   multiple?: boolean;
@@ -49,13 +53,17 @@ export function TilePicker({
   const chosen = (id: string) =>
     Array.isArray(value) ? value.includes(id) : value === id;
 
+  const long = options.some((option) =>
+    option.name.split(/[\s-]+/).some((word) => word.length > LONG_WORD),
+  );
+
   return (
     <div
       role={multiple ? "group" : "radiogroup"}
       aria-label={label}
       className={cn(
         "grid gap-2",
-        columns === 4 ? "grid-cols-4" : "grid-cols-3",
+        (columns ?? (long ? 3 : 4)) === 4 ? "grid-cols-4" : "grid-cols-3",
         className,
       )}
     >
@@ -70,7 +78,7 @@ export function TilePicker({
             aria-checked={active}
             onClick={() => onChange(option.id)}
             className={cn(
-              "rounded-control pressable flex min-h-[72px] flex-col items-center justify-center gap-1.5 px-1 py-2",
+              "rounded-control pressable flex min-h-[72px] flex-col items-center justify-center gap-1.5 py-2",
               "duration-[120ms] transition-[border-color,box-shadow] motion-reduce:transition-none",
               active
                 ? "bg-accent-soft border-accent border"
@@ -85,7 +93,7 @@ export function TilePicker({
             />
             {/* Two lines before an ellipsis: "HDFC Savings" cut to "HDFC
                 Sav…" left four accounts that all began the same way. */}
-            <span className="text-text line-clamp-2 w-full text-center text-sm leading-tight font-medium tracking-[-0.01em] break-words">
+            <span className="text-text line-clamp-2 w-full text-center text-sm leading-tight font-medium tracking-[-0.01em] break-words hyphens-auto">
               {option.name}
             </span>
           </button>

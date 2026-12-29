@@ -122,7 +122,8 @@ under it: the month chooses another month, a total narrows to its kind, a bar
 goes to its day. `src/components/activity/`.
 
 - **Totals** (`totals-bar`). Under the day bars, in the same card: Spent,
-  Received, Transfers and the filter. The chosen one is soft violet with a ×. The figures ignore the kind chosen,
+  Received, Transfers and the filter. The chosen one is soft violet with a ×. They are in full up to seven
+  figures. The figures ignore the kind chosen,
   because each is still the way to the others.
 - **Day bars** (`day-strip`). One bar a day, a slider: tap, slide or the arrow
   keys. The scale is five ordinary days, and a day past that is cut with a

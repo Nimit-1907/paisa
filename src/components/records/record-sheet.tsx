@@ -996,7 +996,7 @@ export function RecordSheet({
               placeholder="Add a note"
               maxLength={500}
               autoComplete="off"
-              className="placeholder:text-on-hero/85 focus-visible:outline-on-hero rounded-control block max-h-20 min-h-11 [@media(max-height:700px)]:-mt-1 w-full resize-none bg-transparent px-3 py-2.5 text-center text-base"
+              className="placeholder:text-on-hero/85 focus-visible:outline-on-hero rounded-control block focus-visible:-outline-offset-4 max-h-20 min-h-11 [@media(max-height:700px)]:-mt-1 w-full resize-none bg-transparent px-3 py-2.5 text-center text-base"
             />
 
             {noteMatches.length > 0 ? (

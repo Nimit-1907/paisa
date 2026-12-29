@@ -46,6 +46,10 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   supabase/migrations     SQL migrations (never edit DB by hand)
 - Use optimistic UI (useOptimistic) for add/edit/delete of records.
 - Keep components small; colocate feature logic.
+- After a mutation, `router.refresh()` as usual. `RefreshWake` in the app
+  layout makes sure the answer is drawn at once: React can leave it waiting
+  until something else on the screen changes. Remove it only if
+  e2e/pay-now.spec.ts still passes without it.
 
 ## Design ambition
 - Home and Add Record are the signature screens. Each needs one memorable

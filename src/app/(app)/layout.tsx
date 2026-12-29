@@ -8,6 +8,7 @@ import {
 import { Dock } from "@/components/layout/dock";
 import { KeyboardShortcuts } from "@/components/layout/keyboard-shortcuts";
 import { ThemeSync, type ThemeChoice } from "@/components/theme-sync";
+import { RefreshWake } from "@/components/layout/refresh-wake";
 import { SkipLink } from "@/components/layout/skip-link";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { ProfileProvider } from "@/components/profile-provider";
@@ -151,6 +152,7 @@ export default async function AppLayout({
         firstRecordSeen={profile?.first_record_seen ?? true}
       >
         <ThemeSync saved={themeOf(profile?.theme)} />
+        <RefreshWake />
         {/* Inert from the first paint when there is a lock; the guard below
             opens it. */}
         <div id={APP_SHELL_ID} className="min-h-dvh" inert={guarded}>

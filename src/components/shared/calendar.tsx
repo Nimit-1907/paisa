@@ -340,7 +340,7 @@ export function Calendar({
                   key={long}
                   scope="col"
                   abbr={long}
-                  className="text-text-secondary h-9 text-center text-[11px] font-medium"
+                  className="text-text-secondary h-9 text-center text-xs font-medium"
                 >
                   {short}
                 </th>

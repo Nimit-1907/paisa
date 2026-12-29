@@ -38,6 +38,28 @@ test("Recurring's due-soon rule can be paid now, and Undo puts it back", async (
   await expect(row.getByRole("button", { name: /Pay now/ })).toBeVisible();
 });
 
+/*
+ * A refreshed screen could arrive and wait to be drawn until something else
+ * on it changed (components/layout/refresh-wake.tsx), about one time in
+ * eight. So this asks often enough to meet it.
+ */
+test("a payment and its Undo show at once, every time", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/recurring");
+  const pay = page.getByRole("button", { name: "Pay now: Metro card top-up" });
+  await expect(pay).toBeVisible();
+
+  for (let round = 0; round < 10; round++) {
+    await pay.click();
+    const undo = page.getByRole("button", { name: "Undo" }).first();
+    await expect(undo).toBeVisible();
+    // Soft, so a slow one still gets its Undo and the schedule its day.
+    await expect.soft(pay).toHaveCount(0, { timeout: 2_500 });
+    await undo.click();
+    await expect(pay).toBeVisible({ timeout: 2_500 });
+  }
+});
+
 test("Records no longer carries an Upcoming card", async ({ page }) => {
   await signIn(page);
   await expect(page.getByRole("region", { name: "Upcoming" })).toHaveCount(0);
