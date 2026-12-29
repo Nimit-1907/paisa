@@ -102,7 +102,7 @@ export const MORE_GROUPS = [
       {
         href: "/groups",
         label: "Groups",
-        description: "Split bills with friends and settle up",
+        description: "Split bills and settle up",
         icon: UsersGroup,
       },
     ],
