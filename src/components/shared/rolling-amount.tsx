@@ -7,10 +7,16 @@ import { Amount } from "@/components/shared/amount";
 const MS = 650;
 
 /**
- * A headline figure that counts to its new value when it changes, so a save
- * is seen to move it. It never counts on arrival.
+ * A headline figure that counts to its new value when it changes: a save, or
+ * another period. It never counts on arrival.
  */
-export function RollingAmount({ value }: { value: string }) {
+export function RollingAmount({
+  value,
+  compact = false,
+}: {
+  value: string;
+  compact?: boolean;
+}) {
   const [shown, setShown] = React.useState(value);
   const latest = React.useRef(value);
 
@@ -40,5 +46,5 @@ export function RollingAmount({ value }: { value: string }) {
     return () => cancelAnimationFrame(frame);
   }, [value]);
 
-  return <Amount value={BigInt(shown)} whole />;
+  return <Amount value={BigInt(shown)} whole compact={compact} />;
 }

@@ -12,7 +12,7 @@ const SIDEWAYS = 6;
 export const BarStrip = React.forwardRef<
   HTMLDivElement,
   {
-    bars: { key: string; value: number; ahead?: boolean }[];
+    bars: { value: number; ahead?: boolean }[];
     selected: number;
     className?: string;
   }
@@ -26,7 +26,8 @@ export const BarStrip = React.forwardRef<
     >
       {bars.map((bar, index) => (
         <span
-          key={bar.key}
+          // By place, not by day: another month grows out of this one.
+          key={index}
           className={cn(
             "relative min-h-[3px] flex-1 rounded-[3px] transition-[height,background-color] duration-200 motion-reduce:transition-none",
             index === selected ? "bg-accent" : "bg-day-bar",

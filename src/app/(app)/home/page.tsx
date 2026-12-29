@@ -7,7 +7,7 @@ import { FirstRecord } from "@/components/home/first-record";
 import { HomeRecords } from "@/components/home/home-records";
 import { Landing } from "@/components/home/landing";
 import { MonthCard } from "@/components/home/month-card";
-import { RollingAmount } from "@/components/home/rolling-amount";
+import { RollingAmount } from "@/components/shared/rolling-amount";
 import { WhereItWent } from "@/components/home/where-it-went";
 import {
   ArrowDownLeft,

@@ -1,5 +1,5 @@
 import { MonthRibbon } from "@/components/home/month-ribbon";
-import { RollingAmount } from "@/components/home/rolling-amount";
+import { RollingAmount } from "@/components/shared/rolling-amount";
 import { TriangleAlert } from "@/components/icons";
 import type { RibbonDay } from "@/lib/month-ribbon";
 import { cn } from "@/lib/utils";

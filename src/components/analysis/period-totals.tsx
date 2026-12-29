@@ -1,6 +1,7 @@
 "use client";
 
 import { Amount } from "@/components/shared/amount";
+import { RollingAmount } from "@/components/shared/rolling-amount";
 import { TotalChip } from "@/components/shared/total-chip";
 import { changeSince, describeInsight } from "@/lib/insight";
 import type { PeriodKind } from "@/lib/period";
@@ -61,6 +62,7 @@ export function PeriodTotals({
             )}
             label={label}
             on={side === chosen}
+            rolls
             onPress={() => onChoose(side)}
           />
         ))}
@@ -85,12 +87,7 @@ export function PeriodTotals({
             </dt>
             <dd className="font-semibold">
               {/* Whole: an average is an estimate. */}
-              <Amount
-                value={total / BigInt(over)}
-                signDisplay="never"
-                whole
-              />{" "}
-              a day
+              <RollingAmount value={(total / BigInt(over)).toString()} /> a day
             </dd>
           </div>
           <div className="flex min-w-0 flex-col-reverse justify-end">
@@ -98,10 +95,21 @@ export function PeriodTotals({
               {change === null ? (
                 "to compare with"
               ) : (
-                <>
-                  {change === 0 ? "as" : "than"} {data.previousLabel},{" "}
-                  <Amount value={previous} signDisplay="never" whole />
-                </>
+                // One line: the amount drops out where both do not fit. A
+                // window across two years is long enough to need two anyway.
+                <span
+                  className={cn(
+                    "flex flex-wrap",
+                    data.previousLabel.length < 20 && "h-5 overflow-hidden",
+                  )}
+                >
+                  <span>
+                    {change === 0 ? "as" : "than"} {data.previousLabel}
+                  </span>
+                  <span className="whitespace-pre">
+                    , <Amount value={previous} signDisplay="never" whole />
+                  </span>
+                </span>
               )}
             </dt>
             <dd

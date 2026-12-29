@@ -125,8 +125,6 @@ export function AnalysisScreen({
 
   const any = BigInt(data.total) > 0n;
   const tagged = tags.filter((tag) => BigInt(tag[kind]) > 0n);
-  // Folded, and nothing picked, for a new period or the other side.
-  const key = `${kind}-${period.from}-${period.to}`;
   const dayHref = (from: string, to: string) => recordsHref({}, from, to);
   const byDay = data.bucket === "day" ? "Day by day" : "Month by month";
 
@@ -150,7 +148,8 @@ export function AnalysisScreen({
             title={kind === "income" ? "Where it came from" : "Where it went"}
           >
             <CategoryList
-              key={key}
+              // Folded again on the other side, not for another period.
+              key={kind}
               slices={data.categories}
               total={data.total}
               recordsHref={(category) => recordsHref({ category })}
@@ -159,7 +158,6 @@ export function AnalysisScreen({
           <Section title={byDay} className="pb-3">
             {period.kind === "month" ? (
               <SpendingCalendar
-                key={key}
                 period={period}
                 series={data.series}
                 kind={kind}
@@ -169,7 +167,6 @@ export function AnalysisScreen({
               />
             ) : (
               <PeriodBars
-                key={key}
                 period={period}
                 series={data.series}
                 bucket={data.bucket}

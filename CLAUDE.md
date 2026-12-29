@@ -96,7 +96,8 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
 - A header whose title is a stretch of time is `TitleHeader` (Activity,
   Insights). A total that is also a button is `TotalChip`, bars to slide along
   are `BarStrip` with `useBarSlide`, and a category with its amount and bar is
-  `CategoryLine`.
+  `CategoryLine`. A figure that changes when the period does counts there with
+  `RollingAmount`, and its bars grow from the old size.
 - One record row (`RecordRow`) and one record sheet (`RecordDetail`) on Home,
   Activity and search. Holding a record picks it and starts choosing several;
   a mouse gets the menu. Deleting is `useRemoveRecords`, with Undo.

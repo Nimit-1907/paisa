@@ -230,7 +230,6 @@ export function DayStrip({
         <BarStrip
           ref={bars}
           bars={days.map((day, index) => ({
-            key: day,
             value: Number(amounts[index]),
             ahead: day > today,
           }))}

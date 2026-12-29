@@ -49,7 +49,12 @@ export function SpendingCalendar({
   recordsHref: (from: string, to: string) => string;
 }) {
   const currency = useCurrency();
-  const [picked, setPicked] = React.useState<string | null>(null);
+  // Kept with its side. A day of another month is simply not on this one.
+  const [choice, setChoice] = React.useState({ kind, day: "" });
+  const picked =
+    choice.kind === kind && choice.day >= period.from && choice.day <= period.to
+      ? choice.day
+      : null;
   const byDay = new Map(series.map((point) => [point.on, BigInt(point[kind])]));
   const amountOn = (day: string) => byDay.get(day) ?? 0n;
   const days = daysBetween(period.from, period.to);
@@ -106,7 +111,7 @@ export function SpendingCalendar({
         {Array.from({ length: lead }, (_, index) => (
           <span key={`lead-${index}`} aria-hidden="true" />
         ))}
-        {days.map((day) => {
+        {days.map((day, index) => {
           const amount = amountOn(day);
           const shade = level(amount);
           // Ahead of today and empty: not yet. A record dated ahead still
@@ -114,7 +119,8 @@ export function SpendingCalendar({
           const future = day > today && amount === 0n;
           return (
             <button
-              key={day}
+              // By place, so the shades fade from one month to the next.
+              key={index}
               type="button"
               disabled={future}
               aria-pressed={day === picked}
@@ -126,12 +132,14 @@ export function SpendingCalendar({
                     ? `${formatWith(currency, amount, { paise: "trim" })} ${verb}`
                     : `nothing ${verb}`
               }`}
-              onClick={() => setPicked(day === picked ? null : day)}
+              onClick={() =>
+                setChoice({ kind, day: day === picked ? "" : day })
+              }
               className="rounded-control flex h-11 w-full items-center justify-center text-sm font-semibold tabular-nums"
             >
               <span
                 className={cn(
-                  "flex size-10 items-center justify-center rounded-full",
+                  "flex size-10 items-center justify-center rounded-full transition-colors duration-500 motion-reduce:transition-none",
                   // Not faded with opacity, which took its number under AA.
                   future && "text-text-secondary font-medium",
                   shade >= 0 && LEVELS[kind][shade],

@@ -1,5 +1,6 @@
 import { X } from "@/components/icons";
 import { Amount } from "@/components/shared/amount";
+import { RollingAmount } from "@/components/shared/rolling-amount";
 import { cn } from "@/lib/utils";
 
 /**
@@ -11,6 +12,7 @@ export function TotalChip({
   label,
   on,
   clears = false,
+  rolls = false,
   disabled,
   onPress,
 }: {
@@ -19,9 +21,13 @@ export function TotalChip({
   on: boolean;
   /** Pressing it again turns it off, so it says so with a cross. */
   clears?: boolean;
+  /** Count to a new figure rather than swap it. */
+  rolls?: boolean;
   disabled?: boolean;
   onPress: () => void;
 }) {
+  // Seven figures do not fit a third of a phone.
+  const compact = amount >= 100_000_000n;
   return (
     <button
       type="button"
@@ -34,13 +40,11 @@ export function TotalChip({
       )}
     >
       <span className="block text-base leading-6 font-semibold tracking-[-0.02em] whitespace-nowrap max-[340px]:text-sm max-[340px]:leading-6">
-        <Amount
-          value={amount}
-          signDisplay="never"
-          whole
-          // Seven figures do not fit a third of a phone.
-          compact={amount >= 100_000_000n}
-        />
+        {rolls ? (
+          <RollingAmount value={amount.toString()} compact={compact} />
+        ) : (
+          <Amount value={amount} signDisplay="never" whole compact={compact} />
+        )}
       </span>
       <span
         className={cn(

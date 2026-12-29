@@ -41,7 +41,12 @@ export function PeriodBars({
   const tap = useHaptic();
   const row = React.useRef<HTMLDivElement>(null);
   const grab = React.useRef<BarGrab>(null);
-  const [picked, setPicked] = React.useState<number | null>(null);
+  // Kept with what it was picked in, so another period starts on its biggest
+  // while the same bars grow into the new ones.
+  const view = `${kind}-${period.from}-${period.to}`;
+  const [choice, setChoice] = React.useState({ view, index: -1 });
+  const picked =
+    choice.view === view && choice.index >= 0 ? choice.index : null;
 
   const byStart = new Map(
     series.map((point) => [point.on, BigInt(point[kind])]),
@@ -73,7 +78,7 @@ export function PeriodBars({
     const index = Math.max(0, Math.min(last, next));
     if (index === picked) return;
     if (grab.current?.on) tap(8);
-    setPicked(index);
+    setChoice({ view, index });
   }
   const slide = useBarSlide({
     grab,
@@ -130,7 +135,6 @@ export function PeriodBars({
         <BarStrip
           ref={row}
           bars={bars.map(({ on, amount }) => ({
-            key: on,
             value: Number(amount),
             ahead: on > today,
           }))}
