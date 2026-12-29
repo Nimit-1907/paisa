@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 import { demoClient } from "./cleanup";
@@ -38,6 +39,18 @@ test("the app lock asks for the PIN and locks itself when idle", async ({
   await tab.clock.install();
   await tab.goto("/home");
   await expect(tab.getByText("Paisa is locked")).toBeVisible();
+
+  // The lock screen itself, in both themes.
+  for (const theme of ["light", "dark"] as const) {
+    await tab.emulateMedia({ colorScheme: theme });
+    const results = await new AxeBuilder({ page: tab })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(
+      results.violations.map((violation) => violation.id),
+      `lock screen in ${theme} mode`,
+    ).toEqual([]);
+  }
 
   // One wrong PIN is one try.
   for (const digit of "1111") {

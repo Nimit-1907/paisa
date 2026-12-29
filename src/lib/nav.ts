@@ -15,6 +15,7 @@ import {
   TrendingUp,
   Upload,
   Users,
+  UsersGroup,
   Wallet,
 } from "@/components/icons";
 
@@ -44,6 +45,7 @@ export const NAV_ITEMS: NavItem[] = [
       "/import",
       "/investments",
       "/lent-borrowed",
+      "/groups",
       "/payees",
       "/recurring",
       "/settings",
@@ -96,6 +98,12 @@ export const MORE_GROUPS = [
         label: "Lent and borrowed",
         description: "Money between you and people, and settling it",
         icon: Users,
+      },
+      {
+        href: "/groups",
+        label: "Groups",
+        description: "Split bills with friends and settle up",
+        icon: UsersGroup,
       },
     ],
   },

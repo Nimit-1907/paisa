@@ -42,8 +42,8 @@ export async function deleteDemoRowsNamed(
   );
 }
 
-/** A Supabase client signed in as the demo user: RLS still applies. */
-export async function demoClient() {
+/** A Supabase client with the anon key and nobody signed in yet. */
+export function anonClient() {
   const url = env("NEXT_PUBLIC_SUPABASE_URL");
   const key = env("NEXT_PUBLIC_SUPABASE_ANON_KEY");
   if (!url || !key) {
@@ -52,9 +52,12 @@ export async function demoClient() {
     );
   }
 
-  const supabase = createClient(url, key, {
-    auth: { persistSession: false },
-  });
+  return createClient(url, key, { auth: { persistSession: false } });
+}
+
+/** A Supabase client signed in as the demo user: RLS still applies. */
+export async function demoClient() {
+  const supabase = anonClient();
   const { error } = await supabase.auth.signInWithPassword({
     email: DEMO_EMAIL,
     password: DEMO_PASSWORD,

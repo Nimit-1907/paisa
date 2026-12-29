@@ -10,19 +10,28 @@ import { DEFAULT_TIME_ZONE } from "@/lib/month-param";
 import { getProfile } from "@/lib/profile";
 import { getAccountsOverview } from "@/lib/queries/accounts";
 import { getInvestments } from "@/lib/queries/investments";
+import { getGroupsNet } from "@/lib/queries/groups";
 import { getPeople } from "@/lib/queries/people";
 
 export const metadata: Metadata = { title: "Accounts" };
 
 export default async function AccountsPage() {
-  const [accounts, investments, profile, people] = await Promise.all([
-    getAccountsOverview(),
-    getInvestments(),
-    getProfile(),
-    getPeople(),
-  ]);
-  // Owed to you, less what you owe: below zero when you owe more.
-  const lentNet = people.reduce((sum, person) => sum + BigInt(person.owed), 0n);
+  const [accounts, investments, profile, people, groupsNet] = await Promise.all(
+    [
+      getAccountsOverview(),
+      getInvestments(),
+      getProfile(),
+      getPeople(),
+      getProfile().then((loaded) =>
+        getGroupsNet(loaded?.currency_code ?? "INR"),
+      ),
+    ],
+  );
+  // Owed to you, less what you owe: below zero when you owe more. Shared
+  // groups count too: the part of a bill you paid for others left your
+  // account as money lent, and is coming back.
+  const lentNet =
+    people.reduce((sum, person) => sum + BigInt(person.owed), 0n) + groupsNet;
   const today = localToday(profile?.timezone ?? DEFAULT_TIME_ZONE);
 
   // What open investments hold, at what went in less what came out: there

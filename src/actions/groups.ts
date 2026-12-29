@@ -1,0 +1,426 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import {
+  type ActionResult,
+  fail,
+  failFromDb,
+  ok,
+  parseInput,
+} from "@/lib/action-result";
+import { requireUser } from "@/lib/auth-guard";
+import { localToInstant } from "@/lib/dates";
+import { DEFAULT_TIME_ZONE } from "@/lib/month-param";
+import { toDb, tryToMinor } from "@/lib/money";
+import { getProfile } from "@/lib/profile";
+import { localToday } from "@/lib/recurring-check";
+import {
+  type AddBillInput,
+  type CreateGroupInput,
+  type JoinGroupInput,
+  type SettleInput,
+  addBillSchema,
+  addMemberSchema,
+  billIdSchema,
+  createGroupSchema,
+  groupIdSchema,
+  joinGroupSchema,
+  memberIdSchema,
+  renameGroupSchema,
+  renameMemberSchema,
+  settleSchema,
+  settlementIdSchema,
+} from "@/lib/schemas/groups";
+import { createClient } from "@/lib/supabase/server";
+
+/*
+ * Shared groups. Every write is one database function (see the
+ * shared_groups migration), which checks membership and keeps a bill's
+ * shares adding up; these validate the input and say what went wrong.
+ */
+
+/**
+ * The database's own refusals are sentences written for people (see the
+ * migration); those are passed on. Anything else is logged and replaced.
+ */
+const READABLE = [
+  "somebody has already taken that name",
+  "this invite link no longer works",
+  "a group has at most 50 people",
+  "has bills in this group",
+  "only the person who made the group can rename it",
+  "only the person who made the group can delete it",
+  "only the person who made the group can renew its link",
+  "the person who made a group deletes it rather than leaving",
+  "a member who uses paisa leaves by themselves",
+  "only they can change their own name",
+  "only the person who added a bill can delete it",
+  "only the person who recorded it can delete it",
+  "this group is in another currency",
+  "the shares add up to",
+  "not a member of this group",
+];
+
+function groupError(
+  error: { message: string; code?: string },
+  fallback: string,
+): ActionResult<never> {
+  if (error.code === "23505") {
+    return fail("Somebody in the group already has that name.", "name");
+  }
+  const message = error.message.toLowerCase();
+  if (message.startsWith("has bills in this group")) {
+    return fail("They have bills in this group, so their name stays.");
+  }
+  if (message.startsWith("the shares add up to")) {
+    return fail("The amounts do not add up to the bill.", "shares");
+  }
+  if (READABLE.some((known) => message.startsWith(known))) {
+    const sentence = error.message.replace(/paisa/i, "Paisa");
+    return fail(`${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}.`);
+  }
+  return failFromDb(error, fallback);
+}
+
+function revalidateGroups(groupId?: string) {
+  revalidatePath("/groups");
+  // Only ever a group id: some callers pass the one their screen is on.
+  if (groupId && /^[0-9a-f-]{36}$/i.test(groupId)) {
+    revalidatePath(`/groups/${groupId}`);
+  }
+}
+
+/** Your own records changed too: every balance screen is stale. */
+function revalidateMoney() {
+  revalidatePath("/accounts");
+  revalidatePath("/home");
+  revalidatePath("/records");
+  revalidatePath("/analysis");
+  revalidatePath("/budgets");
+}
+
+/** Midday on a local day, as lent_borrowed does; today itself is now. */
+function instantFor(day: string, timeZone: string): string | null {
+  if (day === localToday(timeZone)) return new Date().toISOString();
+  return localToInstant(`${day}T12:00`, timeZone)?.toISOString() ?? null;
+}
+
+// ---------------------------------------------------------------- groups
+
+export async function createGroup(
+  input: CreateGroupInput,
+): Promise<ActionResult<{ groupId: string }>> {
+  const parsed = parseInput(createGroupSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const guard = await requireUser(supabase);
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await supabase.rpc("create_split_group", {
+    p_name: parsed.data.name,
+    p_my_name: parsed.data.myName,
+    p_names: parsed.data.names,
+  });
+  if (error) return groupError(error, "Could not make the group. Try again.");
+
+  revalidateGroups();
+  return ok({ groupId: data });
+}
+
+export async function renameGroup(input: {
+  groupId: string;
+  name: string;
+}): Promise<ActionResult> {
+  const parsed = parseInput(renameGroupSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("rename_split_group", {
+    p_group: parsed.data.groupId,
+    p_name: parsed.data.name,
+  });
+  if (error) return groupError(error, "Could not rename the group.");
+
+  revalidateGroups(parsed.data.groupId);
+  return ok();
+}
+
+export async function deleteGroup(input: {
+  groupId: string;
+}): Promise<ActionResult> {
+  const parsed = parseInput(groupIdSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_split_group", {
+    p_group: parsed.data.groupId,
+  });
+  if (error) return groupError(error, "Could not delete the group.");
+
+  revalidateGroups();
+  redirect("/groups");
+}
+
+export async function leaveGroup(input: {
+  groupId: string;
+}): Promise<ActionResult> {
+  const parsed = parseInput(groupIdSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("leave_split_group", {
+    p_group: parsed.data.groupId,
+  });
+  if (error) return groupError(error, "Could not leave the group.");
+
+  revalidateGroups();
+  redirect("/groups");
+}
+
+export async function renewInvite(input: {
+  groupId: string;
+}): Promise<ActionResult<{ token: string }>> {
+  const parsed = parseInput(groupIdSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("renew_split_invite", {
+    p_group: parsed.data.groupId,
+  });
+  if (error) return groupError(error, "Could not make a new link.");
+
+  revalidateGroups(parsed.data.groupId);
+  return ok({ token: data });
+}
+
+// --------------------------------------------------------------- members
+
+export async function addMember(input: {
+  groupId: string;
+  name: string;
+}): Promise<ActionResult> {
+  const parsed = parseInput(addMemberSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("add_split_member", {
+    p_group: parsed.data.groupId,
+    p_name: parsed.data.name,
+  });
+  if (error) return groupError(error, "Could not add them.");
+
+  revalidateGroups(parsed.data.groupId);
+  return ok();
+}
+
+export async function renameMember(input: {
+  memberId: string;
+  name: string;
+  groupId: string;
+}): Promise<ActionResult> {
+  const parsed = parseInput(renameMemberSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("rename_split_member", {
+    p_member: parsed.data.memberId,
+    p_name: parsed.data.name,
+  });
+  if (error) return groupError(error, "Could not rename them.");
+
+  revalidateGroups(input.groupId);
+  return ok();
+}
+
+export async function removeMember(input: {
+  memberId: string;
+  groupId: string;
+}): Promise<ActionResult> {
+  const parsed = parseInput(memberIdSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("remove_split_member", {
+    p_member: parsed.data.memberId,
+  });
+  if (error) return groupError(error, "Could not remove them.");
+
+  revalidateGroups(input.groupId);
+  return ok();
+}
+
+export async function joinGroup(
+  input: JoinGroupInput,
+): Promise<ActionResult<{ groupId: string }>> {
+  const parsed = parseInput(joinGroupSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const guard = await requireUser(supabase);
+  if (!guard.ok) return fail(guard.error);
+
+  const { data, error } = await supabase.rpc("join_split_group", {
+    p_token: parsed.data.token,
+    ...(parsed.data.memberId
+      ? { p_member: parsed.data.memberId }
+      : { p_name: parsed.data.name }),
+  });
+  if (error) return groupError(error, "Could not join the group. Try again.");
+
+  revalidateGroups(data);
+  return ok({ groupId: data });
+}
+
+// ------------------------------------------------------------ bills, settling
+
+export async function addBill(
+  input: AddBillInput,
+): Promise<ActionResult<{ billId: string }>> {
+  const parsed = parseInput(addBillSchema, input);
+  if (!parsed.ok) return parsed;
+  const value = parsed.data;
+
+  const supabase = await createClient();
+  const { data: group, error: groupLoad } = await supabase
+    .from("split_groups")
+    .select("decimal_places")
+    .eq("id", value.groupId)
+    .maybeSingle();
+  if (groupLoad) return failFromDb(groupLoad, "Could not save the bill.");
+  if (!group) return fail("That group is gone.");
+
+  const decimals = group.decimal_places;
+  const amount = tryToMinor(value.amount, decimals);
+  if (amount === null || amount <= 0n) {
+    return fail("An amount has to be more than zero.", "amount");
+  }
+
+  const shares: { member_id: string; amount?: number }[] = [];
+  for (const share of value.shares) {
+    if (value.split === "equal") {
+      shares.push({ member_id: share.memberId });
+      continue;
+    }
+    const minor = tryToMinor(share.amount || "0", decimals);
+    if (minor === null || minor < 0n) {
+      return fail("Each share is an amount of zero or more.", "shares");
+    }
+    shares.push({ member_id: share.memberId, amount: toDb(minor) });
+  }
+
+  const profile = await getProfile();
+  const timeZone = profile?.timezone ?? DEFAULT_TIME_ZONE;
+  const at = value.accountId ? instantFor(value.spentOn, timeZone) : null;
+
+  const { data, error } = await supabase.rpc("add_split_bill", {
+    p_group: value.groupId,
+    p_note: value.note,
+    p_amount: toDb(amount),
+    p_spent_on: value.spentOn,
+    p_paid_by: value.paidBy,
+    p_split: value.split,
+    p_shares: shares,
+    ...(value.accountId
+      ? {
+          p_account_id: value.accountId,
+          p_category_id: value.categoryId,
+          ...(at ? { p_occurred_at: at } : {}),
+        }
+      : {}),
+  });
+  if (error) return groupError(error, "Could not save the bill. Try again.");
+
+  revalidateGroups(value.groupId);
+  if (value.accountId) revalidateMoney();
+  return ok({ billId: data });
+}
+
+export async function deleteBill(input: {
+  billId: string;
+  groupId: string;
+}): Promise<ActionResult> {
+  const parsed = parseInput(billIdSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_split_bill", {
+    p_bill: parsed.data.billId,
+  });
+  if (error) return groupError(error, "Could not delete the bill.");
+
+  revalidateGroups(input.groupId);
+  revalidateMoney();
+  return ok();
+}
+
+export async function settleUp(
+  input: SettleInput,
+): Promise<ActionResult<{ settlementId: string }>> {
+  const parsed = parseInput(settleSchema, input);
+  if (!parsed.ok) return parsed;
+  const value = parsed.data;
+
+  const supabase = await createClient();
+  const { data: group, error: groupLoad } = await supabase
+    .from("split_groups")
+    .select("decimal_places")
+    .eq("id", value.groupId)
+    .maybeSingle();
+  if (groupLoad) return failFromDb(groupLoad, "Could not save that.");
+  if (!group) return fail("That group is gone.");
+
+  const amount = tryToMinor(value.amount, group.decimal_places);
+  if (amount === null || amount <= 0n) {
+    return fail("An amount has to be more than zero.", "amount");
+  }
+
+  const profile = await getProfile();
+  const timeZone = profile?.timezone ?? DEFAULT_TIME_ZONE;
+  const at = value.accountId ? instantFor(value.settledOn, timeZone) : null;
+
+  const { data, error } = await supabase.rpc("settle_split", {
+    p_group: value.groupId,
+    p_from: value.fromMember,
+    p_to: value.toMember,
+    p_amount: toDb(amount),
+    p_settled_on: value.settledOn,
+    ...(value.accountId
+      ? {
+          p_account_id: value.accountId,
+          ...(value.categoryId ? { p_category_id: value.categoryId } : {}),
+          ...(at ? { p_occurred_at: at } : {}),
+        }
+      : {}),
+  });
+  if (error) {
+    if (/pick a category/i.test(error.message)) {
+      return fail("Pick a category for what you paid.", "categoryId");
+    }
+    return groupError(error, "Could not save that. Try again.");
+  }
+
+  revalidateGroups(value.groupId);
+  if (value.accountId) revalidateMoney();
+  return ok({ settlementId: data });
+}
+
+export async function deleteSettlement(input: {
+  settlementId: string;
+  groupId: string;
+}): Promise<ActionResult> {
+  const parsed = parseInput(settlementIdSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_split_settlement", {
+    p_settlement: parsed.data.settlementId,
+  });
+  if (error) return groupError(error, "Could not delete that.");
+
+  revalidateGroups(input.groupId);
+  revalidateMoney();
+  return ok();
+}

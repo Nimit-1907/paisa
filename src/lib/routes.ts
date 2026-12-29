@@ -15,6 +15,7 @@ export const APP_PATHS = [
   "/recurring",
   "/investments",
   "/lent-borrowed",
+  "/groups",
   "/payees",
   "/settings",
   "/import",

@@ -623,8 +623,9 @@ type PickerProps = {
  * The card's label, with the required marker the forms use.
  *
  * The card's own text is its accessible name ("From 15 Nov 2026"), so
- * there is no `aria-label` to drift from what is drawn; the asterisk is
- * drawn only, and `aria-required` says it.
+ * there is no `aria-label` to drift from what is drawn. The asterisk is
+ * drawn only, and the name says "required" in words: the card is a button,
+ * and `aria-required` is not allowed on one.
  */
 function cardLabel(label: string, required?: boolean): React.ReactNode {
   if (!required) return label;
@@ -634,6 +635,7 @@ function cardLabel(label: string, required?: boolean): React.ReactNode {
       <span aria-hidden="true" className="text-expense ml-0.5">
         *
       </span>
+      <span className="sr-only"> (required)</span>
     </>
   );
 }
@@ -678,7 +680,6 @@ export function DatePicker({
           asTrigger
           id={id}
           label={cardLabel(label, required)}
-          aria-required={required}
           invalid={invalid}
           className={className}
           icon={
@@ -766,7 +767,6 @@ export function DateTimePicker({
           asTrigger
           id={id}
           label={cardLabel(label, required)}
-          aria-required={required}
           invalid={invalid}
           className={className}
           icon={

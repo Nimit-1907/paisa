@@ -1,0 +1,390 @@
+"use client";
+
+import * as React from "react";
+
+import { useRouter } from "next/navigation";
+import { Check, Loader2 } from "@/components/icons";
+import { toast } from "sonner";
+
+import { addBill } from "@/actions/groups";
+import {
+  type MemberChoice,
+  type Posting,
+  who,
+} from "@/components/groups/types";
+import { useCurrency, useFormatMoney } from "@/components/profile-provider";
+import { AccountSelect } from "@/components/shared/account-select";
+import { AmountInput } from "@/components/shared/amount-input";
+import { DatePicker } from "@/components/shared/date-picker";
+import { CategoryPicker } from "@/components/shared/picker-button";
+import {
+  ResponsiveSheet,
+  SheetBody,
+  SheetFooter,
+} from "@/components/shared/responsive-sheet";
+import { SegmentedControl } from "@/components/shared/segmented-control";
+import { Button } from "@/components/ui/button";
+import { FormRow } from "@/components/ui/form-row";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+} from "@/components/ui/select";
+import { tryToMinor } from "@/lib/money";
+import { equalShares } from "@/lib/split";
+
+/**
+ * A bill: what, how much, who paid, and how it splits. Equal between the
+ * people ticked, or an amount each.
+ *
+ * When you paid it and the group is in your currency, it can go in your own
+ * records too: your share as an expense in a category, the rest as money
+ * lent from the account, so your spending and your balance both stay right.
+ */
+export function BillSheet({
+  open,
+  onOpenChange,
+  groupId,
+  members,
+  today,
+  posting,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  groupId: string;
+  members: MemberChoice[];
+  today: string;
+  posting: Posting;
+}) {
+  const router = useRouter();
+  const currency = useCurrency();
+  const format = useFormatMoney();
+  const me = members.find((member) => member.isMe);
+
+  const [amount, setAmount] = React.useState("");
+  const [note, setNote] = React.useState("");
+  const [spentOn, setSpentOn] = React.useState(today);
+  const [paidBy, setPaidBy] = React.useState(me?.id ?? "");
+  const [split, setSplit] = React.useState<"equal" | "exact">("equal");
+  const [ticked, setTicked] = React.useState<Set<string>>(new Set());
+  const [exact, setExact] = React.useState<Record<string, string>>({});
+  const [accountId, setAccountId] = React.useState("");
+  const [categoryId, setCategoryId] = React.useState("");
+  const [saving, setSaving] = React.useState(false);
+  const [error, setError] = React.useState<{
+    message: string;
+    field?: string;
+  } | null>(null);
+
+  React.useEffect(() => {
+    if (!open) return;
+    setAmount("");
+    setNote("");
+    setSpentOn(today);
+    setPaidBy(me?.id ?? "");
+    setSplit("equal");
+    setTicked(new Set(members.map((member) => member.id)));
+    setExact({});
+    setAccountId(posting.allowed ? (posting.accounts[0]?.id ?? "") : "");
+    setCategoryId("");
+    setError(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const total = tryToMinor(amount || "0", currency.decimals) ?? 0n;
+  const sharing = members.filter((member) => ticked.has(member.id));
+  const equal = equalShares(total, sharing.length);
+  const equalOf = new Map(
+    sharing.map((member, index) => [member.id, equal[index]]),
+  );
+  const exactSum = members.reduce(
+    (sum, member) =>
+      sum + (tryToMinor(exact[member.id] || "0", currency.decimals) ?? 0n),
+    0n,
+  );
+  const left = total - exactSum;
+
+  const iPaid = paidBy === me?.id;
+  const posts = iPaid && posting.allowed && accountId !== "";
+  const myShare =
+    split === "equal"
+      ? (equalOf.get(me?.id ?? "") ?? 0n)
+      : (tryToMinor(exact[me?.id ?? ""] || "0", currency.decimals) ?? 0n);
+
+  async function save() {
+    setSaving(true);
+    setError(null);
+    try {
+      const result = await addBill({
+        groupId,
+        note,
+        amount,
+        spentOn,
+        paidBy,
+        split,
+        shares:
+          split === "equal"
+            ? sharing.map((member) => ({ memberId: member.id }))
+            : members.map((member) => ({
+                memberId: member.id,
+                amount: exact[member.id] || "0",
+              })),
+        accountId: posts ? accountId : undefined,
+        categoryId: posts && myShare > 0n ? categoryId : undefined,
+      });
+      if (!result.ok) {
+        setError({ message: result.error, field: result.field });
+        toast.error(result.error);
+        return;
+      }
+      toast.success(`${note.trim()} added`);
+      onOpenChange(false);
+      router.refresh();
+    } catch {
+      const message = "Could not save the bill. Check your connection.";
+      setError({ message });
+      toast.error(message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const splitOk = split === "equal" ? sharing.length > 0 : left === 0n;
+  const canSave =
+    total > 0n &&
+    note.trim() !== "" &&
+    paidBy !== "" &&
+    splitOk &&
+    (!posts || myShare === 0n || categoryId !== "");
+
+  const fieldError = (field: string) =>
+    error?.field === field ? error.message : undefined;
+
+  return (
+    <ResponsiveSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Add a bill"
+      description="Who paid, and who it was for."
+    >
+      <SheetBody>
+        <FormRow
+          id="bill-amount"
+          label="Amount"
+          required
+          error={fieldError("amount")}
+        >
+          {(props) => (
+            <AmountInput
+              {...props}
+              value={amount}
+              onChange={setAmount}
+              placeholder="0"
+            />
+          )}
+        </FormRow>
+
+        <FormRow
+          id="bill-note"
+          label="What for"
+          required
+          error={fieldError("note")}
+        >
+          {(props) => (
+            <Input
+              {...props}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              placeholder="Dinner, cab, groceries…"
+              autoComplete="off"
+              maxLength={80}
+            />
+          )}
+        </FormRow>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="bill-paid-by">Paid by</Label>
+            <Select value={paidBy} onValueChange={setPaidBy}>
+              <SelectTrigger id="bill-paid-by">
+                {who(members.find((member) => member.id === paidBy))}
+              </SelectTrigger>
+              <SelectContent>
+                {members.map((member) => (
+                  <SelectItem key={member.id} value={member.id}>
+                    {who(member)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <DatePicker
+            id="bill-on"
+            label="When"
+            required
+            value={spentOn}
+            onChange={setSpentOn}
+            max={today}
+          />
+        </div>
+
+        <SegmentedControl
+          label="Split"
+          value={split}
+          onChange={setSplit}
+          options={[
+            { value: "equal", label: "Equally" },
+            { value: "exact", label: "By amount" },
+          ]}
+        />
+
+        <fieldset className="space-y-1">
+          <legend className="sr-only">
+            {split === "equal" ? "Who shares it" : "Each person's amount"}
+          </legend>
+          {members.map((member) =>
+            split === "equal" ? (
+              <label
+                key={member.id}
+                className="hoverable:bg-surface-muted rounded-control flex min-h-11 cursor-pointer items-center gap-3 px-1"
+              >
+                <input
+                  type="checkbox"
+                  checked={ticked.has(member.id)}
+                  onChange={(event) => {
+                    const next = new Set(ticked);
+                    if (event.target.checked) next.add(member.id);
+                    else next.delete(member.id);
+                    setTicked(next);
+                  }}
+                  className="accent-accent size-5 shrink-0"
+                />
+                <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+                  {who(member)}
+                </span>
+                <span className="text-text-secondary text-sm tabular-nums">
+                  {ticked.has(member.id)
+                    ? format(equalOf.get(member.id) ?? 0n)
+                    : "Not in it"}
+                </span>
+              </label>
+            ) : (
+              <div
+                key={member.id}
+                className="flex min-h-11 items-center gap-3 px-1"
+              >
+                <label
+                  htmlFor={`share-${member.id}`}
+                  className="min-w-0 flex-1 truncate text-sm font-semibold"
+                >
+                  {who(member)}
+                </label>
+                <AmountInput
+                  id={`share-${member.id}`}
+                  className="w-36"
+                  value={exact[member.id] ?? ""}
+                  onChange={(next) =>
+                    setExact((current) => ({ ...current, [member.id]: next }))
+                  }
+                  placeholder="0"
+                />
+              </div>
+            ),
+          )}
+          {split === "exact" && total > 0n ? (
+            <p
+              className={
+                left === 0n
+                  ? "text-text-secondary px-1 text-sm"
+                  : "text-expense px-1 text-sm"
+              }
+              role={left === 0n ? undefined : "status"}
+            >
+              {left === 0n
+                ? "Adds up to the bill."
+                : left > 0n
+                  ? `${format(left)} still to share out.`
+                  : `${format(-left)} more than the bill.`}
+            </p>
+          ) : null}
+          {fieldError("shares") ? (
+            <p role="alert" className="text-expense px-1 text-sm">
+              {fieldError("shares")}
+            </p>
+          ) : null}
+        </fieldset>
+
+        {iPaid && posting.allowed ? (
+          <div className="space-y-3">
+            <AccountSelect
+              id="bill-account"
+              label="In my records, paid from"
+              accounts={posting.accounts}
+              value={accountId}
+              onChange={setAccountId}
+              none="Leave out of my records"
+            />
+            {posts && myShare > 0n ? (
+              <CategoryPicker
+                id="bill-category"
+                categories={posting.categories}
+                value={categoryId}
+                onChange={setCategoryId}
+                invalid={error?.field === "categoryId"}
+              />
+            ) : null}
+            {posts && total > 0n ? (
+              <p className="text-text-secondary text-sm">
+                {myShare > 0n
+                  ? `Your share, ${format(myShare)}, goes in as spending. `
+                  : ""}
+                {total - myShare > 0n
+                  ? `The other ${format(total - myShare)} is money lent until it is paid back.`
+                  : ""}
+              </p>
+            ) : null}
+          </div>
+        ) : iPaid && !posting.allowed ? (
+          <p className="text-text-secondary text-sm">
+            This group is in {currency.code}, so its bills stay out of your own
+            records.
+          </p>
+        ) : null}
+
+        {error && !error.field ? (
+          <p role="alert" className="text-expense text-sm">
+            {error.message}
+          </p>
+        ) : null}
+      </SheetBody>
+
+      <SheetFooter>
+        <Button
+          variant="outline"
+          size="touch"
+          className="flex-1"
+          onClick={() => onOpenChange(false)}
+          disabled={saving}
+        >
+          Cancel
+        </Button>
+        <Button
+          size="touch"
+          className="flex-1"
+          disabled={saving || !canSave}
+          onClick={() => void save()}
+        >
+          {saving ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Check className="size-4" aria-hidden="true" />
+          )}
+          Save bill
+        </Button>
+      </SheetFooter>
+    </ResponsiveSheet>
+  );
+}

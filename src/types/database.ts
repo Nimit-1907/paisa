@@ -34,6 +34,278 @@ export type Database = {
   }
   public: {
     Tables: {
+      split_bills: {
+        Row: {
+          amount: number
+          created_at: string
+          expense_id: string | null
+          group_id: string
+          id: string
+          lent_id: string | null
+          note: string
+          paid_by: string
+          spent_on: string
+          split: string
+          user_id: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          expense_id?: string | null
+          group_id: string
+          id?: string
+          lent_id?: string | null
+          note: string
+          paid_by: string
+          spent_on: string
+          split: string
+          user_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          expense_id?: string | null
+          group_id?: string
+          id?: string
+          lent_id?: string | null
+          note?: string
+          paid_by?: string
+          spent_on?: string
+          split?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "split_bills_expense_id_fkey"
+            columns: ["expense_id"]
+            isOneToOne: false
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "split_bills_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "split_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "split_bills_lent_id_fkey"
+            columns: ["lent_id"]
+            isOneToOne: false
+            referencedRelation: "debt_movements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "split_bills_paid_by_fkey"
+            columns: ["paid_by"]
+            isOneToOne: false
+            referencedRelation: "split_balances"
+            referencedColumns: ["member_id"]
+          },
+          {
+            foreignKeyName: "split_bills_paid_by_fkey"
+            columns: ["paid_by"]
+            isOneToOne: false
+            referencedRelation: "split_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      split_groups: {
+        Row: {
+          created_at: string
+          currency_code: string
+          decimal_places: number
+          id: string
+          invite_token: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          currency_code: string
+          decimal_places: number
+          id?: string
+          invite_token?: string
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          currency_code?: string
+          decimal_places?: number
+          id?: string
+          invite_token?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      split_members: {
+        Row: {
+          created_at: string
+          group_id: string
+          id: string
+          name: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          group_id: string
+          id?: string
+          name: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          group_id?: string
+          id?: string
+          name?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "split_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "split_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      split_settlements: {
+        Row: {
+          amount: number
+          created_at: string
+          expense_id: string | null
+          from_member: string
+          got_back_id: string | null
+          group_id: string
+          id: string
+          settled_on: string
+          to_member: string
+          user_id: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          expense_id?: string | null
+          from_member: string
+          got_back_id?: string | null
+          group_id: string
+          id?: string
+          settled_on: string
+          to_member: string
+          user_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          expense_id?: string | null
+          from_member?: string
+          got_back_id?: string | null
+          group_id?: string
+          id?: string
+          settled_on?: string
+          to_member?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "split_settlements_expense_id_fkey"
+            columns: ["expense_id"]
+            isOneToOne: false
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "split_settlements_from_member_fkey"
+            columns: ["from_member"]
+            isOneToOne: false
+            referencedRelation: "split_balances"
+            referencedColumns: ["member_id"]
+          },
+          {
+            foreignKeyName: "split_settlements_from_member_fkey"
+            columns: ["from_member"]
+            isOneToOne: false
+            referencedRelation: "split_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "split_settlements_got_back_id_fkey"
+            columns: ["got_back_id"]
+            isOneToOne: false
+            referencedRelation: "debt_movements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "split_settlements_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "split_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "split_settlements_to_member_fkey"
+            columns: ["to_member"]
+            isOneToOne: false
+            referencedRelation: "split_balances"
+            referencedColumns: ["member_id"]
+          },
+          {
+            foreignKeyName: "split_settlements_to_member_fkey"
+            columns: ["to_member"]
+            isOneToOne: false
+            referencedRelation: "split_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      split_shares: {
+        Row: {
+          amount: number
+          bill_id: string
+          member_id: string
+        }
+        Insert: {
+          amount: number
+          bill_id: string
+          member_id: string
+        }
+        Update: {
+          amount?: number
+          bill_id?: string
+          member_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "split_shares_bill_id_fkey"
+            columns: ["bill_id"]
+            isOneToOne: false
+            referencedRelation: "split_bills"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "split_shares_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "split_balances"
+            referencedColumns: ["member_id"]
+          },
+          {
+            foreignKeyName: "split_shares_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "split_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       recurring_suggestion_dismissals: {
         Row: {
           created_at: string
@@ -254,7 +526,7 @@ export type Database = {
           kind: Database["public"]["Enums"]["debt_kind"]
           note: string | null
           occurred_at: string
-          person_id: string
+          person_id: string | null
           updated_at: string
           user_id: string
         }
@@ -267,7 +539,7 @@ export type Database = {
           kind: Database["public"]["Enums"]["debt_kind"]
           note?: string | null
           occurred_at?: string
-          person_id: string
+          person_id?: string | null
           updated_at?: string
           user_id: string
         }
@@ -280,7 +552,7 @@ export type Database = {
           kind?: Database["public"]["Enums"]["debt_kind"]
           note?: string | null
           occurred_at?: string
-          person_id?: string
+          person_id?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -880,6 +1152,28 @@ export type Database = {
       }
     }
     Views: {
+      split_balances: {
+        Row: {
+          group_id: string | null
+          member_id: string | null
+          name: string | null
+          net: number | null
+          paid: number | null
+          received: number | null
+          sent: number | null
+          share: number | null
+          user_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "split_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "split_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       people_balances: {
         Row: {
           due_amount: number | null
@@ -985,6 +1279,86 @@ export type Database = {
       }
     }
     Functions: {
+      create_split_group: {
+        Args: { p_my_name: string; p_names?: string[]; p_name: string }
+        Returns: string
+      }
+      rename_split_group: {
+        Args: { p_name: string; p_group: string }
+        Returns: undefined
+      }
+      delete_split_group: {
+        Args: { p_group: string }
+        Returns: undefined
+      }
+      renew_split_invite: {
+        Args: { p_group: string }
+        Returns: string
+      }
+      add_split_member: {
+        Args: { p_group: string; p_name: string }
+        Returns: string
+      }
+      rename_split_member: {
+        Args: { p_name: string; p_member: string }
+        Returns: undefined
+      }
+      remove_split_member: {
+        Args: { p_member: string }
+        Returns: undefined
+      }
+      leave_split_group: {
+        Args: { p_group: string }
+        Returns: undefined
+      }
+      split_invite: {
+        Args: { p_token: string }
+        Returns: Json
+      }
+      join_split_group: {
+        Args: { p_token: string; p_member?: string; p_name?: string }
+        Returns: string
+      }
+      add_split_bill: {
+        Args: {
+          p_split: string
+          p_group: string
+          p_note: string
+          p_amount: number
+          p_spent_on: string
+          p_paid_by: string
+          p_occurred_at?: string
+          p_category_id?: string
+          p_account_id?: string
+          p_shares: Json
+        }
+        Returns: string
+      }
+      delete_split_bill: {
+        Args: { p_bill: string }
+        Returns: undefined
+      }
+      settle_split: {
+        Args: {
+          p_occurred_at?: string
+          p_to: string
+          p_from: string
+          p_group: string
+          p_category_id?: string
+          p_amount: number
+          p_settled_on: string
+          p_account_id?: string
+        }
+        Returns: string
+      }
+      delete_split_settlement: {
+        Args: { p_settlement: string }
+        Returns: undefined
+      }
+      is_split_member: {
+        Args: { p_group: string }
+        Returns: boolean
+      }
       budget_carry: {
         Args: { p_category_id?: string; p_month: string }
         Returns: { carry: number; category_id: string }[]

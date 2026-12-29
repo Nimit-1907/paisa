@@ -521,7 +521,7 @@ export async function getAccountOtherMovements(
   const [debts, entries] = await Promise.all([
     supabase
       .from("debt_movements")
-      .select("id, kind, amount, occurred_at, person:people(name)")
+      .select("id, kind, amount, occurred_at, note, person_id, person:people(name)")
       .eq("account_id", accountId)
       .order("occurred_at", { ascending: false })
       .limit(ACCOUNT_OTHER_SHOWN),
@@ -541,10 +541,22 @@ export async function getAccountOtherMovements(
     kind: string;
     amount: number;
     occurred_at: string;
+    note: string | null;
+    person_id: string | null;
     person: { name: string } | null;
   }[]).map((row) => {
     const amount = fromDb(row.amount);
     const into = row.kind === "borrowed" || row.kind === "got_back";
+    // No person: a shared group's money, whose note says which bill.
+    if (row.person_id === null) {
+      return {
+        id: row.id,
+        label: row.note ?? (into ? "Paid back in a group" : "Lent in a group"),
+        signedAmount: into ? amount : -amount,
+        at: row.occurred_at,
+        href: "/groups",
+      };
+    }
     return {
       id: row.id,
       label: (DEBT_LABEL[row.kind] ?? ((name: string) => name))(

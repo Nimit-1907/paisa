@@ -101,6 +101,25 @@ export function useHaptic() {
   );
 }
 
+/**
+ * Amounts in another currency than the user's: a shared group keeps the
+ * currency it was made in, and everything inside it (`Amount`, the amount
+ * fields, `useFormatMoney`) reads that one instead.
+ */
+export function CurrencyScope({
+  currency,
+  children,
+}: {
+  currency: CurrencySettings;
+  children: React.ReactNode;
+}) {
+  return (
+    <CurrencyContext.Provider value={currency}>
+      {children}
+    </CurrencyContext.Provider>
+  );
+}
+
 export function useCurrency(): CurrencySettings {
   return React.useContext(CurrencyContext);
 }
