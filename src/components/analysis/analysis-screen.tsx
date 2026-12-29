@@ -17,6 +17,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { HeroStat } from "@/components/shared/hero-stat";
 import { SegmentedControl } from "@/components/shared/segmented-control";
 import { AddRecordButton } from "@/components/records/add-record-button";
+import { cn } from "@/lib/utils";
 import { describeInsight } from "@/lib/insight";
 import {
   type CalendarPrefs,
@@ -160,12 +161,9 @@ export function AnalysisScreen({
           {/*
             A bento grid: two columns on a phone, twelve from `lg`.
 
-            The four stat tiles run in one strip under the headline, at
-            their own height. They used to sit two-by-two beside the donut
-            and stretch to its height, four 340px cards holding one line
-            each. The donut and its list take the full width, the way
-            Budgets lists its categories, and the two time charts take half
-            each: they are read left to right, so they want length.
+            The two tiles run under the headline. Then where and when sit
+            side by side, and the balance takes the full width, since a line
+            read left to right wants length.
 
             On a phone it is a stack, in the order the questions come: the
             sentence, then how much a day, then where, then when.
@@ -203,32 +201,21 @@ export function AnalysisScreen({
 
               {data.categories.length > 0 ? (
                 <CategoryBars
+                  // Folded again for a new period or the other side.
+                  key={`${kind}-${period.from}-${period.to}`}
                   slices={data.categories}
                   total={data.total}
                   kind={kind}
                   recordsHref={recordsHref}
-                  className="col-span-2 lg:col-span-12"
+                  className="col-span-2 self-start lg:col-span-7"
                 />
               ) : null}
 
-              <PeriodBars
-                period={period}
-                series={data.series}
-                bucket={data.bucket}
-                incomeTotal={data.incomeTotal}
-                expenseTotal={data.expenseTotal}
-                kind={kind}
-                className="col-span-2 lg:col-span-6"
-              />
-
-              <BalanceLine
-                points={data.balances}
-                bucket={data.bucket}
-                accounts={accounts}
-                accountId={accountId}
-                className="col-span-2 lg:col-span-6"
-              />
-
+              {/*
+                The days once, not twice. A month is a calendar, each day a
+                link to its records; a week, a year or a range has no month
+                to lay out, so it is bars.
+              */}
               {period.kind === "month" ? (
                 <SpendingCalendar
                   period={period}
@@ -236,20 +223,43 @@ export function AnalysisScreen({
                   kind={kind}
                   today={today}
                   weekStart={prefsOf(calendar).weekStart}
-                  className="col-span-2 lg:col-span-6"
+                  className={cn(
+                    "col-span-2 self-start",
+                    data.categories.length > 0
+                      ? "lg:col-span-5"
+                      : "lg:col-span-12",
+                  )}
                 />
-              ) : null}
+              ) : (
+                <PeriodBars
+                  period={period}
+                  series={data.series}
+                  bucket={data.bucket}
+                  incomeTotal={data.incomeTotal}
+                  expenseTotal={data.expenseTotal}
+                  kind={kind}
+                  className={cn(
+                    "col-span-2 self-start",
+                    data.categories.length > 0
+                      ? "lg:col-span-5"
+                      : "lg:col-span-12",
+                  )}
+                />
+              )}
+
+              <BalanceLine
+                points={data.balances}
+                bucket={data.bucket}
+                accounts={accounts}
+                accountId={accountId}
+                className="col-span-2 lg:col-span-12"
+              />
 
               <TagTotals
                 tags={tags}
                 kind={kind}
                 recordsHref={tagRecordsHref}
-                // Half the row beside the calendar; the whole row without it.
-                className={
-                  period.kind === "month"
-                    ? "col-span-2 lg:col-span-6"
-                    : "col-span-2 lg:col-span-12"
-                }
+                className="col-span-2 lg:col-span-12"
               />
             </div>
           </div>

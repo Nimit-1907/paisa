@@ -110,7 +110,7 @@ export function PeriodBars({
           {kind === "income" ? (
             <Swatch color={CHART_COLORS.income} label="Income" />
           ) : (
-            <Swatch color={CHART_COLORS.expense} label="Expense" />
+            <Swatch color={CHART_COLORS.ink} label="Expense" />
           )}
         </span>
       }
@@ -175,7 +175,7 @@ export function PeriodBars({
                         {
                           label: "Expense",
                           value: point.expenseMinor,
-                          color: CHART_COLORS.expense,
+                          color: CHART_COLORS.ink,
                         },
                       ]}
                     />
@@ -186,7 +186,7 @@ export function PeriodBars({
               <Bar
                 dataKey={kind}
                 fill={
-                  kind === "income" ? CHART_COLORS.income : CHART_COLORS.expense
+                  kind === "income" ? CHART_COLORS.income : CHART_COLORS.ink
                 }
                 radius={[3, 3, 0, 0]}
                 isAnimationActive={false}
@@ -214,7 +214,7 @@ export function PeriodBars({
           {compact(incomeTotal)} in
         </span>
         {" · "}
-        <span className="text-expense font-semibold">
+        <span className="text-text font-semibold">
           {compact(expenseTotal)} out
         </span>
       </p>
