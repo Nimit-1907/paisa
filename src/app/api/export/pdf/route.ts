@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { type DocumentProps, renderToStream } from "@react-pdf/renderer";
 import { createElement, type ReactElement } from "react";
 
+import { LOCKED_RESPONSE, appLocked } from "@/lib/app-lock";
 import {
   ReportDocument,
   type ReportCategory,
@@ -40,6 +41,9 @@ export async function GET(request: Request) {
   const user = await getSessionUser();
   if (!user) {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  }
+  if (await appLocked()) {
+    return NextResponse.json(LOCKED_RESPONSE.body, LOCKED_RESPONSE.init);
   }
 
   const url = new URL(request.url);

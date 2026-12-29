@@ -164,6 +164,49 @@ export function AmountKeypad({
   );
 }
 
+/**
+ * The same keys for a PIN: digits and ⌫, no point and no Done. The lock
+ * screen finishes on the last digit, so there is nothing to confirm.
+ */
+export function PinKeypad({
+  onDigit,
+  onBack,
+  onClear,
+  disabled = false,
+  className,
+}: {
+  onDigit: (digit: string) => void;
+  onBack: () => void;
+  onClear: () => void;
+  disabled?: boolean;
+  className?: string;
+}) {
+  const tap = useHaptic();
+  const press = (run: () => void) => () => {
+    if (disabled) return;
+    tap(8);
+    run();
+  };
+
+  return (
+    <div
+      role="group"
+      aria-label="PIN keypad"
+      aria-disabled={disabled || undefined}
+      className={cn("grid grid-cols-3 gap-x-1.5 gap-y-0.5", className)}
+    >
+      {(["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const).map((digit) => (
+        <Key key={digit} onPress={press(() => onDigit(digit))}>
+          {digit}
+        </Key>
+      ))}
+      <span aria-hidden="true" />
+      <Key onPress={press(() => onDigit("0"))}>0</Key>
+      <BackspaceKey onPress={press(onBack)} onHold={press(onClear)} />
+    </div>
+  );
+}
+
 const KEY = cn(
   PRESSABLE,
   "rounded-control flex items-center justify-center select-none",

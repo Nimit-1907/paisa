@@ -1,5 +1,10 @@
 import { redirect } from "next/navigation";
 
+import {
+  APP_SHELL_ID,
+  AppLockGuard,
+  LockedApp,
+} from "@/components/app-lock/app-lock-guard";
 import { Dock } from "@/components/layout/dock";
 import { KeyboardShortcuts } from "@/components/layout/keyboard-shortcuts";
 import { ThemeSync, type ThemeChoice } from "@/components/theme-sync";
@@ -9,6 +14,7 @@ import { ProfileProvider } from "@/components/profile-provider";
 import { RecordSheetProvider } from "@/components/records/record-sheet-provider";
 import { InvestmentsDueToast } from "@/components/investments/investments-due-toast";
 import { RecurringCreatedToast } from "@/components/recurring/recurring-created-toast";
+import { getAppLockState } from "@/lib/app-lock";
 import { toAccountOptions, toCategoryOptions } from "@/lib/entry-options";
 import {
   currencyOf,
@@ -42,10 +48,28 @@ export default async function AppLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [user, profile] = await Promise.all([getSessionUser(), getProfile()]);
+  const [user, profile, lock] = await Promise.all([
+    getSessionUser(),
+    getProfile(),
+    getAppLockState(),
+  ]);
 
   if (!user) {
     redirect(LOGIN_PATH);
+  }
+
+  // A locked browser gets the lock screen and nothing else: the page under
+  // it is never rendered, so none of its figures reach the HTML.
+  if (lock.state === "locked" || lock.state === "signed_out") {
+    return (
+      <>
+        <ThemeSync saved={themeOf(profile?.theme)} />
+        <LockedApp
+          length={lock.length}
+          signedOut={lock.state === "signed_out"}
+        />
+      </>
+    );
   }
 
   if (needsOnboarding(profile)) {
@@ -116,7 +140,7 @@ export default async function AppLayout({
         firstRecordSeen={profile?.first_record_seen ?? true}
       >
         <ThemeSync saved={themeOf(profile?.theme)} />
-        <div className="min-h-dvh">
+        <div id={APP_SHELL_ID} className="min-h-dvh">
           <SkipLink />
           <SidebarNav />
 
@@ -141,6 +165,9 @@ export default async function AppLayout({
             matured={due.matured}
           />
         </div>
+        {lock.state === "open" || lock.state === "fresh" ? (
+          <AppLockGuard length={lock.length} fresh={lock.state === "fresh"} />
+        ) : null}
       </RecordSheetProvider>
     </ProfileProvider>
   );

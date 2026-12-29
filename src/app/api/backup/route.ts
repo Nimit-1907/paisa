@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { LOCKED_RESPONSE, appLocked } from "@/lib/app-lock";
 import { getSessionUser } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 
@@ -17,6 +18,9 @@ export async function GET() {
   const user = await getSessionUser();
   if (!user) {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  }
+  if (await appLocked()) {
+    return NextResponse.json(LOCKED_RESPONSE.body, LOCKED_RESPONSE.init);
   }
 
   const supabase = await createClient();

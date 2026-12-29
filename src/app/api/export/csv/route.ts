@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { LOCKED_RESPONSE, appLocked } from "@/lib/app-lock";
 import { RECORD_COLUMNS, UTF8_BOM, csvRow } from "@/lib/export/csv";
 import { formatWith } from "@/lib/money";
 import { DEFAULT_TIME_ZONE } from "@/lib/month-param";
@@ -28,6 +29,9 @@ export async function GET(request: Request) {
   const user = await getSessionUser();
   if (!user) {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  }
+  if (await appLocked()) {
+    return NextResponse.json(LOCKED_RESPONSE.body, LOCKED_RESPONSE.init);
   }
 
   const url = new URL(request.url);

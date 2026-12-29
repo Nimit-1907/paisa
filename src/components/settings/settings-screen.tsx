@@ -105,10 +105,13 @@ export type SettingsProfile = {
 export function SettingsScreen({
   profile,
   preferences,
+  appLock,
 }: {
   profile: SettingsProfile;
   /** The two switches that save themselves; see PreferencesCard. */
   preferences: React.ReactNode;
+  /** The PIN card, which saves itself too; see AppLockCard. */
+  appLock: React.ReactNode;
 }) {
   const router = useRouter();
   const { setTheme } = useTheme();
@@ -400,7 +403,10 @@ export function SettingsScreen({
 
       <section>
         <SectionHeader className="mb-1.5" title="Security" />
-        <ChangePasswordCard />
+        <div className="space-y-3">
+          <ChangePasswordCard />
+          {appLock}
+        </div>
         {/* Above the danger zone, not under it: the everyday way out of
             the account should not be reached by scrolling past the
             permanent one. */}

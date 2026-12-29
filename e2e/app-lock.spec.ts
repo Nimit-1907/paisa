@@ -1,0 +1,66 @@
+import { expect, test } from "@playwright/test";
+
+import { demoClient } from "./cleanup";
+import { signIn } from "./sign-in";
+
+/*
+ * App lock on the demo user: turned on in Settings, asked for in a new tab,
+ * a wrong PIN counted once, the right one opens, and five idle minutes lock
+ * it again so that a reload never renders the page. The lock is removed
+ * afterwards whatever happened, or every other suite would meet it.
+ */
+const PIN = "2468";
+
+async function removeLock() {
+  const supabase = await demoClient();
+  // A fresh sign-in may remove the PIN without the old one.
+  const { error } = await supabase.rpc("remove_app_pin", {});
+  if (error) throw new Error(`app lock cleanup: ${error.message}`);
+}
+
+test.beforeAll(removeLock);
+test.afterAll(removeLock);
+
+test("the app lock asks for the PIN and locks itself when idle", async ({
+  page,
+  context,
+}) => {
+  await signIn(page, "/settings");
+
+  await page.getByRole("button", { name: "Turn on" }).click();
+  await page.getByLabel("PIN", { exact: true }).fill(PIN);
+  await page.getByLabel("Repeat the PIN").fill(PIN);
+  await page.getByRole("button", { name: "Turn on app lock" }).click();
+  await expect(page.getByText(/Your 4-digit PIN is asked for/)).toBeVisible();
+
+  // A new tab asks, even though this browser is unlocked.
+  const tab = await context.newPage();
+  await tab.clock.install();
+  await tab.goto("/home");
+  await expect(tab.getByText("Paisa is locked")).toBeVisible();
+
+  // One wrong PIN is one try.
+  for (const digit of "1111") {
+    await tab.getByRole("button", { name: digit, exact: true }).click();
+  }
+  await expect(tab.getByText("Wrong PIN. 4 tries left.")).toBeVisible();
+
+  await tab.keyboard.type(PIN);
+  await expect(tab.getByText("Paisa is locked")).toBeHidden();
+  await expect(tab.getByRole("navigation").first()).toBeVisible();
+
+  // Five idle minutes: covered, and the server agrees.
+  await tab.clock.fastForward("05:30");
+  await expect(tab.getByText("Paisa is locked")).toBeVisible();
+
+  const response = await tab.request.get("/api/backup");
+  expect(response.status()).toBe(423);
+
+  await tab.reload();
+  await expect(tab.getByText("Paisa is locked")).toBeVisible();
+  // The page under it was never rendered.
+  await expect(tab.locator("#main")).toHaveCount(0);
+
+  await tab.keyboard.type(PIN);
+  await expect(tab.locator("#main")).toBeVisible();
+});

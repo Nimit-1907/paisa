@@ -998,6 +998,12 @@ export type Database = {
       return_transactions: { Args: { p_moves: Json }; Returns: number }
       restore_transactions: { Args: { p_rows: Json }; Returns: number }
       backup_data: { Args: never; Returns: Json }
+      app_lock_state: { Args: { p_token?: string }; Returns: Json }
+      claim_fresh_unlock: { Args: never; Returns: string }
+      unlock_app: { Args: { p_pin: string }; Returns: Json }
+      lock_app: { Args: { p_token: string }; Returns: undefined }
+      set_app_pin: { Args: { p_pin: string; p_current?: string }; Returns: Json }
+      remove_app_pin: { Args: { p_current?: string }; Returns: Json }
       restore_backup: { Args: { p_backup: Json }; Returns: Json }
       recurring_candidates: {
         Args: never

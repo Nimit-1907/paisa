@@ -4,8 +4,10 @@ import { redirect } from "next/navigation";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
+import { AppLockCard } from "@/components/settings/app-lock-card";
 import { PreferencesCard } from "@/components/settings/preferences-card";
 import { SettingsScreen } from "@/components/settings/settings-screen";
+import { getAppLockState } from "@/lib/app-lock";
 import { getProfile, getSessionUser } from "@/lib/profile";
 import { DEFAULT_TIME_ZONE } from "@/lib/month-param";
 import { LOGIN_PATH } from "@/lib/routes";
@@ -13,7 +15,11 @@ import { LOGIN_PATH } from "@/lib/routes";
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
-  const [profile, user] = await Promise.all([getProfile(), getSessionUser()]);
+  const [profile, user, lock] = await Promise.all([
+    getProfile(),
+    getSessionUser(),
+    getAppLockState(),
+  ]);
 
   // The layout already guards this, but the form needs a user to be about.
   if (!user) redirect(LOGIN_PATH);
@@ -42,6 +48,13 @@ export default async function SettingsPage() {
           <PreferencesCard
             haptics={profile?.haptics ?? true}
             showPaise={profile?.show_paise ?? false}
+          />
+        }
+        appLock={
+          <AppLockCard
+            enabled={lock.state !== "off"}
+            length={lock.state === "off" ? 4 : lock.length}
+            recentSignIn={lock.state !== "off" && lock.recent}
           />
         }
       />
