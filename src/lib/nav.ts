@@ -5,6 +5,7 @@ import {
   type Icon,
   Info,
   LayoutGrid,
+  MessageSquare,
   PiggyBank,
   Receipt,
   Repeat,
@@ -30,7 +31,7 @@ export type NavItem = {
 /** The five bottom tabs (mobile) / sidebar links (>= lg). */
 export const NAV_ITEMS: NavItem[] = [
   { href: "/home", label: "Home", icon: House },
-  { href: "/records", label: "Activity", icon: Receipt },
+  { href: "/records", label: "Activity", icon: Receipt, owns: ["/review"] },
   { href: "/analysis", label: "Insights", icon: ChartPie },
   {
     href: "/more",
@@ -132,6 +133,12 @@ export const MORE_GROUPS = [
         label: "Import",
         description: "From a bank or another app's CSV",
         icon: Upload,
+      },
+      {
+        href: "/review/setup",
+        label: "SMS forwarding",
+        description: "Bank SMS waiting for your OK",
+        icon: MessageSquare,
       },
       {
         href: "/export",

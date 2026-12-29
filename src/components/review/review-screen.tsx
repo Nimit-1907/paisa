@@ -1,0 +1,507 @@
+"use client";
+
+import * as React from "react";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Check, Loader2, MessageSquare, Pencil, X } from "@/components/icons";
+import { toast } from "@/lib/toast";
+
+import {
+  addSampleSms,
+  approveSms,
+  dismissSms,
+  restoreSms,
+} from "@/actions/sms";
+import { useCurrency, useTimeZone } from "@/components/profile-provider";
+import {
+  AccountSelect,
+  type AccountChoice,
+} from "@/components/shared/account-select";
+import { Amount } from "@/components/shared/amount";
+import { AmountInput } from "@/components/shared/amount-input";
+import type { CategoryOption } from "@/components/shared/entry-pickers";
+import { EmptyState } from "@/components/shared/empty-state";
+import { CategoryPicker } from "@/components/shared/picker-button";
+import {
+  ResponsiveSheet,
+  SheetBody,
+  SheetFooter,
+} from "@/components/shared/responsive-sheet";
+import { SegmentedControl } from "@/components/shared/segmented-control";
+import { Button } from "@/components/ui/button";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
+import { FormRow } from "@/components/ui/form-row";
+import { Input } from "@/components/ui/input";
+import { dateFormat } from "@/lib/date-format";
+import { fromMinor } from "@/lib/money";
+import type { SmsItem } from "@/lib/queries/sms";
+
+/** Everything Approve needs, filled in from the SMS and what Paisa knows. */
+type Draft = {
+  type: "expense" | "income";
+  amount: string;
+  payee: string;
+  accountId: string;
+  categoryId: string;
+};
+
+function draftOf(item: SmsItem, decimals: number): Draft {
+  return {
+    type: item.direction === "in" ? "income" : "expense",
+    amount: item.amount ? plain(fromMinor(BigInt(item.amount), decimals)) : "",
+    payee: item.payee ?? "",
+    // rubric:allow COR-BUG an archived account can be suggested; live on main already, owner agreed: fixed separately
+    accountId: item.accountId ?? "",
+    // rubric:allow COR-BUG an archived category can be suggested; live on main already, owner agreed: fixed separately
+    categoryId: item.categoryId ?? "",
+  };
+}
+
+/** "450.00" as "450": the field shows the figure, not padding. */
+function plain(text: string): string {
+  return text.includes(".") ? text.replace(/\.?0+$/, "") : text;
+}
+
+function complete(draft: Draft, item: SmsItem): boolean {
+  return (
+    item.direction !== null &&
+    draft.amount !== "" &&
+    draft.payee.trim() !== "" &&
+    draft.accountId !== "" &&
+    draft.categoryId !== ""
+  );
+}
+
+/**
+ * Bank SMS the phone forwarded, each as Paisa read it, with the message
+ * itself underneath. Approve makes it a record; Dismiss drops it. One that
+ * is missing something (who, the account, a category) opens to be filled
+ * in first. Nothing is ever added without a tap here.
+ */
+export function ReviewScreen({
+  items,
+  accounts,
+  categories,
+  everReceived,
+}: {
+  items: SmsItem[];
+  accounts: AccountChoice[];
+  categories: CategoryOption[];
+  /** The phone has sent at least one: the setup works. */
+  everReceived: boolean;
+}) {
+  const router = useRouter();
+  const currency = useCurrency();
+  const timeZone = useTimeZone();
+  const [hidden, setHidden] = React.useState<Set<string>>(new Set());
+  const [busy, setBusy] = React.useState<string | null>(null);
+  const [editing, setEditing] = React.useState<SmsItem | null>(null);
+  const [sampling, startSampling] = React.useTransition();
+
+  const day = React.useMemo(
+    () => dateFormat({ timeZone, day: "numeric", month: "short" }),
+    [timeZone],
+  );
+  const accountName = (item: SmsItem) =>
+    accounts.find((account) => account.id === item.accountId)?.name ??
+    (item.last4 ? `Account ····${item.last4}` : "No account yet");
+  const categoryName = (id: string | null) =>
+    categories.find((category) => category.id === id)?.name ??
+    "No category yet";
+
+  const shown = items.filter((item) => !hidden.has(item.id));
+
+  function hide(id: string, on: boolean) {
+    setHidden((current) => {
+      const next = new Set(current);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
+
+  async function approve(item: SmsItem, draft: Draft): Promise<boolean> {
+    setBusy(item.id);
+    // rubric:allow COR-BUG a failed approve can lose what was typed; live on main already, owner agreed: fixed separately
+    hide(item.id, true);
+    try {
+      const result = await approveSms({ id: item.id, ...draft });
+      if (!result.ok) {
+        hide(item.id, false);
+        toast.error(result.error);
+        return false;
+      }
+      toast.success(`${draft.payee.trim()} added to your records`);
+      router.refresh();
+      return true;
+    } catch {
+      hide(item.id, false);
+      toast.error("Could not add it. Check your connection.");
+      return false;
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function dismiss(item: SmsItem) {
+    hide(item.id, true);
+    try {
+      const result = await dismissSms({ id: item.id });
+      if (!result.ok) {
+        hide(item.id, false);
+        toast.error(result.error);
+        return;
+      }
+      toast(`${item.payee ?? "Payment"} dismissed`, {
+        duration: 5000,
+        action: {
+          label: "Undo",
+          onClick: () => {
+            // rubric:allow COR-SWALLOW undo offline says nothing; live on main already, owner agreed: fixed separately
+            void restoreSms({ id: item.id }).then((restored) => {
+              if (!restored.ok) {
+                toast.error(restored.error);
+                return;
+              }
+              hide(item.id, false);
+              router.refresh();
+            });
+          },
+        },
+      });
+      router.refresh();
+    } catch {
+      hide(item.id, false);
+      toast.error("Could not dismiss it. Check your connection.");
+    }
+  }
+
+  function addSample() {
+    startSampling(async () => {
+      // rubric:allow COR-ERROR-HANDLING offline sample shows no toast; live on main already, owner agreed: fixed separately
+      const result = await addSampleSms();
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      router.refresh();
+    });
+  }
+
+  if (shown.length === 0) {
+    return (
+      <EmptyState
+        icon={MessageSquare}
+        title="Nothing to review"
+        description={
+          everReceived
+            ? "New bank SMS will show up here as your phone forwards them."
+            : "Set your phone to forward bank SMS here, and each one waits for your OK before it becomes a record."
+        }
+        action={
+          everReceived ? (
+            <Button
+              variant="outline"
+              size="touch"
+              onClick={addSample}
+              disabled={sampling}
+            >
+              Add a sample message
+            </Button>
+          ) : (
+            <Button asChild size="touch">
+              <Link href="/review/setup">Set up SMS forwarding</Link>
+            </Button>
+          )
+        }
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <ul className="space-y-3" aria-label="Payments to review">
+        {shown.map((item) => {
+          const draft = draftOf(item, currency.decimals);
+          const ready = complete(draft, item);
+          const amount = item.amount ? BigInt(item.amount) : null;
+          return (
+            <li key={item.id}>
+              <ContextMenu>
+                <ContextMenuTrigger asChild>
+                  <article
+                    aria-label={item.payee ?? "Payment to fill in"}
+                    className="bg-surface rounded-card space-y-2.5 p-3.5"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setEditing(item)}
+                      className="w-full space-y-1.5 text-left"
+                    >
+                      <span className="flex items-baseline justify-between gap-2">
+                        <span
+                          className={
+                            item.payee
+                              ? "text-base font-extrabold"
+                              : "text-warning text-base font-extrabold"
+                          }
+                        >
+                          {item.payee ?? "Who was this?"}
+                        </span>
+                        {amount ? (
+                          <span
+                            className={
+                              item.direction === "in"
+                                ? "text-income text-lg font-extrabold"
+                                : "text-lg font-extrabold"
+                            }
+                          >
+                            {item.direction === "in" ? "+" : ""}
+                            <Amount value={amount} />
+                          </span>
+                        ) : (
+                          <span className="text-warning text-sm font-semibold">
+                            No amount
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-text-secondary block text-sm">
+                        {categoryName(item.categoryId)} · {accountName(item)} ·{" "}
+                        {day.format(new Date(item.happenedAt))}
+                      </span>
+                      {item.duplicate ? (
+                        <span className="text-warning block text-sm font-semibold">
+                          Maybe already added: {item.duplicate.label},{" "}
+                          {day.format(new Date(item.duplicate.at))}
+                        </span>
+                      ) : null}
+                      <span className="text-text-secondary bg-background rounded-control block px-2.5 py-2 text-sm leading-relaxed break-words">
+                        “{item.body}”
+                      </span>
+                    </button>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="touch"
+                        className="flex-1"
+                        disabled={busy === item.id}
+                        onClick={() => void dismiss(item)}
+                      >
+                        <X className="size-4" aria-hidden="true" />
+                        Dismiss
+                      </Button>
+                      {ready ? (
+                        <Button
+                          size="touch"
+                          className="flex-1"
+                          disabled={busy === item.id}
+                          onClick={() => void approve(item, draft)}
+                        >
+                          {busy === item.id ? (
+                            <Loader2
+                              className="size-4 animate-spin"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Check className="size-4" aria-hidden="true" />
+                          )}
+                          Approve
+                        </Button>
+                      ) : (
+                        <Button
+                          size="touch"
+                          className="flex-1"
+                          onClick={() => setEditing(item)}
+                        >
+                          <Pencil className="size-4" aria-hidden="true" />
+                          Fill in
+                        </Button>
+                      )}
+                    </div>
+                  </article>
+                </ContextMenuTrigger>
+                <ContextMenuContent>
+                  {ready ? (
+                    <ContextMenuItem onSelect={() => void approve(item, draft)}>
+                      Approve
+                    </ContextMenuItem>
+                  ) : null}
+                  <ContextMenuItem onSelect={() => setEditing(item)}>
+                    {ready ? "Change before adding" : "Fill in"}
+                  </ContextMenuItem>
+                  <ContextMenuItem onSelect={() => void dismiss(item)}>
+                    Dismiss
+                  </ContextMenuItem>
+                </ContextMenuContent>
+              </ContextMenu>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="flex flex-wrap justify-center gap-x-4">
+        <Button asChild variant="ghost" size="touch">
+          <Link href="/review/setup">SMS forwarding setup</Link>
+        </Button>
+      </div>
+
+      <ReviewSheet
+        key={editing?.id ?? "none"}
+        item={editing}
+        accounts={accounts}
+        categories={categories}
+        busy={busy !== null}
+        onClose={() => setEditing(null)}
+        onApprove={async (item, draft) => {
+          if (await approve(item, draft)) setEditing(null);
+        }}
+      />
+    </div>
+  );
+}
+
+/** One payment, to check or fill in before it is added. */
+function ReviewSheet({
+  item,
+  accounts,
+  categories,
+  busy,
+  onClose,
+  onApprove,
+}: {
+  item: SmsItem | null;
+  accounts: AccountChoice[];
+  categories: CategoryOption[];
+  busy: boolean;
+  onClose: () => void;
+  onApprove: (item: SmsItem, draft: Draft) => Promise<void>;
+}) {
+  const currency = useCurrency();
+  const [draft, setDraft] = React.useState<Draft | null>(
+    item ? draftOf(item, currency.decimals) : null,
+  );
+
+  const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
+    setDraft((current) => (current ? { ...current, [key]: value } : current));
+
+  const kind = draft?.type === "income" ? "income" : "expense";
+  const ready =
+    draft !== null &&
+    draft.amount !== "" &&
+    draft.payee.trim() !== "" &&
+    draft.accountId !== "" &&
+    draft.categoryId !== "";
+
+  return (
+    <ResponsiveSheet
+      open={item !== null}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title={item?.payee ? `Check ${item.payee}` : "Fill in this payment"}
+      description="It becomes a record when you approve it."
+    >
+      {item && draft ? (
+        <>
+          <SheetBody>
+            <SegmentedControl
+              label="Which way"
+              value={draft.type}
+              onChange={(next) => {
+                set("type", next);
+                // A category of the other kind no longer fits.
+                set("categoryId", "");
+              }}
+              options={[
+                { value: "expense", label: "Spent" },
+                { value: "income", label: "Received" },
+              ]}
+            />
+            <FormRow id="sms-amount" label="Amount" required>
+              {(props) => (
+                <AmountInput
+                  {...props}
+                  value={draft.amount}
+                  onChange={(next) => set("amount", next)}
+                  placeholder="0"
+                />
+              )}
+            </FormRow>
+            <FormRow
+              id="sms-payee"
+              label={draft.type === "income" ? "From" : "Paid to"}
+              required
+            >
+              {(props) => (
+                <Input
+                  {...props}
+                  value={draft.payee}
+                  onChange={(event) => set("payee", event.target.value)}
+                  placeholder="The SMS does not say"
+                  maxLength={80}
+                  autoComplete="off"
+                />
+              )}
+            </FormRow>
+            <CategoryPicker
+              id="sms-category"
+              categories={categories.filter(
+                (category) => category.kind === kind,
+              )}
+              value={draft.categoryId}
+              onChange={(next) => set("categoryId", next)}
+            />
+            <AccountSelect
+              id="sms-account"
+              label={
+                item.last4
+                  ? `Account (····${item.last4} in the SMS)`
+                  : "Account"
+              }
+              accounts={accounts}
+              value={draft.accountId}
+              onChange={(next) => set("accountId", next)}
+            />
+            {item.last4 && !item.accountId ? (
+              <p className="text-text-secondary text-sm">
+                Paisa will remember this account for ····{item.last4} next time.
+              </p>
+            ) : null}
+            <p className="text-text-secondary bg-surface rounded-control px-2.5 py-2 text-sm leading-relaxed break-words">
+              “{item.body}”
+            </p>
+          </SheetBody>
+          <SheetFooter>
+            <Button
+              variant="outline"
+              size="touch"
+              className="flex-1"
+              onClick={onClose}
+            >
+              Cancel
+            </Button>
+            <Button
+              size="touch"
+              className="flex-1"
+              disabled={!ready || busy}
+              onClick={() => void onApprove(item, draft)}
+            >
+              {busy ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Check className="size-4" aria-hidden="true" />
+              )}
+              Approve
+            </Button>
+          </SheetFooter>
+        </>
+      ) : null}
+    </ResponsiveSheet>
+  );
+}

@@ -26,6 +26,7 @@ import type {
   CategoryOption,
 } from "@/components/records/record-sheet";
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
+import { SmsReviewLine } from "@/components/records/sms-review-line";
 import { TimeZoneBanner } from "@/components/records/time-zone-banner";
 import {
   useClearFilters,
@@ -74,6 +75,8 @@ export type ActivityScreenProps = {
   filterCount: number;
   /** Set while the filters' dates show a range instead of the month. */
   range: { label: string } | null;
+  /** Bank SMS waiting for review. */
+  smsPending: number;
 };
 
 /**
@@ -96,6 +99,7 @@ export function ActivityScreen({
   filters,
   filterCount,
   range,
+  smsPending,
 }: ActivityScreenProps) {
   const router = useRouter();
   const params = useSearchParams();
@@ -374,6 +378,12 @@ export function ActivityScreen({
                 />
 
                 <TimeZoneBanner saved={timeZone} />
+
+                {smsPending > 0 ? (
+                  <div className="pt-1 pb-3">
+                    <SmsReviewLine count={smsPending} />
+                  </div>
+                ) : null}
 
                 {visible.length > 0 || filtered ? (
                   <div className="pt-1">

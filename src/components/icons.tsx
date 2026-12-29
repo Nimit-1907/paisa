@@ -78,6 +78,7 @@ import MailValidation01Icon from "@hugeicons/core-free-icons/MailValidation01Ico
 import MinusSignIcon from "@hugeicons/core-free-icons/MinusSignIcon";
 import Money03Icon from "@hugeicons/core-free-icons/Money03Icon";
 import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon";
+import Message01Icon from "@hugeicons/core-free-icons/Message01Icon";
 import MoreHorizontalIcon from "@hugeicons/core-free-icons/MoreHorizontalIcon";
 import MoreHorizontalCircle01Icon from "@hugeicons/core-free-icons/MoreHorizontalCircle01Icon";
 import MoreVerticalIcon from "@hugeicons/core-free-icons/MoreVerticalIcon";
@@ -248,6 +249,7 @@ export const Loader2 = icon("Loader2", Loading03Icon);
 export const Lock = icon("Lock", LockKeyIcon);
 export const LogOut = icon("LogOut", Logout01Icon);
 export const MailCheck = icon("MailCheck", MailValidation01Icon);
+export const MessageSquare = icon("MessageSquare", Message01Icon);
 export const Merge = icon("Merge", GitMergeIcon);
 export const Minus = icon("Minus", MinusSignIcon);
 export const Moon = icon("Moon", Moon02Icon);

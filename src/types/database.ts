@@ -34,6 +34,132 @@ export type Database = {
   }
   public: {
     Tables: {
+      sms_account_hints: {
+        Row: {
+          account_id: string
+          last4: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_id: string
+          last4: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_id?: string
+          last4?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sms_account_hints_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "account_balances"
+            referencedColumns: ["account_id"]
+          },
+          {
+            foreignKeyName: "sms_account_hints_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "account_usage"
+            referencedColumns: ["account_id"]
+          },
+          {
+            foreignKeyName: "sms_account_hints_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sms_inbox: {
+        Row: {
+          account_last4: string | null
+          amount: number | null
+          body: string
+          body_hash: string
+          decided_at: string | null
+          direction: string | null
+          happened_at: string
+          id: string
+          payee: string | null
+          received_at: string
+          ref: string | null
+          sender: string | null
+          status: string
+          transaction_id: string | null
+          user_id: string
+        }
+        Insert: {
+          account_last4?: string | null
+          amount?: number | null
+          body: string
+          body_hash: string
+          decided_at?: string | null
+          direction?: string | null
+          happened_at?: string
+          id?: string
+          payee?: string | null
+          received_at?: string
+          ref?: string | null
+          sender?: string | null
+          status?: string
+          transaction_id?: string | null
+          user_id: string
+        }
+        Update: {
+          account_last4?: string | null
+          amount?: number | null
+          body?: string
+          body_hash?: string
+          decided_at?: string | null
+          direction?: string | null
+          happened_at?: string
+          id?: string
+          payee?: string | null
+          received_at?: string
+          ref?: string | null
+          sender?: string | null
+          status?: string
+          transaction_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sms_inbox_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sms_links: {
+        Row: {
+          created_at: string
+          last_received_at: string | null
+          token: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          last_received_at?: string | null
+          token: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          last_received_at?: string | null
+          token?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       split_bills: {
         Row: {
           amount: number
@@ -1348,6 +1474,33 @@ export type Database = {
           p_split: string
         }
         Returns: undefined
+      }
+      sms_link: { Args: { p_renew?: boolean }; Returns: string }
+      receive_sms: {
+        Args: {
+          p_amount?: string
+          p_body: string
+          p_day?: string
+          p_direction?: string
+          p_last4?: string
+          p_payee?: string
+          p_ref?: string
+          p_sender?: string
+          p_token: string
+        }
+        Returns: string
+      }
+      approve_sms: {
+        Args: {
+          p_account_id: string
+          p_amount: number
+          p_category_id: string
+          p_id: string
+          p_occurred_at?: string
+          p_payee: string
+          p_type: Database["public"]["Enums"]["transaction_type"]
+        }
+        Returns: string
       }
       delete_split_bill: {
         Args: { p_bill: string }

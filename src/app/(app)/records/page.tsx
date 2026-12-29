@@ -15,6 +15,7 @@ import {
   getRecordSums,
 } from "@/lib/queries/transactions";
 import { rangeLabel } from "@/lib/records-window";
+import { getPendingSmsCount } from "@/lib/queries/sms";
 import { localToday } from "@/lib/recurring-check";
 import { transactionFiltersSchema } from "@/lib/schemas/transactions";
 
@@ -67,11 +68,13 @@ export default async function RecordsPage({
     startDay,
   };
 
-  const [page, sums, accounts, categories] = await Promise.all([
+  const [page, sums, accounts, categories, smsPending] = await Promise.all([
     getMonthTransactions(range ? scope : { ...scope, limit: MONTH_ROWS }),
     getRecordSums(scope),
     getActiveAccounts().then((result) => result.rows),
     getActiveCategories(),
+    // Bank SMS waiting for review, for the line above the totals.
+    getPendingSmsCount(),
   ]);
 
   const { startsOn, endsOn } = cycleBounds(month.year, month.month, startDay);
@@ -92,6 +95,7 @@ export default async function RecordsPage({
         filters={filters}
         filterCount={countFilters({ ...filters, types: undefined })}
         range={range}
+        smsPending={smsPending}
       />
     </PageShell>
   );
