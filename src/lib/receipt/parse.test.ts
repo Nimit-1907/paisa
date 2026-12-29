@@ -36,6 +36,10 @@ describe("readWhen", () => {
     expect(readWhen("06:59 PM, 11 Sep 2023")).toBe("2023-09-11T18:59");
   });
 
+  it("reads a time the reader ran into the next word", () => {
+    expect(readWhen("07:42 pmon 28 Dec 2026")).toBe("2026-12-28T19:42");
+  });
+
   it("knows midnight from noon", () => {
     expect(readWhen("12:05 am on 01 Jan 2026")).toBe("2026-01-01T00:05");
     expect(readWhen("12:05 pm on 01 Jan 2026")).toBe("2026-01-01T12:05");

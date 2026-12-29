@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 
-import { RemoveServiceWorker } from "@/components/pwa/remove-service-worker";
+import { ShareWorker } from "@/components/pwa/share-worker";
 import { body } from "@/lib/fonts";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -123,7 +123,7 @@ export default function RootLayout({
               right: "0.75rem",
             }}
           />
-          <RemoveServiceWorker />
+          <ShareWorker />
         </ThemeProvider>
       </body>
     </html>

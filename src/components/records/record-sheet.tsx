@@ -48,6 +48,7 @@ import { balanceAfterTransfer } from "@/lib/overdraw";
 import { formatWith } from "@/lib/money";
 import { PRESSABLE, useShake } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { ReceiptButton } from "@/components/records/receipt-picture";
 import { Tile } from "@/components/shared/tile";
 import {
   PayeeTagsRow,
@@ -89,6 +90,8 @@ export type RecordDraft = {
   tags?: string[];
   /** Local `yyyy-mm-ddThh:mm`. */
   occurredAtLocal: string;
+  /** The shared receipt this was read from. In memory only, never saved. */
+  receipt?: Blob;
   /** Set when a recurring rule created this record. */
   recurringRuleId?: string | null;
 };
@@ -758,6 +761,7 @@ export function RecordSheet({
             />
           )}
         </div>
+        {editing?.receipt ? <ReceiptButton picture={editing.receipt} /> : null}
         {editingId && onDelete ? (
           <Button
             variant="ghost"

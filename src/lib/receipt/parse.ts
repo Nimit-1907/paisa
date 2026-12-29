@@ -25,7 +25,8 @@ export type Receipt = {
 
 const MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
 const DAY = /\b(\d{1,2})\s+([a-z]{3})[a-z]*\.?,?\s+(\d{4})\b/i;
-const TIME = /\b(\d{1,2}):(\d{2})\s*([ap])\.?m\b/i;
+// "pmon": the reader often closes the gap in "pm on".
+const TIME = /\b(\d{1,2}):(\d{2})\s*([ap])\.?m(?:on)?\b/i;
 /** Plain digits, or grouped the Indian or the Western way. */
 const WELL_FORMED =
   /^(?:[1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+|[1-9]\d?(?:,\d{2})*,\d{3}|0(?=\.))(?:\.\d{1,2})?$/;

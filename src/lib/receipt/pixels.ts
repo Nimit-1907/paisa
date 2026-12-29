@@ -111,7 +111,8 @@ export function tallLine(gray: Gray): Box | null {
     )
     .sort((a, b) => b[1] - b[0] - (a[1] - a[0]));
 
-  return tallest ? { x0, y0: tallest[0], x1, y1: tallest[1] } : null;
+  // The whole width: an amount cut short here would read as a smaller one.
+  return tallest ? { x0: 0, y0: tallest[0], x1: width, y1: tallest[1] } : null;
 }
 
 /**

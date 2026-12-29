@@ -82,7 +82,7 @@ describe("tallLine", () => {
       fill(gray, { x0: 60, y0: y, x1: 200, y1: y + 12 }, 0);
     }
     fill(gray, { x0: 100, y0: 80, x1: 180, y1: 120 }, 0);
-    expect(tallLine(gray)).toMatchObject({ y0: 80, y1: 120 });
+    expect(tallLine(gray)).toEqual({ x0: 0, y0: 80, x1: 300, y1: 120 });
   });
 
   it("finds none when every line is alike", () => {

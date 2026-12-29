@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { ReceiptLanding } from "@/components/records/receipt-landing";
 import { ShareLanding } from "@/components/records/share-landing";
 
 export const metadata: Metadata = {
@@ -8,8 +9,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Where the phone's share sheet lands: the shared title and text, handed
- * to the screen that opens Add Record with them.
+ * Where the phone's share sheet lands, by way of /share/receive: shared text
+ * is in the URL, and a shared picture is held on the phone for the reader.
  */
 export default async function SharePage({
   searchParams,
@@ -17,6 +18,8 @@ export default async function SharePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
+  if (params.receipt) return <ReceiptLanding />;
+  if (params.again) return <ReceiptLanding again />;
   // A key can arrive twice (?text=a&text=b), as an array: every part
   // counts. Apps put the payment line in either field, some in both.
   const shared = ["title", "text", "url"]

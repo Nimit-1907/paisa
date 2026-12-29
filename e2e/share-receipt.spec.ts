@@ -1,0 +1,199 @@
+import { expect, test } from "@playwright/test";
+
+import { drawCentredReceipt, drawReceipt, sharePicture } from "./receipt";
+import { signIn } from "./sign-in";
+
+test("a shared receipt fills Add Record, and saves nothing by itself", async ({
+  page,
+  browser,
+}) => {
+  const uploads: string[] = [];
+  await page.context().route("**/share/receive", (route) => {
+    uploads.push(route.request().url());
+    return route.continue();
+  });
+  const picture = await drawReceipt(browser);
+  await signIn(page);
+  await sharePicture(page, picture);
+
+  await expect(page.getByText("Reading your receipt")).toBeVisible();
+  const category = page
+    .getByRole("group", { name: "Category" })
+    .getByRole("button")
+    .first();
+  const picked = (await category.innerText()).trim();
+  await category.click();
+
+  await expect(page.getByLabel("Amount")).toHaveValue("450");
+  await expect(page.getByLabel("Note", { exact: true })).toHaveValue(
+    "Asha Test Stores",
+  );
+  await expect(
+    page.getByRole("dialog").getByRole("button", { name: picked }).first(),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("dialog")).toContainText("28 Nov");
+  await expect(page.getByRole("dialog")).toContainText("7:42");
+  await expect(page).toHaveURL(/\/records$/);
+
+  // The picture stayed on the phone, and no copy is left behind.
+  expect(uploads).toEqual([]);
+  expect(
+    await page.evaluate(
+      async () => (await (await caches.open("paisa-share")).keys()).length,
+    ),
+  ).toBe(0);
+
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.getByText("Asha Test Stores")).toHaveCount(0);
+});
+
+test("the receipt sits by the amount, opens larger, and all of it fits a small phone", async ({
+  page,
+  browser,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await signIn(page);
+  await sharePicture(page, await drawReceipt(browser));
+  await expect(page.getByLabel("Amount")).toHaveValue("450");
+
+  const save = page.getByRole("button", { name: /^Save/ });
+  await expect(save).toBeInViewport({ ratio: 1 });
+  const overflows = await page
+    .getByRole("dialog")
+    .evaluate((sheet) =>
+      [sheet, ...sheet.querySelectorAll("*")].some(
+        (node) =>
+          node.scrollHeight > node.clientHeight + 1 &&
+          ["auto", "scroll"].includes(getComputedStyle(node).overflowY),
+      ),
+    );
+  expect(overflows).toBe(false);
+
+  const small = page.getByRole("button", { name: "See the receipt" });
+  const box = await small.boundingBox();
+  expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(
+    44,
+  );
+  await small.click();
+  await expect(page.getByRole("img", { name: "Your receipt" })).toBeVisible();
+  await page.getByRole("button", { name: "Close receipt" }).click();
+  await expect(page.getByLabel("Amount")).toHaveValue("450");
+});
+
+test("a light receipt with a large centred amount is read too", async ({
+  page,
+  browser,
+}) => {
+  await signIn(page);
+  await sharePicture(page, await drawCentredReceipt(browser));
+  await expect(page.getByLabel("Amount")).toHaveValue("12500");
+  await expect(page.getByLabel("Note", { exact: true })).toHaveValue(
+    "Asha Test Stores",
+  );
+});
+
+test("a failed payment is not offered as a record", async ({
+  page,
+  browser,
+}) => {
+  await signIn(page);
+  await sharePicture(
+    page,
+    await drawReceipt(browser, { status: "Transaction Failed" }),
+  );
+  await expect(
+    page.getByText(
+      "This payment did not go through, so there is nothing to add.",
+    ),
+  ).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("money received opens as income, without an expense category", async ({
+  page,
+  browser,
+}) => {
+  await signIn(page);
+  await sharePicture(
+    page,
+    await drawReceipt(browser, {
+      label: "Received from",
+      account: "Credited to",
+      amount: "₹18,000",
+    }),
+  );
+  await page
+    .getByRole("group", { name: "Category" })
+    .getByRole("button")
+    .first()
+    .click();
+  await expect(page.getByLabel("Amount")).toHaveValue("18000");
+  await expect(page.getByRole("radio", { name: "Income" })).toBeChecked();
+  await expect(
+    page
+      .getByRole("dialog")
+      .locator('[aria-label="Category"] [aria-pressed="true"]'),
+  ).toHaveCount(0);
+});
+
+test("a file that is no picture still opens Add Record", async ({ page }) => {
+  await signIn(page);
+  await sharePicture(page, Buffer.from("not a picture"));
+  await expect(
+    page.getByText("Could not read that picture. Fill it in yourself."),
+  ).toBeVisible();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
+test("typing it instead is not overwritten when the reading ends", async ({
+  page,
+  browser,
+}) => {
+  await signIn(page);
+  await sharePicture(page, await drawReceipt(browser));
+  await page.getByRole("button", { name: "Enter it myself" }).click();
+  await page.getByLabel("Amount").fill("7");
+  await page.waitForTimeout(8000);
+  await expect(page.getByLabel("Amount")).toHaveValue("7");
+});
+
+test("a receipt shared while signed out opens after signing in", async ({
+  page,
+  browser,
+}) => {
+  const picture = await drawReceipt(browser);
+  await page.goto("/login");
+  await sharePicture(page, picture);
+  await expect(page).toHaveURL(/\/login\?next=/);
+  await page.getByLabel("Email").fill("demo@example.com");
+  await page.getByLabel("Password", { exact: true }).fill("password123");
+  await page.getByRole("button", { name: /sign in/i }).click();
+  await expect(page.getByLabel("Amount")).toHaveValue("450", {
+    timeout: 60_000,
+  });
+});
+
+test("of two receipts shared, the newest is the one read", async ({
+  page,
+  browser,
+}) => {
+  const [first, second] = [
+    await drawReceipt(browser),
+    await drawReceipt(browser, { amount: "₹289.72" }),
+  ];
+  await page.goto("/login");
+  await sharePicture(page, first);
+  await expect(page).toHaveURL(/next=/);
+  const sent = page.waitForEvent("load");
+  await sharePicture(page, second);
+  await sent;
+  expect(
+    await page.evaluate(
+      async () => (await (await caches.open("paisa-share")).keys()).length,
+    ),
+  ).toBe(1);
+  await signIn(page);
+  await page.goto("/share?receipt=1");
+  await expect(page.getByLabel("Amount")).toHaveValue("289.72");
+});

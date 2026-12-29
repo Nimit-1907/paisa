@@ -86,7 +86,29 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "4mb" },
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      {
+        // The receipt reader is WebAssembly and runs in a worker, which
+        // goes by the policy its own script came with. So the permission
+        // to compile it is given here, and no page has it.
+        source: "/ocr/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: csp.replace(
+              "script-src 'self'",
+              "script-src 'self' 'wasm-unsafe-eval'",
+            ),
+          },
+          // The version is in the path (scripts/copy-ocr.mjs).
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+    ];
   },
 };
 

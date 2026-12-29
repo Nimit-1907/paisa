@@ -1,0 +1,108 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  amountsAtTheRight,
+  headerTop,
+  nameEnd,
+  nameStart,
+  type ReadLine,
+} from "./parts";
+
+const WIDTH = 1080;
+const HEIGHT = 2340;
+
+/** A line of words, each given with where it starts and ends across. */
+function line(y: number, ...words: [string, number, number][]): ReadLine {
+  return {
+    text: words.map(([text]) => text).join(" "),
+    words: words.map(([text, x0, x1]) => ({
+      text,
+      box: { x0, y0: y, x1, y1: y + 30 },
+    })),
+  };
+}
+
+const tops = (lines: ReadLine[], headerEnd = 0) =>
+  amountsAtTheRight(lines, WIDTH, HEIGHT, headerEnd).map((box) => box.y0 + 4);
+
+describe("amountsAtTheRight", () => {
+  it("finds each place the amount is printed, top to bottom", () => {
+    expect(
+      tops([
+        line(746, ["XXXX1234", 210, 400], ["₹450", 930, 1019]),
+        line(412, ["Asha", 210, 300], ["2450", 930, 1019]),
+      ]),
+    ).toEqual([412, 746]);
+  });
+
+  it("does not take the battery in the status bar for an amount", () => {
+    const amount = line(412, ["450", 930, 1019]);
+    expect(tops([line(34, ["83", 990, 1036]), amount])).toEqual([412]);
+    expect(tops([line(150, ["83", 990, 1036]), amount], 264)).toEqual([412]);
+  });
+
+  it("leaves a wide amount across the middle to the tall line", () => {
+    expect(tops([line(457, ["1,05,000", 240, 850])])).toEqual([]);
+  });
+
+  it("leaves out figures elsewhere on a line, and words", () => {
+    expect(
+      tops([line(412, ["450", 420, 500]), line(500, ["Details", 930, 1019])]),
+    ).toEqual([]);
+  });
+});
+
+describe("nameStart", () => {
+  const amount = { x0: 432, y0: 408, x1: 1023, y1: 449 };
+
+  it("starts past the round picture when there is one", () => {
+    expect(
+      nameStart(
+        [line(412, ["(5)", 60, 150], ["ASHA", 210, 320], ["450", 930, 1019])],
+        amount,
+        WIDTH,
+      ),
+    ).toBe(194);
+  });
+
+  it("starts at the name when it is at the left edge", () => {
+    expect(
+      nameStart(
+        [line(412, ["Om", 75, 120], ["Stores", 135, 260], ["450", 930, 1019])],
+        amount,
+        WIDTH,
+      ),
+    ).toBe(65);
+  });
+});
+
+describe("nameEnd", () => {
+  const amount = { x0: 432, y0: 408, x1: 1023, y1: 449 };
+
+  it("stops short of the amount, with room for a sign that was not read", () => {
+    expect(
+      nameEnd(
+        [line(412, ["ASHA", 210, 320], ["1,05,000", 800, 1019])],
+        amount,
+        WIDTH,
+      ),
+    ).toBe(759);
+  });
+
+  it("never runs on past where an amount can start", () => {
+    expect(
+      nameEnd(
+        [line(412, ["ASHA", 210, 320], ["40", 960, 1019])],
+        amount,
+        WIDTH,
+      ),
+    ).toBe(831);
+  });
+});
+
+describe("headerTop", () => {
+  it("skips a status bar, and nothing on a shared picture without one", () => {
+    expect(headerTop(273, 1080)).toBe(97);
+    expect(headerTop(170, 1080)).toBe(0);
+  });
+});
