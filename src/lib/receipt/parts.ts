@@ -99,10 +99,13 @@ export async function readParts(
   // Every figure has to read, and to agree: one that does not may be the
   // payment, and the one that does a cashback or part of an account number.
   const amounts: (string | null)[] = [];
+  let unsigned = 0;
   for (const box of centred ? [tall, ...beside] : beside) {
     const found = digitsAfterSign(gray, box);
-    // Under a large amount, a row with no ₹ is a bank account, not a sum.
-    if (!found && centred && box !== tall) continue;
+    if (!found && box !== tall) {
+      unsigned += 1;
+      continue;
+    }
     const amount =
       found &&
       checkedAmount(
@@ -120,7 +123,7 @@ export async function readParts(
     header,
     body: lines.map((line) => line.text).join("\n"),
     name,
-    amounts,
+    amounts: withUnsigned(amounts, unsigned, centred),
     redHeader: headerIsRed(image),
   };
 }
@@ -173,6 +176,21 @@ export function amountsAtTheRight(
       ];
     })
     .sort((a, b) => a.y0 - b.y0);
+}
+
+/**
+ * The amounts, with figures that had no ₹ weighed in. Those are mostly a
+ * bank account's last digits or a button's icon, but one could be the payment
+ * with its sign unread. So they are passed over only when the amount is sure
+ * without them: printed large on its own, or found in two places.
+ */
+export function withUnsigned(
+  amounts: (string | null)[],
+  unsigned: number,
+  centred: boolean,
+): (string | null)[] {
+  const sure = centred || amounts.length >= 2;
+  return unsigned > 0 && !sure ? [...amounts, null] : amounts;
 }
 
 /** Whether a tall line is the amount itself, and not the row it is in. */

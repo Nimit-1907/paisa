@@ -7,6 +7,7 @@ import {
   isCentred,
   nameEnd,
   nameStart,
+  withUnsigned,
   type ReadLine,
 } from "./parts";
 
@@ -92,6 +93,27 @@ describe("figureSeenIn", () => {
   it("is nothing for a misreading or another row", () => {
     expect(seen("s10]0")).toBeNull();
     expect(figureSeenIn([], row)).toBeNull();
+  });
+});
+
+describe("withUnsigned", () => {
+  it("lets a button read as a figure pass once two places agree", () => {
+    // PhonePe's round Share button comes out as "<5".
+    expect(withUnsigned(["40", "40"], 1, false)).toEqual(["40", "40"]);
+  });
+
+  it("does not trust a single place beside a figure without a sign", () => {
+    expect(withUnsigned(["10"], 1, false)).toEqual(["10", null]);
+    expect(withUnsigned([], 1, false)).toEqual([null]);
+  });
+
+  it("trusts a large amount on a line of its own", () => {
+    expect(withUnsigned(["450"], 1, true)).toEqual(["450"]);
+  });
+
+  it("changes nothing when every figure had its sign", () => {
+    expect(withUnsigned(["450"], 0, false)).toEqual(["450"]);
+    expect(withUnsigned([null, "10"], 0, false)).toEqual([null, "10"]);
   });
 });
 

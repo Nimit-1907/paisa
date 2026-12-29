@@ -97,7 +97,9 @@ future date is ignored. An unreadable picture still opens Add Record, empty.
   4, no ₹ at all, a cashback row), so the rules above were made stricter.
   Over 210 made-up receipts: 132 right, 78 blank, 0 wrong. Of the 120 usual
   ones 100 were right; half of the 20 blanks are one font with an unusual ₹.
-  The six real screenshots were read before this change, not after it.
+  The six real screenshots were read again with these rules: 6 of 6. Three
+  were blank at first, because PhonePe's round Share button reads as "<5". A
+  figure with no ₹ is now passed over once the amount is sure without it.
 - Two real Paytm receipts were left blank, because a tick follows the amount.
   Both also print the amount in words, which was read correctly.
 - Not tested yet: GPay, the picture PhonePe's Share Receipt makes, a light
