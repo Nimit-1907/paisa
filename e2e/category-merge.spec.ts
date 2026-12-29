@@ -60,7 +60,7 @@ test("a category merges into another, records and all", async ({ page }) => {
     await sheet.getByRole("radio", { name: "Food", exact: true }).click();
     await sheet.getByRole("button", { name: "Merge into Food" }).click();
     await expect(
-      page.getByText(`${NAME} merged into Food: 1 record moved.`),
+      page.getByText(`${NAME} merged into Food: 1 record moved`),
     ).toBeVisible();
 
     const { data: moved } = await supabase
