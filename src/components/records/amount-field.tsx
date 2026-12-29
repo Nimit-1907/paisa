@@ -219,7 +219,7 @@ export function AmountDisplay({
       id={messageId}
       aria-live="polite"
       className={cn(
-        "text-expense h-4 text-sm",
+        "text-expense min-h-4 text-sm leading-4",
         layout === "hero" ? "mt-1 text-center" : "mt-1 px-1",
       )}
     >
@@ -271,6 +271,8 @@ export function AmountDisplay({
         htmlFor="amount-field"
         className={cn(
           "block px-2 text-center",
+          // Keeps the words off the outline.
+          message && !onHero && "pb-1",
           // The outline is the message under reduced motion, where the
           // shake never fires; with motion on, both happen.
           invalid &&

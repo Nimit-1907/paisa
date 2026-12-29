@@ -10,7 +10,6 @@ import {
   useBarSlide,
 } from "@/components/shared/bar-strip";
 import { CATEGORY_ROW, CategoryLine } from "@/components/shared/category-line";
-import { usePrefersReducedMotion } from "@/lib/motion";
 import { bucketTitle } from "@/lib/period";
 import type { CategorySlice } from "@/lib/queries/analysis";
 import { type Replay, replayAt } from "@/lib/replay";
@@ -44,7 +43,12 @@ export function CategoryReplay({
 }) {
   const formatMoney = useFormatMoney();
   const tap = useHaptic();
-  const calm = usePrefersReducedMotion();
+  // Read at once and not through the hook, which answers "less" until it
+  // knows: that drew the last day for a moment before the first. A tap opens
+  // this, so there is always a window to ask.
+  const [calm] = React.useState(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
   const { steps } = replay;
   const count = steps.length;
 

@@ -37,9 +37,8 @@ export function useSave() {
       return result.ok;
     } catch (thrown) {
       console.error("[budgets]", thrown);
-      const message = "Could not save. Check your connection and try again.";
-      setError(message);
-      toast.error(message);
+      // Nothing is wrong with the amount, so it is not marked.
+      toast.error("Not saved. Check your connection.");
       return false;
     } finally {
       setSaving(false);

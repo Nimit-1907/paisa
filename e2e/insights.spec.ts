@@ -177,3 +177,33 @@ test("Replay asks again when its first request is lost", async ({ page }) => {
   await expect(card.getByRole("slider", { name: "Replay" })).toBeVisible();
   expect(asked).toBe(2);
 });
+
+test("Replay opens on its first day, never on its last", async ({ page }) => {
+  const card = page.getByRole("region", { name: "Where it went" });
+  await card.getByRole("button", { name: "Replay" }).waitFor();
+  // Every day the strip is on, from the moment it is drawn.
+  await page.evaluate(() => {
+    const seen: number[] = [];
+    Object.assign(window, { seen });
+    new MutationObserver(() => {
+      const strip = document.querySelector(
+        '[role=slider][aria-label="Replay"]',
+      );
+      if (strip) seen.push(Number(strip.getAttribute("aria-valuenow")));
+    }).observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["aria-valuenow"],
+    });
+  });
+  await card.getByRole("button", { name: "Replay" }).click();
+  await expect
+    .poll(() => page.evaluate(() => Reflect.get(window, "seen").length))
+    .toBeGreaterThan(3);
+  const seen = await page.evaluate(
+    () => Reflect.get(window, "seen") as number[],
+  );
+  expect(seen[0]).toBe(1);
+  expect(seen).toEqual([...seen].sort((a, b) => a - b));
+});
