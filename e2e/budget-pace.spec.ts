@@ -112,3 +112,24 @@ test("a month that is over says how it went, with no day line", async ({
   await expect(page).toHaveURL(/m=\d{4}-\d{2}/);
   await expect(page.getByRole("slider")).toHaveCount(0);
 });
+
+test("a message is not over the number keys of the next budget", async ({
+  page,
+}) => {
+  const rows = page.getByRole("region", { name: "By category" });
+  const row = rows.getByRole("listitem").getByRole("button").first();
+  const said = page.locator("[data-sonner-toast]");
+
+  // Saved as it is: a message with Undo, and nothing changed.
+  await row.click();
+  await sheet(page)
+    .getByRole("button", { name: /^Save ₹/ })
+    .click();
+  await expect(sheet(page)).toHaveCount(0);
+  await expect(said).toBeVisible();
+
+  await row.click();
+  await expect(said).toBeHidden({ timeout: 1500 });
+  await sheet(page).getByRole("button", { name: "Close" }).click();
+  await expect(said).toBeVisible();
+});

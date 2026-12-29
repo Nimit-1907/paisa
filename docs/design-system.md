@@ -190,7 +190,7 @@ One of each. A new screen uses these and draws no second version.
 | Bars to slide along | `shared/bar-strip` | One slider. A very tall bar is cut with a slanted break |
 | A category and its amount | `shared/category-line` | 40px painted tile, a 4px bar against the largest, the share where the screen says it |
 | A record, opened | `records/record-detail` | The same sheet from Home, Activity and search: facts, every time it happened, Worth it, Delete and Edit |
-| Toast | `lib/toast`, `ui/sonner` | White in light, raised in dark. One line with no full stop and at most one button. 5 seconds, or 10 with a button |
+| Toast | `lib/toast`, `ui/sonner` | White in light, raised in dark. One line with no full stop and at most one button. 5 seconds, or 10 with a button. Over a full screen sheet, or one with number keys: at the top, or hidden until it closes if it has a button |
 | Sheet | `shared/responsive-sheet` | From the bottom on a phone, a dialog from `lg`. 20px title, a 44px × on `surface` |
 | Confirm | `shared/confirm-dialog` | Only for what cannot be undone. Anything else happens at once, with Undo in the toast |
 | Buttons in a sheet | `size="main"` | 52px, 16px text. The wider one on the right is what the sheet is for |

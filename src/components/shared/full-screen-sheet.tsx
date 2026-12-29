@@ -57,6 +57,8 @@ export function FullScreenSheet({
         />
         <DialogPrimitive.Content
           data-slot="dialog-content"
+          // Toasts keep clear of it: see globals.css.
+          data-full-screen-sheet=""
           onOpenAutoFocus={(event) => {
             if (!initialFocus?.current) return;
             event.preventDefault();

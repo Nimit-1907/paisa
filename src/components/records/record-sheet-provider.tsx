@@ -274,7 +274,12 @@ export function RecordSheetProvider({
 
       // Save & new says it itself, beside the amount, with its Undo. A
       // toast as well only for what that line does not say.
-      if (context.another && !first && !alert) return result;
+      if (context.another && !first) {
+        // Short, so it does not reach down over the next amount. Its own id:
+        // under "record-saved" it would take on the Undo of a save before it.
+        if (alert) toast.warning(alert, { id: "budget-alert" });
+        return result;
+      }
 
       toast.success(first ? "Your first record is in. Nice start." : said, {
         /*

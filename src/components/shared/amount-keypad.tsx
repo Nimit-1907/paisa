@@ -66,6 +66,8 @@ export function AmountKeypad({
     return (
       <div
         role="group"
+        // Toasts keep clear of it: see globals.css.
+        data-number-keys=""
         aria-label="Keypad"
         className={cn(
           "grid grid-cols-3 gap-1.5 [@media(max-height:700px)]:gap-[3px]",
@@ -103,6 +105,7 @@ export function AmountKeypad({
       role="group"
       aria-label="Keypad"
       data-docked-keypad=""
+      data-number-keys=""
       className={cn(
         "raised fixed inset-x-0 bottom-0 z-[60] border-t px-2 pt-2",
         "pb-[max(0.5rem,env(safe-area-inset-bottom))]",
