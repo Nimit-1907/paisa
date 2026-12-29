@@ -93,7 +93,9 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
 - Say it in a toast when it can be undone or only needs reading; ask in a
   `ConfirmDialog` only for what cannot be undone. A toast is one line with no
   full stop and at most one button. `toast` in `lib/toast.ts` sets how long it
-  stays. It is white in the light theme and dark in the dark one.
+  stays. It is white in the light theme and dark in the dark one. While Add
+  Record is open a toast is never over the keypad: one with a button waits
+  behind the screen, any other shows at the top (globals.css).
 - A category's tile is painted wherever it appears (`<Tile tinted>`, colours
   from `lib/category-tints.ts`); every other tile is neutral.
 - A choice that is on is `chosen`: soft violet with a violet line. A sheet's

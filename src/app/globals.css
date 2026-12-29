@@ -578,3 +578,26 @@
 body:has([data-ground]) {
   background-color: var(--ground);
 }
+
+/*
+ * Toasts while Add Record (any FullScreenSheet) is open.
+ *
+ * Their usual place is over its keypad. One with a button cannot be tapped
+ * behind the sheet, so it waits out of sight and is back when the sheet
+ * closes, if it still has time. One that only says something moves to the top.
+ */
+body:has([data-full-screen-sheet][data-state="open"]) {
+  & [data-sonner-toaster] {
+    top: max(0.5rem, env(safe-area-inset-top));
+    bottom: auto;
+  }
+
+  & [data-sonner-toaster] [data-sonner-toast] {
+    top: 0;
+    bottom: auto;
+  }
+
+  & [data-sonner-toast]:has([data-action]) {
+    visibility: hidden;
+  }
+}

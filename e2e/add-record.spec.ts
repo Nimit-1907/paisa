@@ -365,21 +365,73 @@ test("an edit that fails comes back as that edit, not as a new record", async ({
   // Nothing was saved, so there is nothing to tidy up.
 });
 
-test("Save & new past a budget says so, with one Undo", async ({ page }) => {
-  await openAdd(page);
-  await type(page, "900000");
-  await categories(page).getByRole("button", { name: "Food" }).click();
-  await saveNew(page).click();
-  await expect(status(page)).toContainText("Saved ₹9,00,000");
-  await expect(
-    page.locator("[data-sonner-toast]").getByText(/^Saved ₹/),
-  ).toBeVisible();
+test("a message with a button waits behind Add record, then comes back", async ({
+  page,
+}) => {
+  try {
+    await openAdd(page);
+    await type(page, "5");
+    await page.getByLabel("Note", { exact: true }).fill("E2E waits");
+    await categories(page).getByRole("button").first().click();
+    await page.getByRole("button", { name: /^Save ₹5 to/ }).click();
+    await expect(sheet(page)).toBeHidden();
+    const said = page.locator("[data-sonner-toast]");
+    await expect(said).toBeVisible();
 
-  const undo = page.getByRole("button", { name: /^Undo/ });
-  const count = await undo.count();
-  await undo.first().click();
-  await expect(amount(page)).toHaveValue("900000");
-  expect(count).toBe(1);
+    // Its Undo cannot be tapped behind the screen, so it is not over the keys.
+    await openAdd(page);
+    await expect(said).toBeHidden({ timeout: 1500 });
+
+    await sheet(page).getByRole("button", { name: "Cancel" }).click();
+    await expect(said).toBeVisible();
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(page.getByText("E2E waits")).toHaveCount(0);
+  } finally {
+    await deleteDemoRows([
+      { table: "transactions", column: "note", pattern: "E2E waits" },
+    ]);
+  }
+});
+
+test("Save & new past a budget says so, with one Undo", async ({ page }) => {
+  try {
+    // A save just before, whose Undo is still waiting behind the screen.
+    await openAdd(page);
+    await type(page, "5");
+    await page.getByLabel("Note", { exact: true }).fill("E2E budget");
+    await categories(page).getByRole("button").nth(2).click();
+    await page.getByRole("button", { name: /^Save ₹5 to/ }).click();
+    await expect(sheet(page)).toBeHidden();
+
+    await openAdd(page);
+    await type(page, "900000");
+    await page.getByLabel("Note", { exact: true }).fill("E2E budget");
+    await categories(page).getByRole("button", { name: "Food" }).click();
+    await saveNew(page).click();
+    await expect(status(page)).toContainText("Saved ₹9,00,000");
+    const said = page
+      .locator("[data-sonner-toast]")
+      .filter({ hasText: "over its" });
+    await expect(said).toBeVisible();
+    // At the top: clear of the line that has the Undo, and of the keys.
+    const line = (await status(page).boundingBox())!.y;
+    await expect
+      .poll(async () => {
+        const box = await said.boundingBox();
+        return box !== null && box.y >= 0 && box.y + box.height < line;
+      })
+      .toBe(true);
+
+    const undo = page.getByRole("button", { name: /^Undo/ });
+    const count = await undo.count();
+    await undo.first().click();
+    await expect(amount(page)).toHaveValue("900000");
+    expect(count).toBe(1);
+  } finally {
+    await deleteDemoRows([
+      { table: "transactions", column: "note", pattern: "E2E budget" },
+    ]);
+  }
 });
 
 test("a known note picks its category, until one is picked by hand", async ({
