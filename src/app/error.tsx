@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import { RotateCcw, TriangleAlert } from "@/components/icons";
 
@@ -33,6 +34,9 @@ export default function RouteError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const router = useRouter();
+  const [retrying, startRetry] = React.useTransition();
+
   React.useEffect(() => {
     // The browser console is this app's error-reporting path; see the notes
     // on the queries. Logged on mount so a failure that only happens for one
@@ -56,7 +60,18 @@ export default function RouteError({
       </p>
 
       <div className="mt-7 flex w-full flex-col gap-2">
-        <Button size="touch" onClick={reset}>
+        <Button
+          size="touch"
+          disabled={retrying}
+          // reset() alone draws the same failed answer again; the refresh is
+          // what asks the server for a new one.
+          onClick={() =>
+            startRetry(() => {
+              router.refresh();
+              reset();
+            })
+          }
+        >
           <RotateCcw className="size-4" aria-hidden="true" />
           Try again
         </Button>

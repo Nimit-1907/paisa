@@ -150,6 +150,8 @@ function toUser(claims: Claims | null | undefined): VerifiedUser | null {
  * why middleware must call this through a client that can write cookies);
  * it is never trusted on its own, the token it returns is verified below,
  * and then its session is looked up.
+ *
+ * Throws {@link SessionCheckError} when that cannot be found out.
  */
 export async function getVerifiedUser(supabase: {
   auth: Pick<SupabaseClient["auth"], "getSession" | "getClaims">;
@@ -157,17 +159,50 @@ export async function getVerifiedUser(supabase: {
 }): Promise<VerifiedUser | null> {
   const {
     data: { session },
+    error: sessionError,
   } = await supabase.auth.getSession();
+  if (unanswered(sessionError)) throw new SessionCheckError(sessionError);
   const token = session?.access_token;
   if (!token) return null;
 
   const user = await verifiedClaims(supabase, token);
   if (!user) return null;
 
-  // Fails closed: a database that cannot answer is not a yes.
-  const { data: active, error } = await supabase.rpc("session_is_active");
-  if (error) console.error("[auth]", error.message);
-  return active === true ? user : null;
+  let answer = await supabase.rpc("session_is_active");
+  // One more try: most failures here are a connection dropped for a moment.
+  if (answer.error && !refused(answer.status)) {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    answer = await supabase.rpc("session_is_active");
+  }
+  if (answer.error) {
+    console.error("[auth]", answer.error.message);
+    // The database read the token and turned it away: that is an answer.
+    if (refused(answer.status)) return null;
+    throw new SessionCheckError(answer.error);
+  }
+  return answer.data === true ? user : null;
+}
+
+/**
+ * Nobody could say whether this session is still good.
+ *
+ * Never a yes, and not "signed out" either. Read as signed out, one failed
+ * check on Home sent a signed-in person to /login, whose own check passed
+ * and sent them back, and the page stayed blank between the two.
+ */
+export class SessionCheckError extends Error {
+  constructor(cause: unknown) {
+    super("Could not check the session", { cause });
+    this.name = "SessionCheckError";
+  }
+}
+
+const refused = (status: number | undefined) =>
+  status === 401 || status === 403;
+
+/** Auth's own name for "no answer": a dropped connection or a bad gateway. */
+function unanswered(error: { name?: string } | null | undefined): boolean {
+  return error?.name === "AuthRetryableFetchError";
 }
 
 async function verifiedClaims(
@@ -180,6 +215,7 @@ async function verifiedClaims(
   }
 
   const { data, error } = await supabase.auth.getClaims(token);
+  if (unanswered(error)) throw new SessionCheckError(error);
   if (error || !data) return null;
   return toUser(data.claims as Claims);
 }

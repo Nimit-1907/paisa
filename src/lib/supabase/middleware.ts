@@ -12,7 +12,7 @@ import {
 import type { Database } from "@/types/database";
 
 import { supabaseEnv } from "./env";
-import { getVerifiedUser } from "./verify";
+import { SessionCheckError, getVerifiedUser } from "./verify";
 
 /**
  * Refreshes the Supabase session on every matched request, keeps the auth
@@ -50,7 +50,14 @@ export async function updateSession(request: NextRequest) {
   // Verified locally rather than with getUser(): see ./verify.ts. Called
   // here, through a client that can write cookies, so an expired token is
   // refreshed before the page reads it.
-  const user = await getVerifiedUser(supabase);
+  //
+  // A check nobody answered counts as signed out here, so nothing opens on
+  // it. This cannot loop: /login checks again, and a page that cannot tell
+  // shows the error screen rather than sending anyone back.
+  const user = await getVerifiedUser(supabase).catch((thrown: unknown) => {
+    if (thrown instanceof SessionCheckError) return null;
+    throw thrown;
+  });
 
   const { pathname, search } = request.nextUrl;
 
