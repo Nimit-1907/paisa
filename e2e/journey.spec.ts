@@ -122,7 +122,13 @@ test("signup, onboarding, records, budget, recurring, analysis, export", async (
     // The app says to go and check the inbox; the test goes and checks it.
     await expect(page.getByText(/check your (email|inbox)/i)).toBeVisible();
 
-    await page.goto(await confirmationLink(EMAIL));
+    // The link ends on the site_url in supabase/config.toml, port 3000. Follow
+    // it into the app under test instead, whichever port that is on.
+    const answer = await page.request.get(await confirmationLink(EMAIL), {
+      maxRedirects: 0,
+    });
+    const landing = new URL(answer.headers()["location"] ?? "");
+    await page.goto(landing.pathname + landing.search);
     await page.waitForURL(/\/onboarding/, { timeout: 30_000 });
   });
 
