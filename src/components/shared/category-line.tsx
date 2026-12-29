@@ -14,6 +14,7 @@ export function CategoryLine({
   biggest,
   share,
   expanded = false,
+  still = true,
 }: {
   category: Pick<CategorySlice, "name" | "icon" | "tint" | "total">;
   biggest: bigint;
@@ -21,6 +22,8 @@ export function CategoryLine({
   share?: string;
   /** The chevron points at what opened under the row. */
   expanded?: boolean;
+  /** Off in a replay: nothing to open, and the bar is moved for it. */
+  still?: boolean;
 }) {
   const amount = BigInt(category.total);
   const width = biggest > 0n ? Number((amount * 1000n) / biggest) / 10 : 0;
@@ -44,18 +47,24 @@ export function CategoryLine({
           className="bg-surface-muted mt-2 block h-1 overflow-hidden rounded-full"
         >
           <span
-            className="bg-accent block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none"
+            className={cn(
+              "bg-accent block h-full rounded-full",
+              still &&
+                "transition-[width] duration-500 motion-reduce:transition-none",
+            )}
             style={{ width: `${width}%` }}
           />
         </span>
       </span>
-      <ChevronRight
-        className={cn(
-          "text-text-secondary size-[18px] shrink-0 transition-transform duration-200 motion-reduce:transition-none",
-          expanded && "rotate-90",
-        )}
-        aria-hidden="true"
-      />
+      {still ? (
+        <ChevronRight
+          className={cn(
+            "text-text-secondary size-[18px] shrink-0 transition-transform duration-200 motion-reduce:transition-none",
+            expanded && "rotate-90",
+          )}
+          aria-hidden="true"
+        />
+      ) : null}
     </>
   );
 }

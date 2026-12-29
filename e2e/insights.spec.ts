@@ -120,3 +120,49 @@ test("a month is chosen from a range of the same days", async ({ page }) => {
   await expect(page).toHaveURL(/p=month/);
   await expect(page.getByRole("group", { name: "Day by day" })).toBeVisible();
 });
+
+test("Replay ends on the list it started from, and slides to any day", async ({
+  page,
+}) => {
+  const card = page.getByRole("region", { name: "Where it went" });
+  const spent = await show(page).getByRole("button").first().textContent();
+  const names = () => card.getByRole("listitem").allTextContents();
+  const before = await names();
+
+  await card.getByRole("button", { name: "Replay" }).click();
+  const strip = card.getByRole("slider", { name: "Replay" });
+  await strip.focus();
+  await page.keyboard.press("End");
+  const last = await strip.getAttribute("aria-valuemax");
+  await expect(strip).toHaveAttribute("aria-valuenow", last!);
+  // Everything spent this month, to the rupee.
+  const total = /₹[\d,]+\.\d{2}/.exec(spent ?? "")![0];
+  await expect(card).toContainText(total);
+
+  await page.keyboard.press("Home");
+  await expect(strip).toHaveAttribute("aria-valuenow", "1");
+  await expect(card).not.toContainText(total);
+
+  await card.getByRole("button", { name: "Done" }).click();
+  await expect(strip).toHaveCount(0);
+  expect(await names()).toEqual(before);
+});
+
+test("Replay does not start again on coming back to its month", async ({
+  page,
+}) => {
+  const card = page.getByRole("region", { name: "Where it went" });
+  const strip = card.getByRole("slider", { name: "Replay" });
+  const title = page.getByRole("heading", { level: 1 });
+  const month = await title.innerText();
+
+  await card.getByRole("button", { name: "Replay" }).click();
+  await expect(strip).toBeVisible();
+  await page.getByRole("button", { name: "Previous period" }).click();
+  await expect(title).not.toHaveText(month);
+  await expect(strip).toHaveCount(0);
+  await page.getByRole("button", { name: "Next period" }).click();
+  await expect(title).toHaveText(month);
+  await expect(card.getByRole("button", { name: "Replay" })).toBeVisible();
+  await expect(strip).toHaveCount(0);
+});

@@ -32,5 +32,5 @@ test("a month can run from payday to the day before it", async ({ page }) => {
   await expect(page.getByText(/^\d+ \w{3} to \d+ \w{3}$/).first()).toBeVisible();
 
   await page.goto("/budgets");
-  await expect(page.getByText(/^\d+ \w{3} – \d+ \w{3}$/).first()).toBeVisible();
+  await expect(page.getByText(/^\d+ \w{3} to \d+ \w{3}$/).first()).toBeVisible();
 });

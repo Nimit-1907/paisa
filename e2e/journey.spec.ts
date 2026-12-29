@@ -276,10 +276,10 @@ test("signup, onboarding, records, budget, recurring, analysis, export", async (
     // that used to offer Food directly is gone.)
     await page.getByRole("button", { name: "Set a budget" }).click();
     await expect(sheet(page)).toBeVisible();
-    await sheet(page).getByRole("radio", { name: "Food" }).click();
+    await sheet(page).getByRole("button", { name: "Food" }).click();
 
     await typeAmount(page, "4000");
-    await sheet(page).getByRole("button", { name: "Save budget" }).click();
+    await sheet(page).getByRole("button", { name: "Save ₹4,000" }).click();
 
     await expect(
       page.getByRole("heading", { name: /^by category/i }).first(),

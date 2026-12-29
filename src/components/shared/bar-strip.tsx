@@ -45,7 +45,7 @@ export const BarStrip = React.forwardRef<
 });
 
 /** Where a finger took hold, and whether it is sliding yet. */
-export type BarGrab = { x: number; on: boolean } | null;
+export type BarGrab = { id: number; x: number; on: boolean } | null;
 
 /**
  * A tap or a sideways slide along the bars, as a place in the row.
@@ -71,7 +71,8 @@ export function useBarSlide({
     const box = bars.current!.getBoundingClientRect();
     onAt(Math.floor(((clientX - box.left) / box.width) * count));
   }
-  function letGo() {
+  function letGo(event: React.PointerEvent) {
+    if (grab.current?.id !== event.pointerId) return;
     grab.current = null;
     onEnd?.();
   }
@@ -80,20 +81,28 @@ export function useBarSlide({
     onPointerDownCapture(event: React.PointerEvent) {
       // A slide that drifts down is not a pull to refresh.
       event.stopPropagation();
-      grab.current = { x: event.clientX, on: event.pointerType === "mouse" };
+      // A second finger moves nothing.
+      if (grab.current) return;
+      grab.current = {
+        id: event.pointerId,
+        x: event.clientX,
+        on: event.pointerType === "mouse",
+      };
       event.currentTarget.setPointerCapture(event.pointerId);
       if (grab.current.on) at(event.clientX);
     },
     onPointerMove(event: React.PointerEvent) {
-      if (!grab.current) return;
+      if (grab.current?.id !== event.pointerId) return;
       if (Math.abs(event.clientX - grab.current.x) > SIDEWAYS) {
         grab.current.on = true;
       }
       if (grab.current.on) at(event.clientX);
     },
     onPointerUp(event: React.PointerEvent) {
-      if (grab.current && !grab.current.on) at(event.clientX);
-      letGo();
+      if (grab.current?.id === event.pointerId && !grab.current.on) {
+        at(event.clientX);
+      }
+      letGo(event);
     },
     onPointerCancel: letGo,
   };

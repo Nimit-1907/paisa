@@ -8,16 +8,16 @@ import {
   type BalanceAccount,
   BalanceLine,
 } from "@/components/analysis/balance-line";
-import { CategoryList } from "@/components/analysis/category-list";
 import { PeriodBars } from "@/components/analysis/period-bars";
 import { PeriodTotals } from "@/components/analysis/period-totals";
+import { Section } from "@/components/analysis/section";
 import { SpendingCalendar } from "@/components/analysis/spending-calendar";
 import { TagTotals } from "@/components/analysis/tag-totals";
 import { WeeklyRecapCard } from "@/components/analysis/weekly-recap";
+import { WhereItWent } from "@/components/analysis/where-it-went";
 import { ChartPie } from "@/components/icons";
 import { AddRecordButton } from "@/components/records/add-record-button";
 import { EmptyState } from "@/components/shared/empty-state";
-import { SectionHeader } from "@/components/shared/section-header";
 import {
   type CalendarPrefs,
   type Period,
@@ -30,7 +30,6 @@ import type {
   TagTotal,
   WeeklyRecap,
 } from "@/lib/queries/analysis";
-import { cn } from "@/lib/utils";
 
 /**
  * Insights under its header: the answer, then where, when, the balance and
@@ -144,17 +143,15 @@ export function AnalysisScreen({
 
       {any ? (
         <>
-          <Section
-            title={kind === "income" ? "Where it came from" : "Where it went"}
-          >
-            <CategoryList
-              // Folded again on the other side, not for another period.
-              key={kind}
-              slices={data.categories}
-              total={data.total}
-              recordsHref={(category) => recordsHref({ category })}
-            />
-          </Section>
+          <WhereItWent
+            // Folded again on the other side, not for another period.
+            key={kind}
+            period={period}
+            kind={kind}
+            data={data}
+            today={today}
+            recordsHref={(category) => recordsHref({ category })}
+          />
           <Section title={byDay} className="pb-3">
             {period.kind === "month" ? (
               <SpendingCalendar
@@ -197,30 +194,5 @@ export function AnalysisScreen({
         </Section>
       ) : null}
     </div>
-  );
-}
-
-function Section({
-  title,
-  wide = false,
-  className,
-  children,
-}: {
-  title: string;
-  /** Both columns of a wide screen. */
-  wide?: boolean;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section
-      aria-label={title}
-      className={cn("mt-4 min-w-0", wide && "lg:col-span-2")}
-    >
-      <SectionHeader large title={title} />
-      <div className={cn("panel rounded-card px-4 py-1", className)}>
-        {children}
-      </div>
-    </section>
   );
 }

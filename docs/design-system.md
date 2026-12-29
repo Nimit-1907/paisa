@@ -151,20 +151,41 @@ One period and one side of it, in the order the questions come.
 - **Last week** (`weekly-recap`). Only beside a week or month with today in it.
 - **Where it went** (`category-list`). Home's rows with the share. Five, then
   Show all.
+- **Replay** (`category-replay`, `lib/replay`). Beside that heading. The rows
+  grow from the first record, day by day or month by month, in 2.4 to 5
+  seconds, and one that overtakes another covers it on the way up. The strip
+  slides to any day; Done brings the list back. With less motion asked for it
+  opens on the last day and only slides.
 - **Day by day** (`spending-calendar`, `period-bars`). A month is a calendar,
   darker for more. A week, a year or a range is bars to slide along. The line
   above names the biggest until another is picked, and opens its records.
 - **Balance** (`balance-line`). Up to today. The axis keeps as many decimals as
   its three labels need to differ.
 
-## 10. The shared parts
+## 10. Budgets
+
+One card for the month, one for its categories. `src/components/budgets/`.
+
+- **The month** (`month-summary`). What is left, the bar, what a day may cost
+  once the bills are set aside, where the month ends, and the limit. Amber
+  from 80% while it runs, never for a month that is over.
+- **The day line** (`budget-list`, `lib/budget-days`). One dotted line down
+  every bar, on today until it is slid. Ahead, the solid bar is what is spent
+  and the pale one where it is going. The heading becomes the answer ("3 over
+  by 31 Dec") and Add becomes Back to today, so neither is under the dock. No
+  look ahead before the third day; a past month has no line.
+- **The sheets** (`limit-sheet`). One form for a category and for the month,
+  with Add Record's number keys. The button says what it will save. Undo puts
+  back what was there; a run of months has none.
+
+## 11. The shared parts
 
 One of each. A new screen uses these and draws no second version.
 
 | Part | Where | What is settled |
 | --- | --- | --- |
 | A record | `records/record-row` | 44px tile, its name first (up to two lines), then category and account. Spending has no sign, money in is green with a plus, a transfer is grey |
-| A stretch of time as the title | `layout/title-header` | Activity's month and Insights' period: the name, a quiet line, arrows, search, profile |
+| A stretch of time as the title | `layout/title-header` | Activity's month, Insights' period and Budgets: the name, a quiet line, arrows, search, profile |
 | A total that is a button | `shared/total-chip` | 52px. On is soft violet with violet words |
 | Bars to slide along | `shared/bar-strip` | One slider. A very tall bar is cut with a slanted break |
 | A category and its amount | `shared/category-line` | 40px painted tile, a 4px bar against the largest, the share where the screen says it |

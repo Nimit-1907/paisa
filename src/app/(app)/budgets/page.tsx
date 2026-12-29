@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
+import { BudgetsHeader } from "@/components/budgets/budgets-header";
 import { BudgetsScreen } from "@/components/budgets/budgets-screen";
 import { getMonthContext } from "@/lib/month-param";
 import {
@@ -10,16 +10,16 @@ import {
   getBudgetableCategories,
 } from "@/lib/queries/budgets";
 import { localToday } from "@/lib/recurring-check";
+import { monthDays } from "@/lib/budget-days";
 import { monthOutlook } from "@/lib/budget-outlook";
+import { cycleBounds } from "@/lib/cycle";
+import { dateFormat } from "@/lib/date-format";
+import { getCategorySeries } from "@/lib/queries/analysis";
 import { getRecurringRules } from "@/lib/queries/recurring";
 
 export const metadata: Metadata = { title: "Budgets" };
 
-const MONTH_LABEL = new Intl.DateTimeFormat("en-IN", {
-  timeZone: "UTC",
-  month: "long",
-  year: "numeric",
-});
+const MONTH = dateFormat({ timeZone: "UTC", month: "long" });
 
 export default async function BudgetsPage({
   searchParams,
@@ -44,7 +44,9 @@ export default async function BudgetsPage({
 
   const today = localToday(timeZone);
 
-  const [budgetMonth, categories, hints, rules] = await Promise.all([
+  const { startsOn, endsOn } = cycleBounds(month.year, month.month, startDay);
+
+  const [budgetMonth, categories, hints, rules, series] = await Promise.all([
     getBudgetMonth({
       year: month.year,
       month: month.month,
@@ -56,10 +58,15 @@ export default async function BudgetsPage({
     getBudgetHints(month.year, month.month),
     // Only the running month has bills still to come.
     isCurrentMonth ? getRecurringRules() : Promise.resolve(null),
+    // And only it has days to slide along.
+    isCurrentMonth
+      ? getCategorySeries({ from: startsOn, to: endsOn }, "day", "expense")
+      : Promise.resolve([]),
   ]);
 
   // What the projection needs stays here; the rest goes to the screen.
-  const { recurringSpent, ...data } = budgetMonth;
+  const { recurringSpent, recurringByCategory, ...data } = budgetMonth;
+  const name = MONTH.format(new Date(Date.UTC(month.year, month.month - 1, 1)));
   const key = `${month.year}-${String(month.month).padStart(2, "0")}`;
 
   // Looking ahead, for the running month only.
@@ -74,23 +81,33 @@ export default async function BudgetsPage({
         startDay,
       })
     : null;
+  const days = rules
+    ? monthDays({
+        year: month.year,
+        month: month.month,
+        startDay,
+        today,
+        rows: series,
+        recurring: recurringByCategory,
+        rules,
+      })
+    : null;
 
   return (
-    <PageShell width="wide">
-      <PageHeader
-        title="Budgets"
-        description="Monthly spending limits"
-        monthNav={{ ...month, startDay }}
-      />
+    <PageShell ground width="wide" className="lg:max-w-[1040px]">
+      <BudgetsHeader {...month} startDay={startDay} />
 
       <BudgetsScreen
         month={key}
-        monthLabel={MONTH_LABEL.format(new Date(`${key}-01T00:00:00Z`))}
+        monthLabel={
+          month.year === month.maxYear ? name : `${name} ${month.year}`
+        }
         data={data}
         categories={categories}
         hints={hints}
         isPastMonth={isPastMonth}
         outlook={outlook}
+        days={days}
       />
     </PageShell>
   );

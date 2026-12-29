@@ -97,9 +97,17 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   Received are the switch, and under them one sentence, the average day and
   the change since the period before. Under 5% is "About the same". Then where
   it went, day by day, the balance and the tags. Every row opens Activity on
-  exactly the records it was added up from.
+  exactly the records it was added up from. Replay plays where it went from
+  the first day: categories grow and pass each other, and its strip slides to
+  any day. It never starts by itself.
+- Budgets (`/budgets`) is a month in one card (what is left, a day's money,
+  how it ends, the month's limit), then every category worst first under one
+  day line. Slid ahead, each bar grows to where this pace and the bills still
+  to come take it (`lib/budget-days.ts`, the same sum as `monthOutlook`) and
+  the heading says how many would be over. "Ahead of the month" means the
+  budget would run out at this pace, so a paid rent never says it.
 - A header whose title is a stretch of time is `TitleHeader` (Activity,
-  Insights). A total that is also a button is `TotalChip`, bars to slide along
+  Insights; Budgets keeps its name and has the month under it). A total that is also a button is `TotalChip`, bars to slide along
   are `BarStrip` with `useBarSlide`, and a category with its amount and bar is
   `CategoryLine`. A figure that changes when the period does counts there with
   `RollingAmount`, and its bars grow from the old size.
@@ -138,7 +146,7 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   never the app: `useBackLayer`. Each layer's history step is made by the
   tap that opens it, because Chrome on Android skips steps no tap made.
 - Amounts are entered on the in-app keypad (`shared/amount-keypad.tsx`):
-  digits, one point and ⌫, never a sum. Add Record shows it always; every
+  digits, one point and ⌫, never a sum. Add Record and the budget sheets show it always; every
   other amount field (`AmountDisplay`, `AmountInput`) docks it up from the
   bottom while focused on a touch screen, with Done. A physical keyboard
   still types into any amount field.
@@ -197,7 +205,7 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   else; `rounded-lg`/`rounded-xl` belong to no size here.
 - Depth, gradients, blur and filled colour are allowed where they serve the
   screen, as tokens, and never at the cost of AA contrast or smooth scrolling.
-- Home, Activity, Insights and Add Record are white cards on a soft page
+- Home, Activity, Insights, Budgets and Add Record are white cards on a soft page
   (`PageShell ground`, `panel rounded-card`), one card a group, 8px between
   them, and flat violet. "Minimal" here means calmer and better grouped, with
   nothing taken away. A screen being redesigned moves to this look.

@@ -41,7 +41,8 @@ export function TitleHeader({
         <div className="relative min-w-0 flex-1 pb-5">
           <h1
             className={cn(
-              "truncate text-[28px] leading-[1.1] font-extrabold tracking-[-0.02em]",
+              // Room for a "g", which the cut would take the end off.
+              "-mb-1 truncate pb-1 text-[28px] leading-[1.1] font-extrabold tracking-[-0.02em]",
               // "30 Nov to 6 Dec" beside two arrows, search and the profile.
               title.length > 10
                 ? "max-[430px]:text-xl max-[430px]:leading-[31px] max-[374px]:text-base max-[374px]:leading-[31px]"

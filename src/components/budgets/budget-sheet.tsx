@@ -4,26 +4,16 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Check, Loader2, Trash2 } from "@/components/icons";
-import { toast } from "@/lib/toast";
-
 import { deleteBudget, setBudget } from "@/actions/budgets";
+import { LimitSheet, useSave } from "@/components/budgets/limit-sheet";
 import { useCurrency } from "@/components/profile-provider";
-import { AmountDisplay } from "@/components/records/amount-field";
-import { CategoryGrid } from "@/components/shared/entry-pickers";
-import {
-  ResponsiveSheet,
-  SheetBody,
-  SheetFooter,
-} from "@/components/shared/responsive-sheet";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Tile } from "@/components/shared/tile";
+import { Switch } from "@/components/ui/switch";
 import { minorToAmountText } from "@/lib/amount";
-import { formatWith, friendlyAmount } from "@/lib/money";
-import { PRESSABLE } from "@/lib/motion";
-import type { BudgetHint } from "@/lib/queries/budgets";
-import { cn } from "@/lib/utils";
+import { formatWith, friendlyAmount, tryToMinor } from "@/lib/money";
+import type { BudgetHint, BudgetLine } from "@/lib/queries/budgets";
 import { APPLY_FORWARD_MONTHS } from "@/lib/schemas/budgets";
+import { cn } from "@/lib/utils";
 
 export type BudgetCategoryOption = {
   id: string;
@@ -33,108 +23,105 @@ export type BudgetCategoryOption = {
   icon: string | null;
 };
 
-export type BudgetDraft = {
-  categoryId: string;
-  /** Minor units as text; empty when there is no budget yet. */
-  amount: string;
-  /** Whether this month's budget rolls over. */
-  rollover?: boolean;
-};
-
-/**
- * Set or change one category's budget for the month on screen.
- *
- * The category grid is the same one the record sheet uses, filtered to
- * expenses, a budget on "Salary" is not a thing anyone means, and the
- * database refuses it anyway.
- */
+/** Set or change one category's budget for the month on screen. */
 export function BudgetSheet({
   open,
   onOpenChange,
   month,
   monthLabel,
+  isPastMonth,
   categories,
-  draft,
+  line,
   hints,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** `yyyy-mm`. */
   month: string;
-  /** "November 2026", for the copy. */
+  /** "November", or "November 2025" from another year. */
   monthLabel: string;
+  isPastMonth: boolean;
+  /** The categories with no budget this month yet. */
   categories: BudgetCategoryOption[];
-  /** Null when adding from scratch. */
-  draft: BudgetDraft | null;
+  /** The budget being changed, or null for a new one. */
+  line: BudgetLine | null;
   /** What each category has actually cost, for the suggestions. */
   hints: BudgetHint[];
 }) {
   const router = useRouter();
   const currency = useCurrency();
+  const { saving, error, setError, run, tell } = useSave();
 
   const [categoryId, setCategoryId] = React.useState("");
   const [amount, setAmount] = React.useState("");
-  const [applyForward, setApplyForward] = React.useState(false);
+  const [prefilled, setPrefilled] = React.useState(false);
   const [rollover, setRollover] = React.useState(false);
-  const [saving, setSaving] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
-  const [errorField, setErrorField] = React.useState<string | null>(null);
+  const [applyForward, setApplyForward] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!open) return;
+    setCategoryId(line?.categoryId ?? "");
+    setAmount(
+      line ? minorToAmountText(BigInt(line.base), currency.decimals) : "",
+    );
+    setPrefilled(line !== null);
+    setRollover(line?.rollover ?? false);
+    setApplyForward(false);
+    setError(null);
+    // Filled in when it opens, and left alone by a refresh behind it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  function type(next: string, filled = false) {
+    setAmount(next);
+    setPrefilled(filled);
+    setError(null);
+  }
 
   /*
    * Two numbers worth offering: what this category cost last month, and what
    * it has averaged over three. Rounded to something somebody would choose,
-   * de-duplicated when they round to the same figure, and absent entirely
-   * for a category with no history, a suggestion of ₹500 based on nothing
-   * is worse than no suggestion.
+   * one of them when they round to the same figure, and neither for a
+   * category with no history.
    */
   const hint = hints.find((entry) => entry.categoryId === categoryId);
-
-  const suggestions = React.useMemo(() => {
-    if (!hint) return [];
-
-    const options = [
-      {
-        label: "last month",
-        minor: friendlyAmount(BigInt(hint.lastMonth), currency.decimals),
-      },
-      {
-        label: "3-month average",
-        minor: friendlyAmount(
-          BigInt(hint.threeMonthAverage),
-          currency.decimals,
-        ),
-      },
-    ].filter((option) => option.minor > 0n);
-
-    return options.filter(
-      (option, index) =>
-        options.findIndex((other) => other.minor === option.minor) === index,
+  const suggestions = [
+    { label: "last month", from: hint?.lastMonth },
+    { label: "usual", from: hint?.threeMonthAverage },
+  ]
+    .map(({ label, from }) => ({
+      label,
+      minor: friendlyAmount(BigInt(from ?? "0"), currency.decimals),
+    }))
+    .filter(
+      ({ minor }, index, all) =>
+        minor > 0n && all.findIndex((other) => other.minor === minor) === index,
     );
-  }, [hint, currency.decimals]);
 
-  const draftKey = draft ? `${draft.categoryId}:${draft.amount}` : null;
-  const editing = Boolean(draft?.amount);
+  const name =
+    line?.name ??
+    categories.find((category) => category.id === categoryId)?.name ??
+    "";
 
-  React.useEffect(() => {
-    if (!open) return;
-
-    setCategoryId(draft?.categoryId ?? "");
-    setAmount(
-      draft?.amount ? minorToAmountText(draft.amount, currency.decimals) : "",
-    );
-    setApplyForward(false);
-    setRollover(draft?.rollover ?? false);
-    setError(null);
-    setErrorField(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, draftKey]);
+  /** Puts back what was there before: the old budget, or none. */
+  function undo() {
+    void run(() =>
+      line
+        ? setBudget({
+            categoryId: line.categoryId,
+            month,
+            amount: minorToAmountText(BigInt(line.base), currency.decimals),
+            rollover: line.rollover,
+          })
+        : deleteBudget({ categoryId, month }),
+    ).then((done) => {
+      if (done) router.refresh();
+    });
+  }
 
   async function save() {
-    setSaving(true);
-    setError(null);
-    setErrorField(null);
-
-    try {
+    let months = 1;
+    const done = await run(async () => {
       const result = await setBudget({
         categoryId,
         month,
@@ -142,209 +129,184 @@ export function BudgetSheet({
         applyForward,
         rollover,
       });
-
-      if (!result.ok) {
-        setError(result.error);
-        setErrorField(result.field ?? null);
-        toast.error(result.error);
-        return;
-      }
-
-      toast.success(
-        result.data.monthsWritten > 1
-          ? `Budget set for ${result.data.monthsWritten} months`
-          : "Budget set",
-      );
-      onOpenChange(false);
-      router.refresh();
-    } catch (thrown) {
-      // Without this the sheet would sit on "Saving…" for ever.
-      console.error("[budgets]", thrown);
-      const message = "Could not save. Check your connection and try again.";
-      setError(message);
-      toast.error(message);
-    } finally {
-      setSaving(false);
-    }
+      if (result.ok) months = result.data.monthsWritten;
+      return result;
+    });
+    if (!done) return;
+    const minor = tryToMinor(amount, currency.decimals) ?? 0n;
+    const said = `${name} budget is ${formatWith(currency, minor, { signDisplay: "never", whole: true })}`;
+    // A run of months is not one step to take back.
+    if (months > 1) tell(`${said} for ${months} months`);
+    else tell(said, undo);
+    onOpenChange(false);
+    router.refresh();
   }
 
   async function remove() {
-    setSaving(true);
-
-    try {
-      const result = await deleteBudget({ categoryId, month });
-
-      if (!result.ok) {
-        toast.error(result.error);
-        return;
-      }
-
-      toast.success("Budget removed");
-      onOpenChange(false);
-      router.refresh();
-    } catch (thrown) {
-      console.error("[budgets]", thrown);
-      toast.error("Could not remove that. Check your connection.");
-    } finally {
-      setSaving(false);
-    }
+    if (!(await run(() => deleteBudget({ categoryId, month })))) return;
+    tell(`${name} budget removed`, undo);
+    onOpenChange(false);
+    router.refresh();
   }
 
-  const canSave = categoryId !== "" && amount.trim() !== "";
-
   return (
-    <ResponsiveSheet
+    <LimitSheet
       open={open}
       onOpenChange={onOpenChange}
-      title={editing ? "Edit budget" : "Set a budget"}
-      description={`A monthly limit for ${monthLabel}.`}
-    >
-      <SheetBody>
-        {draft ? null : (
-          <CategoryGrid
-            categories={categories.map((category) => ({
-              ...category,
-              kind: "expense" as const,
-            }))}
+      title={line ? `${line.name} budget` : "Set a budget"}
+      description={
+        line
+          ? `${formatWith(currency, BigInt(line.spent), { signDisplay: "never", whole: true })} spent in ${monthLabel}${isPastMonth ? "" : " so far"}`
+          : undefined
+      }
+      above={
+        line ? null : (
+          <CategoryPills
+            categories={categories}
             value={categoryId}
-            onChange={setCategoryId}
-            error={
-              errorField === "categoryId" ? (error ?? undefined) : undefined
-            }
+            onChange={(id) => {
+              setCategoryId(id);
+              setError(null);
+            }}
           />
-        )}
+        )
+      }
+      amount={amount}
+      prefilled={prefilled}
+      onAmount={type}
+      missing={categoryId ? null : "Choose a category"}
+      saving={saving}
+      error={error}
+      onSave={() => void save()}
+      onRemove={line ? () => void remove() : null}
+    >
+      {suggestions.length > 0 ? (
+        <div
+          role="group"
+          aria-label="Suggested"
+          className="flex flex-wrap justify-center gap-2 pb-1"
+        >
+          {suggestions.map(({ label, minor }) => {
+            const text = minorToAmountText(minor, currency.decimals);
+            const on = amount === text;
+            return (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={on}
+                onClick={() => type(text, true)}
+                className={cn(
+                  "pressable rounded-segment flex h-11 items-center gap-2 px-4 text-sm font-semibold",
+                  on ? "chosen" : "bg-surface",
+                )}
+              >
+                {formatWith(currency, minor, {
+                  signDisplay: "never",
+                  whole: true,
+                })}
+                <span className="text-text-secondary font-medium">{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
 
-        {suggestions.length > 0 ? (
-          <div className="space-y-1.5">
-            <Label id="budget-suggestions">Suggested</Label>
-            <div
-              role="group"
-              aria-labelledby="budget-suggestions"
-              className="flex flex-wrap gap-1.5"
-            >
-              {suggestions.map((suggestion) => (
-                <button
-                  key={suggestion.label}
-                  type="button"
-                  onClick={() =>
-                    setAmount(
-                      minorToAmountText(suggestion.minor, currency.decimals),
-                    )
-                  }
-                  className={cn(
-                    PRESSABLE,
-                    "bg-surface-muted hoverable:bg-hairline flex h-11 items-center gap-2 rounded-full px-3 text-sm",
-                  )}
-                >
-                  <span className="amount font-semibold">
-                    {formatWith(currency, suggestion.minor, {
-                      signDisplay: "never",
-                      whole: true,
-                    })}
-                  </span>
-                  <span className="text-text-secondary text-sm">
-                    {suggestion.label}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : null}
-
-        {/* The same keypad the record sheet uses, for the same reason: a
-            budget is often worked out rather than known, "about 7000, call
-            it 7500", and the arithmetic belongs in the field. */}
-        <AmountDisplay
-          value={amount}
-          onChange={setAmount}
-          tone="neutral"
-          focusOnOpen
-          invalid={errorField === "amount"}
-          error={errorField === "amount" ? (error ?? undefined) : undefined}
+      <div>
+        <SwitchRow
+          label="Roll over what is left"
+          description="Added to next month. An overspend is taken off."
+          checked={rollover}
+          onChange={setRollover}
         />
+        <SwitchRow
+          label={`Use for the next ${APPLY_FORWARD_MONTHS} months`}
+          description="Stops at a month you set yourself."
+          checked={applyForward}
+          onChange={setApplyForward}
+        />
+      </div>
+    </LimitSheet>
+  );
+}
 
-        <label className="hoverable:bg-surface-muted flex min-h-11 cursor-pointer items-start gap-3 rounded-control border p-3 transition-colors">
-          <input
-            type="checkbox"
-            checked={rollover}
-            onChange={(event) => setRollover(event.target.checked)}
-            className="accent-primary mt-0.5 size-5 shrink-0"
-          />
-          <span className="min-w-0">
-            <span className="text-sm font-semibold">
-              Roll over what is left
-            </span>
-            <span className="text-text-secondary mt-0.5 block text-sm">
-              What this month leaves is added to next month&apos;s limit, and an
-              overspend is taken off it.
-            </span>
+/** One line to slide along, so the amount and its keys stay on screen. */
+function CategoryPills({
+  categories,
+  value,
+  onChange,
+}: {
+  categories: BudgetCategoryOption[];
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="Category"
+      // vaul would take a sideways slide for a drag of the sheet.
+      data-vaul-no-drag=""
+      className="-mx-4 flex scroll-px-4 gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none]"
+    >
+      {categories.map((category) => {
+        const on = category.id === value;
+        return (
+          <button
+            key={category.id}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onChange(category.id)}
+            className={cn(
+              "pressable rounded-segment flex h-11 shrink-0 items-center gap-2 pr-4 pl-1.5 text-sm font-semibold",
+              on ? "chosen" : "bg-surface",
+            )}
+          >
+            <Tile
+              tinted
+              size="sm"
+              tint={category.tint}
+              icon={category.icon}
+              className="rounded-full"
+            />
+            {category.name}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** A switch whose whole row is the target; it explains itself once it is on. */
+function SwitchRow({
+  label,
+  description,
+  checked,
+  onChange,
+}: {
+  label: string;
+  description: string;
+  checked: boolean;
+  onChange: (next: boolean) => void;
+}) {
+  const id = React.useId();
+  return (
+    <label
+      htmlFor={id}
+      className="flex min-h-12 cursor-pointer items-center justify-between gap-3 text-base font-normal"
+    >
+      <span>
+        {label}
+        {checked ? (
+          <span className="text-text-secondary block text-sm">
+            {description}
           </span>
-        </label>
-
-        <label className="hoverable:bg-surface-muted flex min-h-11 cursor-pointer items-start gap-3 rounded-control border p-3 transition-colors">
-          <input
-            type="checkbox"
-            checked={applyForward}
-            onChange={(event) => setApplyForward(event.target.checked)}
-            className="accent-primary mt-0.5 size-5 shrink-0"
-          />
-          <span className="min-w-0">
-            <span className="text-sm font-semibold">
-              Apply to all future months
-            </span>
-            <span className="text-text-secondary mt-0.5 block text-sm">
-              Copies this limit into the next {APPLY_FORWARD_MONTHS} months,
-              stopping at any month you have already set to something else.
-            </span>
-          </span>
-        </label>
-
-        {error && !errorField ? (
-          <p role="alert" className="text-expense text-sm">
-            {error}
-          </p>
         ) : null}
-
-        {editing ? (
-          <div className="border-t pt-4">
-            <Button
-              variant="outline"
-              size="touch"
-              className="text-expense hoverable:text-expense w-full"
-              disabled={saving}
-              onClick={() => void remove()}
-            >
-              <Trash2 className="size-4" aria-hidden="true" />
-              Remove this budget
-            </Button>
-          </div>
-        ) : null}
-      </SheetBody>
-
-      <SheetFooter>
-        <Button
-          variant="outline"
-          size="main"
-          className="flex-1"
-          onClick={() => onOpenChange(false)}
-          disabled={saving}
-        >
-          Cancel
-        </Button>
-        <Button
-          size="main"
-          className="flex-1"
-          onClick={() => void save()}
-          disabled={saving || !canSave}
-        >
-          {saving ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Check className="size-4" aria-hidden="true" />
-          )}
-          Save budget
-        </Button>
-      </SheetFooter>
-    </ResponsiveSheet>
+      </span>
+      <Switch
+        id={id}
+        aria-label={label}
+        checked={checked}
+        onCheckedChange={onChange}
+      />
+    </label>
   );
 }

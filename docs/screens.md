@@ -458,30 +458,16 @@ of the period before, which are named beside it.
 
 ## 14. Budgets (`/budgets`)
 
-**Purpose.** "How much have I got left, and how much is that a day?"
+**Purpose.** "How much have I got left, how much is that a day, and which
+budget will not last?"
 
-- The hero is now the shared `HeroStat`. The sentence people open this screen
-  for — "₹1,624/day for 16 more days" — is the **caption directly under the
-  figure**, not the tail of a muted line. The ring keeps its job, the shape of
-  the month at a glance, as the hero's `aside` at a weight that does not argue
-  with the number beside it.
-- Every figure on the screen goes through `Amount`: the hero, the per-row
-  "₹2,300 left" / "Over by ₹400", the scheduled-recurring note and the
-  unbudgeted list. They had been a mix of trimmed and untrimmed.
-- Rows already sorted over-budget first and already carried the bar motif and
-  the "includes ₹X scheduled" note from Phase 8; group headings are now
-  `SectionHeader`.
+Its parts and rules are in design-system.md, section 10.
 
-**Measured** at 390px: "LEFT TO SPEND / ₹25,981 / ₹1,623.81/day for 16 more
-days / 33% / ₹13,019 of ₹39,000 budgeted".
-
-**States.** No loading boundary, for the reason Analysis gives. Empty is "No budgets this month"
-with Set a budget and, when last month had any, Copy October's. Error and
-offline belong to the shell and the sheet. Success is the sheet's toast.
-Partial data: a past month gets "You stayed under budget in N of M".
-
-**Not done: the budget detail screen** — day-by-day spending against an ideal
-pace line, with that category's records under it. Listed in the gaps.
+**States.** No loading boundary, for the reason Analysis gives. Empty is "No
+budgets this month" with Copy last month's budgets when there are any, or Set
+a budget. A limit with no budgets offers one. Error and offline belong to the
+shell and the sheet. Success is a toast with Undo. A past month says how many
+categories stayed under.
 
 ---
 

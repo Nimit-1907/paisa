@@ -1,26 +1,20 @@
 "use client";
 
 import * as React from "react";
+
 import { useRouter } from "next/navigation";
-import { Check, Loader2, Trash2 } from "@/components/icons";
-import { toast } from "@/lib/toast";
 
 import { removeMonthLimit, setMonthLimit } from "@/actions/budgets";
+import { LimitSheet, useSave } from "@/components/budgets/limit-sheet";
 import { useCurrency } from "@/components/profile-provider";
-import { AmountDisplay } from "@/components/records/amount-field";
-import {
-  ResponsiveSheet,
-  SheetBody,
-  SheetFooter,
-} from "@/components/shared/responsive-sheet";
-import { Button } from "@/components/ui/button";
 import { minorToAmountText } from "@/lib/amount";
+import { formatWith, tryToMinor } from "@/lib/money";
 
 /**
  * The limit for a whole month, beside the category budgets.
  *
- * With one set, the Budgets hero compares everything spent this month with
- * it, rent and all, instead of the sum of category budgets.
+ * With one set, the card at the top compares everything spent this month
+ * with it, rent and all, instead of the sum of category budgets.
  */
 export function MonthLimitSheet({
   open,
@@ -39,110 +33,70 @@ export function MonthLimitSheet({
 }) {
   const router = useRouter();
   const currency = useCurrency();
+  const { saving, error, setError, run, tell } = useSave();
   const [amount, setAmount] = React.useState("");
-  const [saving, setSaving] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
+  const [prefilled, setPrefilled] = React.useState(false);
+  const before = current
+    ? minorToAmountText(BigInt(current), currency.decimals)
+    : "";
 
   React.useEffect(() => {
     if (!open) return;
-    setAmount(
-      current ? minorToAmountText(BigInt(current), currency.decimals) : "",
-    );
+    setAmount(before);
+    setPrefilled(before !== "");
     setError(null);
-  }, [open, current, currency.decimals]);
+    // Filled in when it opens, and left alone by a refresh behind it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
-  async function run(
-    work: () => Promise<{ ok: boolean; error?: string }>,
-    done: string,
+  async function finish(
+    work: () => ReturnType<typeof setMonthLimit>,
+    said: string,
   ) {
-    setSaving(true);
-    setError(null);
-    try {
-      const result = await work();
-      if (!result.ok) {
-        setError(result.error ?? "Could not save that.");
-        toast.error(result.error ?? "Could not save that.");
-        return;
-      }
-      toast.success(done);
-      onOpenChange(false);
-      router.refresh();
-    } catch {
-      const message = "Could not save that. Check your connection.";
-      setError(message);
-      toast.error(message);
-    } finally {
-      setSaving(false);
-    }
+    if (!(await run(work))) return;
+    tell(said, () => {
+      void run(() =>
+        before
+          ? setMonthLimit({ month, amount: before })
+          : removeMonthLimit({ month }),
+      ).then((done) => {
+        if (done) router.refresh();
+      });
+    });
+    onOpenChange(false);
+    router.refresh();
   }
 
   return (
-    <ResponsiveSheet
+    <LimitSheet
       open={open}
       onOpenChange={onOpenChange}
-      title={current ? "Change the month's limit" : "Set a limit for the month"}
-      description={`Everything spent in ${monthLabel}, every category included.`}
-    >
-      <SheetBody>
-        <AmountDisplay
-          value={amount}
-          onChange={setAmount}
-          tone="neutral"
-          focusOnOpen
-          invalid={error !== null}
-          error={error ?? undefined}
-        />
-
-        {current ? (
-          <div className="border-t pt-4">
-            <Button
-              variant="outline"
-              size="touch"
-              className="text-expense hoverable:text-expense w-full"
-              disabled={saving}
-              onClick={() =>
-                void run(
-                  () => removeMonthLimit({ month }),
-                  "Month limit removed",
-                )
-              }
-            >
-              <Trash2 className="size-4" aria-hidden="true" />
-              Remove the month&apos;s limit
-            </Button>
-          </div>
-        ) : null}
-      </SheetBody>
-
-      <SheetFooter>
-        <Button
-          variant="outline"
-          size="main"
-          className="flex-1"
-          onClick={() => onOpenChange(false)}
-          disabled={saving}
-        >
-          Cancel
-        </Button>
-        <Button
-          size="main"
-          className="flex-1"
-          disabled={saving || amount.trim() === ""}
-          onClick={() =>
-            void run(
-              () => setMonthLimit({ month, amount }),
-              "Month limit saved",
-            )
-          }
-        >
-          {saving ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Check className="size-4" aria-hidden="true" />
-          )}
-          Save limit
-        </Button>
-      </SheetFooter>
-    </ResponsiveSheet>
+      title="Month limit"
+      description={`Everything spent in ${monthLabel}, every category`}
+      amount={amount}
+      prefilled={prefilled}
+      onAmount={(next) => {
+        setAmount(next);
+        setPrefilled(false);
+        setError(null);
+      }}
+      saving={saving}
+      error={error}
+      onSave={() =>
+        void finish(
+          () => setMonthLimit({ month, amount }),
+          `Month limit is ${formatWith(currency, tryToMinor(amount, currency.decimals) ?? 0n, { signDisplay: "never", whole: true })}`,
+        )
+      }
+      onRemove={
+        current
+          ? () =>
+              void finish(
+                () => removeMonthLimit({ month }),
+                "Month limit removed",
+              )
+          : null
+      }
+    />
   );
 }

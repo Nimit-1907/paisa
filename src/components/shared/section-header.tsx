@@ -20,7 +20,7 @@ export function SectionHeader({
   large = false,
   className,
 }: {
-  title: string;
+  title: React.ReactNode;
   /** Beside the title when there is more than one thing: 3, or "3 bills". */
   count?: number | string;
   description?: string;

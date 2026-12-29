@@ -38,11 +38,7 @@ test("a budget that rolls over moves next month's limit", async ({ page }) => {
   await page.getByRole("button", { name: /^Food/ }).click();
   const sheet = page.getByRole("dialog");
   await sheet.getByLabel("Roll over what is left").check();
-  const done = page
-    .locator("[data-docked-keypad]")
-    .getByRole("button", { name: "Done", exact: true });
-  if (await done.isVisible()) await done.click();
-  await sheet.getByRole("button", { name: "Save budget" }).click();
+  await sheet.getByRole("button", { name: /^Save / }).click();
   await expect(sheet).toBeHidden();
 
   await page.goto(`/budgets?m=${monthKey(0)}`);
