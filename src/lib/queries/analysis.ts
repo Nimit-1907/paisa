@@ -1,17 +1,18 @@
 import "server-only";
 
+import { cache } from "react";
+
 import { instantToLocal } from "@/lib/dates";
 import { fromDb } from "@/lib/money";
 import {
   bucketFor,
   comparablePeriod,
+  comparedPeriod,
   type Period,
   periodLength,
-  previousPeriod,
   type CalendarPrefs,
   periodContaining,
   shiftPeriod,
-  shortRange,
 } from "@/lib/period";
 import { addDays, dayDifference } from "@/lib/recurrence";
 import { createClient } from "@/lib/supabase/server";
@@ -52,26 +53,20 @@ export type AnalysisData = {
    * period is running, only as many days of it as have passed of this one.
    */
   previousTotal: string;
-  /** What the change card compares with: "1–18 Oct", "Oct", "2025". */
+  /** What the change card compares with: "1 to 18 Oct", "October", "2025". */
   previousLabel: string;
-  /** Whether the comparison was cut short to match a running period. */
-  previousPartial: boolean;
   /** Income and expense across the whole period, for the bar chart's legend. */
   incomeTotal: string;
   expenseTotal: string;
   /** Busiest bucket by the selected kind, or null when nothing was spent. */
   peak: { on: string; amount: string } | null;
-  /**
-   * The top category's total in the period before, for the one sentence that
-   * leads the screen. Null when it had none.
-   */
-  topPrevious: string | null;
   /** Days in the period. */
   days: number;
   /**
    * Days of it that have actually happened, which is what an average should
    * divide by: on the 14th, November's spending is spread over 14 days, not
-   * over 30.
+   * over 30. Days before the first record do not count either: a year begun
+   * in July has no January to spread it over.
    */
   daysElapsed: number;
 };
@@ -81,7 +76,7 @@ export type AnalysisKind = Database["public"]["Enums"]["category_kind"];
 /**
  * Everything the Analysis screen draws, for one period.
  *
- * Four reads in parallel, all of them grouped in the database. Pulling the
+ * Reads in parallel, all of them grouped in the database. Pulling the
  * rows back to add them up here would mean a year of records crossing the
  * wire to produce twelve numbers.
  *
@@ -93,6 +88,7 @@ export async function getAnalysis({
   kind,
   accountId,
   today,
+  timeZone,
   calendar,
 }: {
   period: Period;
@@ -101,6 +97,7 @@ export async function getAnalysis({
   accountId: string | null;
   /** Today where the user is, `yyyy-mm-dd`. */
   today: string;
+  timeZone: string;
   /** Week and month starts: decide which period came before this one. */
   calendar: CalendarPrefs;
 }): Promise<AnalysisData> {
@@ -108,49 +105,39 @@ export async function getAnalysis({
   const bucket = bucketFor(period);
   const before = comparablePeriod(period, today, calendar);
 
-  const [categories, series, balances, previousCategories, previous] =
-    await Promise.all([
-      supabase.rpc("category_totals", {
-        p_from: period.from,
-        p_to: period.to,
-        p_kind: kind,
-      }),
-      supabase.rpc("period_series", {
-        p_from: period.from,
-        p_to: period.to,
-        p_bucket: bucket,
-      }),
-      supabase.rpc("balance_series", {
-        p_from: period.from,
-        p_to: period.to,
-        p_bucket: bucket,
-        // Omitted rather than null: the argument has a default, and the
-        // generated type says so.
-        p_account_id: accountId ?? undefined,
-      }),
-      // The same breakdown for the period before, so the headline can say what
-      // changed rather than only what is.
-      supabase.rpc("category_totals", {
-        p_from: before.from,
-        p_to: before.to,
-        p_kind: kind,
-      }),
-      supabase.rpc("period_series", {
-        p_from: before.from,
-        p_to: before.to,
-        // One bucket's worth of arithmetic is all the change card needs, and a
-        // year of daily rows to produce one number is a waste of a query.
-        // The bucket only decides the grouping; the rows are filtered by the
-        // range either way, so one bucket a month is the cheapest way to get a
-        // total that is exactly the same number.
-        p_bucket: "month",
-      }),
-    ]);
+  const [categories, series, balances, previous, first] = await Promise.all([
+    supabase.rpc("category_totals", {
+      p_from: period.from,
+      p_to: period.to,
+      p_kind: kind,
+    }),
+    supabase.rpc("period_series", {
+      p_from: period.from,
+      p_to: period.to,
+      p_bucket: bucket,
+    }),
+    supabase.rpc("balance_series", {
+      p_from: period.from,
+      p_to: period.to,
+      p_bucket: bucket,
+      // Omitted rather than null: the argument has a default, and the
+      // generated type says so.
+      p_account_id: accountId ?? undefined,
+    }),
+    supabase.rpc("period_series", {
+      p_from: before.from,
+      p_to: before.to,
+      // One bucket's worth of arithmetic is all the change card needs, and a
+      // year of daily rows to produce one number is a waste of a query.
+      // The bucket only decides the grouping; the rows are filtered by the
+      // range either way, so one bucket a month is the cheapest way to get a
+      // total that is exactly the same number.
+      p_bucket: "month",
+    }),
+    getFirstRecordDay(timeZone),
+  ]);
 
   if (categories.error) throw new Error(categories.error.message);
-  if (previousCategories.error) {
-    throw new Error(previousCategories.error.message);
-  }
   if (series.error) throw new Error(series.error.message);
   if (balances.error) throw new Error(balances.error.message);
   if (previous.error) throw new Error(previous.error.message);
@@ -195,13 +182,6 @@ export async function getAnalysis({
   const total = kind === "income" ? incomeTotal : expenseTotal;
   const busiest = peak as { on: string; amount: bigint } | null;
 
-  // By id, not by name: a category renamed since last month is still the
-  // same category, and two kinds can share a name.
-  const top = slices[0];
-  const topBefore = top
-    ? previousCategories.data.find((row) => row.category_id === top.categoryId)
-    : undefined;
-
   return {
     bucket,
     categories: slices,
@@ -212,16 +192,14 @@ export async function getAnalysis({
     })),
     total: total.toString(),
     previousTotal: previousTotal.toString(),
-    previousLabel: shortRange(before),
-    previousPartial: before.to !== previousPeriod(period, calendar).to,
+    previousLabel: comparedPeriod(before, today),
     incomeTotal: incomeTotal.toString(),
     expenseTotal: expenseTotal.toString(),
     peak: busiest
       ? { on: busiest.on, amount: busiest.amount.toString() }
       : null,
-    topPrevious: topBefore ? fromDb(topBefore.total).toString() : null,
     days: periodLength(period),
-    daysElapsed: elapsedDays(period, today),
+    daysElapsed: elapsedDays(period, today, first),
   };
 }
 
@@ -231,11 +209,87 @@ export async function getAnalysis({
  * A period in the past is over, so all of it counts; one that has not started
  * contributes nothing; the one we are in counts up to today.
  */
-function elapsedDays(period: Period, today: string): number {
-  if (today > period.to) return periodLength(period);
+function elapsedDays(
+  period: Period,
+  today: string,
+  first: string | null,
+): number {
   if (today < period.from) return 0;
 
-  return dayDifference(period.from, today) + 1;
+  const from = first && first > period.from ? first : period.from;
+  const to = today > period.to ? period.to : today;
+  return Math.max(0, dayDifference(from, to) + 1);
+}
+
+/** The local day of the earliest record, or null while there is none. */
+export const getFirstRecordDay = cache(
+  async (timeZone: string): Promise<string | null> => {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("transactions")
+      .select("occurred_at")
+      .order("occurred_at", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    return data
+      ? instantToLocal(data.occurred_at, timeZone).slice(0, 10)
+      : null;
+  },
+);
+
+export type PeriodSpending = {
+  from: string;
+  to: string;
+  /** Minor units as text: it crosses to a client component. */
+  spent: string;
+};
+
+/** How far back the period picker lists weeks and years. */
+const WEEKS_LISTED = 6;
+const YEARS_LISTED = 10;
+
+/** The latest weeks, or every year with records, each with what went out. */
+export async function getPeriodList(
+  kind: "week" | "year",
+  today: string,
+  timeZone: string,
+  calendar: CalendarPrefs,
+): Promise<PeriodSpending[]> {
+  const latest = periodContaining(kind, today, calendar);
+  let count = WEEKS_LISTED;
+  if (kind === "year") {
+    const first = await getFirstRecordDay(timeZone);
+    const earliest = periodContaining(kind, first ?? today, calendar);
+    const years =
+      Number(latest.from.slice(0, 4)) - Number(earliest.from.slice(0, 4)) + 1;
+    count = Math.min(YEARS_LISTED, Math.max(1, years));
+  }
+
+  const periods = Array.from({ length: count }, (_, index) =>
+    shiftPeriod(latest, -index, calendar),
+  );
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("period_series", {
+    p_from: periods.at(-1)!.from,
+    p_to: latest.to,
+    // A year is January to December whatever day a month starts on
+    // (`periodContaining`), so calendar months fit in it whole.
+    p_bucket: kind === "week" ? "day" : "month",
+  });
+  if (error) throw new Error(error.message);
+
+  return periods.map(({ from, to }) => {
+    let spent = 0n;
+    for (const row of data) {
+      if (row.bucket_start >= from && row.bucket_start <= to) {
+        spent += fromDb(row.expense);
+      }
+    }
+    return { from, to, spent: spent.toString() };
+  });
 }
 
 /** The accounts the balance line may be narrowed to. */
@@ -324,7 +378,7 @@ export async function getWeeklyRecap(
   };
 
   const supabase = await createClient();
-  const [last, prior, first] = await Promise.all([
+  const [last, prior, firstDay] = await Promise.all([
     supabase.rpc("category_totals", {
       p_from: lastWeek.from,
       p_to: lastWeek.to,
@@ -335,20 +389,12 @@ export async function getWeeklyRecap(
       p_to: before.to,
       p_kind: "expense",
     }),
-    supabase
-      .from("transactions")
-      .select("occurred_at")
-      .order("occurred_at", { ascending: true })
-      .limit(1)
-      .maybeSingle(),
+    getFirstRecordDay(timeZone),
   ]);
 
-  if (last.error || prior.error || first.error) {
+  if (last.error || prior.error) {
     // rubric:allow COR-SWALLOW an extra card on top of the screen, like the Tags card: Analysis shows without it, and the error is logged
-    console.error(
-      "[analysis]",
-      (last.error ?? prior.error ?? first.error)?.message,
-    );
+    console.error("[analysis]", (last.error ?? prior.error)?.message);
     return null;
   }
 
@@ -362,9 +408,6 @@ export async function getWeeklyRecap(
   if (spent <= 0n) return null;
 
   // Four whole weeks of history, or no comparison yet.
-  const firstDay = first.data
-    ? instantToLocal(first.data.occurred_at, timeZone).slice(0, 10)
-    : null;
   const covered = firstDay !== null && firstDay <= before.from;
 
   let priorSpent = 0n;

@@ -1,90 +1,65 @@
 import type { PeriodKind } from "@/lib/period";
 
 /**
- * The one sentence worth reading before any chart.
+ * The one sentence worth reading before any chart: what most of it was.
  *
- * A donut tells you the shape of a month; it does not tell you what changed,
- * which is the thing a person actually came to find out. This says it in
- * words, from the same numbers the charts are drawn from.
- *
- * Pure, so it can be tested: a sentence that quietly says "18% higher" when
- * it was lower is worse than no sentence.
+ * Pure, so it can be tested: a sentence that is quietly wrong is worse than
+ * no sentence. How the whole period compares with the one before is said
+ * beside it, by `changeSince`.
  */
-
 export type InsightInput = {
   kind: "expense" | "income";
   periodKind: PeriodKind;
+  /** The period still has today in it. */
+  running: boolean;
   /** Biggest category this period, or null when nothing was recorded. */
   top: { name: string; total: bigint } | null;
-  /** The same category's total in the period before, if it had one. */
-  topPrevious: bigint | null;
   /** Everything of this kind, this period. */
   total: bigint;
-  /**
-   * The period is still running and was compared with only as many days of
-   * the one before: "than the same days last month".
-   */
-  partial?: boolean;
 };
 
-const WHEN: Record<PeriodKind, string> = {
-  week: "this week",
-  month: "this month",
-  year: "this year",
-  custom: "in this range",
+const KIND_NAME: Record<PeriodKind, string> = {
+  week: "week",
+  month: "month",
+  year: "year",
+  custom: "",
 };
 
-const BEFORE: Record<PeriodKind, string> = {
-  week: "last week",
-  month: "last month",
-  year: "last year",
-  custom: "the period before",
-};
+/** "this month", or "that month" for one that is over. */
+function when(kind: PeriodKind, running: boolean): string {
+  if (kind === "custom") return "in these days";
+  return `${running ? "this" : "that"} ${KIND_NAME[kind]}`;
+}
 
-/** Percentage change, rounded, worked out in BigInt. */
-function changePercent(now: bigint, before: bigint): number | null {
+/** "45%", or "Under 1%" for something small that is still not nothing. */
+export function shareText(part: bigint, whole: bigint): string {
+  if (whole <= 0n || part <= 0n) return "0%";
+  const share = (part * 100n) / whole;
+  return share === 0n ? "Under 1%" : `${share}%`;
+}
+
+export function describeInsight(input: InsightInput): string {
+  const { top, total, kind } = input;
+  const verb = kind === "income" ? "received" : "spent";
+  const period = when(input.periodKind, input.running);
+
+  if (!top || top.total <= 0n || total <= 0n) {
+    return `Nothing ${verb} ${period}.`;
+  }
+
+  const share = shareText(top.total, total).toLowerCase();
+  const is = input.running ? "is" : "was";
+  return kind === "income"
+    ? `Most came from ${top.name} ${period}, ${share} of what you received.`
+    : `${top.name} ${is} your biggest expense ${period}, ${share} of what you spent.`;
+}
+
+/**
+ * The change since the period before, in whole percent. Under 5% either way
+ * is noise and comes back as 0; null when there is nothing to compare with.
+ */
+export function changeSince(now: bigint, before: bigint): number | null {
   if (before <= 0n) return null;
-
-  const scaled = ((now - before) * 1000n) / before;
-  return Math.round(Number(scaled) / 10);
-}
-
-/** A share of the total, rounded, worked out in BigInt. */
-function sharePercent(part: bigint, whole: bigint): number {
-  if (whole <= 0n) return 0;
-  return Math.round(Number((part * 1000n) / whole) / 10);
-}
-
-export function describeInsight(input: InsightInput): string | null {
-  const { top, periodKind, kind } = input;
-  if (!top || top.total <= 0n) return null;
-
-  const before = input.partial
-    ? `the same days ${BEFORE[periodKind].replace("the period before", "of the period before")}`
-    : BEFORE[periodKind];
-
-  const noun = kind === "income" ? "source of income" : "biggest expense";
-  const opening = `${top.name} is your ${noun} ${WHEN[periodKind]}`;
-
-  const change =
-    input.topPrevious === null
-      ? null
-      : changePercent(top.total, input.topPrevious);
-
-  // A change worth mentioning. Under 5% either way is noise, and reporting
-  // it as news would teach the reader to stop believing the sentence.
-  if (change !== null && Math.abs(change) >= 5) {
-    const direction = change > 0 ? "higher" : "lower";
-    return `${opening}, ${Math.abs(change)}% ${direction} than ${before}.`;
-  }
-
-  if (change !== null) {
-    // "the same as the same days" says one word twice.
-    return input.partial
-      ? `${opening}, level with ${before}.`
-      : `${opening}, about the same as ${before}.`;
-  }
-
-  const share = sharePercent(top.total, input.total);
-  return `${opening}, ${share}% of the total.`;
+  const change = Math.round(Number(((now - before) * 1000n) / before) / 10);
+  return Math.abs(change) < 5 ? 0 : change;
 }

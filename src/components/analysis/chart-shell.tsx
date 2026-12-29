@@ -3,37 +3,18 @@
 import * as React from "react";
 
 import { useCurrency } from "@/components/profile-provider";
-import { Card } from "@/components/shared/surface";
 import { useIsDesktop } from "@/hooks/use-media-query";
 import { formatCompact, formatWith } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 /**
- * What every chart on this screen shares.
- *
- * The colours are CSS variables rather than hex strings, so an SVG fill
- * resolves against the element's own computed style and the charts follow
- * light and dark without a theme hook or a re-render.
- *
- * Three of these pointed at variables that stopped existing when Phase 14
- * rewrote the tokens: `--border`, `--muted-foreground` and `--muted` are now
- * `--color-border` and friends, which are Tailwind theme keys rather than
- * raw properties. An SVG attribute given a `var()` that resolves to nothing
- * does not fall back, it paints black, or nothing at all, so every
- * gridline and axis label on this screen had quietly stopped being drawn.
- *
- * `ink` is what a chart uses for the series being read, and `muted` for the
- * ones beside it. That is the Part D rule for charts, and it is why
- * spending is drawn in `ink`: it is the ordinary case, and red would call
- * every ordinary day a problem. Income keeps its green.
+ * The chart's colours, as variables rather than hex strings, so an SVG fill
+ * follows light and dark without a theme hook or a re-render.
  */
 export const CHART_COLORS = {
   ink: "var(--accent)",
-  muted: "var(--bar-muted)",
-  income: "var(--income)",
   grid: "var(--hairline)",
   axis: "var(--text-secondary)",
-  surface: "var(--surface)",
 } as const;
 
 /**
@@ -47,64 +28,18 @@ export function useTooltipTrigger(): "hover" | "click" {
   return useIsDesktop() ? "hover" : "click";
 }
 
-/**
- * How many ticks to skip so the x-axis stays readable.
- *
- * Roughly one label per 48px of a 328px-wide plot: a 31-day month at 360px
- * leaves about 11px per bar, which fits "14" and nothing else.
- */
-export function axisInterval(count: number): number {
-  return Math.max(0, Math.ceil(count / 7) - 1);
-}
-
 /** Abbreviated money for an axis: ₹1.2K, ₹3.4L. */
 export function useCompactMoney() {
   const currency = useCurrency();
 
   return React.useCallback(
-    (minor: bigint | number | string) =>
+    (minor: bigint | number | string, places?: number) =>
       formatCompact(BigInt(minor), {
+        places,
         symbol: currency.symbol,
         decimals: currency.decimals,
       }),
     [currency.symbol, currency.decimals],
-  );
-}
-
-/** A card with a title, the chart, and room for a legend underneath. */
-export function ChartCard({
-  title,
-  subtitle,
-  actions,
-  children,
-  className,
-}: {
-  title: string;
-  subtitle?: React.ReactNode;
-  actions?: React.ReactNode;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    // The shared flat card. `bento` was a Phase 13 utility that the Phase
-    // 14 globals rewrite dropped, so every card on this screen had been
-    // rendering with no background, no border and no radius, a stack of
-    // charts floating on the page.
-    <Card as="section" className={cn("p-3 sm:p-4", className)}>
-      <div className="mb-2 flex items-start justify-between gap-2 px-1">
-        <div className="min-w-0">
-          <h2 className="truncate text-sm font-semibold">{title}</h2>
-          {subtitle ? (
-            <div className="text-text-secondary truncate text-xs">
-              {subtitle}
-            </div>
-          ) : null}
-        </div>
-        {actions}
-      </div>
-
-      {children}
-    </Card>
   );
 }
 
@@ -190,22 +125,22 @@ export function ChartTable({
   if (rows.length === 0) return null;
 
   return (
-    <details className="mt-3 border-t pt-2">
-      <summary className="text-text-secondary hoverable:text-text inline-flex min-h-11 cursor-pointer items-center text-xs font-semibold  ">
+    <details>
+      <summary className="text-accent rounded-control flex min-h-11 cursor-pointer list-none items-center justify-center text-sm font-semibold [&::-webkit-details-marker]:hidden">
         View as table
       </summary>
 
-      <div className="mt-1 max-h-64 overflow-y-auto">
-        <table className="w-full text-xs">
+      <div className="max-h-64 overflow-y-auto pb-2">
+        <table className="w-full text-sm">
           <caption className="sr-only">{caption}</caption>
-          <thead className="text-text-secondary sticky top-0 bg-surface">
+          <thead className="text-text-secondary sticky top-0 bg-panel">
             <tr>
               {columns.map((column, index) => (
                 <th
                   key={column}
                   scope="col"
                   className={cn(
-                    "py-1 font-semibold",
+                    "py-2 font-semibold",
                     index === 0 ? "text-left" : "text-right",
                   )}
                 >
@@ -217,13 +152,13 @@ export function ChartTable({
           <tbody>
             {rows.map((row) => (
               <tr key={row.label} className="border-t">
-                <th scope="row" className="py-1 text-left font-normal">
+                <th scope="row" className="py-2 text-left font-normal">
                   {row.label}
                 </th>
                 {row.values.map((value, index) => (
                   <td
                     key={columns[index + 1] ?? index}
-                    className="amount py-1 text-right tabular-nums"
+                    className="amount py-2 text-right tabular-nums"
                   >
                     {formatWith(currency, BigInt(value), {
                       signDisplay: signed ? "auto" : "never",

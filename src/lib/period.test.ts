@@ -4,14 +4,16 @@ import { formatCompact } from "@/lib/money";
 import {
   bucketFor,
   comparablePeriod,
-  shortRange,
+  comparedPeriod,
+  periodBuckets,
   bucketIsPartial,
   bucketLabel,
   bucketTitle,
   parsePeriod,
   type Period,
   periodContaining,
-  periodLabel,
+  periodTitle,
+  periodUnder,
   periodLength,
   previousPeriod,
   shiftPeriod,
@@ -223,22 +225,39 @@ describe("parsePeriod", () => {
 });
 
 describe("labels", () => {
-  it("names each kind the way the header reads it", () => {
+  it("is a title, with a line under it", () => {
+    const today = "2026-12-29";
+    const words = (period: Period) => [
+      periodTitle(period, today),
+      periodUnder(period, today),
+    ];
     expect(
-      periodLabel({ kind: "month", from: "2026-11-01", to: "2026-11-30" }),
-    ).toBe("November 2026");
+      words({ kind: "month", from: "2026-11-01", to: "2026-11-30" }),
+    ).toEqual(["November", "Change period"]);
     expect(
-      periodLabel({ kind: "year", from: "2026-01-01", to: "2026-12-31" }),
-    ).toBe("2026");
+      words({ kind: "month", from: "2025-11-01", to: "2025-11-30" }),
+    ).toEqual(["November 2025", "Change period"]);
+    // A month that starts on payday.
     expect(
-      periodLabel({ kind: "week", from: "2026-11-09", to: "2026-11-15" }),
-    ).toBe("9 – 15 Nov 2026");
+      words({ kind: "month", from: "2026-11-20", to: "2026-12-19" }),
+    ).toEqual(["November", "20 Nov to 19 Dec"]);
     expect(
-      periodLabel({ kind: "custom", from: "2026-11-10", to: "2026-12-03" }),
-    ).toBe("10 Nov – 3 Dec 2026");
+      words({ kind: "year", from: "2025-01-01", to: "2025-12-31" }),
+    ).toEqual(["2025", "Change period"]);
     expect(
-      periodLabel({ kind: "custom", from: "2025-12-28", to: "2026-01-04" }),
-    ).toBe("28 Dec 2025 – 4 Jan 2026");
+      words({ kind: "week", from: "2026-12-14", to: "2026-12-20" }),
+    ).toEqual(["14 to 20 Dec", "Change period"]);
+    expect(
+      words({ kind: "custom", from: "2025-12-28", to: "2026-01-04" }),
+    ).toEqual(["28 Dec to 4 Jan", "2025 to 2026"]);
+    // Longer than a year: not one month of either.
+    expect(
+      words({ kind: "custom", from: "2025-12-01", to: "2026-12-29" }),
+    ).toEqual(["1 Dec to 29 Dec", "2025 to 2026"]);
+    // This week, though it ends in the next year.
+    expect(
+      words({ kind: "week", from: "2026-12-28", to: "2027-01-03" }),
+    ).toEqual(["28 Dec to 3 Jan", "Change period"]);
   });
 
   it("knows which month buckets a custom range only half covers", () => {
@@ -290,6 +309,12 @@ describe("formatCompact", () => {
   it("drops a trailing .0 rather than printing 1.0K", () => {
     expect(formatCompact(100000n)).toBe("₹1K");
     expect(formatCompact(10000000n)).toBe("₹1L");
+  });
+
+  it("keeps more decimals when an axis asks", () => {
+    expect(formatCompact(34567800n, { places: 2 })).toBe("₹3.45L");
+    expect(formatCompact(30500000n, { places: 3 })).toBe("₹3.05L");
+    expect(formatCompact(30000000n, { places: 3 })).toBe("₹3L");
   });
 
   it("keeps the sign and groups what is too small to abbreviate", () => {
@@ -354,22 +379,95 @@ describe("comparablePeriod", () => {
   });
 });
 
-describe("shortRange", () => {
-  it("names a window briefly", () => {
+describe("comparedPeriod", () => {
+  const today = "2026-11-18";
+  it("names what a figure is compared with", () => {
     expect(
-      shortRange({ kind: "custom", from: "2026-10-01", to: "2026-10-18" }),
-    ).toBe("1–18 Oct");
+      comparedPeriod(
+        { kind: "custom", from: "2026-10-01", to: "2026-10-18" },
+        today,
+      ),
+    ).toBe("1 to 18 Oct");
     expect(
-      shortRange({ kind: "custom", from: "2026-10-01", to: "2026-10-01" }),
+      comparedPeriod(
+        { kind: "custom", from: "2026-10-01", to: "2026-10-01" },
+        today,
+      ),
     ).toBe("1 Oct");
     expect(
-      shortRange({ kind: "month", from: "2026-10-01", to: "2026-10-31" }),
-    ).toBe("Oct");
+      comparedPeriod(
+        { kind: "month", from: "2026-10-01", to: "2026-10-31" },
+        today,
+      ),
+    ).toBe("October");
     expect(
-      shortRange({ kind: "week", from: "2026-09-28", to: "2026-10-04" }),
-    ).toBe("28 Sep–4 Oct");
+      comparedPeriod(
+        { kind: "week", from: "2026-09-28", to: "2026-10-04" },
+        today,
+      ),
+    ).toBe("28 Sep to 4 Oct");
     expect(
-      shortRange({ kind: "custom", from: "2025-01-01", to: "2025-11-18" }),
-    ).toBe("1 Jan–18 Nov 2025");
+      comparedPeriod(
+        { kind: "custom", from: "2025-01-01", to: "2025-11-18" },
+        today,
+      ),
+    ).toBe("1 Jan to 18 Nov 2025");
+    expect(
+      comparedPeriod(
+        { kind: "week", from: "2025-12-29", to: "2026-01-04" },
+        today,
+      ),
+    ).toBe("29 Dec 2025 to 4 Jan 2026");
+    expect(
+      comparedPeriod(
+        { kind: "year", from: "2025-01-01", to: "2025-12-31" },
+        today,
+      ),
+    ).toBe("2025");
+  });
+});
+
+describe("a year", () => {
+  it("is January to December, even when months start on payday", () => {
+    expect(
+      periodContaining("year", "2024-01-01", { weekStart: 1, startDay: 25 }),
+    ).toEqual({ kind: "year", from: "2024-01-01", to: "2024-12-31" });
+  });
+});
+
+describe("periodBuckets", () => {
+  it("clips the months at both ends of a range", () => {
+    expect(
+      periodBuckets(
+        { kind: "custom", from: "2026-10-15", to: "2026-12-10" },
+        "month",
+      ),
+    ).toEqual([
+      { on: "2026-10-01", from: "2026-10-15", to: "2026-10-31", partial: true },
+      {
+        on: "2026-11-01",
+        from: "2026-11-01",
+        to: "2026-11-30",
+        partial: false,
+      },
+      { on: "2026-12-01", from: "2026-12-01", to: "2026-12-10", partial: true },
+    ]);
+  });
+
+  it("gives a week its seven days", () => {
+    expect(
+      periodBuckets(
+        { kind: "week", from: "2026-12-28", to: "2027-01-03" },
+        "day",
+      ).map((day) => day.on),
+    ).toEqual([
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+      "2027-01-03",
+    ]);
   });
 });

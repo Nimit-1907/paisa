@@ -11,13 +11,13 @@ export function compareWithUsual(
   usual: bigint,
 ): string | null {
   if (usual <= 0n) return null;
-  if (lastWeek > usual * 2n) return "More than double your usual week";
+  if (lastWeek > usual * 2n) return "More than double the usual";
 
   // Tenths of a percent in BigInt, then rounded: a ratio, not money, so
   // the rounding is the only step that leaves whole numbers.
   const change = Math.round(Number(((lastWeek - usual) * 1000n) / usual) / 10);
-  if (Math.abs(change) <= 5) return "About the same as your usual week";
+  if (Math.abs(change) <= 5) return "About the same as usual";
   return change < 0
-    ? `${-change}% less than your usual week`
-    : `${change}% more than your usual week`;
+    ? `${-change}% less than usual`
+    : `${change}% more than usual`;
 }

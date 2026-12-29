@@ -346,12 +346,16 @@ export function formatMoney(
  */
 export function formatCompact(
   minor: bigint,
-  options: Omit<FormatMoneyOptions, "signDisplay"> = {},
+  options: Omit<FormatMoneyOptions, "signDisplay"> & {
+    /** Decimal places after shortening: 1 unless an axis needs more. */
+    places?: number;
+  } = {},
 ): string {
   const {
     symbol = DEFAULT_CURRENCY_SYMBOL,
     decimals = DEFAULT_DECIMALS,
     grouping = INDIAN_GROUPING_SYMBOLS.has(symbol) ? "indian" : "western",
+    places = 1,
   } = options;
 
   assertDecimals(decimals);
@@ -382,13 +386,15 @@ export function formatCompact(
   for (const [threshold, suffix] of steps) {
     if (major < threshold) continue;
 
-    // One decimal place, worked out in BigInt and trimmed: 1.0K reads as
-    // noise next to 1K.
-    const tenths = (major * 10n) / threshold;
-    const whole = tenths / 10n;
-    const rest = tenths % 10n;
+    // Worked out in BigInt and trimmed: 1.0K reads as noise next to 1K.
+    const scale = 10n ** BigInt(places);
+    const scaled = (major * scale) / threshold;
+    const rest = (scaled % scale)
+      .toString()
+      .padStart(places, "0")
+      .replace(/0+$/, "");
 
-    return `${sign}${symbol}${whole}${rest === 0n ? "" : `.${rest}`}${suffix}`;
+    return `${sign}${symbol}${scaled / scale}${rest ? `.${rest}` : ""}${suffix}`;
   }
 
   // Below a thousand there is nothing to abbreviate, and the paise are noise

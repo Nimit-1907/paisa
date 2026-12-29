@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { AnalysisScreen } from "@/components/analysis/analysis-screen";
-import { PageHeader } from "@/components/layout/page-header";
+import { PeriodHeader } from "@/components/analysis/period-header";
 import { PageShell } from "@/components/layout/page-shell";
 import { DEFAULT_TIME_ZONE } from "@/lib/month-param";
 import { parsePeriod } from "@/lib/period";
@@ -44,7 +44,7 @@ export default async function AnalysisPage({
   const accountId = isUuid(single.a ?? "") ? (single.a as string) : null;
 
   const [data, accounts, tags, recap] = await Promise.all([
-    getAnalysis({ period, kind, accountId, today, calendar }),
+    getAnalysis({ period, kind, accountId, today, timeZone, calendar }),
     getBalanceAccounts(),
     // rubric:allow COR-BUG the account picker scopes only the Balance chart; every total here, the donut's included, is across all accounts, and the tags agree with them
     getTagTotals(period.from, period.to),
@@ -52,8 +52,8 @@ export default async function AnalysisPage({
   ]);
 
   return (
-    <PageShell width="wide">
-      <PageHeader title="Insights" description="Where your money goes" />
+    <PageShell ground width="wide" className="lg:max-w-[1040px]">
+      <PeriodHeader period={period} today={today} calendar={calendar} />
 
       <AnalysisScreen
         period={period}

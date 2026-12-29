@@ -211,34 +211,6 @@ export function comparablePeriod(
 }
 
 /**
- * A short name for a comparison window: "1–18 Oct", "9 Nov", "28 Sep–4 Oct",
- * "1 Jan–18 Nov 2025".
- */
-export function shortRange(period: Period): string {
-  const from = parts(period.from);
-  const to = parts(period.to);
-
-  if (period.kind === "month") return `${MONTHS[from.month - 1]}`;
-  if (period.kind === "year") return String(from.year);
-
-  const year = from.year === to.year ? "" : ` ${from.year}`;
-  const tail =
-    period.kind === "custom" && from.month === 1 && from.date === 1
-      ? ` ${to.year}`
-      : "";
-
-  if (period.from === period.to) {
-    return `${from.date} ${MONTHS[from.month - 1]}${tail}`;
-  }
-  if (from.year === to.year && from.month === to.month) {
-    return `${from.date}–${to.date} ${MONTHS[to.month - 1]}${tail}`;
-  }
-  return `${from.date} ${MONTHS[from.month - 1]}${year}–${to.date} ${
-    MONTHS[to.month - 1]
-  }${year ? ` ${to.year}` : tail}`;
-}
-
-/**
  * Days or months on the x-axis.
  *
  * A year of daily bars at 360px is 365 slivers; a fortnight of monthly bars
@@ -337,36 +309,62 @@ const FULL_MONTHS = [
   "December",
 ];
 
-/**
- * What the period is called in the header: "November 2026", "10 – 16 Nov",
- * "2026", "10 Nov – 3 Dec 2026".
- */
-export function periodLabel(period: Period): string {
+/** "21 to 27 Dec", or "28 Dec to 3 Jan". The year is left to the line under it. */
+function daysInWords(period: Pick<Period, "from" | "to">): string {
   const from = parts(period.from);
   const to = parts(period.to);
+  const end = `${to.date} ${MONTHS[to.month - 1]}`;
 
-  if (period.kind === "month") {
-    return `${FULL_MONTHS[from.month - 1]} ${from.year}`;
-  }
+  if (period.from === period.to) return end;
+  return from.year === to.year && from.month === to.month
+    ? `${from.date} to ${end}`
+    : `${from.date} ${MONTHS[from.month - 1]} to ${end}`;
+}
 
+/**
+ * The period as a screen's title: "December", "21 to 27 Dec", "2026". A
+ * month of another year carries it: "December 2025".
+ */
+export function periodTitle(period: Period, today: string): string {
+  const from = parts(period.from);
   if (period.kind === "year") return String(from.year);
+  if (period.kind !== "month") return daysInWords(period);
 
-  const sameYear = from.year === to.year;
-  const sameMonth = sameYear && from.month === to.month;
+  const month = FULL_MONTHS[from.month - 1]!;
+  return from.year === parts(today).year ? month : `${month} ${from.year}`;
+}
 
-  if (sameMonth) {
-    return `${from.date} – ${to.date} ${MONTHS[to.month - 1]} ${to.year}`;
+/** The line under that title: what it left out, or else what a tap does. */
+export function periodUnder(period: Period, today: string): string {
+  const from = parts(period.from);
+
+  // A month that starts on payday is two half months.
+  if (period.kind === "month" && from.date !== 1) return daysInWords(period);
+  const dated = period.kind === "week" || period.kind === "custom";
+  if (!dated || from.year === parts(today).year) return "Change period";
+
+  const end = parts(period.to).year;
+  return from.year === end ? String(end) : `${from.year} to ${end}`;
+}
+
+/**
+ * What a figure is compared with, in the middle of a sentence: "1 to 18
+ * Oct", "October", "2025". The year only when it is another one.
+ */
+export function comparedPeriod(period: Period, today: string): string {
+  const { year, month, date } = parts(period.from);
+  if (period.kind === "year") return String(year);
+
+  const end = parts(period.to);
+  if (year !== end.year) {
+    return `${date} ${MONTHS[month - 1]} ${year} to ${end.date} ${MONTHS[end.month - 1]} ${end.year}`;
   }
 
-  if (sameYear) {
-    return `${from.date} ${MONTHS[from.month - 1]} – ${to.date} ${
-      MONTHS[to.month - 1]
-    } ${to.year}`;
-  }
-
-  return `${from.date} ${MONTHS[from.month - 1]} ${from.year} – ${to.date} ${
-    MONTHS[to.month - 1]
-  } ${to.year}`;
+  const name =
+    period.kind === "month" && date === 1
+      ? FULL_MONTHS[month - 1]!
+      : daysInWords(period);
+  return year === parts(today).year ? name : `${name} ${year}`;
 }
 
 /**
@@ -390,10 +388,41 @@ export function bucketIsPartial(
   return start < period.from || end > period.to;
 }
 
-/** A bucket's own label on an axis: "14" for a day, "Nov" for a month. */
-export function bucketLabel(day: string, bucket: "day" | "month"): string {
+/** Every day or month of the period, with the part of it inside. */
+export function periodBuckets(
+  period: Period,
+  bucket: "day" | "month",
+): { on: string; from: string; to: string; partial: boolean }[] {
+  const buckets = [];
+  let on = period.from;
+  if (bucket === "month") on = `${on.slice(0, 7)}-01`;
+
+  while (on <= period.to) {
+    const { year, month } = parts(on);
+    const end = bucket === "month" ? lastOfMonth(year, month) : on;
+    buckets.push({
+      on,
+      from: on < period.from ? period.from : on,
+      to: end > period.to ? period.to : end,
+      partial: bucketIsPartial(period, on, bucket),
+    });
+    on = addDays(end, 1);
+  }
+  return buckets;
+}
+
+/**
+ * A bucket's own label on an axis: "14" for a day, "Nov" for a month. With
+ * `named`, a day carries its month: "14 Nov".
+ */
+export function bucketLabel(
+  day: string,
+  bucket: "day" | "month",
+  named = false,
+): string {
   const { month, date } = parts(day);
-  return bucket === "day" ? String(date) : MONTHS[month - 1];
+  if (bucket === "month") return MONTHS[month - 1]!;
+  return named ? `${date} ${MONTHS[month - 1]}` : String(date);
 }
 
 /** The longer form a tooltip can afford: "Sat 14 Nov" / "November 2026". */

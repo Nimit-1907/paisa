@@ -74,19 +74,3 @@ export function barHeights(
     cut: value > top,
   }));
 }
-
-/**
- * The busiest ordinary day: the 85th percentile of the days with spending,
- * for the taller chart on Insights.
- */
-export function ordinaryPeak(values: number[]): number {
-  const spending = values.filter((value) => value > 0).sort((a, b) => a - b);
-  if (spending.length === 0) return 1;
-
-  const index = Math.min(
-    Math.floor(spending.length * 0.85),
-    spending.length - 1,
-  );
-
-  return spending[index] || 1;
-}

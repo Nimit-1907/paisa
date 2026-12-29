@@ -4,12 +4,11 @@ import * as React from "react";
 
 import Link from "next/link";
 
-import { ChevronRight, X } from "@/components/icons";
+import { CalendarDays, X } from "@/components/icons";
 
 import { Amount } from "@/components/shared/amount";
-import { Card } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
-import { periodParams, shortRange } from "@/lib/period";
+import { periodParams } from "@/lib/period";
 import type { WeeklyRecap } from "@/lib/queries/analysis";
 import { compareWithUsual } from "@/lib/weekly-recap";
 
@@ -22,13 +21,11 @@ function subscribe(onChange: () => void) {
 }
 
 /**
- * Last week, in two lines, at the top of Analysis: what went out, how that
- * compares with a usual week, and where most of it went.
+ * Last week in one row: what went out, against a usual week, and on what.
+ * Tapping it opens that week.
  *
- * Shown all week and put away with ×, for that week only; next Monday's
- * comes back. Remembered on this device, which is all a "seen it" needs.
- * Nothing on the server and nothing on Records: the recap is commentary,
- * and Analysis is where the commentary lives.
+ * Shown all week and put away with ×, for that week only. Remembered on this
+ * device, which is all a "seen it" needs.
  */
 export function WeeklyRecapCard({ recap }: { recap: WeeklyRecap }) {
   // Hidden until the device has said whether it was put away, so it never
@@ -44,58 +41,44 @@ export function WeeklyRecapCard({ recap }: { recap: WeeklyRecap }) {
 
   const spent = BigInt(recap.spent);
   const comparison = compareWithUsual(spent, BigInt(recap.usual));
+  const most = recap.top ? `most on ${recap.top.name}` : null;
+  const said = comparison
+    ? [comparison, most].filter(Boolean).join(", ")
+    : most?.replace(/^m/, "M");
   const week = { kind: "week" as const, from: recap.from, to: recap.to };
 
   return (
-    <Card as="section" aria-label="Last week" className="px-4 pt-3 pb-1">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <h2 className="text-text-secondary text-sm font-semibold">
-            Last week · {shortRange(week)}
-          </h2>
-          <p className="amount text-lg font-semibold">
-            <Amount value={spent} signDisplay="never" whole /> spent
-          </p>
-        </div>
-        <Button
-          variant="ghost"
-          size="icon-touch"
-          className="-my-2 -mr-2 shrink-0"
-          aria-label="Hide last week's recap"
-          onClick={() => {
-            window.localStorage.setItem(DISMISSED_KEY, recap.from);
-            setHidden(true);
-          }}
-        >
-          <X className="size-4" aria-hidden="true" />
-        </Button>
-      </div>
-
-      {comparison || recap.top ? (
-        <p className="text-text-secondary text-sm">
-          {comparison ? `${comparison}.` : null}
-          {comparison && recap.top ? " " : null}
-          {recap.top ? (
-            <>
-              Most on {recap.top.name}:{" "}
-              <Amount
-                value={BigInt(recap.top.spent)}
-                signDisplay="never"
-                whole
-              />
-              .
-            </>
-          ) : null}
-        </p>
-      ) : null}
-
+    <section
+      aria-label="Last week"
+      className="panel rounded-card mt-2 flex items-center gap-1 py-1 pr-1 pl-4"
+    >
       <Link
         href={`/analysis?${new URLSearchParams(periodParams(week)).toString()}`}
-        className="text-accent inline-flex min-h-11 items-center gap-1 text-sm font-semibold underline-offset-2 hover:underline"
+        className="rounded-control flex min-h-14 min-w-0 flex-1 items-center gap-2.5 leading-[1.35]"
       >
-        See last week
-        <ChevronRight className="size-4" aria-hidden="true" />
+        <CalendarDays className="size-5 shrink-0" aria-hidden="true" />
+        <span className="min-w-0">
+          <span className="font-semibold">
+            <Amount value={spent} signDisplay="never" whole />
+          </span>{" "}
+          <span className="text-text-secondary">last week</span>
+          {said ? (
+            <span className="text-text-secondary block text-sm">{said}</span>
+          ) : null}
+        </span>
       </Link>
-    </Card>
+      <Button
+        variant="ghost"
+        size="icon-touch"
+        className="text-text-secondary shrink-0"
+        aria-label="Hide last week"
+        onClick={() => {
+          window.localStorage.setItem(DISMISSED_KEY, recap.from);
+          setHidden(true);
+        }}
+      >
+        <X className="size-5" aria-hidden="true" />
+      </Button>
+    </section>
   );
 }

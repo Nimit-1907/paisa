@@ -1,28 +1,28 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import * as React from "react";
 
-import { ChartPie } from "@/components/icons";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import {
   type BalanceAccount,
   BalanceLine,
 } from "@/components/analysis/balance-line";
-import { CategoryBars } from "@/components/analysis/category-bars";
+import { CategoryList } from "@/components/analysis/category-list";
 import { PeriodBars } from "@/components/analysis/period-bars";
-import { PeriodSelector } from "@/components/analysis/period-selector";
-import { SummaryCards } from "@/components/analysis/summary-cards";
-import { Amount } from "@/components/shared/amount";
-import { EmptyState } from "@/components/shared/empty-state";
-import { HeroStat } from "@/components/shared/hero-stat";
-import { SegmentedControl } from "@/components/shared/segmented-control";
+import { PeriodTotals } from "@/components/analysis/period-totals";
+import { SpendingCalendar } from "@/components/analysis/spending-calendar";
+import { TagTotals } from "@/components/analysis/tag-totals";
+import { WeeklyRecapCard } from "@/components/analysis/weekly-recap";
+import { ChartPie } from "@/components/icons";
 import { AddRecordButton } from "@/components/records/add-record-button";
-import { cn } from "@/lib/utils";
-import { describeInsight } from "@/lib/insight";
+import { EmptyState } from "@/components/shared/empty-state";
+import { SectionHeader } from "@/components/shared/section-header";
 import {
   type CalendarPrefs,
   type Period,
-  periodLabel,
+  periodContains,
+  periodTitle,
   prefsOf,
 } from "@/lib/period";
 import type {
@@ -30,16 +30,14 @@ import type {
   TagTotal,
   WeeklyRecap,
 } from "@/lib/queries/analysis";
-import { WeeklyRecapCard } from "@/components/analysis/weekly-recap";
-import { TagTotals } from "@/components/analysis/tag-totals";
-import { SpendingCalendar } from "@/components/analysis/spending-calendar";
+import { cn } from "@/lib/utils";
 
 /**
- * The Analysis tab.
+ * Insights under its header: the answer, then where, when, the balance and
+ * the tags, one white card each.
  *
- * Everything on it is a view of one period and one side of the ledger, both
- * of which live in the URL. The numbers come from the same rows Records
- * lists, grouped in the database rather than re-added here.
+ * All of it is one period and one side of the ledger, both in the URL. The
+ * numbers come from the same rows Activity lists, grouped in the database.
  */
 export function AnalysisScreen({
   period,
@@ -68,203 +66,164 @@ export function AnalysisScreen({
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
+  // The pressed total lights up at once; its numbers follow.
+  const [chosen, setChosen] = React.useOptimistic(kind);
 
   function chooseKind(next: "income" | "expense") {
+    if (next === chosen) return;
     const search = new URLSearchParams(params.toString());
     search.set("t", next);
-    router.replace(`${pathname}?${search.toString()}`, { scroll: false });
+    React.startTransition(() => {
+      setChosen(next);
+      router.replace(`${pathname}?${search.toString()}`, { scroll: false });
+    });
   }
 
   /**
-   * Records, filtered to one category over the same dates.
-   *
-   * `m` puts Records on the month the period starts in and `from`/`to` carry
-   * the exact window, so a week in the middle of a month lands on precisely
-   * the records the slice was drawn from.
+   * Activity on this side and these dates. `m` puts it on the month they
+   * start in, `from` and `to` carry the exact window, so it lists precisely
+   * the records the figure was added up from.
    */
-  function recordsHref(categoryId: string) {
-    const search = new URLSearchParams({
-      m: period.from.slice(0, 7),
-      category: categoryId,
+  function recordsHref(
+    more: Record<string, string>,
+    from = period.from,
+    to = period.to,
+  ) {
+    return `/records?${new URLSearchParams({
+      m: from.slice(0, 7),
       type: kind,
-      from: period.from,
-      to: period.to,
-    });
-
-    return `/records?${search.toString()}`;
+      from,
+      to,
+      ...more,
+    }).toString()}`;
   }
 
-  /** Records carrying one tag, over the same dates. */
-  function tagRecordsHref(tag: string) {
-    const search = new URLSearchParams({
-      m: period.from.slice(0, 7),
-      tag,
-      type: kind,
-      from: period.from,
-      to: period.to,
-    });
+  const running = periodContains(period, today);
+  // Beside a year or a range, last week is about something else.
+  const lastWeek =
+    recap &&
+    running &&
+    kind === "expense" &&
+    (period.kind === "month" || period.kind === "week") ? (
+      <WeeklyRecapCard recap={recap} />
+    ) : null;
 
-    return `/records?${search.toString()}`;
-  }
-
-  // The headline: what changed, in words, before any chart asks to be read.
-  const insight = describeInsight({
-    kind,
-    periodKind: period.kind,
-    top: data.categories[0]
-      ? {
-          name: data.categories[0].name,
-          total: BigInt(data.categories[0].total),
-        }
-      : null,
-    topPrevious: data.topPrevious === null ? null : BigInt(data.topPrevious),
-    total: BigInt(data.total),
-    partial: data.previousPartial,
-  });
-
-  const nothing =
-    data.categories.length === 0 &&
-    BigInt(data.incomeTotal) === 0n &&
-    BigInt(data.expenseTotal) === 0n;
-
-  return (
-    <div className="space-y-4">
-      {recap ? <WeeklyRecapCard recap={recap} /> : null}
-
-      <div className="space-y-4 lg:flex lg:items-center lg:gap-4 lg:space-y-0">
-        <PeriodSelector period={period} today={today} calendar={calendar} />
-
-        {/* The shared control, not a tinted one of its own. A segment that
-          changes colour with its own value competes with the figures it is
-          filtering, which are the things the colour is actually about. */}
-        <SegmentedControl
-          className="max-w-md lg:w-64 lg:shrink-0"
-          label="Income or expense"
-          value={kind}
-          onChange={chooseKind}
-          options={[
-            { value: "expense", label: "Expense" },
-            { value: "income", label: "Income" },
-          ]}
-        />
-      </div>
-
-      {nothing ? (
+  if (BigInt(data.incomeTotal) === 0n && BigInt(data.expenseTotal) === 0n) {
+    return (
+      <>
+        {/* The 1st of a month has nothing yet, and last week all the same. */}
+        {lastWeek}
         <EmptyState
           icon={ChartPie}
-          title="Nothing in this period"
-          description="The charts fill in from the same rows Records lists, so they need a record or two first."
+          title={`Nothing in ${periodTitle(period, today)}`}
+          description="Add a record and this fills in: what you spent, on what, and on which days."
           action={<AddRecordButton />}
         />
-      ) : (
+      </>
+    );
+  }
+
+  const any = BigInt(data.total) > 0n;
+  const tagged = tags.filter((tag) => BigInt(tag[kind]) > 0n);
+  // Folded, and nothing picked, for a new period or the other side.
+  const key = `${kind}-${period.from}-${period.to}`;
+  const dayHref = (from: string, to: string) => recordsHref({}, from, to);
+  const byDay = data.bucket === "day" ? "Day by day" : "Month by month";
+
+  return (
+    <div className="pt-1.5 lg:grid lg:grid-cols-[7fr_5fr] lg:gap-x-4">
+      <div className="lg:col-span-2">
+        <PeriodTotals
+          data={data}
+          kind={kind}
+          chosen={chosen}
+          periodKind={period.kind}
+          running={running}
+          onChoose={chooseKind}
+        />
+        {lastWeek}
+      </div>
+
+      {any ? (
         <>
-          {/*
-            A bento grid: two columns on a phone, twelve from `lg`.
-
-            The two tiles run under the headline. Then where and when sit
-            side by side, and the balance takes the full width, since a line
-            read left to right wants length.
-
-            On a phone it is a stack, in the order the questions come: the
-            sentence, then how much a day, then where, then when.
-          */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="col-span-2 grid grid-cols-2 gap-3 lg:grid-cols-12">
-              {/*
-                The one bold card on the screen, and the only figure on it
-                that is the period's own total.
-
-                Phase 13 printed the sentence in a flat strip and left the
-                total to be read off the middle of the donut, which is the
-                one place on the screen already carrying a shape. The
-                sentence is the headline; the number it is about belongs
-                above it, not inside a ring.
-              */}
-              <HeroStat
-                className="col-span-2 lg:col-span-12"
-                label={kind === "income" ? "Earned" : "Spent"}
-                value={
-                  <span
-                    className={kind === "income" ? "text-income" : undefined}
-                  >
-                    <Amount
-                      value={BigInt(data.total)}
-                      signDisplay="never"
-                      whole
-                    />
-                  </span>
-                }
-                helper={insight ?? periodLabel(period)}
-              />
-
-              <SummaryCards data={data} kind={kind} />
-
-              {data.categories.length > 0 ? (
-                <CategoryBars
-                  // Folded again for a new period or the other side.
-                  key={`${kind}-${period.from}-${period.to}`}
-                  slices={data.categories}
-                  total={data.total}
-                  kind={kind}
-                  recordsHref={recordsHref}
-                  className="col-span-2 self-start lg:col-span-7"
-                />
-              ) : null}
-
-              {/*
-                The days once, not twice. A month is a calendar, each day a
-                link to its records; a week, a year or a range has no month
-                to lay out, so it is bars.
-              */}
-              {period.kind === "month" ? (
-                <SpendingCalendar
-                  period={period}
-                  series={data.series}
-                  kind={kind}
-                  today={today}
-                  weekStart={prefsOf(calendar).weekStart}
-                  className={cn(
-                    "col-span-2 self-start",
-                    data.categories.length > 0
-                      ? "lg:col-span-5"
-                      : "lg:col-span-12",
-                  )}
-                />
-              ) : (
-                <PeriodBars
-                  period={period}
-                  series={data.series}
-                  bucket={data.bucket}
-                  incomeTotal={data.incomeTotal}
-                  expenseTotal={data.expenseTotal}
-                  kind={kind}
-                  className={cn(
-                    "col-span-2 self-start",
-                    data.categories.length > 0
-                      ? "lg:col-span-5"
-                      : "lg:col-span-12",
-                  )}
-                />
-              )}
-
-              <BalanceLine
-                points={data.balances}
-                bucket={data.bucket}
-                accounts={accounts}
-                accountId={accountId}
-                className="col-span-2 lg:col-span-12"
-              />
-
-              <TagTotals
-                tags={tags}
+          <Section
+            title={kind === "income" ? "Where it came from" : "Where it went"}
+          >
+            <CategoryList
+              key={key}
+              slices={data.categories}
+              total={data.total}
+              recordsHref={(category) => recordsHref({ category })}
+            />
+          </Section>
+          <Section title={byDay} className="pb-3">
+            {period.kind === "month" ? (
+              <SpendingCalendar
+                key={key}
+                period={period}
+                series={data.series}
                 kind={kind}
-                recordsHref={tagRecordsHref}
-                className="col-span-2 lg:col-span-12"
+                today={today}
+                weekStart={prefsOf(calendar).weekStart}
+                recordsHref={dayHref}
               />
-            </div>
-          </div>
+            ) : (
+              <PeriodBars
+                key={key}
+                period={period}
+                series={data.series}
+                bucket={data.bucket}
+                kind={kind}
+                today={today}
+                recordsHref={dayHref}
+              />
+            )}
+          </Section>
         </>
-      )}
+      ) : null}
+
+      <BalanceLine
+        points={data.balances}
+        bucket={data.bucket}
+        accounts={accounts}
+        accountId={accountId}
+        today={today}
+      />
+
+      {tagged.length > 0 ? (
+        <Section title="Tags" wide>
+          <TagTotals
+            tags={tagged}
+            kind={kind}
+            recordsHref={(tag) => recordsHref({ tag })}
+          />
+        </Section>
+      ) : null}
     </div>
+  );
+}
+
+function Section({
+  title,
+  wide = false,
+  className,
+  children,
+}: {
+  title: string;
+  /** Both columns of a wide screen. */
+  wide?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      aria-label={title}
+      className={cn("mt-4 min-w-0", wide && "lg:col-span-2")}
+    >
+      <SectionHeader large title={title} />
+      <div className={cn("panel rounded-card px-4 py-1", className)}>
+        {children}
+      </div>
+    </section>
   );
 }

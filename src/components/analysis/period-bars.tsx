@@ -2,249 +2,155 @@
 
 import * as React from "react";
 
+import { DayLine } from "@/components/analysis/day-line";
+import { useFormatMoney, useHaptic } from "@/components/profile-provider";
 import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-
+  type BarGrab,
+  BarStrip,
+  useBarSlide,
+} from "@/components/shared/bar-strip";
 import {
-  axisInterval,
-  CHART_COLORS,
-  ChartCard,
-  ChartTable,
-  ChartTooltip,
-  useCompactMoney,
-  useTooltipTrigger,
-} from "@/components/analysis/chart-shell";
-import { ordinaryPeak } from "@/lib/day-bars";
-import { Deferred } from "@/components/shared/deferred";
-import {
-  bucketIsPartial,
   bucketLabel,
   bucketTitle,
   type Period,
+  periodBuckets,
 } from "@/lib/period";
 import type { SeriesPoint } from "@/lib/queries/analysis";
 
 /**
- * Income against expense, day by day or month by month.
- *
- * Two bars side by side rather than stacked: the question this chart answers
- * is "did I earn more than I spent", and a stack makes that a subtraction the
- * reader has to do themselves.
- *
- * The x-axis thins its own labels, a 31-day month at 360px has about 11px
- * per bar, which fits "14" and nothing else, so only every few days gets a
- * number and the tooltip carries the rest.
+ * A week, a year or a range as bars: Activity's strip, taller and with its
+ * days or months named under it. Tap or slide to any bar, and the line
+ * above says what it was.
  */
 export function PeriodBars({
   period,
   series,
   bucket,
-  incomeTotal,
-  expenseTotal,
   kind,
-  className,
+  today,
+  recordsHref,
 }: {
-  /**
-   * Which side the bars draw, following the screen's Expense/Income switch.
-   * Both on one axis let a single salary day flatten a month of spending
-   * to a row of dots. The totals line and the table still give both.
-   */
-  kind: "expense" | "income";
   period: Period;
   series: SeriesPoint[];
   bucket: "day" | "month";
-  incomeTotal: string;
-  expenseTotal: string;
-  /** Where the bento grid puts this card. */
-  className?: string;
+  kind: "income" | "expense";
+  today: string;
+  recordsHref: (from: string, to: string) => string;
 }) {
-  const compact = useCompactMoney();
-  const trigger = useTooltipTrigger();
+  const formatMoney = useFormatMoney();
+  const tap = useHaptic();
+  const row = React.useRef<HTMLDivElement>(null);
+  const grab = React.useRef<BarGrab>(null);
+  const [picked, setPicked] = React.useState<number | null>(null);
 
-  const data = React.useMemo(
-    () =>
-      series.map((point) => ({
-        on: point.on,
-        label: bucketLabel(point.on, bucket),
-        partial: bucketIsPartial(period, point.on, bucket),
-        // Recharts measures in numbers; the exact minor units travel
-        // alongside for the tooltip to format.
-        income: Number(BigInt(point.income)),
-        expense: Number(BigInt(point.expense)),
-        incomeMinor: point.income,
-        expenseMinor: point.expense,
-      })),
-    [series, bucket, period],
+  const byStart = new Map(
+    series.map((point) => [point.on, BigInt(point[kind])]),
   );
+  const bars = periodBuckets(period, bucket).map((span) => ({
+    ...span,
+    amount: byStart.get(span.on) ?? 0n,
+  }));
+  // The last one that has begun, or has something on it already.
+  const last = Math.max(
+    0,
+    bars.findLastIndex((bar) => bar.on <= today || bar.amount > 0n),
+  );
+  const biggest = bars.reduce(
+    (top, bar, index) => (bar.amount > bars[top]!.amount ? index : top),
+    0,
+  );
+  const selected = picked ?? biggest;
+  const bar = bars[selected]!;
+  // The year only where the bars run into another.
+  const named = bucketTitle(bar.on, bucket);
+  const oneYear = period.from.slice(0, 4) === period.to.slice(0, 4);
+  const title = `${
+    bucket === "month" && oneYear ? named.replace(/ \d+$/, "") : named
+  }${bar.partial ? " (part)" : ""}`;
+  const verb = kind === "income" ? "received" : "spent";
 
-  /*
-   * One rent day five times the rest drew the month as a row of stubs.
-   * Scaled to the busiest ordinary day instead, the way the Records card is,
-   * and the outlier runs off the top with a line under the chart naming it.
-   * Only when there is an outlier worth the trade: otherwise the plain
-   * maximum is the honest scale.
-   */
-  const scale = React.useMemo(() => {
-    const values = data.map((point) => point[kind]);
-    const max = Math.max(0, ...values);
-    const ordinary = ordinaryPeak(values);
-    if (max <= ordinary * 2.5) return null;
+  function pick(next: number) {
+    const index = Math.max(0, Math.min(last, next));
+    if (index === picked) return;
+    if (grab.current?.on) tap(8);
+    setPicked(index);
+  }
+  const slide = useBarSlide({
+    grab,
+    bars: row,
+    count: bars.length,
+    onAt: pick,
+  });
 
-    const tallest = data.find((point) => point[kind] === max) ?? null;
-    return { top: Math.ceil(ordinary * 1.4), tallest };
-  }, [data, kind]);
+  // About one name for every 40px of a phone.
+  const every = Math.ceil(bars.length / 7);
+  const name = (index: number) => {
+    const { on } = bars[index]!;
+    if (bucket === "month" && bars.length === 12)
+      return bucketLabel(on, bucket)[0];
+    if (bars.length <= 7 && bucket === "day")
+      return bucketTitle(on, bucket).slice(0, 3);
+    return index % every === 0 ? bucketLabel(on, bucket) : null;
+  };
 
   return (
-    <ChartCard
-      title={bucket === "day" ? "Day by day" : "Month by month"}
-      className={className}
-      subtitle={
-        <span className="flex items-center gap-3">
-          {kind === "income" ? (
-            <Swatch color={CHART_COLORS.income} label="Income" />
-          ) : (
-            <Swatch color={CHART_COLORS.ink} label="Expense" />
-          )}
-        </span>
-      }
-    >
-      {/* The table below carries these numbers; recharts' own SVG would
-          read out as a list of paths. */}
-      <div aria-hidden="true">
-        <Deferred placeholderClassName="h-[200px]">
-          <ResponsiveContainer width="100%" height={200}>
-            <BarChart
-              data={data}
-              margin={{ top: 4, right: 4, bottom: 0, left: 0 }}
-              barGap={1}
-              // Recharts makes its surface focusable. Hidden from a screen
-              // reader and still in the tab order is the worst of both, and the
-              // table below is the accessible version of this.
-              tabIndex={-1}
+    <>
+      <DayLine
+        name={picked === null ? `Biggest ${bucket}, ${title}` : title}
+        amount={bar.amount}
+        kind={kind}
+        href={recordsHref(bar.from, bar.to)}
+      />
+      <div
+        role="slider"
+        tabIndex={0}
+        aria-label={bucket === "day" ? "Day by day" : "Month by month"}
+        aria-valuemin={1}
+        aria-valuemax={last + 1}
+        aria-valuenow={selected + 1}
+        aria-valuetext={`${title}: ${
+          bar.amount > 0n
+            ? `${formatMoney(bar.amount)} ${verb}`
+            : `nothing ${verb}`
+        }`}
+        className="cursor-pointer touch-pan-y rounded-[6px] pt-1 select-none"
+        onKeyDown={(event) => {
+          const next = {
+            ArrowLeft: selected - 1,
+            ArrowRight: selected + 1,
+            Home: 0,
+            End: last,
+          }[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          pick(next);
+        }}
+        {...slide}
+      >
+        <BarStrip
+          ref={row}
+          bars={bars.map(({ on, amount }) => ({
+            key: on,
+            value: Number(amount),
+            ahead: on > today,
+          }))}
+          selected={selected}
+          className="h-28"
+        />
+        <div
+          aria-hidden="true"
+          className="text-text-secondary flex h-6 items-end gap-[3px] text-xs"
+        >
+          {bars.map(({ on }, index) => (
+            <span
+              key={on}
+              className="flex w-0 flex-1 justify-center whitespace-nowrap"
             >
-              <CartesianGrid
-                vertical={false}
-                stroke={CHART_COLORS.grid}
-                strokeDasharray="3 3"
-              />
-              <XAxis
-                dataKey="label"
-                interval={axisInterval(data.length)}
-                tickLine={false}
-                axisLine={false}
-                tick={{ fontSize: 12, fill: CHART_COLORS.axis }}
-                height={18}
-              />
-              <YAxis
-                width={56}
-                domain={scale ? [0, scale.top] : undefined}
-                allowDataOverflow={scale !== null}
-                tickLine={false}
-                axisLine={false}
-                tick={{ fontSize: 12, fill: CHART_COLORS.axis }}
-                tickFormatter={(value: number) => compact(Math.round(value))}
-              />
-
-              <Tooltip
-                trigger={trigger}
-                cursor={{ fill: CHART_COLORS.muted, opacity: 0.4 }}
-                wrapperStyle={{ outline: "none", zIndex: 20 }}
-                content={({ active, payload }) => {
-                  const point = payload?.[0]?.payload as
-                    (typeof data)[number] | undefined;
-                  if (!active || !point) return null;
-
-                  return (
-                    <ChartTooltip
-                      title={`${bucketTitle(point.on, bucket)}${
-                        point.partial ? " (part)" : ""
-                      }`}
-                      rows={[
-                        {
-                          label: "Income",
-                          value: point.incomeMinor,
-                          color: CHART_COLORS.income,
-                        },
-                        {
-                          label: "Expense",
-                          value: point.expenseMinor,
-                          color: CHART_COLORS.ink,
-                        },
-                      ]}
-                    />
-                  );
-                }}
-              />
-
-              <Bar
-                dataKey={kind}
-                fill={
-                  kind === "income" ? CHART_COLORS.income : CHART_COLORS.ink
-                }
-                radius={[3, 3, 0, 0]}
-                isAnimationActive={false}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        </Deferred>
+              {name(index)}
+            </span>
+          ))}
+        </div>
       </div>
-
-      {scale?.tallest ? (
-        <p className="text-text-secondary mt-1 px-1 text-xs">
-          {bucketTitle(scale.tallest.on, bucket)} runs off the top:{" "}
-          <span className="text-text font-semibold">
-            {compact(
-              kind === "income"
-                ? scale.tallest.incomeMinor
-                : scale.tallest.expenseMinor,
-            )}
-          </span>
-        </p>
-      ) : null}
-
-      <p className="text-text-secondary mt-1 px-1 text-xs">
-        <span className="text-income font-semibold">
-          {compact(incomeTotal)} in
-        </span>
-        {" · "}
-        <span className="text-text font-semibold">
-          {compact(expenseTotal)} out
-        </span>
-      </p>
-
-      <ChartTable
-        caption={
-          bucket === "day"
-            ? "Income and expense for each day of the period"
-            : "Income and expense for each month of the period"
-        }
-        columns={[bucket === "day" ? "Day" : "Month", "In", "Out"]}
-        rows={data.map((point) => ({
-          label: point.label,
-          values: [point.incomeMinor, point.expenseMinor],
-        }))}
-      />
-    </ChartCard>
-  );
-}
-
-/** A 8px square, not a dot: the rest of this app identifies with squares. */
-function Swatch({ color, label }: { color: string; label: string }) {
-  return (
-    <span className="flex items-center gap-1.5">
-      <span
-        aria-hidden="true"
-        className="size-2 rounded-[2px]"
-        style={{ backgroundColor: color }}
-      />
-      {label}
-    </span>
+    </>
   );
 }
