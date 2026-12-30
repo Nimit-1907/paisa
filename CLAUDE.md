@@ -244,7 +244,8 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   `Stepper`, `Pill`, `StickyActionBar`, `EmptyState`, `EmptyNote`,
   `ErrorState`,
   `ConfirmDialog`, `BrandMark`, `SheetActions` (a form sheet's Cancel and
-  save buttons), `FormError`, `Spinner`, and the `Select` and dropdown-menu
+  save buttons), `FormError`, `Spinner`, `Glide` (the chosen
+  one slides over), `ProgressButton`, `HoldButton`, and the `Select` and dropdown-menu
   primitives. If a screen needs something one of these nearly does, change
   the shared one. A signature screen may have its own layout and components.
 - How wide a screen is belongs to the screen: `<PageShell>` is 768px for

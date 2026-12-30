@@ -435,6 +435,105 @@
  * The motions this app uses, as keyframes. Durations and easings are
  * named here so a component cannot invent its own.
  */
+
+/* A loading shape, with a light passing over it. */
+@utility shine {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 20%,
+      color-mix(in oklab, var(--panel) 75%, transparent) 50%,
+      transparent 80%
+    );
+    transform: translateX(-100%);
+    animation: paisa-shine 1.5s ease-in-out infinite;
+  }
+}
+@keyframes paisa-shine {
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* The loading shapes on their way out: see `layout/handoff.tsx`. */
+@utility handoff {
+  position: fixed;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+@utility handoff-light {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 96px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--accent) 16%, transparent),
+    var(--panel) 60%,
+    transparent
+  );
+}
+
+/* Leaning towards the mouse: see `shared/magnet.tsx`. */
+@utility magnet {
+  translate: var(--pull-x, 0) var(--pull-y, 0);
+  transition: translate 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+@utility magnet-label {
+  translate: calc(var(--pull-x, 0px) * 0.4) calc(var(--pull-y, 0px) * 0.4);
+  transition: translate 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* A button's own progress: quick, then slower, and full only when done. */
+@utility work-fill {
+  transform: scaleX(0);
+  &[data-state="working"] {
+    transform: scaleX(0.92);
+    transition: transform 9s cubic-bezier(0.1, 0.7, 0.2, 1);
+  }
+  &[data-state="done"] {
+    transform: none;
+    transition: transform 240ms cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+/* Filling while held, over 900ms, and draining when let go. */
+@utility hold-fill {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 220ms cubic-bezier(0.2, 0, 0, 1);
+  &[data-holding] {
+    clip-path: inset(0);
+    transition: clip-path 900ms linear;
+  }
+}
+
+/* An icon poured full: it rises, slops from side to side and settles. */
+@utility pour {
+  clip-path: polygon(0 0, 50% 0, 100% 0, 100% 100%, 0 100%);
+  animation: paisa-pour 720ms cubic-bezier(0.3, 0, 0.3, 1);
+}
+@keyframes paisa-pour {
+  from {
+    clip-path: polygon(0 100%, 50% 100%, 100% 100%, 100% 100%, 0 100%);
+  }
+  40% {
+    clip-path: polygon(0 24%, 50% 40%, 100% 52%, 100% 100%, 0 100%);
+  }
+  65% {
+    clip-path: polygon(0 30%, 50% 16%, 100% 4%, 100% 100%, 0 100%);
+  }
+  82% {
+    clip-path: polygon(0 2%, 50% 8%, 100% 14%, 100% 100%, 0 100%);
+  }
+}
+
 /*
  * The new row, washed in the accent and fading back to its surface.
  *

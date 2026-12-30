@@ -102,6 +102,7 @@ export function InvestmentList({
         description={`Its ${deleting?.entryCount ?? 0} ${
           deleting?.entryCount === 1 ? "entry goes" : "entries go"
         } with it. To keep the history, close it instead.`}
+        hold
         pending={pending}
         onConfirm={() => void confirmDelete()}
       />

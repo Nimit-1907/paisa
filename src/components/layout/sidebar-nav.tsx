@@ -9,6 +9,8 @@ import { usePathname } from "next/navigation";
 
 import { type Icon, Plus } from "@/components/icons";
 
+import { Glide } from "@/components/shared/glide";
+import { Magnet } from "@/components/shared/magnet";
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
 import { Button } from "@/components/ui/button";
 
@@ -42,14 +44,15 @@ function SidebarLink({
         prefetch={prefetch}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "rounded-control relative isolate flex min-h-11 items-center gap-3 px-3 text-sm font-semibold transition-colors",
+          "rounded-control relative flex min-h-11 items-center gap-3 px-3 text-sm font-semibold transition-colors",
           active
-            ? "bg-accent-soft text-accent"
+            ? "text-accent"
             : "text-text-secondary hoverable:bg-surface hoverable:text-text",
         )}
       >
+        {active ? <Glide group="sidebar" className="bg-accent-soft" /> : null}
         <NavIcon icon={Icon} className="size-[18px] shrink-0" />
-        {label}
+        <span className="relative z-10">{label}</span>
       </Link>
     </li>
   );
@@ -73,7 +76,7 @@ export function SidebarNav() {
         The dock is `lg:hidden`, and with the separate FAB gone in Phase 14
         the sidebar was the one layout with no way to add a record at all.
       */}
-      <div className="px-3 pb-3">
+      <Magnet className="px-3 pb-3">
         <Button
           variant="default"
           size="touch"
@@ -81,12 +84,17 @@ export function SidebarNav() {
           onClick={() => sheet.openAdd()}
           disabled={!sheet.ready}
         >
-          <Plus className="size-[18px]" aria-hidden="true" />
-          Add record
+          <span className="magnet-label flex items-center gap-2">
+            <Plus className="size-[18px]" aria-hidden="true" />
+            Add record
+          </span>
         </Button>
-      </div>
+      </Magnet>
 
-      <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-3">
+      <nav
+        aria-label="Main"
+        className="isolate flex-1 overflow-y-auto px-3 pb-3"
+      >
         <ul className="space-y-1">
           {NAV_ITEMS.filter((item) => item.href !== "/more").map((item) => (
             <SidebarLink

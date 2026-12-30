@@ -8,10 +8,10 @@ import { Download, Upload } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { ProgressButton, useWork } from "@/components/shared/progress-button";
 import { Section } from "@/components/shared/section";
 import { Card } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 import {
   type BackupFile,
   MAX_BACKUP_BYTES,
@@ -33,14 +33,14 @@ import { fileNameOf, saveBlob } from "@/lib/download";
 export function BackupCard() {
   const router = useRouter();
   const input = React.useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = React.useState<"backup" | "restore" | null>(null);
+  const [work, run] = useWork();
+  const [restoring, setRestoring] = React.useState(false);
   const [pending, setPending] = React.useState<{
     text: string;
     backup: BackupFile;
   } | null>(null);
 
-  async function backup() {
-    setBusy("backup");
+  async function backup(): Promise<boolean> {
     try {
       const response = await fetch("/api/backup");
       if (!response.ok) {
@@ -48,16 +48,15 @@ export function BackupCard() {
           error?: string;
         } | null;
         toast.error(body?.error ?? "Could not build the backup.");
-        return;
+        return false;
       }
       const name = fileNameOf(response, "paisa-backup.json");
       saveBlob(await response.blob(), name);
-      toast.success(`${name} downloaded`);
+      return true;
     } catch (thrown) {
       console.error("[backup]", thrown);
       toast.error("Could not download the backup. Check your connection.");
-    } finally {
-      setBusy(null);
+      return false;
     }
   }
 
@@ -86,7 +85,7 @@ export function BackupCard() {
 
   async function restore() {
     if (!pending) return;
-    setBusy("restore");
+    setRestoring(true);
     try {
       const response = await fetch("/api/backup/restore", {
         method: "POST",
@@ -113,7 +112,7 @@ export function BackupCard() {
       console.error("[restore]", thrown);
       toast.error("Could not restore. Check your connection.");
     } finally {
-      setBusy(null);
+      setRestoring(false);
     }
   }
 
@@ -137,31 +136,24 @@ export function BackupCard() {
         {/* Side by side from sm only: flex-1 in a column makes the height's
             basis 0, which squashed both under the 44px floor. */}
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Button
+          <ProgressButton
             size="touch"
             className="sm:flex-1"
-            disabled={busy !== null}
-            onClick={() => void backup()}
-          >
-            {busy === "backup" ? (
-              <Spinner />
-            ) : (
-              <Download className="size-4" aria-hidden="true" />
-            )}
-            Download backup
-          </Button>
+            state={work}
+            icon={<Download className="size-4" aria-hidden="true" />}
+            label="Download backup"
+            working="Downloading"
+            done="Downloaded"
+            onClick={() => void run(backup)}
+          />
           <Button
             size="touch"
             variant="secondary"
             className="sm:flex-1"
-            disabled={busy !== null}
+            disabled={work === "working" || restoring}
             onClick={() => input.current?.click()}
           >
-            {busy === "restore" ? (
-              <Spinner />
-            ) : (
-              <Upload className="size-4" aria-hidden="true" />
-            )}
+            <Upload className="size-4" aria-hidden="true" />
             Restore from a backup
           </Button>
           <input
@@ -183,13 +175,14 @@ export function BackupCard() {
       <ConfirmDialog
         open={pending !== null}
         onOpenChange={(open) => {
-          if (!open && busy !== "restore") setPending(null);
+          if (!open && !restoring) setPending(null);
         }}
         title="Restore this backup?"
         description={`Taken ${taken}${holds ? `, with ${holds}` : ""}. Whatever is missing here is added. Nothing already here is changed or removed.`}
         confirmLabel="Restore"
         tone="default"
-        pending={busy === "restore"}
+        working="Restoring"
+        pending={restoring}
         onConfirm={() => void restore()}
       />
     </Section>

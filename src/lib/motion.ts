@@ -20,6 +20,11 @@ import * as React from "react";
 export const PRESSABLE =
   "transition-[transform,background-color] duration-[120ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none active:scale-[0.97]";
 
+/** The same question outside a render: in an effect or an event. */
+export function wantsLessMotion(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 /**
  * Whether the person has asked for less movement.
  *

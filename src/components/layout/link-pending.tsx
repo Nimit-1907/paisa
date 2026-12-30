@@ -28,12 +28,12 @@ export function NavIcon({
       <span
         aria-hidden="true"
         className={cn(
-          "bg-surface-muted pointer-events-none absolute inset-0 -z-10 rounded-[inherit] transition-opacity duration-[120ms] motion-reduce:transition-none",
+          "bg-surface-muted pointer-events-none absolute inset-0 z-0 rounded-[inherit] transition-opacity duration-[120ms] motion-reduce:transition-none",
           pending ? "opacity-100" : "opacity-0",
         )}
       />
       <Icon
-        className={cn(className, pending && "animate-pulse")}
+        className={cn("relative z-10", className, pending && "animate-pulse")}
         aria-hidden="true"
       />
     </>

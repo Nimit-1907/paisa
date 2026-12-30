@@ -53,9 +53,9 @@ function DropdownMenuContent({
           // at one could land on the other.
           "raised rounded-control text-text z-50 min-w-44 border p-1",
           "max-h-(--radix-dropdown-menu-content-available-height) origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto",
-          "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95",
+          "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-75",
           "data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-          "duration-[120ms] motion-reduce:animate-none",
+          "duration-[160ms] motion-reduce:animate-none",
           className,
         )}
         {...props}

@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { ThumbsDown, ThumbsUp } from "@/components/icons";
+import { type Icon, ThumbsDown, ThumbsUp } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { setWorthIt } from "@/actions/transactions";
@@ -66,13 +66,13 @@ export function WorthItToggle({
       <Choice
         pressed={shown === true}
         onClick={() => choose(true)}
-        icon={<ThumbsUp className="size-[22px]" aria-hidden="true" />}
+        icon={ThumbsUp}
         label="Worth it"
       />
       <Choice
         pressed={shown === false}
         onClick={() => choose(false)}
-        icon={<ThumbsDown className="size-[22px]" aria-hidden="true" />}
+        icon={ThumbsDown}
         label="Regret"
         bad
       />
@@ -83,22 +83,28 @@ export function WorthItToggle({
 function Choice({
   pressed,
   onClick,
-  icon,
+  icon: Icon,
   label,
   bad = false,
 }: {
   pressed: boolean;
   onClick: () => void;
-  icon: React.ReactNode;
+  icon: Icon;
   label: string;
   /** The one that means money badly spent. */
   bad?: boolean;
 }) {
+  // Poured by the tap that chose it, not each time the record is opened.
+  const [poured, setPoured] = React.useState(false);
+
   return (
     <button
       type="button"
       aria-pressed={pressed}
-      onClick={onClick}
+      onClick={() => {
+        setPoured(!pressed);
+        onClick();
+      }}
       className={cn(
         "rounded-control pressable flex h-12 items-center justify-center gap-2 text-base font-semibold",
         pressed
@@ -108,7 +114,18 @@ function Choice({
           : "bg-surface text-text hoverable:bg-surface-muted",
       )}
     >
-      {icon}
+      <span className="relative size-[22px]">
+        <Icon className="size-full" aria-hidden="true" />
+        {pressed ? (
+          <Icon
+            className={cn(
+              "absolute inset-0 size-full [&_path]:fill-current",
+              poured && "pour",
+            )}
+            aria-hidden="true"
+          />
+        ) : null}
+      </span>
       {label}
     </button>
   );

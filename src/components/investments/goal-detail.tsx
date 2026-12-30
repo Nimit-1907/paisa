@@ -218,6 +218,7 @@ export function GoalDetail({
             onOpenChange={setConfirming}
             title={`Delete ${goal.name}?`}
             description="Its investments and their entries stay, under No goal."
+            hold
             pending={deleting}
             onConfirm={() => void remove()}
           />

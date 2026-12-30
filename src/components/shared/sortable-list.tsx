@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { GripVertical } from "@/components/icons";
 
+import { wantsLessMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /**
@@ -133,11 +134,29 @@ export function SortableList<T>({
     };
     setDraggingId(getId(order[index]));
     setOffset(0);
+    last.current = { ...last.current, y: event.clientY, at: performance.now() };
+  }
+
+  /** The faster it is dragged, the more it swings; still, it hangs level. */
+  const last = React.useRef({ y: 0, at: 0, timer: 0 });
+  function swing(id: string, y: number) {
+    const row = rowRefs.current.get(id);
+    const now = performance.now();
+    const speed = (y - last.current.y) / Math.max(8, now - last.current.at);
+    window.clearTimeout(last.current.timer);
+    last.current = {
+      y,
+      at: now,
+      timer: window.setTimeout(() => row?.style.removeProperty("rotate"), 70),
+    };
+    if (!row || wantsLessMotion()) return;
+    row.style.rotate = `${Math.max(-2, Math.min(2, speed * 3)).toFixed(2)}deg`;
   }
 
   function onPointerMove(event: React.PointerEvent<HTMLElement>) {
     const state = drag.current;
     if (!state) return;
+    if (draggingId) swing(draggingId, event.clientY);
 
     const delta = event.clientY - state.startY;
     setOffset(delta);
@@ -223,7 +242,8 @@ export function SortableList<T>({
             }
             className={cn(
               "relative bg-inherit",
-              isDragging && "shadow-lg",
+              isDragging &&
+                "shadow-lg transition-[rotate] duration-150 ease-out",
               !isDragging && draggingId && "transition-transform",
               itemClassName,
             )}

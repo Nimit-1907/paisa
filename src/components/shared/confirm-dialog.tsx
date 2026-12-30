@@ -3,6 +3,8 @@
 import * as React from "react";
 
 import { useBackLayer } from "@/hooks/use-back-layer";
+import { HoldButton } from "@/components/shared/hold-button";
+import { ProgressButton } from "@/components/shared/progress-button";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -29,6 +31,8 @@ export function ConfirmDialog({
   cancelLabel = "Cancel",
   tone = "destructive",
   pending = false,
+  hold = false,
+  working,
   onConfirm,
 }: {
   open: boolean;
@@ -43,6 +47,13 @@ export function ConfirmDialog({
    */
   tone?: "destructive" | "default";
   pending?: boolean;
+  /**
+   * Held rather than tapped, for deleting something with a history: an
+   * account, a group, an investment, a goal.
+   */
+  hold?: boolean;
+  /** For something slow: the button fills as it goes and says this. */
+  working?: string;
   /**
    * Omit to show an explanation with a single button: "you cannot do that,
    * and here is why". Better than a disabled menu item, which says no and
@@ -70,7 +81,26 @@ export function ConfirmDialog({
           >
             {cancelLabel}
           </Button>
-          {onConfirm ? (
+          {onConfirm && hold ? (
+            <HoldButton
+              label={confirmLabel}
+              className="flex-1"
+              disabled={pending}
+              onConfirm={onConfirm}
+            >
+              {pending ? <Spinner /> : null}
+            </HoldButton>
+          ) : onConfirm && working ? (
+            <ProgressButton
+              size="main"
+              className="flex-1"
+              state={pending ? "working" : "idle"}
+              label={confirmLabel}
+              working={working}
+              done={confirmLabel}
+              onClick={onConfirm}
+            />
+          ) : onConfirm ? (
             <Button
               variant={tone === "destructive" ? "destructive" : "default"}
               size="main"

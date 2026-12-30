@@ -17,6 +17,7 @@ import { useCurrency, useTimeZone } from "@/components/profile-provider";
 import { CategoryChoices } from "@/components/records/category-choices";
 import { ReceiptPicture } from "@/components/records/receipt-picture";
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
+import { WorkFill } from "@/components/shared/progress-button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { receiptHints } from "@/actions/receipts";
@@ -222,13 +223,19 @@ export function ReceiptLanding({ again = false }: { again?: boolean }) {
           ) : (
             <span className="bg-surface-muted rounded-control h-24 w-16 shrink-0" />
           )}
-          <div role="status">
+          <div role="status" className="min-w-0 flex-1">
             <h1 className="text-lg font-extrabold">Reading your receipt</h1>
             <p className="text-text-secondary text-sm">
               {firstTime
                 ? "The first one takes longer. Pick a category meanwhile."
                 : "Pick a category now if you know it."}
             </p>
+            <div className="bg-bar-muted relative mt-2 h-1.5 overflow-hidden rounded-full">
+              <WorkFill
+                state={picture ? "working" : "idle"}
+                className="bg-accent rounded-full"
+              />
+            </div>
           </div>
         </div>
         {expenses.length > 0 ? (

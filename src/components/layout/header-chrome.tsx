@@ -7,6 +7,7 @@ import { Search, User } from "@/components/icons";
 import { useDisplayName } from "@/components/profile-provider";
 import { Button } from "@/components/ui/button";
 import { initials } from "@/lib/initials";
+import { searchTapped } from "@/lib/search-from";
 
 /**
  * Search, from any screen.
@@ -23,7 +24,10 @@ export function HeaderSearch({ onSearch }: { onSearch?: () => void }) {
         variant="ghost"
         size="icon-touch"
         aria-label="Search records"
-        onClick={onSearch}
+        onClick={(event) => {
+          searchTapped(event.currentTarget);
+          onSearch();
+        }}
       >
         <Search className="size-5" aria-hidden="true" />
       </Button>
@@ -32,7 +36,11 @@ export function HeaderSearch({ onSearch }: { onSearch?: () => void }) {
 
   return (
     <Button variant="ghost" size="icon-touch" asChild>
-      <Link href="/records?search=1" aria-label="Search records">
+      <Link
+        href="/records?search=1"
+        aria-label="Search records"
+        onClick={(event) => searchTapped(event.currentTarget)}
+      >
         <Search className="size-5" aria-hidden="true" />
       </Link>
     </Button>

@@ -566,6 +566,7 @@ export function InvestmentDetail({
         onOpenChange={(next) => !next && setConfirm(null)}
         title={`Delete ${investment.name}?`}
         description={`Its ${items.length} ${items.length === 1 ? "entry goes" : "entries go"} with it. To keep the history, close it instead.`}
+        hold
         pending={pending}
         onConfirm={async () => {
           const done = await run(

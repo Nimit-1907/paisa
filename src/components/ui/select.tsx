@@ -84,6 +84,7 @@ export function SelectContent({
           // brighter border, because a shadow on a near-black page is not
           // separation anybody can see.
           "raised rounded-card z-50 max-h-[min(24rem,var(--radix-select-content-available-height))]",
+          "origin-(--radix-select-content-transform-origin) duration-[160ms] data-open:animate-in data-open:fade-in-0 data-open:zoom-in-75 motion-reduce:animate-none",
           "min-w-[var(--radix-select-trigger-width)] overflow-y-auto overscroll-contain border p-1",
           className,
         )}

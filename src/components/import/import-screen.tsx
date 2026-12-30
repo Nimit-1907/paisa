@@ -23,6 +23,7 @@ import type { ImportAccount, ImportCategory } from "@/components/import/types";
 import { useCurrency } from "@/components/profile-provider";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Section } from "@/components/shared/section";
+import { ProgressButton } from "@/components/shared/progress-button";
 import { StickyActionBar } from "@/components/shared/sticky-action-bar";
 import { Card } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
@@ -419,21 +420,23 @@ export function ImportScreen({
             {blocker ? (
               <p className="text-text-secondary text-sm">{blocker}</p>
             ) : null}
-            <Button
+            <ProgressButton
               size="touch"
               className="w-full"
-              disabled={
-                busy || checking || blocker !== null || toImport.length === 0
+              state={busy ? "working" : "idle"}
+              icon={checking ? <Spinner /> : null}
+              label={
+                checking
+                  ? "Checking for duplicates"
+                  : toImport.length === 0
+                    ? "Nothing to import"
+                    : `Import ${plural(toImport.length, "record", "records")}`
               }
+              working={`Importing ${plural(toImport.length, "record", "records")}`}
+              done="Imported"
+              disabled={checking || blocker !== null || toImport.length === 0}
               onClick={() => void submit()}
-            >
-              {busy || checking ? <Spinner /> : null}
-              {checking
-                ? "Checking for duplicates"
-                : toImport.length === 0
-                  ? "Nothing to import"
-                  : `Import ${plural(toImport.length, "record", "records")}`}
-            </Button>
+            />
           </StickyActionBar>
         </>
       ) : null}

@@ -180,6 +180,7 @@ export function useAccountActions({
           onOpenChange={(open) => !open && setDialog(null)}
           title={`Delete ${account.name}?`}
           description="This account has no records, so nothing else changes. This cannot be undone."
+          hold
           confirmLabel="Delete"
           pending={working}
           onConfirm={() => void remove(account)}

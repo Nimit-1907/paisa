@@ -41,10 +41,10 @@ function ContextMenuContent({
       <ContextMenuPrimitive.Content
         data-slot="context-menu-content"
         className={cn(
-          "raised rounded-control z-50 min-w-44 overflow-hidden border p-1",
-          "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95",
+          "raised rounded-control z-50 min-w-44 origin-(--radix-context-menu-content-transform-origin) overflow-hidden border p-1",
+          "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-75",
           "data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-          "duration-[120ms]",
+          "duration-[160ms]",
           className,
         )}
         {...props}

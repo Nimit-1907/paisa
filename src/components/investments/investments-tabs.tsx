@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { Glide } from "@/components/shared/glide";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -30,7 +31,7 @@ export function InvestmentsTabs() {
   return (
     <nav
       aria-label="Investments"
-      className="-mx-0.5 -mt-1 mb-2 flex gap-1.5 overflow-x-auto p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="isolate -mx-0.5 -mt-1 mb-2 flex gap-1.5 overflow-x-auto p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {TABS.map((tab) => {
         const current = active(tab.href);
@@ -40,13 +41,14 @@ export function InvestmentsTabs() {
             href={tab.href}
             aria-current={current ? "page" : undefined}
             className={cn(
-              "rounded-segment pressable flex h-11 shrink-0 items-center justify-center px-2.5 text-sm min-[380px]:px-3.5 font-semibold",
+              "rounded-segment pressable relative flex h-11 shrink-0 items-center justify-center px-2.5 text-sm min-[380px]:px-3.5 font-semibold",
               current
-                ? "chosen"
+                ? "text-accent"
                 : "bg-surface text-text hoverable:bg-surface-muted",
             )}
           >
-            {tab.label}
+            {current ? <Glide group="investments" className="chosen" /> : null}
+            <span className="relative z-10">{tab.label}</span>
           </Link>
         );
       })}

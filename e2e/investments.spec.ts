@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { deleteDemoRowsNamed } from "./cleanup";
 import { signIn } from "./sign-in";
+import { hold } from "./hold";
 
 /**
  * The investments ledger, end to end, at a phone's width.
@@ -86,9 +87,9 @@ async function deleteInvestment(page: Page, name: string, closed = false) {
   await page.waitForURL(/\/investments\/[0-9a-f-]+/);
   await hydrated(page);
   await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await confirmDialog(page)
-    .getByRole("button", { name: "Delete", exact: true })
-    .click();
+  await hold(
+    confirmDialog(page).getByRole("button", { name: "Hold to delete" }),
+  );
   await page.waitForURL(/\/investments$/);
 }
 
@@ -271,9 +272,9 @@ test("an investment ledger: goals, a SIP that posts itself, a redemption and a p
   await page.waitForURL(/\/investments\/goals\/[0-9a-f-]+/);
   await hydrated(page);
   await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await confirmDialog(page)
-    .getByRole("button", { name: "Delete", exact: true })
-    .click();
+  await hold(
+    confirmDialog(page).getByRole("button", { name: "Hold to delete" }),
+  );
   await page.waitForURL(/\/investments\/goals$/);
   await expect(page.getByRole("link", { name: new RegExp(GOAL) })).toHaveCount(
     0,

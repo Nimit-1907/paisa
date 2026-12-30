@@ -98,6 +98,23 @@ in Activity.
 once, a saved row washing with the accent. A press gives slightly. All of it
 stops under `prefers-reduced-motion`.
 
+Each of these lives in one shared part, so a new screen gets it by using it:
+
+- **The chosen one slides over** (`Glide`): the bar, the sidebar, the
+  Investments tabs and `SegmentedControl`. The edge in front leaves first.
+- **A switch's knob stretches**, and lands round.
+- **A menu grows from what opened it.**
+- **Search opens out from its button** (`lib/search-from.ts`).
+- **Loading shapes shine, then are wiped off the screen** that replaces them
+  (`Handoff`, in `ListScreenSkeleton`). The screen can be used at once.
+- **A slow button fills as it works** (`ProgressButton`, `useWork`). No
+  percentage unless it is measured.
+- **Deleting something with a history is held, not tapped** (`hold` on
+  `ConfirmDialog`). A key press or a screen reader does it at once.
+- **A dragged row swings** with its speed, at most 2 degrees.
+- **"Worth it?" pours full** when it is tapped, not when it is opened.
+- **The sidebar's Add record leans to the mouse** (`Magnet`).
+
 ## 6. The sixteen tints
 
 Accounts, categories and goals store one, and exports carry it. A category is

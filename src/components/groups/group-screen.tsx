@@ -532,7 +532,8 @@ export function GroupScreen({
             ? "Its bills and payments go for everyone in it. What they put in anyone's own records stays, because that money really moved."
             : "You stop seeing it. Your name and your share of its bills stay, so everyone else's sums still add up."
         }
-        confirmLabel={group.isOwner ? "Delete group" : "Leave group"}
+        hold={group.isOwner}
+        confirmLabel={group.isOwner ? "Delete" : "Leave group"}
         pending={endingPending}
         onConfirm={() =>
           startEnding(async () => {

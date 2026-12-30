@@ -26,6 +26,8 @@ import {
 } from "@/lib/recent-searches";
 import { groupByMonth, monthBars } from "@/lib/search-groups";
 import type { SearchReason } from "@/lib/search-query";
+import { wantsLessMotion } from "@/lib/motion";
+import { takeSearchTap } from "@/lib/search-from";
 import { cn } from "@/lib/utils";
 
 /** How long typing has to pause before the field searches by itself. */
@@ -90,6 +92,43 @@ export function Find({
   const typed = useTypedRecord(query, timeZone);
 
   useBackLayer(true, onClose);
+
+  // The button that was tapped becomes the field: it opens out from there
+  // and its icon slides to the front.
+  const field = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const from = takeSearchTap();
+    const node = field.current;
+    if (!from || !node || wantsLessMotion()) return;
+    const box = node.getBoundingClientRect();
+    const near = Math.max(0, from.left - box.left);
+    const far = Math.max(0, box.right - from.right);
+    const timing = { duration: 300, easing: "cubic-bezier(0.2, 0, 0, 1)" };
+    node.animate(
+      [
+        { clipPath: `inset(0 ${far}px 0 ${near}px round 22px)` },
+        { clipPath: "inset(0 0 0 0 round 12px)" },
+      ],
+      timing,
+    );
+    node
+      .querySelector("[data-glass]")
+      ?.animate(
+        [{ transform: `translateX(${near - 3}px)` }, { transform: "none" }],
+        timing,
+      );
+    // The words come along behind the icon.
+    input.current?.animate(
+      [{ textIndent: `${near - 3}px` }, { textIndent: "0px" }],
+      timing,
+    );
+    node
+      .querySelector("button")
+      ?.animate(
+        [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }],
+        timing,
+      );
+  }, []);
 
   /*
    * Which search is the current one. Typing "rent" and then "swiggy" can
@@ -200,37 +239,40 @@ export function Find({
   return (
     <div role="search" className="pb-6">
       <div className="pt-safe">
-        <div className="relative pt-2.5 lg:pt-5">
-          <Search
-            className="text-text-secondary pointer-events-none absolute bottom-3.5 left-3.5 size-[22px]"
-            aria-hidden="true"
-          />
-          <Input
-            ref={input}
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key !== "Enter") return;
-              event.preventDefault();
-              onEnter();
-            }}
-            enterKeyHint={typed ? "done" : "search"}
-            autoComplete="off"
-            maxLength={100}
-            aria-label="Search every month, or add a record"
-            placeholder="Search, or add: 250 chai"
-            // Chrome draws its own clear inside a search field.
-            className="bg-surface h-[50px] w-full border-transparent pr-13 pl-[46px] text-base text-ellipsis [&::-webkit-search-cancel-button]:appearance-none"
-          />
-          <button
-            type="button"
-            aria-label="Close search"
-            onClick={onClose}
-            className="rounded-control absolute right-[3px] bottom-[3px] flex size-11 items-center justify-center"
-          >
-            <X className="size-5" aria-hidden="true" />
-          </button>
+        <div className="pt-2.5 lg:pt-5">
+          <div ref={field} className="relative">
+            <Search
+              data-glass=""
+              className="text-text-secondary pointer-events-none absolute bottom-3.5 left-3.5 size-[22px]"
+              aria-hidden="true"
+            />
+            <Input
+              ref={input}
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter") return;
+                event.preventDefault();
+                onEnter();
+              }}
+              enterKeyHint={typed ? "done" : "search"}
+              autoComplete="off"
+              maxLength={100}
+              aria-label="Search every month, or add a record"
+              placeholder="Search, or add: 250 chai"
+              // Chrome draws its own clear inside a search field.
+              className="bg-surface h-[50px] w-full border-transparent pr-13 pl-[46px] text-base text-ellipsis [&::-webkit-search-cancel-button]:appearance-none"
+            />
+            <button
+              type="button"
+              aria-label="Close search"
+              onClick={onClose}
+              className="rounded-control absolute right-[3px] bottom-[3px] flex size-11 items-center justify-center"
+            >
+              <X className="size-5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
 

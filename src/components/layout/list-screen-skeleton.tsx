@@ -1,3 +1,4 @@
+import { Handoff } from "@/components/layout/handoff";
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
 import { Card, ListCard } from "@/components/shared/surface";
@@ -26,28 +27,30 @@ export function ListScreenSkeleton({
     <PageShell>
       <PageHeader title={title} />
       {tabs}
-      <div className="space-y-2" aria-hidden="true">
-        {hero ? (
-          <Card className="space-y-2.5 px-4 py-3.5">
-            <Skeleton className="h-8 w-44" />
-            <Skeleton className="h-4 w-56" />
-          </Card>
-        ) : null}
+      <Handoff>
+        <div className="space-y-2" aria-hidden="true">
+          {hero ? (
+            <Card className="space-y-2.5 px-4 py-3.5">
+              <Skeleton className="h-8 w-44" />
+              <Skeleton className="h-4 w-56" />
+            </Card>
+          ) : null}
 
-        <Skeleton className="mx-1 my-3 h-5 w-28" />
-        <ListCard as="div">
-          {[0, 1, 2, 3, 4].map((row) => (
-            <div key={row} className="flex min-h-16 items-center gap-3 py-2">
-              <Skeleton className="rounded-control size-10 shrink-0" />
-              <div className="flex-1 space-y-2">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-3 w-24" />
+          <Skeleton className="mx-1 my-3 h-5 w-28" />
+          <ListCard as="div">
+            {[0, 1, 2, 3, 4].map((row) => (
+              <div key={row} className="flex min-h-16 items-center gap-3 py-2">
+                <Skeleton className="rounded-control size-10 shrink-0" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+                <Skeleton className="h-4 w-16" />
               </div>
-              <Skeleton className="h-4 w-16" />
-            </div>
-          ))}
-        </ListCard>
-      </div>
+            ))}
+          </ListCard>
+        </div>
+      </Handoff>
     </PageShell>
   );
 }

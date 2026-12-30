@@ -1,5 +1,8 @@
 "use client";
 
+import * as React from "react";
+
+import { Glide } from "@/components/shared/glide";
 import { choicePill } from "@/lib/choice-pill";
 import { cn } from "@/lib/utils";
 
@@ -27,14 +30,16 @@ export function SegmentedControl<T extends string>({
   tone?: "plain" | "hero";
   className?: string;
 }) {
+  const group = React.useId();
+
   return (
     <div
       role="radiogroup"
       aria-label={label}
       className={cn(
         tone === "hero"
-          ? "rounded-segment flex bg-black/15"
-          : "-mx-0.5 flex gap-2 overflow-x-auto p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          ? "rounded-segment isolate flex bg-black/15"
+          : "isolate -mx-0.5 flex gap-2 overflow-x-auto p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
       )}
     >
@@ -52,16 +57,24 @@ export function SegmentedControl<T extends string>({
               // 44px, not the 32 the reference draws. This is a control a
               // thumb hits on the screen it is used most (the add sheet),
               // and CLAUDE.md's floor is not negotiable against a mockup.
-              "rounded-segment pressable flex h-11 shrink-0 items-center justify-center px-3.5 text-sm font-semibold",
+              "rounded-segment pressable relative flex h-11 shrink-0 items-center justify-center px-3.5 text-sm font-semibold",
               tone === "hero"
                 ? cn(
                     "max-[345px]:px-1.5 focus-visible:outline-on-hero px-3",
-                    active ? "bg-on-hero text-hero" : "text-on-hero",
+                    active ? "text-hero" : "text-on-hero",
                   )
-                : choicePill(active),
+                : active
+                  ? "text-accent"
+                  : choicePill(false),
             )}
           >
-            {option.label}
+            {active ? (
+              <Glide
+                group={group}
+                className={tone === "hero" ? "bg-on-hero" : choicePill(true)}
+              />
+            ) : null}
+            <span className="relative z-10">{option.label}</span>
           </button>
         );
       })}

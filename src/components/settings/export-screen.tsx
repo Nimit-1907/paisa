@@ -5,11 +5,11 @@ import * as React from "react";
 import { Download, FileSpreadsheet, FileText } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
+import { ProgressButton, useWork } from "@/components/shared/progress-button";
 import { HeroStat } from "@/components/shared/hero-stat";
 import { DateRangeField } from "@/components/shared/date-picker";
 import { Section } from "@/components/shared/section";
 import { Card } from "@/components/shared/surface";
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -17,7 +17,6 @@ import {
   SelectItem,
   SelectTrigger,
 } from "@/components/ui/select";
-import { Spinner } from "@/components/ui/spinner";
 import { FormError } from "@/components/ui/form-error";
 import { cn } from "@/lib/utils";
 import { fileNameOf, saveBlob } from "@/lib/download";
@@ -79,7 +78,7 @@ export function ExportScreen({
   const [to, setTo] = React.useState(defaultTo);
   const [month, setMonth] = React.useState(defaultMonth);
   const [format, setFormat] = React.useState<"csv" | "pdf">("csv");
-  const [busy, setBusy] = React.useState<"csv" | "pdf" | null>(null);
+  const [work, run] = useWork();
 
   const rangeError =
     !from || !to
@@ -90,9 +89,7 @@ export function ExportScreen({
           ? "Export at most three years at a time."
           : null;
 
-  async function download(kind: "csv" | "pdf") {
-    setBusy(kind);
-
+  async function download(kind: "csv" | "pdf"): Promise<boolean> {
     const url =
       kind === "csv"
         ? `/api/export/csv?from=${from}&to=${to}`
@@ -106,7 +103,7 @@ export function ExportScreen({
           error?: string;
         } | null;
         toast.error(body?.error ?? "Could not build that file.");
-        return;
+        return false;
       }
 
       const name = fileNameOf(
@@ -115,12 +112,11 @@ export function ExportScreen({
       );
       saveBlob(await response.blob(), name);
 
-      toast.success(`${name} downloaded`);
+      return true;
     } catch (thrown) {
       console.error("[export]", thrown);
       toast.error("Could not download that. Check your connection.");
-    } finally {
-      setBusy(null);
+      return false;
     }
   }
 
@@ -213,19 +209,17 @@ export function ExportScreen({
         </Card>
       )}
 
-      <Button
+      <ProgressButton
         size="main"
         className="w-full"
-        disabled={busy !== null || (format === "csv" && rangeError !== null)}
-        onClick={() => void download(format)}
-      >
-        {busy !== null ? (
-          <Spinner />
-        ) : (
-          <Download className="size-4" aria-hidden="true" />
-        )}
-        {format === "csv" ? "Download CSV" : "Download PDF"}
-      </Button>
+        state={work}
+        icon={<Download className="size-4" aria-hidden="true" />}
+        label={format === "csv" ? "Download CSV" : "Download PDF"}
+        working="Downloading"
+        done="Downloaded"
+        disabled={format === "csv" && rangeError !== null}
+        onClick={() => void run(() => download(format))}
+      />
     </div>
   );
 }

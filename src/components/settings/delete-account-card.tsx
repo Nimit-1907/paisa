@@ -8,6 +8,7 @@ import { toast } from "@/lib/toast";
 import { useRouter } from "next/navigation";
 
 import { deleteAccount } from "@/actions/profile";
+import { HoldButton } from "@/components/shared/hold-button";
 import { Card } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
 import {
@@ -120,16 +121,14 @@ export function DeleteAccountCard({ email }: { email: string }) {
             >
               Cancel
             </Button>
-            <Button
-              variant="destructive"
-              size="main"
+            <HoldButton
+              label="Delete"
               className="flex-1"
               disabled={pending || confirm.trim() !== DELETE_CONFIRMATION}
-              onClick={() => void run()}
+              onConfirm={() => void run()}
             >
               {pending ? <Spinner /> : null}
-              Delete
-            </Button>
+            </HoldButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
