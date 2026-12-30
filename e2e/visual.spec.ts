@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { signIn } from "./sign-in";
+import { expectTheme, showTheme } from "./theme";
 
 /**
  * Visual snapshots: every screen, and the states a screen can be in.
@@ -152,6 +153,7 @@ for (const size of WIDTHS) {
         });
         await signIn(page);
         await settleDemoAccount(page);
+        await showTheme(page, theme);
 
         for (const screen of SCREENS) {
           await page.goto(screen.path);
@@ -163,6 +165,7 @@ for (const size of WIDTHS) {
             }),
           ).toBeVisible();
           await page.waitForTimeout(SETTLE);
+          await expectTheme(page, theme);
 
           await expect(page).toHaveScreenshot(
             `${screen.path.slice(1)}-${theme}-${size.label}.png`,
@@ -203,6 +206,7 @@ for (const size of WIDTHS) {
           reducedMotion: "reduce",
         });
         await signIn(page);
+        await showTheme(page, theme);
         await settleDemoAccount(page);
 
         // Empty: a search that matches nothing.

@@ -20,12 +20,15 @@ import { dayName } from "@/lib/day-name";
 export function ComingUp({
   bills,
   total,
+  later,
   setAside,
   today,
 }: {
   bills: ComingBill[];
-  /** Minor units, as text. */
+  /** Still to pay this month. Minor units, as text. */
   total: string;
+  /** What falls just after the month ends, kept apart from it. */
+  later: string;
   /** The card above already took this much off what a day may cost. */
   setAside: boolean;
   today: string;
@@ -59,6 +62,7 @@ export function ComingUp({
     });
   }, [present]);
 
+  const onlyLater = total === "0" && later !== "0";
   const unpaid = bills.filter((bill) => !paid.includes(bill.key)).length;
 
   return (
@@ -69,8 +73,8 @@ export function ComingUp({
         count={`${unpaid} ${unpaid === 1 ? "bill" : "bills"}`}
         trailing={
           <span className="text-text-secondary text-sm">
-            <Amount value={BigInt(total)} whole />{" "}
-            {setAside ? "set aside" : "to pay"}
+            <Amount value={BigInt(onlyLater ? later : total)} whole />{" "}
+            {onlyLater ? "next month" : setAside ? "set aside" : "this month"}
           </span>
         }
       />
@@ -120,6 +124,11 @@ export function ComingUp({
           </li>
         ))}
       </ul>
+      {total !== "0" && later !== "0" ? (
+        <p className="text-text-secondary mt-2 px-1 text-sm">
+          Then <Amount value={BigInt(later)} whole /> early next month
+        </p>
+      ) : null}
     </section>
   );
 }

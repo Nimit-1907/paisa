@@ -16,6 +16,7 @@ import {
   ChevronRight,
   ReceiptText,
   Target,
+  TriangleAlert,
   Wallet,
 } from "@/components/icons";
 import { PageHeader } from "@/components/layout/page-header";
@@ -31,6 +32,7 @@ import { cardBills, debtsDue } from "@/lib/due-soon";
 import { getMonthContext } from "@/lib/month-param";
 import { monthRibbon } from "@/lib/month-ribbon";
 import { comparedWith, expenseThrough } from "@/lib/month-trend";
+import { overspent } from "@/lib/overspent";
 import { getProfile } from "@/lib/profile";
 import { getAccountsOverview, getQuickAdds } from "@/lib/queries/accounts";
 import { getSpendingByCategory } from "@/lib/queries/analysis";
@@ -195,7 +197,17 @@ export default async function HomePage({
   );
   const change = summary.expense - previous;
   const name = monthName(year, number);
-  const daysAfter = Math.max(0, budget.daysLeft - 1);
+  const shortfall = overspent({
+    income: summary.income,
+    expense: summary.expense,
+    rules,
+    endsOn: bounds.endsOn,
+    running,
+  });
+  // A budget says what was planned, not what there is. Once more has gone
+  // out than came in, or there is less than the budget still allows, keeping
+  // to it is not the same as being safe.
+  const safe = shortfall === null && available >= left;
 
   const nothing = records.rows.length === 0;
   const firstRun =
@@ -248,7 +260,7 @@ export default async function HomePage({
         <b className="font-semibold">
           <Amount value={perDay} whole /> a day
         </b>{" "}
-        is safe, bills set aside
+        {safe ? "is safe, bills set aside" : "keeps to budget"}
       </>
     );
   }
@@ -259,7 +271,10 @@ export default async function HomePage({
         title={name}
         description={
           running
-            ? `${daysAfter} ${daysAfter === 1 ? "day" : "days"} left`
+            ? // Today is one of them, as it is in what a day may cost.
+              budget.daysLeft === 1
+              ? "Last day"
+              : `${budget.daysLeft} days left`
             : String(year)
         }
         actions={
@@ -341,6 +356,32 @@ export default async function HomePage({
               </Link>
             )}
 
+            {shortfall !== null ? (
+              <Link
+                href={
+                  running
+                    ? "/analysis"
+                    : `/analysis?p=month&d=${bounds.startsOn}`
+                }
+                className="panel rounded-card mt-2 flex min-h-14 items-center gap-3 px-4 py-2"
+              >
+                <TriangleAlert
+                  className="text-warning size-[22px] shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="min-w-0 flex-1 leading-snug">
+                  <b className="font-semibold">
+                    <Amount value={shortfall} whole /> more
+                  </b>{" "}
+                  out than in
+                </span>
+                <ChevronRight
+                  className="text-text-secondary size-[18px] shrink-0"
+                  aria-hidden="true"
+                />
+              </Link>
+            ) : null}
+
             {firstRun ? <FirstRecord /> : null}
 
             {quickAdds.length > 0 && !firstRun ? (
@@ -354,6 +395,7 @@ export default async function HomePage({
                 <ComingUp
                   bills={coming.bills}
                   total={coming.total}
+                  later={coming.later}
                   setAside={hasBudget && coming.total === outlook?.billsDue}
                   today={today}
                 />
@@ -369,7 +411,7 @@ export default async function HomePage({
                   {previous > 0n ? (
                     <p className="text-text-secondary text-sm">
                       {change === 0n ? (
-                        "The same as "
+                        "Spent the same as "
                       ) : (
                         <>
                           <b className="text-text font-semibold">
@@ -379,7 +421,7 @@ export default async function HomePage({
                             />{" "}
                             {change > 0n ? "more" : "less"}
                           </b>{" "}
-                          than{" "}
+                          spent than{" "}
                         </>
                       )}
                       {comparedWith(year, number, today, startDay, true)}

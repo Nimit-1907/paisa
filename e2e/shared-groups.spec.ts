@@ -4,6 +4,7 @@ import { type Page, expect, test } from "@playwright/test";
 import { anonClient, deleteDemoRows, demoClient } from "./cleanup";
 import { emailedCode, uniqueEmail } from "./mailpit";
 import { signIn } from "./sign-in";
+import { expectTheme, showTheme } from "./theme";
 
 /*
  * A group from both sides. The demo user makes one with two names, pays a
@@ -212,7 +213,8 @@ test("a group splits a bill, takes a member by link, and settles up", async ({
 
   // The screen, in both themes, and the bill sheet open.
   for (const theme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme: theme });
+    await showTheme(page, theme);
+    await expectTheme(page, theme);
     await expect(page.getByRole("heading", { name: GROUP })).toBeVisible();
     expect(await violationsOn(page), `group screen in ${theme} mode`).toEqual(
       [],

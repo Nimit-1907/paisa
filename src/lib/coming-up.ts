@@ -40,11 +40,25 @@ export function comingUp({
   today: string;
   /** The last day of the month. */
   endsOn: string;
-}): { bills: ComingBill[]; total: string; days: string[] } {
+}): {
+  bills: ComingBill[];
+  /** What this month still has to pay. */
+  total: string;
+  /** What the first days of next month take: another month's money. */
+  later: string;
+  days: string[];
+} {
   const week = addDays(today, DUE_SOON_DAYS);
   const until = week > endsOn ? week : endsOn;
   const days = new Set<string>();
   const bills: ComingBill[] = [];
+  let total = 0n;
+  let later = 0n;
+  // Each payment by its own day: a weekly bill can fall on both sides.
+  const count = (date: string, amount: string) => {
+    if (date > endsOn) later += BigInt(amount);
+    else total += BigInt(amount);
+  };
 
   for (const rule of rules) {
     if (!rule.active || rule.type !== "expense" || !rule.dueOn) continue;
@@ -55,6 +69,7 @@ export function comingUp({
     // is the only one there is to show.
     const inMonth = dates.filter((date) => date <= endsOn);
     inMonth.forEach((date) => days.add(date));
+    dates.forEach((date) => count(date, rule.amount));
     bills.push({
       key: `${rule.id}-${on}`,
       title: ruleTitle(rule),
@@ -70,6 +85,7 @@ export function comingUp({
     if (!other.dueOn || other.dueOn > until) continue;
     if (dayDifference(today, other.dueOn) < 0) continue;
     days.add(other.dueOn);
+    count(other.dueOn, other.amount);
     bills.push({
       key: `${other.href}-${other.dueOn}`,
       title: other.note ?? "A bill",
@@ -84,9 +100,10 @@ export function comingUp({
   bills.sort(
     (a, b) => a.on.localeCompare(b.on) || a.title.localeCompare(b.title),
   );
-  const total = bills.reduce(
-    (sum, bill) => sum + BigInt(bill.amount) * BigInt(bill.times),
-    0n,
-  );
-  return { bills, total: total.toString(), days: [...days] };
+  return {
+    bills,
+    total: total.toString(),
+    later: later.toString(),
+    days: [...days],
+  };
 }
