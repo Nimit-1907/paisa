@@ -4,6 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 
 import type { Database } from "@/types/database";
 
+import { askAgain } from "./ask-again";
 import { supabaseEnv } from "./env";
 
 /**
@@ -21,6 +22,8 @@ export async function createClient() {
   const cookieStore = await cookies();
 
   return createServerClient<Database>(url, anonKey, {
+    // A read that got no answer is asked once more, on every screen.
+    global: { fetch: askAgain },
     cookies: {
       getAll() {
         return cookieStore.getAll();
