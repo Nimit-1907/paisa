@@ -13,7 +13,12 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { useHold } from "@/hooks/use-hold";
-import { settleSwipe, SWIPE_ACTION_WIDTH } from "@/lib/swipe";
+import {
+  settleSwipe,
+  SWIPE_ACTION_WIDTH,
+  SWIPE_STRETCH,
+  swipeSlot,
+} from "@/lib/swipe";
 import { cn } from "@/lib/utils";
 
 /** One thing a row can do to itself. */
@@ -189,8 +194,10 @@ export function ListRow({
     }
 
     // A row only travels in a direction that has something to show.
-    const min = -counts.right * SWIPE_ACTION_WIDTH - (counts.right ? 24 : 0);
-    const max = counts.left * SWIPE_ACTION_WIDTH + (counts.left ? 24 : 0);
+    const min =
+      -counts.right * SWIPE_ACTION_WIDTH - (counts.right ? SWIPE_STRETCH : 0);
+    const max =
+      counts.left * SWIPE_ACTION_WIDTH + (counts.left ? SWIPE_STRETCH : 0);
     setOffset(Math.max(min, Math.min(max, state.base + dx)));
   }
 
@@ -352,6 +359,8 @@ export function ListRow({
           actions={leftActions}
           side="left"
           open={leftOpen}
+          pulled={offset}
+          held={drag.current !== null}
           onDone={close}
         />
       ) : null}
@@ -360,6 +369,8 @@ export function ListRow({
           actions={rightActions}
           side="right"
           open={rightOpen}
+          pulled={-offset}
+          held={drag.current !== null}
           onDone={close}
         />
       ) : null}
@@ -378,6 +389,9 @@ export function ListRow({
         }}
         className={cn(
           "bg-background relative transition-transform",
+          // Sideways is the row's, up and down the page's. Without it the
+          // browser takes the finger back a few pixels into a swipe.
+          (swipeLeft || swipeRight) && "touch-pan-y",
           drag.current && "transition-none",
           onHold && "select-none [-webkit-touch-callout:none]",
           pending && "opacity-60",
@@ -429,70 +443,78 @@ function toList(actions: RowAction | RowAction[] | undefined): RowAction[] {
 }
 
 /**
- * The buttons a swipe uncovers, parked against one edge, the first action
- * nearest it.
+ * The buttons a swipe uncovers, against one edge, the first action nearest
+ * it. They spread and stretch with the row as it is pulled off them.
  */
 function SwipeActions({
   actions,
   side,
   open,
+  pulled,
+  held,
   onDone,
 }: {
   actions: RowAction[];
   side: "left" | "right";
   open: boolean;
+  /** How far the row is off them. */
+  pulled: number;
+  /** Under a finger: they follow it, with no easing of their own. */
+  held: boolean;
   onDone: () => void;
 }) {
-  return (
-    <div
-      data-behind=""
-      className={cn(
-        "absolute inset-y-0 flex",
-        side === "left" ? "left-0" : "right-0 flex-row-reverse",
-      )}
-    >
-      {actions.map((action) => (
-        <SwipeAction
-          key={action.label}
-          action={action}
-          open={open}
-          onDone={onDone}
-        />
-      ))}
-    </div>
+  const away = side === "left" ? 1 : -1;
+  const move = cn(
+    "transition-transform motion-reduce:transition-none",
+    held && "transition-none",
   );
-}
-
-/** One uncovered button. */
-function SwipeAction({
-  action,
-  open,
-  onDone,
-}: {
-  action: RowAction;
-  open: boolean;
-  onDone: () => void;
-}) {
-  const Icon = action.icon;
-
   return (
-    <button
-      type="button"
-      tabIndex={open ? 0 : -1}
-      aria-hidden={!open}
-      onClick={() => {
-        onDone();
-        action.onAction();
-      }}
-      className={cn(
-        "flex w-[88px] flex-col items-center justify-center gap-0.5 text-sm font-semibold",
-        action.tone === "destructive"
-          ? "bg-expense-soft text-expense"
-          : "bg-accent-soft text-accent",
-      )}
-    >
-      <Icon className="size-5" aria-hidden="true" />
-      {action.label}
-    </button>
+    <div data-behind="">
+      {actions.map((action, index) => {
+        const { at, middle, size } = swipeSlot(pulled, actions.length, index);
+        const Icon = action.icon;
+        return (
+          <button
+            key={action.label}
+            type="button"
+            tabIndex={open ? 0 : -1}
+            aria-hidden={!open}
+            onClick={() => {
+              onDone();
+              action.onAction();
+            }}
+            className={cn(
+              "absolute inset-y-0 text-sm font-semibold",
+              side === "left"
+                ? "rounded-l-control left-0"
+                : "rounded-r-control right-0",
+              action.tone === "destructive"
+                ? "bg-expense-soft text-expense"
+                : "bg-accent-soft text-accent",
+              move,
+            )}
+            style={{
+              // Wide enough to be pulled too far. The next one covers the rest.
+              width: SWIPE_ACTION_WIDTH + SWIPE_STRETCH,
+              transform: `translateX(${away * at}px)`,
+            }}
+          >
+            <span
+              className={cn(
+                "absolute inset-y-0 flex w-[88px] flex-col items-center justify-center gap-0.5",
+                side === "left" ? "left-0" : "right-0",
+                move,
+              )}
+              style={{
+                transform: `translateX(${away * (middle - SWIPE_ACTION_WIDTH / 2)}px) scale(${size})`,
+              }}
+            >
+              <Icon className="size-5" aria-hidden="true" />
+              {action.label}
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }

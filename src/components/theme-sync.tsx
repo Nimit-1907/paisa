@@ -5,6 +5,8 @@ import * as React from "react";
 import { useTheme } from "next-themes";
 import { toast } from "@/lib/toast";
 
+import { wipeTheme } from "@/lib/theme-wipe";
+
 import { setThemePreference } from "@/actions/profile";
 
 export type ThemeChoice = "light" | "dark" | "system";
@@ -21,8 +23,8 @@ export function useSavedTheme() {
   const { theme, resolvedTheme, setTheme } = useTheme();
 
   const choose = React.useCallback(
-    (value: ThemeChoice) => {
-      setTheme(value);
+    (value: ThemeChoice, from?: Element | null) => {
+      wipeTheme(value, () => setTheme(value), from);
       void setThemePreference(value)
         .then((result) => {
           if (!result.ok) toast.error(result.error);

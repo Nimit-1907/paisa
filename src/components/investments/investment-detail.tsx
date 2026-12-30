@@ -16,6 +16,7 @@ import {
   SkipForward,
   Trash2,
 } from "@/components/icons";
+import { willLeave } from "@/lib/leaving";
 import { toast } from "@/lib/toast";
 
 import {
@@ -36,6 +37,7 @@ import { ActionRow } from "@/components/shared/action-row";
 import { EmptyNote } from "@/components/shared/empty-state";
 import { Fact } from "@/components/shared/facts";
 import { Section } from "@/components/shared/section";
+import { FoldRow } from "@/components/shared/fold-row";
 import { Card, ListCard } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
 import { useFormatMoney } from "@/components/profile-provider";
@@ -161,6 +163,7 @@ export function InvestmentDetail({
   function removeEntry(entry: InvestmentEntry) {
     setConfirm(null);
     startTransition(async () => {
+      willLeave([entry.id]);
       apply({ type: "remove", id: entry.id });
       const result = await deleteEntry({ id: entry.id });
       if (!result.ok) {
@@ -452,7 +455,7 @@ export function InvestmentDetail({
               const edit = () => setEntrySheet({ entry, type: entry.type });
               const remove = () => setConfirm({ entry });
               return (
-                <li key={entry.id}>
+                <FoldRow key={entry.id} ids={entry.id}>
                   <ListRow
                     onClick={edit}
                     leading={
@@ -517,7 +520,7 @@ export function InvestmentDetail({
                       },
                     ]}
                   />
-                </li>
+                </FoldRow>
               );
             })}
           </ListCard>

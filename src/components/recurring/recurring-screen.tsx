@@ -20,6 +20,7 @@ import { ListRow, type RowAction } from "@/components/shared/list-row";
 import { Section } from "@/components/shared/section";
 import { DeleteRuleDialog } from "@/components/recurring/delete-rule-dialog";
 import { DateTile } from "@/components/shared/date-tile";
+import { FoldRow } from "@/components/shared/fold-row";
 import { ListCard } from "@/components/shared/surface";
 import type { RulePrefill } from "@/components/recurring/rule-sheet";
 import { RecurringSuggestions } from "@/components/recurring/recurring-suggestions";
@@ -366,7 +367,7 @@ function RuleItem({
   );
 
   return (
-    <li>
+    <FoldRow ids={rule.id}>
       <ListRow
         wrap
         wrapSubtitle
@@ -399,6 +400,6 @@ function RuleItem({
         swipeLeft={remove}
         menu={menu}
       />
-    </li>
+    </FoldRow>
   );
 }

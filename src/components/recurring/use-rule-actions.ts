@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
+import { willLeave } from "@/lib/leaving";
 import { toast } from "@/lib/toast";
 
 import {
@@ -101,12 +102,14 @@ export function useRuleActions() {
     (rule: RecurringRule, deleteTransactions: boolean, after?: () => void) =>
       run(
         () => deleteRecurringRule({ id: rule.id, deleteTransactions }),
-        (data) =>
-          data.deletedTransactions === 0
+        (data) => {
+          willLeave([rule.id]);
+          return data.deletedTransactions === 0
             ? "Deleted. Past records kept."
             : `Deleted, along with ${data.deletedTransactions} ${
                 data.deletedTransactions === 1 ? "record" : "records"
-              }`,
+              }`;
+        },
         after,
       ),
     [run],

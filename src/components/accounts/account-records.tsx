@@ -3,6 +3,7 @@
 import { RecordRow } from "@/components/records/record-row";
 import { useRecordList } from "@/components/records/use-record-list";
 import { Section } from "@/components/shared/section";
+import { FoldRow } from "@/components/shared/fold-row";
 import { ListCard } from "@/components/shared/surface";
 import { dateFormat } from "@/lib/date-format";
 import type { TransactionRow } from "@/lib/queries/transactions";
@@ -34,13 +35,13 @@ export function AccountRecords({
         <Section key={month.label} title={month.label}>
           <ListCard>
             {month.rows.map((record) => (
-              <li key={record.id}>
+              <FoldRow key={record.id} ids={record.id}>
                 <RecordRow
                   {...rowProps(record)}
                   account={accountId}
                   when={dayOf.format(new Date(record.occurredAt))}
                 />
-              </li>
+              </FoldRow>
             ))}
           </ListCard>
         </Section>

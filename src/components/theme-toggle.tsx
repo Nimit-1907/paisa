@@ -44,7 +44,7 @@ export function ThemeToggle({ className }: { className?: string }) {
             role="radio"
             aria-checked={active}
             aria-label={label}
-            onClick={() => choose(value)}
+            onClick={(event) => choose(value, event.currentTarget)}
             className={cn(
               " inline-flex size-11 items-center justify-center rounded-full transition-colors  focus-visible:ring-offset-1 ",
               active

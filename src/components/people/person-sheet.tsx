@@ -3,6 +3,8 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "@/components/icons";
+import { FoldRow } from "@/components/shared/fold-row";
+import { willLeave } from "@/lib/leaving";
 import { toast } from "@/lib/toast";
 
 import {
@@ -260,7 +262,11 @@ export function PersonSheet({
             </h3>
             <ul className="divide-hairline rounded-control divide-y border">
               {movements.map((movement) => (
-                <li key={movement.id} className="flex items-center gap-2 pl-3">
+                <FoldRow
+                  key={movement.id}
+                  ids={movement.id}
+                  className="flex items-center gap-2 pl-3"
+                >
                   <span className="min-w-0 flex-1 py-2">
                     <span className="block text-sm font-semibold">
                       {KIND_LABEL[movement.kind]}
@@ -282,14 +288,17 @@ export function PersonSheet({
                     onClick={() =>
                       void run(
                         "delete",
-                        () => deleteDebtMovement({ id: movement.id }),
+                        () => {
+                          willLeave([movement.id]);
+                          return deleteDebtMovement({ id: movement.id });
+                        },
                         "Deleted",
                       )
                     }
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
                   </Button>
-                </li>
+                </FoldRow>
               ))}
             </ul>
             {hasMore ? (

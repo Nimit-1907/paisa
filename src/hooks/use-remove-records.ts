@@ -8,6 +8,7 @@ import {
   deleteTransactions,
   restoreTransactions,
 } from "@/actions/transactions";
+import { willLeave, willReturn } from "@/lib/leaving";
 import { toast } from "@/lib/toast";
 
 /**
@@ -34,19 +35,20 @@ export function useRemoveRecords<T extends { id: string }>({
   return React.useCallback(
     (records: T[]) => {
       if (records.length === 0) return;
+      const ids = records.map((record) => record.id);
       const putBack = () => {
+        willReturn(ids);
         screen.current.onBack?.(records);
         router.refresh();
       };
 
+      willLeave(ids);
       screen.current.onGone?.(records);
 
       void (async () => {
         let result;
         try {
-          result = await deleteTransactions({
-            ids: records.map((record) => record.id),
-          });
+          result = await deleteTransactions({ ids });
         } catch (thrown) {
           console.error("[records]", thrown);
           toast.error("Could not delete that. Check your connection.");
@@ -68,6 +70,7 @@ export function useRemoveRecords<T extends { id: string }>({
             action: {
               label: "Undo",
               onClick: () => {
+                willReturn(ids);
                 screen.current.onBack?.(records);
                 void restoreTransactions({ undo })
                   .then((undone) => {
