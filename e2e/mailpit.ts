@@ -21,12 +21,12 @@ async function listMessages(): Promise<Summary[]> {
 }
 
 /**
- * The confirmation link sent to `email`.
+ * The six-digit code in the newest email to `email`.
  *
  * Polls because the email arrives through GoTrue's own queue a moment after
  * the signup request returns.
  */
-export async function confirmationLink(
+export async function emailedCode(
   email: string,
   timeoutMs = 20_000,
 ): Promise<string> {
@@ -52,15 +52,11 @@ export async function confirmationLink(
         );
       }
 
-      const body = (await response.json()) as { HTML?: string; Text?: string };
-      const source = `${body.HTML ?? ""}\n${body.Text ?? ""}`;
+      const body = (await response.json()) as { Text?: string };
+      const code = /\b\d{6}\b/.exec(body.Text ?? "")?.[0];
+      if (code) return code;
 
-      // GoTrue's template links to /auth/v1/verify, which redirects to the
-      // app's own callback once the token is spent.
-      const link = /https?:\/\/[^\s"'<>]*verify[^\s"'<>]*/i.exec(source)?.[0];
-      if (link) return link.replaceAll("&amp;", "&");
-
-      throw new Error(`No verification link in the email to ${email}`);
+      throw new Error(`No code in the email to ${email}`);
     }
 
     await new Promise((resolve) => setTimeout(resolve, 500));

@@ -32,7 +32,7 @@ export const APP_PATHS = [
 export const AUTH_PATHS = ["/login", "/signup", "/forgot-password"] as const;
 
 /**
- * Reachable either way: the recovery link signs the user in before they can
+ * Reachable either way: the recovery code signs the user in before they can
  * choose a new password, so bouncing a session off this page would make
  * password reset impossible.
  */

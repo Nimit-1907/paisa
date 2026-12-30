@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Page, expect, test } from "@playwright/test";
 
 import { anonClient, deleteDemoRows, demoClient } from "./cleanup";
-import { confirmationLink, uniqueEmail } from "./mailpit";
+import { emailedCode, uniqueEmail } from "./mailpit";
 import { signIn } from "./sign-in";
 
 /*
@@ -53,7 +53,13 @@ async function makeBen() {
     password: BEN_PASSWORD,
   });
   if (error) throw new Error(`Ben's signup: ${error.message}`);
-  await fetch(await confirmationLink(BEN_EMAIL), { redirect: "manual" });
+  const confirmed = await ben.auth.verifyOtp({
+    email: BEN_EMAIL,
+    token: await emailedCode(BEN_EMAIL),
+    type: "email",
+  });
+  if (confirmed.error)
+    throw new Error(`Ben's code: ${confirmed.error.message}`);
 
   const signedIn = await ben.auth.signInWithPassword({
     email: BEN_EMAIL,

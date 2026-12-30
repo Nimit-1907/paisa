@@ -34,10 +34,11 @@ export default async function SignupPage({
         </>
       }
     >
-      <SignupForm />
-      {googleSignInEnabled(process.env.AUTH_GOOGLE) ? (
-        <GoogleSignIn next={next} />
-      ) : null}
+      <SignupForm>
+        {googleSignInEnabled(process.env.AUTH_GOOGLE) ? (
+          <GoogleSignIn next={next} />
+        ) : null}
+      </SignupForm>
     </AuthCard>
   );
 }

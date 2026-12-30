@@ -52,10 +52,13 @@ export default defineConfig({
    * that renders but never hydrates — a failure that looks like a bug in the
    * app and is not one.
    */
-  webServer: {
-    command: "npm run build && npm start",
-    url: "http://localhost:3000/login",
-    reuseExistingServer: true,
-    timeout: 300_000,
-  },
+  webServer: process.env.E2E_BASE_URL
+    ? // Already running somewhere: a build here would overwrite its files.
+      undefined
+    : {
+        command: "npm run build && npm start",
+        url: "http://localhost:3000/login",
+        reuseExistingServer: true,
+        timeout: 300_000,
+      },
 });

@@ -60,7 +60,7 @@ ships with the Supabase CLI — Mailpit, which the CLI still calls Inbucket:
 http://127.0.0.1:54324
 ```
 
-Sign up, open that page, click the link in the message. Confirmations are on
+Sign up, open that page, type the code from the message into the app. Confirmations are on
 locally (`auth.email.enable_confirmations` in `supabase/config.toml`) so the
 signup flow is the same one production will run.
 
@@ -227,11 +227,12 @@ toast and, when the failure belongs to one field, under that field.
 The flow a new account goes through:
 
 ```
-/signup → confirmation mail (Mailpit) → /auth/callback → /onboarding → /records
+/signup → six-digit code by email (Mailpit) → /onboarding → /home
 ```
 
-`/auth/callback` handles both shapes Supabase sends — `?code=` (PKCE) and
-`?token_hash=&type=` — and sends failures to `/login?error=…` rather than
+A forgotten password works the same way: a code, then `/reset-password`.
+`/auth/callback` is where Google sends people back to. It takes `?code=`
+(PKCE) and `?token_hash=&type=`, and sends failures to `/login?error=…` rather than
 leaving the user on a blank page.
 
 Middleware refreshes the session on every navigation and does the routing:
@@ -680,8 +681,9 @@ Nothing here is tied to a local stack beyond the values in `.env.local`:
    `NEXT_PUBLIC_SITE_URL` on the host. The site URL is what auth emails link
    back to — it is read from the environment rather than from the request's
    Host header, which an attacker controls.
-3. Add that same URL to the project's **Redirect URLs** in Supabase Auth, or
-   confirmation links will be rejected.
+3. Set up the code emails (`docs/auth-email.md`) and, if wanted, Google
+   sign-in (`docs/auth-google.md`), which needs `<site>/auth/callback` in
+   the project's **Redirect URLs**.
 4. `npm run build` and serve with `npm start` (any Node host) — the service
    worker is written to `public/sw.js` as part of the build.
 5. On Vercel, `vercel.json` runs the server in Mumbai (`bom1`), because the

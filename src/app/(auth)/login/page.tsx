@@ -34,10 +34,11 @@ export default async function LoginPage({
       }
     >
       <AuthErrorToast message={error} />
-      <LoginForm next={next} />
-      {googleSignInEnabled(process.env.AUTH_GOOGLE) ? (
-        <GoogleSignIn next={next} />
-      ) : null}
+      <LoginForm next={next}>
+        {googleSignInEnabled(process.env.AUTH_GOOGLE) ? (
+          <GoogleSignIn next={next} />
+        ) : null}
+      </LoginForm>
     </AuthCard>
   );
 }

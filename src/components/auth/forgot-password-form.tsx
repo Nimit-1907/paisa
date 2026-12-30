@@ -2,12 +2,14 @@
 
 import * as React from "react";
 
+import { useRouter } from "next/navigation";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "@/lib/toast";
 
 import { requestPasswordReset } from "@/actions/auth";
-import { CheckEmailNotice } from "@/components/auth/check-email-notice";
+import { CodeStep } from "@/components/auth/code-step";
 import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
@@ -15,6 +17,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { type ResetRequestInput, resetRequestSchema } from "@/lib/schemas/auth";
 
 export function ForgotPasswordForm() {
+  const router = useRouter();
   const [sentTo, setSentTo] = React.useState<string | null>(null);
 
   const {
@@ -43,13 +46,18 @@ export function ForgotPasswordForm() {
 
   if (sentTo) {
     return (
-      <CheckEmailNotice
+      <CodeStep
         email={sentTo}
+        purpose="recovery"
         onResend={() => requestPasswordReset({ email: sentTo })}
+        onChangeEmail={() => setSentTo(null)}
+        onVerified={() => {
+          router.replace("/reset-password");
+          router.refresh();
+        }}
       >
-        If that address is registered, a reset link is on its way. The link
-        works once and expires in an hour.
-      </CheckEmailNotice>
+        No code? Check spam. We only send one if that address has an account.
+      </CodeStep>
     );
   }
 
@@ -90,7 +98,7 @@ export function ForgotPasswordForm() {
             Sending…
           </>
         ) : (
-          "Send reset link"
+          "Send code"
         )}
       </Button>
     </form>
