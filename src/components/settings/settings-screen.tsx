@@ -4,13 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import {
-  Check,
-  ChevronRight,
-  Globe2,
-  Loader2,
-  Search,
-} from "@/components/icons";
+import { Check, ChevronRight, Globe2, Search } from "@/components/icons";
 import { useTheme } from "next-themes";
 import { toast } from "@/lib/toast";
 
@@ -36,6 +30,8 @@ import {
   SelectItem,
   SelectTrigger,
 } from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
+import { FormError } from "@/components/ui/form-error";
 import {
   type Currency,
   findCurrency,
@@ -391,11 +387,7 @@ export function SettingsScreen({
           sat on the page for ever and read as a broken button. */}
       {dirty || saving ? (
         <StickyActionBar variant="dock" className="flex-col">
-          {error && !errorField ? (
-            <p role="alert" className="text-expense text-sm">
-              {error}
-            </p>
-          ) : null}
+          <FormError>{error && !errorField ? error : null}</FormError>
           <div className="flex gap-2">
             <Button
               variant="outline"
@@ -423,7 +415,7 @@ export function SettingsScreen({
               onClick={() => void save()}
             >
               {saving ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                <Spinner />
               ) : (
                 <Check className="size-4" aria-hidden="true" />
               )}

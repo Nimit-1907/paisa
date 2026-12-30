@@ -1,7 +1,7 @@
 import { dateFormat } from "@/lib/date-format";
 
 /** How far ahead "at this rate" is worth naming a month: 50 years. */
-export const REACHED_BY_HORIZON_MONTHS = 600;
+const REACHED_BY_HORIZON_MONTHS = 600;
 
 const MONTH_YEAR = dateFormat({
   timeZone: "UTC",

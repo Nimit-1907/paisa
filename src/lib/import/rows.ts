@@ -75,9 +75,7 @@ export function mappingProblem(mapping: ColumnMapping): string | null {
 const quote = (text: string) => `"${text.trim()}"`;
 
 /** What a type cell says, or null when it says nothing this can use. */
-export function readType(
-  text: string,
-): "expense" | "income" | "transfer" | null {
+function readType(text: string): "expense" | "income" | "transfer" | null {
   const value = text.trim().toLowerCase().replace(/\.$/, "");
   if (["expense", "debit", "dr", "withdrawal", "spent"].includes(value)) {
     return "expense";

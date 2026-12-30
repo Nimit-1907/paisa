@@ -1,4 +1,3 @@
-import { type TintKey } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 
 /**
@@ -35,27 +34,6 @@ export function Pill({
       className={cn(
         "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-[3px] text-sm font-semibold",
         TONE[tone] ?? TONE.quiet,
-        className,
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
-export function TintPill({
-  className,
-  children,
-}: {
-  tint: TintKey;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <span
-      className={cn(
-        "text-text inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-[3px] text-sm font-semibold",
-        "bg-surface-muted",
         className,
       )}
     >

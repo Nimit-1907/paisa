@@ -48,7 +48,7 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   src/app/(app)/... home, records, analysis, budgets, accounts, categories, settings
   src/components/ui shadcn primitives
   src/components/<feature> feature components
-  src/lib/supabase server.ts, client.ts, middleware.ts
+  src/lib/supabase server.ts, middleware.ts
   src/lib/money.ts parse/format helpers (minor units <-> display)
   src/actions/<feature>.ts server actions
   supabase/migrations SQL migrations (never edit DB by hand)
@@ -242,7 +242,8 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   `SegmentedControl`, `ProgressBar`, `DatePicker`, `DateRangeField`,
   `Stepper`, `Pill`, `StickyActionBar`, `EmptyState`, `EmptyNote`,
   `ErrorState`,
-  `ConfirmDialog`, `BrandMark`, and the `Select` and dropdown-menu
+  `ConfirmDialog`, `BrandMark`, `SheetActions` (a form sheet's Cancel and
+  save buttons), `FormError`, `Spinner`, and the `Select` and dropdown-menu
   primitives. If a screen needs something one of these nearly does, change
   the shared one. A signature screen may have its own layout and components.
 - How wide a screen is belongs to the screen: `<PageShell>` is 768px for

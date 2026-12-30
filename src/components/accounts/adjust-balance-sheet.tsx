@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { adjustAccountBalance } from "@/actions/accounts";
@@ -12,9 +11,8 @@ import { AmountInput } from "@/components/shared/amount-input";
 import {
   ResponsiveSheet,
   SheetBody,
-  SheetFooter,
+  SheetActions,
 } from "@/components/shared/responsive-sheet";
-import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -147,28 +145,14 @@ export function AdjustBalanceSheet({
         ) : null}
       </SheetBody>
 
-      <SheetFooter>
-        <Button
-          variant="outline"
-          size="main"
-          className="flex-1"
-          onClick={() => onOpenChange(false)}
-          disabled={saving}
-        >
-          Cancel
-        </Button>
-        <Button
-          size="main"
-          className="flex-1"
-          disabled={saving || target.trim() === ""}
-          onClick={() => void save()}
-        >
-          {saving ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : null}
-          Adjust
-        </Button>
-      </SheetFooter>
+      <SheetActions
+        onCancel={() => onOpenChange(false)}
+        onConfirm={() => void save()}
+        saving={saving}
+        disabled={target.trim() === ""}
+      >
+        Adjust
+      </SheetActions>
     </ResponsiveSheet>
   );
 }

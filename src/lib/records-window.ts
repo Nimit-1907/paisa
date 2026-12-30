@@ -26,7 +26,7 @@ export function nextCalendarDay(day: string): string {
 }
 
 /** Local midnight at the start of a `yyyy-mm-dd`, as an instant. */
-export function dayStart(day: string, timeZone: string): string | null {
+function dayStart(day: string, timeZone: string): string | null {
   return localToInstant(`${day}T00:00`, timeZone)?.toISOString() ?? null;
 }
 

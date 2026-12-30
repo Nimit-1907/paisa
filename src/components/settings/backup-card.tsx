@@ -4,13 +4,14 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Download, Loader2, Upload } from "@/components/icons";
+import { Download, Upload } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Section } from "@/components/shared/section";
 import { Card } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import {
   type BackupFile,
   MAX_BACKUP_BYTES,
@@ -143,7 +144,7 @@ export function BackupCard() {
             onClick={() => void backup()}
           >
             {busy === "backup" ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              <Spinner />
             ) : (
               <Download className="size-4" aria-hidden="true" />
             )}
@@ -157,7 +158,7 @@ export function BackupCard() {
             onClick={() => input.current?.click()}
           >
             {busy === "restore" ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              <Spinner />
             ) : (
               <Upload className="size-4" aria-hidden="true" />
             )}

@@ -6,10 +6,9 @@ import type { AccountOption } from "@/components/shared/entry-pickers";
 import {
   ResponsiveSheet,
   SheetBody,
-  SheetFooter,
+  SheetActions,
 } from "@/components/shared/responsive-sheet";
 import { TilePicker } from "@/components/shared/tile-picker";
-import { Button } from "@/components/ui/button";
 
 /** "Move to an account" for the records picked on Records. */
 export function MoveRecordsSheet({
@@ -56,24 +55,14 @@ export function MoveRecordsSheet({
           }))}
         />
       </SheetBody>
-      <SheetFooter>
-        <Button
-          variant="outline"
-          size="main"
-          className="flex-1"
-          onClick={() => onOpenChange(false)}
-        >
-          Cancel
-        </Button>
-        <Button
-          size="main"
-          className="flex-1"
-          disabled={!accountId || pending}
-          onClick={() => accountId && onMove(accountId)}
-        >
-          {chosen ? `Move to ${chosen.name}` : "Move"}
-        </Button>
-      </SheetFooter>
+      <SheetActions
+        onCancel={() => onOpenChange(false)}
+        onConfirm={() => accountId && onMove(accountId)}
+        saving={pending}
+        disabled={!accountId}
+      >
+        {chosen ? `Move to ${chosen.name}` : "Move"}
+      </SheetActions>
     </ResponsiveSheet>
   );
 }

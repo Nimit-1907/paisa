@@ -3,13 +3,15 @@
 import * as React from "react";
 
 import { useRouter } from "next/navigation";
-import { Check, Loader2 } from "@/components/icons";
+import { Check } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { joinGroup } from "@/actions/groups";
 import { FormRow } from "@/components/ui/form-row";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { FormError } from "@/components/ui/form-error";
 import type { GroupInvite } from "@/lib/queries/groups";
 import { cn } from "@/lib/utils";
 
@@ -113,11 +115,7 @@ export function JoinGroup({
         </FormRow>
       )}
 
-      {error ? (
-        <p role="alert" className="text-expense text-sm">
-          {error}
-        </p>
-      ) : null}
+      <FormError>{error}</FormError>
 
       <Button
         size="touch"
@@ -125,9 +123,7 @@ export function JoinGroup({
         disabled={joining || (!claim && !name.trim())}
         onClick={() => void join()}
       >
-        {joining ? (
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        ) : null}
+        {joining ? <Spinner /> : null}
         {claim
           ? `Join as ${open.find((member) => member.id === claim)?.name ?? "them"}`
           : `Join ${invite.name}`}

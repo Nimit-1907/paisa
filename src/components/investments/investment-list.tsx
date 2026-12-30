@@ -109,7 +109,7 @@ export function InvestmentList({
   );
 }
 
-export function InvestmentRow({
+function InvestmentRow({
   investment,
   showKind = true,
   onEdit,
@@ -185,7 +185,7 @@ export function InvestmentRow({
   );
 }
 
-export function formatShortDay(day: string): string {
+function formatShortDay(day: string): string {
   return dateFormat({
     timeZone: "UTC",
     day: "numeric",

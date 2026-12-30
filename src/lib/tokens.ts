@@ -248,7 +248,7 @@ function channels(hex: string): [number, number, number] {
 }
 
 /** Relative luminance, the WCAG definition. */
-export function luminance(hex: string): number {
+function luminance(hex: string): number {
   const [r, g, b] = channels(hex).map((c) =>
     c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
   );
@@ -306,11 +306,6 @@ const STAND_INS: TintKey[] = [
 export function tintVar(tint: string | null | undefined): string {
   return `var(--tint-${isTint(tint ?? "") ? tint : DEFAULT_TINT})`;
 }
-
-/** The sixteen, in order, for a chart that has to colour what it cannot name. */
-export const TINT_CYCLE: string[] = TINT_KEYS.filter(
-  (key) => key !== "neutral",
-).map((key) => `var(--tint-${key})`);
 
 /**
  * A tint picked from a name, so a new category starts somewhere sensible.

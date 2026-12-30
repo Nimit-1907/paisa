@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Plus, Trash2 } from "@/components/icons";
+import { Plus, Trash2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import {
@@ -26,6 +26,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { FormError } from "@/components/ui/form-error";
 import { minorToAmountText } from "@/lib/amount";
 import { dateFormat } from "@/lib/date-format";
 import type { DebtMovement, PersonBalance } from "@/lib/queries/people";
@@ -243,19 +245,13 @@ export function PersonSheet({
                 )
               }
             >
-              {busy ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              ) : null}
+              {busy ? <Spinner /> : null}
               Save payment
             </Button>
           </div>
         ) : null}
 
-        {error?.on === "history" ? (
-          <p role="alert" className="text-expense text-sm">
-            {error.message}
-          </p>
-        ) : null}
+        <FormError>{error?.on === "history" ? error.message : null}</FormError>
 
         {movements.length > 0 ? (
           <section aria-label="History" className="space-y-1.5">

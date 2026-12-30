@@ -3,8 +3,8 @@ import { z } from "zod";
 import {
   RECURRENCE_FREQUENCIES,
   TRANSACTION_TYPES,
-  type TransactionType,
 } from "@/lib/schemas/transactions";
+import { checkShape } from "@/lib/schemas/record-shape";
 
 /**
  * What the recurring screens may send.
@@ -19,59 +19,6 @@ const uuid = z.string().uuid();
 const day = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2026-12-31");
-
-function checkShape(
-  value: {
-    type: TransactionType;
-    accountId: string;
-    toAccountId?: string | null;
-    categoryId?: string | null;
-  },
-  ctx: z.RefinementCtx,
-) {
-  if (value.type === "transfer") {
-    if (!value.toAccountId) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["toAccountId"],
-        message: "Choose the account the money goes to.",
-      });
-    } else if (value.toAccountId === value.accountId) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["toAccountId"],
-        message: "A transfer needs two different accounts.",
-      });
-    }
-
-    if (value.categoryId) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["categoryId"],
-        message:
-          "Transfers move money between accounts, so they have no category.",
-      });
-    }
-
-    return;
-  }
-
-  if (!value.categoryId) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["categoryId"],
-      message: "Pick a category.",
-    });
-  }
-
-  if (value.toAccountId) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["toAccountId"],
-      message: "Only a transfer has a destination account.",
-    });
-  }
-}
 
 const ruleFields = {
   type: z.enum(TRANSACTION_TYPES),
@@ -123,8 +70,6 @@ export const createRecurringRuleSchema = z
     anchorDay: z.number().int().min(1).max(31).optional(),
   })
   .superRefine(checkShape);
-
-export const recurringRuleIdSchema = z.object({ id: uuid });
 
 export const pauseRecurringRuleSchema = z.object({
   id: uuid,

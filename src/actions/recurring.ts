@@ -428,38 +428,3 @@ export async function dismissRecurringSuggestion(input: {
   revalidatePath("/recurring");
   return ok(null);
 }
-
-/**
- * Runs the generator on demand.
- *
- * The app layout does this once a day by itself; this is the button for
- * someone who has just fixed a rule and wants to see it catch up now.
- */
-export async function runRecurringNow(): Promise<
-  ActionResult<{ created: number }>
-> {
-  const supabase = await createClient();
-  const user = await requireUser(supabase);
-  if (!user.ok) return user;
-
-  const { data, error } = await supabase.rpc("process_due_recurring");
-
-  if (error) return failFromDb(error, "Could not run the recurring records.");
-
-  // Marked done either way: the point of the stamp is "today has been
-  // handled", not "today produced something".
-  const profile = await getProfile();
-  const { error: stampError } = await supabase
-    .from("profiles")
-    .update({
-      last_recurring_check: localToday(profile?.timezone ?? DEFAULT_TIME_ZONE),
-    })
-    .eq("id", user.id);
-
-  // Logged, not returned: the records were created, and the worst a missing
-  // stamp costs is the next page load running an idempotent generator again.
-  if (stampError) console.error("[recurring]", stampError.message);
-
-  revalidateRecurring();
-  return ok({ created: Number(data ?? 0) });
-}

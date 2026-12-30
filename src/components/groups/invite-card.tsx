@@ -3,13 +3,14 @@
 import * as React from "react";
 
 import { useRouter } from "next/navigation";
-import { Copy, Loader2, RefreshCw, Share } from "@/components/icons";
+import { Copy, RefreshCw, Share } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { renewInvite } from "@/actions/groups";
 import { Section } from "@/components/shared/section";
 import { Card } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * The invite link. Nothing is emailed: you send it however you talk to
@@ -115,7 +116,7 @@ export function InviteCard({
               disabled={renewing}
             >
               {renewing ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                <Spinner />
               ) : (
                 <RefreshCw className="size-4" aria-hidden="true" />
               )}

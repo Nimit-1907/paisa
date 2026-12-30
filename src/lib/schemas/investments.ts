@@ -27,7 +27,7 @@ const shortText = (max: number, tooLong: string) =>
     .optional()
     .transform((value) => (value ? value : null));
 
-export const scheduleInputSchema = z
+const scheduleInputSchema = z
   .object({
     amount: amountText,
     cadence: z.enum(CADENCES),
@@ -62,7 +62,7 @@ export const scheduleInputSchema = z
     }
   });
 
-export const maturityInputSchema = z.object({
+const maturityInputSchema = z.object({
   rate: z
     .string()
     .trim()
@@ -78,7 +78,7 @@ export const maturityInputSchema = z.object({
   maturityAmount: optionalAmountText,
 });
 
-export const firstEntryInputSchema = z.object({
+const firstEntryInputSchema = z.object({
   amount: amountText,
   date: day,
 });

@@ -69,7 +69,7 @@ export function GoalsScreen({
 }
 
 /** "New goal", with its sheet. */
-export function NewGoalButton({
+function NewGoalButton({
   goalCount,
   onHeading = false,
 }: {

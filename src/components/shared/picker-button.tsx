@@ -28,7 +28,7 @@ type PickerLook = "field" | "chip" | "tile" | "card";
  * transfer): the reference's two side-by-side boxes. The grids they open
  * are the app's own tile pickers, in a sheet over the screen.
  */
-export function PickerButton({
+function PickerButton({
   id,
   label,
   chosen,

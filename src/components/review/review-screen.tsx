@@ -4,14 +4,7 @@ import * as React from "react";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  Check,
-  Copy,
-  Loader2,
-  MessageSquare,
-  Pencil,
-  X,
-} from "@/components/icons";
+import { Check, Copy, MessageSquare, Pencil, X } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import {
@@ -35,6 +28,7 @@ import {
   ResponsiveSheet,
   SheetBody,
   SheetFooter,
+  SheetActions,
 } from "@/components/shared/responsive-sheet";
 import { SegmentedControl } from "@/components/shared/segmented-control";
 import { Button } from "@/components/ui/button";
@@ -46,6 +40,7 @@ import {
 } from "@/components/ui/context-menu";
 import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { dateFormat } from "@/lib/date-format";
 import { fromMinor } from "@/lib/money";
 import type { SmsItem } from "@/lib/queries/sms";
@@ -365,10 +360,7 @@ export function ReviewScreen({
                             onClick={() => void approve(item, draft)}
                           >
                             {busy === item.id ? (
-                              <Loader2
-                                className="size-4 animate-spin"
-                                aria-hidden="true"
-                              />
+                              <Spinner />
                             ) : (
                               <Check className="size-4" aria-hidden="true" />
                             )}
@@ -475,47 +467,34 @@ function PasteSheet({
           )}
         </FormRow>
       </SheetBody>
-      <SheetFooter>
-        <Button
-          variant="outline"
-          size="main"
-          className="flex-1"
-          onClick={() => onOpenChange(false)}
-        >
-          Cancel
-        </Button>
-        <Button
-          size="main"
-          className="flex-1"
-          disabled={saving || text.trim() === ""}
-          onClick={() =>
-            startSaving(async () => {
-              setError(null);
-              const result = await queueSharedSms({ text }).catch(() => null);
-              if (!result) {
-                setError("Could not add it. Check your connection.");
-                return;
-              }
-              if (!result.ok) {
-                setError(result.error);
-                return;
-              }
-              toast.success(
-                result.data.duplicate
-                  ? "That SMS is already here"
-                  : "Added for review",
-              );
-              onOpenChange(false);
-              onAdded();
-            })
-          }
-        >
-          {saving ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : null}
-          Add for review
-        </Button>
-      </SheetFooter>
+      <SheetActions
+        onCancel={() => onOpenChange(false)}
+        onConfirm={() =>
+          startSaving(async () => {
+            setError(null);
+            const result = await queueSharedSms({ text }).catch(() => null);
+            if (!result) {
+              setError("Could not add it. Check your connection.");
+              return;
+            }
+            if (!result.ok) {
+              setError(result.error);
+              return;
+            }
+            toast.success(
+              result.data.duplicate
+                ? "That SMS is already here"
+                : "Added for review",
+            );
+            onOpenChange(false);
+            onAdded();
+          })
+        }
+        saving={saving}
+        disabled={text.trim() === ""}
+      >
+        Add for review
+      </SheetActions>
     </ResponsiveSheet>
   );
 }
@@ -648,7 +627,7 @@ function ReviewSheet({
               onClick={() => void onApprove(item, draft)}
             >
               {busy ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                <Spinner />
               ) : (
                 <Check className="size-4" aria-hidden="true" />
               )}

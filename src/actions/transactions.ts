@@ -28,10 +28,8 @@ import {
 } from "@/lib/queries/transactions";
 import {
   type CreateTransactionInput,
-  type RestoreTransactionInput,
   type UpdateTransactionInput,
   createTransactionSchema,
-  restoreTransactionSchema,
   type TransactionFilters,
   transactionFiltersSchema,
   moveTransactionsSchema,
@@ -385,52 +383,6 @@ export async function setWorthIt(input: {
 
   revalidateRecords();
   return ok(undefined);
-}
-
-/**
- * Puts back a record the user has just deleted, id and all.
- *
- * Undo has to restore the same row rather than a copy: anything that
- * referenced it, a recurring rule, a link someone kept open, should still
- * point at the record they got back.
- */
-export async function restoreTransaction(
-  input: RestoreTransactionInput,
-): Promise<ActionResult<SavedTransaction>> {
-  const parsed = parseInput(restoreTransactionSchema, input);
-  if (!parsed.ok) return parsed;
-
-  const supabase = await createClient();
-  const user = await requireUser(supabase);
-  if (!user.ok) return user;
-
-  const prepared = await prepare(parsed.data.amount, parsed.data.occurredAt);
-  if (!prepared.ok) return fail(prepared.error, prepared.field);
-
-  const { data, error } = await supabase
-    .from("transactions")
-    .insert({
-      id: parsed.data.id,
-      user_id: user.id,
-      type: parsed.data.type,
-      amount: prepared.value.amount,
-      account_id: parsed.data.accountId,
-      to_account_id: parsed.data.toAccountId ?? null,
-      category_id: parsed.data.categoryId ?? null,
-      note: parsed.data.note ?? null,
-      occurred_at: prepared.value.occurredAt,
-      recurring_rule_id: parsed.data.recurringRuleId ?? null,
-      // Only a spend carries it; anything else restores without.
-      worth_it:
-        parsed.data.type === "expense" ? (parsed.data.worthIt ?? null) : null,
-    })
-    .select("id")
-    .single();
-
-  if (error) return failFromDb(error, "Could not undo that.");
-
-  revalidateRecords();
-  return ok({ id: data.id });
 }
 
 /**

@@ -11,7 +11,7 @@ import { z } from "zod";
 
 const uuid = z.string().uuid();
 
-export const budgetMonthSchema = z
+const budgetMonthSchema = z
   .string()
   .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Pick a month.");
 

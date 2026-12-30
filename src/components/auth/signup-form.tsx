@@ -5,7 +5,6 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "@/components/icons";
 import { useForm } from "react-hook-form";
 import { toast } from "@/lib/toast";
 
@@ -15,6 +14,7 @@ import { PasswordHints } from "@/components/auth/password-hints";
 import { Button } from "@/components/ui/button";
 import { FormRow, PasswordInput } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { type SignUpInput, signUpSchema } from "@/lib/schemas/auth";
 
 export function SignupForm() {
@@ -143,7 +143,7 @@ export function SignupForm() {
       >
         {isSubmitting ? (
           <>
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <Spinner />
             Creating account…
           </>
         ) : (

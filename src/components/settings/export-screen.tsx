@@ -2,12 +2,7 @@
 
 import * as React from "react";
 
-import {
-  Download,
-  FileSpreadsheet,
-  FileText,
-  Loader2,
-} from "@/components/icons";
+import { Download, FileSpreadsheet, FileText } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { HeroStat } from "@/components/shared/hero-stat";
@@ -22,6 +17,8 @@ import {
   SelectItem,
   SelectTrigger,
 } from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
+import { FormError } from "@/components/ui/form-error";
 import { cn } from "@/lib/utils";
 import { fileNameOf, saveBlob } from "@/lib/download";
 import { dayDifference } from "@/lib/recurrence";
@@ -193,11 +190,7 @@ export function ExportScreen({
             }}
           />
 
-          {rangeError ? (
-            <p role="alert" className="text-expense text-sm">
-              {rangeError}
-            </p>
-          ) : null}
+          <FormError>{rangeError}</FormError>
         </Card>
       ) : (
         <Card className="p-4">
@@ -227,7 +220,7 @@ export function ExportScreen({
         onClick={() => void download(format)}
       >
         {busy !== null ? (
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          <Spinner />
         ) : (
           <Download className="size-4" aria-hidden="true" />
         )}

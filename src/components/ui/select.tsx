@@ -22,7 +22,6 @@ import { cn } from "@/lib/utils";
  * this language is marked.
  */
 export const Select = SelectPrimitive.Root;
-export const SelectValue = SelectPrimitive.Value;
 
 export const SelectTrigger = React.forwardRef<
   React.ComponentRef<typeof SelectPrimitive.Trigger>,
@@ -120,20 +119,5 @@ export function SelectItem({
       </span>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
     </SelectPrimitive.Item>
-  );
-}
-
-export function SelectLabel({
-  className,
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.Label>) {
-  return (
-    <SelectPrimitive.Label
-      className={cn(
-        "text-text-secondary px-3 pt-2 pb-1 text-sm font-semibold",
-        className,
-      )}
-      {...props}
-    />
   );
 }

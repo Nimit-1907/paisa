@@ -1,9 +1,7 @@
 import { z } from "zod";
 
 /** Four to six digits, and nothing else. */
-export const pinSchema = z
-  .string()
-  .regex(/^[0-9]{4,6}$/, "A PIN is 4 to 6 digits.");
+const pinSchema = z.string().regex(/^[0-9]{4,6}$/, "A PIN is 4 to 6 digits.");
 
 export const unlockSchema = z.object({ pin: pinSchema });
 

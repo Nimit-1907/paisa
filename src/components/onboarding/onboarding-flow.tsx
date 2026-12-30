@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { ArrowLeft, Check, Loader2, Plus, Search } from "@/components/icons";
+import { ArrowLeft, Check, Plus, Search } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { completeOnboarding, startTracking } from "@/actions/profile";
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
 import { AmountInput } from "@/components/shared/amount-input";
+import { Spinner } from "@/components/ui/spinner";
 import {
   type Currency,
   DEFAULT_CURRENCY,
@@ -429,7 +430,7 @@ export function OnboardingFlow({
             >
               {saving ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  <Spinner />
                   Setting up…
                 </>
               ) : (

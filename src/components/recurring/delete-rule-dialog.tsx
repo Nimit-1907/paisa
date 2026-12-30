@@ -2,8 +2,6 @@
 
 import * as React from "react";
 
-import { Loader2 } from "@/components/icons";
-
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
 /**
@@ -107,9 +106,7 @@ export function DeleteRuleDialog({
             onClick={() => onConfirm(withRecords)}
             disabled={pending}
           >
-            {pending ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : null}
+            {pending ? <Spinner /> : null}
             Delete
           </Button>
         </DialogFooter>

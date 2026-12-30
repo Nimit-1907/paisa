@@ -20,7 +20,7 @@ export type SelectedMonth = {
  * Anything unparseable or in the future falls back too, the parameter comes
  * from the URL bar, and a month in 1823 is not worth a query.
  */
-export function selectedMonth(
+function selectedMonth(
   value: string | undefined,
   timeZone: string,
   /** With a payday start, the month you are in can be last calendar month. */

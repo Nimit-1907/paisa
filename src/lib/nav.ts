@@ -169,9 +169,6 @@ export const MORE_GROUPS = [
   },
 ] as const;
 
-/** The same screens as one list, for the command palette. */
-export const MORE_ITEMS = MORE_GROUPS.flatMap((group) => [...group.items]);
-
 /** True for the route itself and anything nested under it. */
 export function isPathActive(href: string, pathname: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);

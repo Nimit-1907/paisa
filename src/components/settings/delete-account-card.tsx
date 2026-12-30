@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Loader2, TriangleAlert } from "@/components/icons";
+import { TriangleAlert } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { useRouter } from "next/navigation";
@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { DELETE_CONFIRMATION } from "@/lib/schemas/profile";
 
 /**
@@ -126,9 +127,7 @@ export function DeleteAccountCard({ email }: { email: string }) {
               disabled={pending || confirm.trim() !== DELETE_CONFIRMATION}
               onClick={() => void run()}
             >
-              {pending ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              ) : null}
+              {pending ? <Spinner /> : null}
               Delete
             </Button>
           </DialogFooter>

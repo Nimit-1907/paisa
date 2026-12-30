@@ -4,7 +4,6 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { mergeCategories } from "@/actions/categories";
@@ -12,10 +11,9 @@ import type { CategoryView } from "@/components/categories/types";
 import {
   ResponsiveSheet,
   SheetBody,
-  SheetFooter,
+  SheetActions,
 } from "@/components/shared/responsive-sheet";
 import { TilePicker } from "@/components/shared/tile-picker";
-import { Button } from "@/components/ui/button";
 
 /**
  * Merge one category into another.
@@ -113,28 +111,14 @@ export function MergeCategorySheet({
           </p>
         )}
       </SheetBody>
-      <SheetFooter>
-        <Button
-          variant="outline"
-          size="main"
-          className="flex-1"
-          disabled={saving}
-          onClick={() => onOpenChange(false)}
-        >
-          Cancel
-        </Button>
-        <Button
-          size="main"
-          className="flex-1"
-          disabled={!into || saving}
-          onClick={() => void merge()}
-        >
-          {saving ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : null}
-          {into ? `Merge into ${into.name}` : "Merge"}
-        </Button>
-      </SheetFooter>
+      <SheetActions
+        onCancel={() => onOpenChange(false)}
+        onConfirm={() => void merge()}
+        saving={saving}
+        disabled={!into}
+      >
+        {into ? `Merge into ${into.name}` : "Merge"}
+      </SheetActions>
     </ResponsiveSheet>
   );
 }

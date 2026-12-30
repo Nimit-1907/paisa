@@ -3,7 +3,6 @@
 import * as React from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "@/components/icons";
 import { useForm } from "react-hook-form";
 import { toast } from "@/lib/toast";
 
@@ -12,6 +11,7 @@ import { CheckEmailNotice } from "@/components/auth/check-email-notice";
 import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { type ResetRequestInput, resetRequestSchema } from "@/lib/schemas/auth";
 
 export function ForgotPasswordForm() {
@@ -86,7 +86,7 @@ export function ForgotPasswordForm() {
       >
         {isSubmitting ? (
           <>
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <Spinner />
             Sending…
           </>
         ) : (

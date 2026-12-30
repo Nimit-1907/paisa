@@ -5,7 +5,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { CheckCircle2, Loader2, Wallet } from "@/components/icons";
+import { CheckCircle2, Wallet } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import {
@@ -26,6 +26,7 @@ import { Section } from "@/components/shared/section";
 import { StickyActionBar } from "@/components/shared/sticky-action-bar";
 import { Card } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { type KeywordMap, guessCategory } from "@/lib/import/category-guess";
 import { type ColumnMapping, autoMap } from "@/lib/import/columns";
 import { type ParsedCsv, parseCsv } from "@/lib/import/csv";
@@ -426,9 +427,7 @@ export function ImportScreen({
               }
               onClick={() => void submit()}
             >
-              {busy || checking ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              ) : null}
+              {busy || checking ? <Spinner /> : null}
               {checking
                 ? "Checking for duplicates"
                 : toImport.length === 0

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { checkShape } from "@/lib/schemas/record-shape";
+
 /**
  * The shape rules, mirrored from the database.
  *
@@ -67,60 +69,6 @@ const transactionFields = {
   occurredAt: z.string().min(1, "Pick a date."),
 };
 
-/** The rules transactions_shape_check enforces, with readable messages. */
-function checkShape(
-  value: {
-    type: TransactionType;
-    accountId: string;
-    toAccountId?: string | null;
-    categoryId?: string | null;
-  },
-  ctx: z.RefinementCtx,
-) {
-  if (value.type === "transfer") {
-    if (!value.toAccountId) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["toAccountId"],
-        message: "Choose the account the money goes to.",
-      });
-    } else if (value.toAccountId === value.accountId) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["toAccountId"],
-        message: "A transfer needs two different accounts.",
-      });
-    }
-
-    if (value.categoryId) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["categoryId"],
-        message:
-          "Transfers move money between accounts, so they have no category.",
-      });
-    }
-
-    return;
-  }
-
-  if (!value.categoryId) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["categoryId"],
-      message: "Pick a category.",
-    });
-  }
-
-  if (value.toAccountId) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["toAccountId"],
-      message: "Only a transfer has a destination account.",
-    });
-  }
-}
-
 export const createTransactionSchema = z
   .object(transactionFields)
   .superRefine(checkShape);
@@ -164,20 +112,8 @@ export const worthItSchema = z.object({
   worthIt: z.boolean().nullable(),
 });
 
-/** Re-inserting a deleted row, id and all, so undo restores exactly it. */
-export const restoreTransactionSchema = z
-  .object({
-    ...transactionFields,
-    id: uuid,
-    recurringRuleId: uuid.nullable().optional(),
-    // So an undone delete keeps its "Worth it?".
-    worthIt: z.boolean().nullable().optional(),
-  })
-  .superRefine(checkShape);
-
 export type CreateTransactionInput = z.input<typeof createTransactionSchema>;
 export type UpdateTransactionInput = z.input<typeof updateTransactionSchema>;
-export type RestoreTransactionInput = z.input<typeof restoreTransactionSchema>;
 
 /* ------------------------------------------------------------- filters --- */
 

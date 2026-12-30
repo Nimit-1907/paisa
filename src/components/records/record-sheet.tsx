@@ -2,13 +2,7 @@
 
 import * as React from "react";
 
-import {
-  ArrowLeftRight,
-  Loader2,
-  Trash2,
-  TriangleAlert,
-  X,
-} from "@/components/icons";
+import { ArrowLeftRight, Trash2, TriangleAlert, X } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import type { SavedTransaction } from "@/actions/transactions";
@@ -58,6 +52,7 @@ import {
   DetailsButton,
   PayeeTagsSheet,
 } from "@/components/records/payee-tags-sheet";
+import { Spinner } from "@/components/ui/spinner";
 
 export type { AccountOption, CategoryOption };
 
@@ -1252,9 +1247,7 @@ export function RecordSheet({
               onClick={requestSave}
               disabled={saving}
             >
-              {saving ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              ) : null}
+              {saving ? <Spinner /> : null}
               <span className="min-w-0 truncate">{saveLabel}</span>
             </Button>
           </footer>

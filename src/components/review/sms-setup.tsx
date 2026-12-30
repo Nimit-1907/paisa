@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { useRouter } from "next/navigation";
-import { Check, Copy, Loader2, RefreshCw } from "@/components/icons";
+import { Check, Copy, RefreshCw } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { addSampleSms, renewSmsLink } from "@/actions/sms";
@@ -13,6 +13,7 @@ import { Section } from "@/components/shared/section";
 import { Card } from "@/components/shared/surface";
 import { SegmentedControl } from "@/components/shared/segmented-control";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { dateFormat } from "@/lib/date-format";
 
 const SHARE_STEPS = {
@@ -137,9 +138,7 @@ export function SmsSetup({
               })
             }
           >
-            {sampling ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : null}
+            {sampling ? <Spinner /> : null}
             Add a sample message
           </Button>
         </Card>
@@ -189,10 +188,7 @@ export function SmsSetup({
                   onClick={() => setConfirming(true)}
                 >
                   {renewing ? (
-                    <Loader2
-                      className="size-4 animate-spin"
-                      aria-hidden="true"
-                    />
+                    <Spinner />
                   ) : (
                     <RefreshCw className="size-4" aria-hidden="true" />
                   )}

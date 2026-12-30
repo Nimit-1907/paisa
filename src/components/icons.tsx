@@ -3,7 +3,6 @@ import * as React from "react";
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import AddSquareIcon from "@hugeicons/core-free-icons/AddSquareIcon";
 import Airplane01Icon from "@hugeicons/core-free-icons/Airplane01Icon";
-import AlarmClockIcon from "@hugeicons/core-free-icons/AlarmClockIcon";
 import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon";
 import ArchiveIcon from "@hugeicons/core-free-icons/ArchiveIcon";
 import ArchiveRestoreIcon from "@hugeicons/core-free-icons/ArchiveRestoreIcon";
@@ -14,7 +13,6 @@ import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import ArrowLeft02Icon from "@hugeicons/core-free-icons/ArrowLeft02Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import ArrowRight02Icon from "@hugeicons/core-free-icons/ArrowRight02Icon";
-import ArrowTurnBackwardIcon from "@hugeicons/core-free-icons/ArrowTurnBackwardIcon";
 import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
 import BalanceScaleIcon from "@hugeicons/core-free-icons/BalanceScaleIcon";
 import BankIcon from "@hugeicons/core-free-icons/BankIcon";
@@ -24,11 +22,8 @@ import Briefcase01Icon from "@hugeicons/core-free-icons/Briefcase01Icon";
 import Bus01Icon from "@hugeicons/core-free-icons/Bus01Icon";
 import Calendar01Icon from "@hugeicons/core-free-icons/Calendar01Icon";
 import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon";
-import CalendarRangeIcon from "@hugeicons/core-free-icons/CalendarRangeIcon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
-import CancelCircleIcon from "@hugeicons/core-free-icons/CancelCircleIcon";
 import Car01Icon from "@hugeicons/core-free-icons/Car01Icon";
-import ChartDecreaseIcon from "@hugeicons/core-free-icons/ChartDecreaseIcon";
 import ChartIncreaseIcon from "@hugeicons/core-free-icons/ChartIncreaseIcon";
 import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02Icon";
 import CheckmarkSquare02Icon from "@hugeicons/core-free-icons/CheckmarkSquare02Icon";
@@ -37,7 +32,6 @@ import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
 import Coffee01Icon from "@hugeicons/core-free-icons/Coffee01Icon";
 import Coins01Icon from "@hugeicons/core-free-icons/Coins01Icon";
 import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon";
-import CopyPlusIcon from "@hugeicons/core-free-icons/CopyPlusIcon";
 import CreditCardIcon from "@hugeicons/core-free-icons/CreditCardIcon";
 import CursorPointer01Icon from "@hugeicons/core-free-icons/CursorPointer01Icon";
 import DashboardSpeed01Icon from "@hugeicons/core-free-icons/DashboardSpeed01Icon";
@@ -53,7 +47,6 @@ import File01Icon from "@hugeicons/core-free-icons/File01Icon";
 import FileUploadIcon from "@hugeicons/core-free-icons/FileUploadIcon";
 import Film01Icon from "@hugeicons/core-free-icons/Film01Icon";
 import FilterHorizontalIcon from "@hugeicons/core-free-icons/FilterHorizontalIcon";
-import FlashIcon from "@hugeicons/core-free-icons/FlashIcon";
 import Fuel01Icon from "@hugeicons/core-free-icons/Fuel01Icon";
 import GameController01Icon from "@hugeicons/core-free-icons/GameController01Icon";
 import GeometricShapes01Icon from "@hugeicons/core-free-icons/GeometricShapes01Icon";
@@ -81,19 +74,16 @@ import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon";
 import Message01Icon from "@hugeicons/core-free-icons/Message01Icon";
 import MoreHorizontalIcon from "@hugeicons/core-free-icons/MoreHorizontalIcon";
 import MoreHorizontalCircle01Icon from "@hugeicons/core-free-icons/MoreHorizontalCircle01Icon";
-import MoreVerticalIcon from "@hugeicons/core-free-icons/MoreVerticalIcon";
 import Mortarboard01Icon from "@hugeicons/core-free-icons/Mortarboard01Icon";
 import MusicNote01Icon from "@hugeicons/core-free-icons/MusicNote01Icon";
 import NextIcon from "@hugeicons/core-free-icons/NextIcon";
 import PauseIcon from "@hugeicons/core-free-icons/PauseIcon";
-import PauseCircleIcon from "@hugeicons/core-free-icons/PauseCircleIcon";
 import PawPrintIcon from "@hugeicons/core-free-icons/PawPrintIcon";
 import PencilEdit01Icon from "@hugeicons/core-free-icons/PencilEdit01Icon";
 import PieChartIcon from "@hugeicons/core-free-icons/PieChartIcon";
 import PiggyBankIcon from "@hugeicons/core-free-icons/PiggyBankIcon";
 import Pizza01Icon from "@hugeicons/core-free-icons/Pizza01Icon";
 import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
-import Playlist01Icon from "@hugeicons/core-free-icons/Playlist01Icon";
 import Pulse01Icon from "@hugeicons/core-free-icons/Pulse01Icon";
 import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon";
 import RepeatIcon from "@hugeicons/core-free-icons/RepeatIcon";
@@ -171,7 +161,6 @@ function icon(name: string, drawing: Drawing): Icon {
   return Glyph;
 }
 
-export const AlarmClock = icon("AlarmClock", AlarmClockIcon);
 export const Archive = icon("Archive", ArchiveIcon);
 export const ArchiveRestore = icon("ArchiveRestore", ArchiveRestoreIcon);
 export const ArrowDownLeft = icon("ArrowDownLeft", ArrowDownLeft01Icon);
@@ -190,7 +179,7 @@ export const Bus = icon("Bus", Bus01Icon);
 export const Calendar = icon("Calendar", Calendar01Icon);
 export const CalendarClock = icon("CalendarClock", Calendar03Icon);
 export const CalendarDays = icon("CalendarDays", Calendar03Icon);
-export const CalendarRange = icon("CalendarRange", CalendarRangeIcon);
+
 export const Car = icon("Car", Car01Icon);
 export const ChartPie = icon("ChartPie", PieChartIcon);
 export const Check = icon("Check", Tick02Icon);
@@ -210,15 +199,14 @@ export const Clock = icon("Clock", Clock01Icon);
 export const Coffee = icon("Coffee", Coffee01Icon);
 export const Coins = icon("Coins", Coins01Icon);
 export const Copy = icon("Copy", Copy01Icon);
-export const CopyPlus = icon("CopyPlus", CopyPlusIcon);
-export const CornerDownLeft = icon("CornerDownLeft", ArrowTurnBackwardIcon);
+
 export const CreditCard = icon("CreditCard", CreditCardIcon);
 export const Database = icon("Database", Database01Icon);
 export const Dog = icon("Dog", Bone01Icon);
 export const Download = icon("Download", Download01Icon);
 export const Dumbbell = icon("Dumbbell", Dumbbell01Icon);
 export const Ellipsis = icon("Ellipsis", MoreHorizontalIcon);
-export const EllipsisVertical = icon("EllipsisVertical", MoreVerticalIcon);
+
 export const Eye = icon("Eye", ViewIcon);
 export const EyeOff = icon("EyeOff", ViewOffIcon);
 export const FileSpreadsheet = icon("FileSpreadsheet", Xls01Icon);
@@ -244,7 +232,7 @@ export const Laptop = icon("Laptop", LaptopIcon);
 export const Layers = icon("Layers", Layers01Icon);
 export const LayoutGrid = icon("LayoutGrid", DashboardSquare01Icon);
 export const Leaf = icon("Leaf", Leaf01Icon);
-export const ListPlus = icon("ListPlus", Playlist01Icon);
+
 export const Loader2 = icon("Loader2", Loading03Icon);
 export const Lock = icon("Lock", LockKeyIcon);
 export const LogOut = icon("LogOut", Logout01Icon);
@@ -255,9 +243,9 @@ export const Minus = icon("Minus", MinusSignIcon);
 export const Moon = icon("Moon", Moon02Icon);
 export const MousePointerClick = icon("MousePointerClick", CursorPointer01Icon);
 export const Music = icon("Music", MusicNote01Icon);
-export const OctagonX = icon("OctagonX", CancelCircleIcon);
+
 export const Pause = icon("Pause", PauseIcon);
-export const PauseCircle = icon("PauseCircle", PauseCircleIcon);
+
 export const PawPrint = icon("PawPrint", PawPrintIcon);
 export const Pencil = icon("Pencil", PencilEdit01Icon);
 export const PiggyBank = icon("PiggyBank", PiggyBankIcon);
@@ -269,7 +257,7 @@ export const Receipt = icon("Receipt", Invoice01Icon);
 export const ReceiptText = icon("ReceiptText", Invoice01Icon);
 export const RefreshCw = icon("RefreshCw", RefreshIcon);
 export const Repeat = icon("Repeat", RepeatIcon);
-export const Repeat2 = icon("Repeat2", RepeatIcon);
+
 export const RotateCcw = icon("RotateCcw", RotateCcwIcon);
 export const Scale = icon("Scale", BalanceScaleIcon);
 export const Search = icon("Search", Search01Icon);
@@ -298,7 +286,7 @@ export const ThumbsUp = icon("ThumbsUp", ThumbsUpIcon);
 export const Ticket = icon("Ticket", Ticket01Icon);
 export const Train = icon("Train", Train01Icon);
 export const Trash2 = icon("Trash2", Delete02Icon);
-export const TrendingDown = icon("TrendingDown", ChartDecreaseIcon);
+
 export const TrendingUp = icon("TrendingUp", ChartIncreaseIcon);
 export const TriangleAlert = icon("TriangleAlert", Alert02Icon);
 export const Tv = icon("Tv", Tv01Icon);
@@ -313,7 +301,6 @@ export const Wallet = icon("Wallet", Wallet01Icon);
 export const Wifi = icon("Wifi", Wifi01Icon);
 export const Wrench = icon("Wrench", Wrench01Icon);
 export const X = icon("X", Cancel01Icon);
-export const Zap = icon("Zap", FlashIcon);
 
 /** Hugeicons has no backspace, so this one is drawn in the same stroke. */
 export const Delete = icon("Delete", [

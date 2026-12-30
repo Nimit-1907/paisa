@@ -9,14 +9,14 @@ const groupName = z
   .min(1, "Give the group a name.")
   .max(60, "That name is a bit long.");
 
-export const memberName = z
+const memberName = z
   .string()
   .trim()
   .min(1, "Enter a name.")
   .max(40, "That name is a bit long.");
 
 /** At most 50 people in a group, you included. */
-export const GROUP_LIMIT = 50;
+const GROUP_LIMIT = 50;
 
 export const createGroupSchema = z
   .object({

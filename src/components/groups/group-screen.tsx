@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import {
   Check,
   HandCoins,
-  Loader2,
   LogOut,
   Pencil,
   Plus,
@@ -41,6 +40,7 @@ import {
   ResponsiveSheet,
   SheetBody,
   SheetFooter,
+  SheetActions,
 } from "@/components/shared/responsive-sheet";
 import { ActionRow } from "@/components/shared/action-row";
 import { HeadingButton } from "@/components/shared/heading-button";
@@ -711,29 +711,14 @@ function RenameGroupSheet({
           )}
         </FormRow>
       </SheetBody>
-      <SheetFooter>
-        <Button
-          variant="outline"
-          size="main"
-          className="flex-1"
-          onClick={() => onOpenChange(false)}
-        >
-          Cancel
-        </Button>
-        <Button
-          size="main"
-          className="flex-1"
-          disabled={saving || !name.trim()}
-          onClick={() => void save()}
-        >
-          {saving ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Check className="size-4" aria-hidden="true" />
-          )}
-          Save name
-        </Button>
-      </SheetFooter>
+      <SheetActions
+        onCancel={() => onOpenChange(false)}
+        onConfirm={() => void save()}
+        saving={saving}
+        disabled={!name.trim()}
+      >
+        Save name
+      </SheetActions>
     </ResponsiveSheet>
   );
 }

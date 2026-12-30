@@ -2,12 +2,14 @@
 
 import * as React from "react";
 
-import { KeyRound, Loader2 } from "@/components/icons";
+import { KeyRound } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { changePassword } from "@/actions/profile";
 import { Button } from "@/components/ui/button";
 import { FormRow, PasswordInput } from "@/components/ui/form-row";
+import { Spinner } from "@/components/ui/spinner";
+import { FormError } from "@/components/ui/form-error";
 
 /**
  * Change password, collapsed until asked for.
@@ -142,11 +144,7 @@ export function ChangePasswordCard() {
             )}
           </FormRow>
 
-          {error && !errorField ? (
-            <p role="alert" className="text-expense text-sm">
-              {error}
-            </p>
-          ) : null}
+          <FormError>{error && !errorField ? error : null}</FormError>
 
           <Button
             size="touch"
@@ -154,9 +152,7 @@ export function ChangePasswordCard() {
             disabled={saving || !current || !next || !confirm}
             onClick={() => void submit()}
           >
-            {saving ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : null}
+            {saving ? <Spinner /> : null}
             Change password
           </Button>
         </div>

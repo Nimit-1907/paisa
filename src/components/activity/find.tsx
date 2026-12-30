@@ -7,11 +7,12 @@ import {
   TypedRecord,
   useTypedRecord,
 } from "@/components/activity/typed-record";
-import { Loader2, Plus, Search, X } from "@/components/icons";
+import { Plus, Search, X } from "@/components/icons";
 import { Amount } from "@/components/shared/amount";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { useBackLayer } from "@/hooks/use-back-layer";
 import { dateFormat } from "@/lib/date-format";
 import { localDay } from "@/lib/record-list";
@@ -283,7 +284,7 @@ export function Find({
           role="status"
           className="text-text-secondary flex items-center justify-center gap-2 py-12"
         >
-          <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+          <Spinner className="size-5" />
           Searching every month
         </p>
       ) : null}

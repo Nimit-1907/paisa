@@ -21,7 +21,7 @@ export function fail(error: string, field?: string): ActionResult<never> {
 }
 
 /** Pulls the first message out of a zod flatten() result. */
-export function firstIssue(fieldErrors: Record<string, string[] | undefined>): {
+function firstIssue(fieldErrors: Record<string, string[] | undefined>): {
   error: string;
   field?: string;
 } {

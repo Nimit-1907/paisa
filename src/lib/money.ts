@@ -9,10 +9,10 @@
  */
 
 /** Minor units per major unit for most currencies (₹1 = 100 paise). */
-export const DEFAULT_DECIMALS = 2;
+const DEFAULT_DECIMALS = 2;
 
 /** Default currency for new users (CLAUDE.md: ₹ INR, user-changeable). */
-export const DEFAULT_CURRENCY_SYMBOL = "₹";
+const DEFAULT_CURRENCY_SYMBOL = "₹";
 
 /** Currency symbols that use the Indian 2-2-3 grouping (₹1,23,456.78). */
 const INDIAN_GROUPING_SYMBOLS = new Set(["₹", "Rs", "Rs.", "INR", "₨"]);

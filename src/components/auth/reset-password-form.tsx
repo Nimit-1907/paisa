@@ -5,13 +5,13 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "@/components/icons";
 import { useForm } from "react-hook-form";
 import { toast } from "@/lib/toast";
 
 import { updatePassword } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
 import { FormRow, PasswordInput } from "@/components/ui/form-row";
+import { Spinner } from "@/components/ui/spinner";
 import {
   type UpdatePasswordInput,
   updatePasswordSchema,
@@ -99,7 +99,7 @@ export function ResetPasswordForm() {
       >
         {isSubmitting ? (
           <>
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <Spinner />
             Saving…
           </>
         ) : (

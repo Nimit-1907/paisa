@@ -4,7 +4,6 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { createRecurringRule, updateRecurringRule } from "@/actions/recurring";
@@ -21,14 +20,14 @@ import {
 import {
   ResponsiveSheet,
   SheetBody,
-  SheetFooter,
+  SheetActions,
 } from "@/components/shared/responsive-sheet";
-import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/shared/segmented-control";
 import { Stepper } from "@/components/shared/stepper";
 import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FormError } from "@/components/ui/form-error";
 import { minorToAmountText } from "@/lib/amount";
 import { describeSchedule } from "@/lib/recurrence";
 import type { RecurringRule } from "@/lib/recurring-rule";
@@ -387,11 +386,11 @@ export function RuleSheet({
             invalid={errorField === "endDate"}
           />
 
-          {errorField === "nextRunOn" || errorField === "endDate" ? (
-            <p role="alert" className="text-expense text-sm">
-              {error}
-            </p>
-          ) : null}
+          <FormError>
+            {errorField === "nextRunOn" || errorField === "endDate"
+              ? error
+              : null}
+          </FormError>
 
           {preview ? (
             <p className="text-text-secondary text-sm" aria-live="polite">
@@ -400,35 +399,17 @@ export function RuleSheet({
           ) : null}
         </div>
 
-        {error && !errorField ? (
-          <p role="alert" className="text-expense text-sm">
-            {error}
-          </p>
-        ) : null}
+        <FormError>{error && !errorField ? error : null}</FormError>
       </SheetBody>
 
-      <SheetFooter>
-        <Button
-          variant="outline"
-          size="main"
-          className="flex-1"
-          onClick={() => onOpenChange(false)}
-          disabled={saving}
-        >
-          Cancel
-        </Button>
-        <Button
-          size="main"
-          className="flex-1"
-          onClick={() => void save()}
-          disabled={saving || !canSave}
-        >
-          {saving ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : null}
-          {rule ? "Save changes" : "Add recurring"}
-        </Button>
-      </SheetFooter>
+      <SheetActions
+        onCancel={() => onOpenChange(false)}
+        onConfirm={() => void save()}
+        saving={saving}
+        disabled={!canSave}
+      >
+        {rule ? "Save changes" : "Add recurring"}
+      </SheetActions>
     </ResponsiveSheet>
   );
 }

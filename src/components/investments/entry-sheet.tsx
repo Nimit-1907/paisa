@@ -2,7 +2,6 @@
 
 import * as React from "react";
 
-import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { createEntry, updateEntry } from "@/actions/investments";
@@ -12,12 +11,13 @@ import { DatePicker } from "@/components/shared/date-picker";
 import {
   ResponsiveSheet,
   SheetBody,
-  SheetFooter,
+  SheetActions,
 } from "@/components/shared/responsive-sheet";
 import { SegmentedControl } from "@/components/shared/segmented-control";
 import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
+import { FormError } from "@/components/ui/form-error";
 import { minorToAmountText, parseAmount } from "@/lib/amount";
 import type {
   Investment,
@@ -282,35 +282,17 @@ export function EntrySheet({
           )}
         </FormRow>
 
-        {error && !field ? (
-          <p role="alert" className="text-expense text-sm">
-            {error}
-          </p>
-        ) : null}
+        <FormError>{error && !field ? error : null}</FormError>
       </SheetBody>
 
-      <SheetFooter>
-        <Button
-          variant="outline"
-          size="main"
-          className="flex-1"
-          onClick={() => onOpenChange(false)}
-          disabled={saving}
-        >
-          Cancel
-        </Button>
-        <Button
-          size="main"
-          className="flex-1"
-          onClick={() => void save()}
-          disabled={saving || !amount.trim() || !date}
-        >
-          {saving ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : null}
-          {entry ? "Save changes" : "Save"}
-        </Button>
-      </SheetFooter>
+      <SheetActions
+        onCancel={() => onOpenChange(false)}
+        onConfirm={() => void save()}
+        saving={saving}
+        disabled={!amount.trim() || !date}
+      >
+        {entry ? "Save changes" : "Save"}
+      </SheetActions>
     </ResponsiveSheet>
   );
 }

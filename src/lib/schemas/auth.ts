@@ -9,12 +9,12 @@ import { z } from "zod";
  * client-side check is a courtesy, never the gate.
  */
 
-export const passwordSchema = z
+const passwordSchema = z
   .string()
   .min(8, "Use at least 8 characters.")
   .max(72, "Passwords are limited to 72 characters.");
 
-export const emailSchema = z
+const emailSchema = z
   .string()
   .trim()
   .min(1, "Enter your email address.")

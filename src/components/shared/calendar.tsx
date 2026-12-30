@@ -27,20 +27,20 @@ function format(year: number, month: number, date: number): string {
 }
 
 /** The first of the month a day falls in. */
-export function monthStart(day: string): string {
+function monthStart(day: string): string {
   const at = parts(day);
   return format(at.year, at.month, 1);
 }
 
 /** `n` months on from the first of a month, still the first. */
-export function shiftMonth(firstOfMonth: string, by: number): string {
+function shiftMonth(firstOfMonth: string, by: number): string {
   const at = parts(firstOfMonth);
   const moved = new Date(Date.UTC(at.year, at.month - 1 + by, 1));
   return format(moved.getUTCFullYear(), moved.getUTCMonth() + 1, 1);
 }
 
 /** How many days the month holds. */
-export function daysInMonth(firstOfMonth: string): number {
+function daysInMonth(firstOfMonth: string): number {
   const at = parts(firstOfMonth);
   return new Date(Date.UTC(at.year, at.month, 0)).getUTCDate();
 }

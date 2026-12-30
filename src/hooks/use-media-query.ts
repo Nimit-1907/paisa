@@ -8,7 +8,7 @@ import * as React from "react";
  * Returns `false` on the server and during the first client render, so always
  * design the mobile branch as the default (CLAUDE.md: mobile first).
  */
-export function useMediaQuery(query: string): boolean {
+function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = React.useState(false);
 
   React.useEffect(() => {

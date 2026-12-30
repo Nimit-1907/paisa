@@ -56,7 +56,7 @@ import { dateFormat } from "@/lib/date-format";
  */
 
 /** Today in the profile's time zone, the same day Records calls today. */
-export function useToday(): string {
+function useToday(): string {
   return localToday(useTimeZone());
 }
 
@@ -224,7 +224,7 @@ function DateEntry({
  * and a different control on every browser. `value` is `HH:MM` on the
  * 24-hour clock either way.
  */
-export function TimeInput({
+function TimeInput({
   id,
   value,
   onChange,
@@ -1133,7 +1133,7 @@ export function DateRangeField({
 }
 
 /** The ranges people ask for by name, as pills. */
-export function RangePresetPills({
+function RangePresetPills({
   from,
   to,
   today,

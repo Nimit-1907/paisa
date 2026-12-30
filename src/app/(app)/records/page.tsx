@@ -19,6 +19,7 @@ import { rangeLabel } from "@/lib/records-window";
 import { getPendingSmsCount } from "@/lib/queries/sms";
 import { localToday } from "@/lib/recurring-check";
 import { transactionFiltersSchema } from "@/lib/schemas/transactions";
+import { type SearchParams, singleParams } from "@/lib/search-params";
 
 export const viewport: Viewport = { themeColor: GROUND_BAR };
 
@@ -36,15 +37,9 @@ const MONTH_ROWS = 200;
 export default async function RecordsPage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: Promise<SearchParams>;
 }) {
-  const params = await searchParams;
-  const single = Object.fromEntries(
-    Object.entries(params).map(([key, value]) => [
-      key,
-      Array.isArray(value) ? value[0] : value,
-    ]),
-  );
+  const single = singleParams(await searchParams);
 
   const { month, timeZone, currency, startDay } = await getMonthContext(
     single.m,

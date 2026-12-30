@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { recordDebt } from "@/actions/people";
@@ -15,12 +14,12 @@ import { DatePicker } from "@/components/shared/date-picker";
 import {
   ResponsiveSheet,
   SheetBody,
-  SheetFooter,
+  SheetActions,
 } from "@/components/shared/responsive-sheet";
 import { SegmentedControl } from "@/components/shared/segmented-control";
-import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
+import { FormError } from "@/components/ui/form-error";
 
 export type PersonOption = { id: string; name: string };
 export type { AccountChoice };
@@ -238,35 +237,17 @@ export function DebtEntrySheet({
           )}
         </FormRow>
 
-        {error && !error.field ? (
-          <p role="alert" className="text-expense text-sm">
-            {error.message}
-          </p>
-        ) : null}
+        <FormError>{error && !error.field ? error.message : null}</FormError>
       </SheetBody>
 
-      <SheetFooter>
-        <Button
-          variant="outline"
-          size="main"
-          className="flex-1"
-          onClick={() => onOpenChange(false)}
-          disabled={saving}
-        >
-          Cancel
-        </Button>
-        <Button
-          size="main"
-          className="flex-1"
-          disabled={saving || !canSave}
-          onClick={() => void save()}
-        >
-          {saving ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : null}
-          {direction === "lent" ? "Save money lent" : "Save money borrowed"}
-        </Button>
-      </SheetFooter>
+      <SheetActions
+        onCancel={() => onOpenChange(false)}
+        onConfirm={() => void save()}
+        saving={saving}
+        disabled={!canSave}
+      >
+        {direction === "lent" ? "Save money lent" : "Save money borrowed"}
+      </SheetActions>
     </ResponsiveSheet>
   );
 }

@@ -4,12 +4,14 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Loader2, Lock } from "@/components/icons";
+import { Lock } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { removeAppPin, setAppPin, type PinOutcome } from "@/actions/app-lock";
 import { Button } from "@/components/ui/button";
 import { FormRow, PasswordInput } from "@/components/ui/form-row";
+import { Spinner } from "@/components/ui/spinner";
+import { FormError } from "@/components/ui/form-error";
 
 type Mode = "set" | "change" | "off";
 
@@ -228,11 +230,7 @@ export function AppLockCard({
             </>
           )}
 
-          {error && !errorField ? (
-            <p role="alert" className="text-expense text-sm">
-              {error}
-            </p>
-          ) : null}
+          <FormError>{error && !errorField ? error : null}</FormError>
 
           <Button
             type="submit"
@@ -241,9 +239,7 @@ export function AppLockCard({
             variant={mode === "off" ? "destructive" : "default"}
             disabled={saving}
           >
-            {saving ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : null}
+            {saving ? <Spinner /> : null}
             {mode === "off"
               ? "Turn off app lock"
               : mode === "set"

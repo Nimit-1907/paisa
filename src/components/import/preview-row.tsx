@@ -24,7 +24,7 @@ const DAY = dateFormat({
 });
 
 /** "5 Nov 2026", read as a calendar day, never shifted by a timezone. */
-export function dayLabel(date: string): string {
+function dayLabel(date: string): string {
   return DAY.format(new Date(`${date}T00:00:00Z`));
 }
 

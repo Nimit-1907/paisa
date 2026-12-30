@@ -162,10 +162,6 @@ export const KIND_META: Record<InvestmentKind, KindMeta> = {
   },
 };
 
-export function isInvestmentKind(value: string): value is InvestmentKind {
-  return (INVESTMENT_KINDS as readonly string[]).includes(value);
-}
-
 // ---------------------------------------------------------------- cadence --
 
 /**

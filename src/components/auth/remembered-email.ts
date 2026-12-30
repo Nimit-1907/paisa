@@ -31,14 +31,6 @@ export function rememberedEmail(): string {
   }
 }
 
-export function forgetEmail(): void {
-  try {
-    window.localStorage.removeItem(KEY);
-  } catch {
-    // As above.
-  }
-}
-
 /**
  * The address to fill in, or null to leave the field as it is.
  *

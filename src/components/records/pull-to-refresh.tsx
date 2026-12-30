@@ -2,7 +2,8 @@
 
 import * as React from "react";
 
-import { Loader2, RefreshCw } from "@/components/icons";
+import { RefreshCw } from "@/components/icons";
+import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/lib/toast";
 
 import { usePrefersReducedMotion } from "@/lib/motion";
@@ -137,7 +138,7 @@ export function PullToRefresh({
         >
           {refreshing ? (
             <>
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              <Spinner />
               Refreshing
             </>
           ) : (

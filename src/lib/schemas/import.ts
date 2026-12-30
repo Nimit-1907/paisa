@@ -41,7 +41,7 @@ const minorUnits = z
     return minor > 0n && minor <= BigInt(Number.MAX_SAFE_INTEGER);
   }, "An amount has to be more than zero.");
 
-export const importRowSchema = z.object({
+const importRowSchema = z.object({
   type: z.enum(["expense", "income"]),
   amount: minorUnits,
   date: day,

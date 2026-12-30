@@ -336,10 +336,6 @@
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
-@utility px-safe {
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
-}
 
 /*
  * Clearance under the floating dock: 16px inset + 64px dock + breathing
@@ -439,17 +435,6 @@
  * The motions this app uses, as keyframes. Durations and easings are
  * named here so a component cannot invent its own.
  */
-@keyframes paisa-rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /*
  * The new row, washed in the accent and fading back to its surface.
  *
@@ -464,10 +449,6 @@
   to {
     background-color: var(--background);
   }
-}
-
-@utility rise-in {
-  animation: paisa-rise 400ms cubic-bezier(0.165, 0.84, 0.44, 1) both;
 }
 
 @utility row-highlight {

@@ -3,18 +3,19 @@
 import * as React from "react";
 
 import { useRouter } from "next/navigation";
-import { Loader2, Plus, X } from "@/components/icons";
+import { Plus, X } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { createGroup } from "@/actions/groups";
 import {
   ResponsiveSheet,
   SheetBody,
-  SheetFooter,
+  SheetActions,
 } from "@/components/shared/responsive-sheet";
 import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
+import { FormError } from "@/components/ui/form-error";
 
 /**
  * A new group: its name, what the others call you, and the people in it.
@@ -198,35 +199,17 @@ export function NewGroupSheet({
           )}
         </FormRow>
 
-        {error && !error.field ? (
-          <p role="alert" className="text-expense text-sm">
-            {error.message}
-          </p>
-        ) : null}
+        <FormError>{error && !error.field ? error.message : null}</FormError>
       </SheetBody>
 
-      <SheetFooter>
-        <Button
-          variant="outline"
-          size="main"
-          className="flex-1"
-          onClick={() => onOpenChange(false)}
-          disabled={saving}
-        >
-          Cancel
-        </Button>
-        <Button
-          size="main"
-          className="flex-1"
-          disabled={saving || !name.trim() || !myName.trim()}
-          onClick={() => void save()}
-        >
-          {saving ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : null}
-          Add group
-        </Button>
-      </SheetFooter>
+      <SheetActions
+        onCancel={() => onOpenChange(false)}
+        onConfirm={() => void save()}
+        saving={saving}
+        disabled={!name.trim() || !myName.trim()}
+      >
+        Add group
+      </SheetActions>
     </ResponsiveSheet>
   );
 }

@@ -101,7 +101,7 @@ function useFieldClearOfBar(
  * behind it. Zero everywhere there is no keyboard, which includes every
  * desktop browser and every browser without the API.
  */
-export function useKeyboardInset(): number {
+function useKeyboardInset(): number {
   const [inset, setInset] = React.useState(0);
 
   React.useEffect(() => {

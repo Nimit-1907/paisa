@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { useRouter } from "next/navigation";
-import { Check, Loader2, Pencil, Plus, Trash2, X } from "@/components/icons";
+import { Check, Pencil, Plus, Trash2, X } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { addMember, removeMember, renameMember } from "@/actions/groups";
@@ -13,6 +13,7 @@ import {
 } from "@/components/shared/responsive-sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import type { GroupMember } from "@/lib/queries/groups";
 
 /**
@@ -106,7 +107,7 @@ export function PeopleSheet({
             disabled={!typed.trim() || busy !== null}
           >
             {busy === "add" ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              <Spinner />
             ) : (
               <Plus className="size-4" aria-hidden="true" />
             )}
@@ -209,10 +210,7 @@ export function PeopleSheet({
                     }
                   >
                     {busy === member.id ? (
-                      <Loader2
-                        className="size-4 animate-spin"
-                        aria-hidden="true"
-                      />
+                      <Spinner />
                     ) : (
                       <Trash2 className="size-4" aria-hidden="true" />
                     )}

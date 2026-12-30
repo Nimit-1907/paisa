@@ -4,7 +4,6 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { recordPayout } from "@/actions/investments";
@@ -14,9 +13,8 @@ import { DatePicker, formatDay } from "@/components/shared/date-picker";
 import {
   ResponsiveSheet,
   SheetBody,
-  SheetFooter,
+  SheetActions,
 } from "@/components/shared/responsive-sheet";
-import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -161,28 +159,14 @@ export function PayoutSheet({
         </div>
       </SheetBody>
 
-      <SheetFooter>
-        <Button
-          variant="outline"
-          size="main"
-          className="flex-1"
-          onClick={() => onOpenChange(false)}
-          disabled={saving}
-        >
-          Cancel
-        </Button>
-        <Button
-          size="main"
-          className="flex-1"
-          onClick={() => void save()}
-          disabled={saving || !amount.trim() || !date}
-        >
-          {saving ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : null}
-          Save payout
-        </Button>
-      </SheetFooter>
+      <SheetActions
+        onCancel={() => onOpenChange(false)}
+        onConfirm={() => void save()}
+        saving={saving}
+        disabled={!amount.trim() || !date}
+      >
+        Save payout
+      </SheetActions>
     </ResponsiveSheet>
   );
 }

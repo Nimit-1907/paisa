@@ -10,6 +10,7 @@ import {
   SelectTrigger,
 } from "@/components/ui/select";
 import type { ImportAccount } from "@/components/import/types";
+import { FormError } from "@/components/ui/form-error";
 import type { AmountMode, ColumnMapping } from "@/lib/import/columns";
 import { DATE_FORMATS, type DateFormat } from "@/lib/import/date-text";
 import type { SignConvention } from "@/lib/import/rows";
@@ -17,7 +18,7 @@ import type { SignConvention } from "@/lib/import/rows";
 const NONE = "none";
 
 /** A column's name, or its position when the header cell is empty. */
-export function columnLabel(headers: string[], index: number): string {
+function columnLabel(headers: string[], index: number): string {
   return headers[index] || `Column ${index + 1}`;
 }
 
@@ -232,11 +233,7 @@ export function ColumnStep({
         onChange={(category) => set({ category })}
       />
 
-      {problem ? (
-        <p role="alert" className="text-expense text-sm">
-          {problem}
-        </p>
-      ) : null}
+      <FormError>{problem}</FormError>
     </Card>
   );
 }

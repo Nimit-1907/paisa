@@ -4,7 +4,6 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { createGoal, updateGoal } from "@/actions/investments";
@@ -14,11 +13,11 @@ import { DatePicker } from "@/components/shared/date-picker";
 import {
   ResponsiveSheet,
   SheetBody,
-  SheetFooter,
+  SheetActions,
 } from "@/components/shared/responsive-sheet";
-import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
+import { FormError } from "@/components/ui/form-error";
 import { minorToAmountText } from "@/lib/amount";
 import type { InvestmentGoal } from "@/lib/investments";
 import { type TintKey, TINT_KEYS } from "@/lib/tokens";
@@ -177,35 +176,17 @@ export function GoalSheet({
             />
           ) : null}
 
-          {error && !field ? (
-            <p role="alert" className="text-expense text-sm">
-              {error}
-            </p>
-          ) : null}
+          <FormError>{error && !field ? error : null}</FormError>
         </SheetBody>
 
-        <SheetFooter>
-          <Button
-            variant="outline"
-            size="main"
-            className="flex-1"
-            onClick={() => onOpenChange(false)}
-            disabled={saving}
-          >
-            Cancel
-          </Button>
-          <Button
-            size="main"
-            className="flex-1"
-            onClick={() => void save()}
-            disabled={saving || !name.trim()}
-          >
-            {saving ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : null}
-            {goal ? "Save changes" : "Add goal"}
-          </Button>
-        </SheetFooter>
+        <SheetActions
+          onCancel={() => onOpenChange(false)}
+          onConfirm={() => void save()}
+          saving={saving}
+          disabled={!name.trim()}
+        >
+          {goal ? "Save changes" : "Add goal"}
+        </SheetActions>
       </ResponsiveSheet>
     </>
   );

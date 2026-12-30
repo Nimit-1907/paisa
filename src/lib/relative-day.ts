@@ -41,15 +41,3 @@ export function daysAway(day: string, today: string): string {
 
   return difference > 0 ? `in ${difference} days` : `${-difference} days ago`;
 }
-
-/**
- * The same thing for a place with no date beside it, so anything further off
- * than a few days falls back to naming the day.
- */
-export function relativeDay(day: string, today: string): string {
-  const difference = dayDifference(today, day);
-
-  return difference > -2 && difference < 7
-    ? daysAway(day, today)
-    : `on ${dayLabel(day)}`;
-}

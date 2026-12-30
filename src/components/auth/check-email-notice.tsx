@@ -2,10 +2,11 @@
 
 import * as React from "react";
 
-import { Loader2, MailCheck } from "@/components/icons";
+import { MailCheck } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import type { ActionResult } from "@/lib/action-result";
 
 /** How long before offering to send it again. */
@@ -104,7 +105,7 @@ export function CheckEmailNotice({
           >
             {sending ? (
               <>
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                <Spinner />
                 Sending…
               </>
             ) : (

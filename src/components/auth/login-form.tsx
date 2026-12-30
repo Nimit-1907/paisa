@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "@/components/icons";
 import { useForm } from "react-hook-form";
 import { toast } from "@/lib/toast";
 
@@ -19,6 +18,7 @@ import {
 import { FormRow, PasswordInput } from "@/components/ui/form-row";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { type SignInInput, signInSchema } from "@/lib/schemas/auth";
 
 export function LoginForm({ next }: { next?: string }) {
@@ -138,7 +138,7 @@ export function LoginForm({ next }: { next?: string }) {
       >
         {isSubmitting ? (
           <>
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <Spinner />
             Signing in…
           </>
         ) : (

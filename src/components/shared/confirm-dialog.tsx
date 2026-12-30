@@ -2,8 +2,6 @@
 
 import * as React from "react";
 
-import { Loader2 } from "@/components/icons";
-
 import { useBackLayer } from "@/hooks/use-back-layer";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * Confirmation for something that cannot be undone.
@@ -79,9 +78,7 @@ export function ConfirmDialog({
               onClick={onConfirm}
               disabled={pending}
             >
-              {pending ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              ) : null}
+              {pending ? <Spinner /> : null}
               {confirmLabel}
             </Button>
           ) : null}

@@ -4,13 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import {
-  Archive,
-  ArchiveRestore,
-  Loader2,
-  Merge,
-  Trash2,
-} from "@/components/icons";
+import { Archive, ArchiveRestore, Merge, Trash2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import {
@@ -26,7 +20,7 @@ import { IconPicker } from "@/components/shared/icon-picker";
 import {
   ResponsiveSheet,
   SheetBody,
-  SheetFooter,
+  SheetActions,
 } from "@/components/shared/responsive-sheet";
 import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
@@ -36,6 +30,7 @@ import { DEFAULT_TINT, type TintKey, isTint, tintForName } from "@/lib/tokens";
 import { DEFAULT_CATEGORY_ICON } from "@/lib/icons";
 import type { CategoryKind } from "@/lib/schemas/categories";
 import { lazySheet } from "@/components/shared/lazy-sheet";
+import { FormError } from "@/components/ui/form-error";
 
 const MergeCategorySheet = lazySheet(() =>
   import("@/components/categories/merge-category-sheet").then(
@@ -182,11 +177,7 @@ export function CategoryFormSheet({
             <IconPicker value={icon} onChange={setIcon} />
           </div>
 
-          {error && !field ? (
-            <p role="alert" className="text-expense text-sm">
-              {error}
-            </p>
-          ) : null}
+          <FormError>{error && !field ? error : null}</FormError>
 
           {category ? (
             <div className="space-y-2 border-t pt-4">
@@ -259,42 +250,22 @@ export function CategoryFormSheet({
           ) : null}
         </SheetBody>
 
-        <SheetFooter>
-          <Button
-            variant="outline"
-            size="main"
-            className="flex-1"
-            onClick={() => onOpenChange(false)}
-            disabled={saving}
-          >
-            Cancel
-          </Button>
-          <Button
-            size="main"
-            className="flex-1"
-            disabled={saving || name.trim().length === 0}
-            onClick={() =>
-              void run(
-                () =>
-                  category
-                    ? updateCategory({ id: category.id, name, icon, tint })
-                    : createCategory({ kind, name, icon, tint }),
-                category ? "Category updated" : "Category added",
-              )
-            }
-          >
-            {saving ? (
-              <>
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                Saving…
-              </>
-            ) : category ? (
-              "Save changes"
-            ) : (
-              "Add category"
-            )}
-          </Button>
-        </SheetFooter>
+        <SheetActions
+          onCancel={() => onOpenChange(false)}
+          onConfirm={() =>
+            void run(
+              () =>
+                category
+                  ? updateCategory({ id: category.id, name, icon, tint })
+                  : createCategory({ kind, name, icon, tint }),
+              category ? "Category updated" : "Category added",
+            )
+          }
+          saving={saving}
+          disabled={name.trim().length === 0}
+        >
+          {category ? "Save changes" : "Add category"}
+        </SheetActions>
       </ResponsiveSheet>
 
       {category ? (

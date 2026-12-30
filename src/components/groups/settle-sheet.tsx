@@ -3,7 +3,6 @@
 import * as React from "react";
 
 import { useRouter } from "next/navigation";
-import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { settleUp } from "@/actions/groups";
@@ -20,9 +19,8 @@ import { CategoryPicker } from "@/components/shared/picker-button";
 import {
   ResponsiveSheet,
   SheetBody,
-  SheetFooter,
+  SheetActions,
 } from "@/components/shared/responsive-sheet";
-import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
 import { Label } from "@/components/ui/label";
 import {
@@ -31,6 +29,7 @@ import {
   SelectItem,
   SelectTrigger,
 } from "@/components/ui/select";
+import { FormError } from "@/components/ui/form-error";
 
 export type SettlePreset = { from: string; to: string; amount: string };
 
@@ -164,11 +163,9 @@ export function SettleSheet({
           {picker("settle-from", "Paid by", from, setFrom)}
           {picker("settle-to", "Paid to", to, setTo)}
         </div>
-        {error?.field === "toMember" ? (
-          <p role="alert" className="text-expense text-sm">
-            {error.message}
-          </p>
-        ) : null}
+        <FormError>
+          {error?.field === "toMember" ? error.message : null}
+        </FormError>
 
         <FormRow
           id="settle-amount"
@@ -233,35 +230,17 @@ export function SettleSheet({
           </p>
         ) : null}
 
-        {error && !error.field ? (
-          <p role="alert" className="text-expense text-sm">
-            {error.message}
-          </p>
-        ) : null}
+        <FormError>{error && !error.field ? error.message : null}</FormError>
       </SheetBody>
 
-      <SheetFooter>
-        <Button
-          variant="outline"
-          size="main"
-          className="flex-1"
-          onClick={() => onOpenChange(false)}
-          disabled={saving}
-        >
-          Cancel
-        </Button>
-        <Button
-          size="main"
-          className="flex-1"
-          disabled={saving || !canSave}
-          onClick={() => void save()}
-        >
-          {saving ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : null}
-          Save payment
-        </Button>
-      </SheetFooter>
+      <SheetActions
+        onCancel={() => onOpenChange(false)}
+        onConfirm={() => void save()}
+        saving={saving}
+        disabled={!canSave}
+      >
+        Save payment
+      </SheetActions>
     </ResponsiveSheet>
   );
 }

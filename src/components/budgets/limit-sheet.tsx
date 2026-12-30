@@ -2,7 +2,6 @@
 
 import * as React from "react";
 
-import { Loader2 } from "@/components/icons";
 import { useCurrency } from "@/components/profile-provider";
 import { AmountDisplay } from "@/components/records/amount-field";
 import { AmountKeypad } from "@/components/shared/amount-keypad";
@@ -12,6 +11,7 @@ import {
   SheetFooter,
 } from "@/components/shared/responsive-sheet";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { formatWith, tryToMinor } from "@/lib/money";
 import { toast } from "@/lib/toast";
 
@@ -148,9 +148,7 @@ export function LimitSheet({
           disabled={saving || !ready}
           onClick={onSave}
         >
-          {saving ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : null}
+          {saving ? <Spinner /> : null}
           {minor <= 0n
             ? "Enter an amount"
             : (missing ??

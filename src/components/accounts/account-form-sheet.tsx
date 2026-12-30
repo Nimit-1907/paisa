@@ -4,7 +4,6 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { createAccount, updateAccount } from "@/actions/accounts";
@@ -15,9 +14,8 @@ import { IconPicker } from "@/components/shared/icon-picker";
 import {
   ResponsiveSheet,
   SheetBody,
-  SheetFooter,
+  SheetActions,
 } from "@/components/shared/responsive-sheet";
-import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
 import { AmountInput } from "@/components/shared/amount-input";
@@ -29,6 +27,7 @@ import {
   SelectTrigger,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { FormError } from "@/components/ui/form-error";
 import { DEFAULT_TINT, type TintKey, isTint } from "@/lib/tokens";
 import { ACCOUNT_TYPE_ICONS, DEFAULT_ACCOUNT_ICON } from "@/lib/icons";
 import { minorToAmountText } from "@/lib/amount";
@@ -337,41 +336,17 @@ export function AccountFormSheet({
           />
         </div>
 
-        {error && !field ? (
-          <p role="alert" className="text-expense text-sm">
-            {error}
-          </p>
-        ) : null}
+        <FormError>{error && !field ? error : null}</FormError>
       </SheetBody>
 
-      <SheetFooter>
-        <Button
-          variant="outline"
-          size="main"
-          className="flex-1"
-          onClick={() => onOpenChange(false)}
-          disabled={saving}
-        >
-          Cancel
-        </Button>
-        <Button
-          size="main"
-          className="flex-1"
-          onClick={save}
-          disabled={saving || name.trim().length === 0}
-        >
-          {saving ? (
-            <>
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              Saving…
-            </>
-          ) : account ? (
-            "Save changes"
-          ) : (
-            "Add account"
-          )}
-        </Button>
-      </SheetFooter>
+      <SheetActions
+        onCancel={() => onOpenChange(false)}
+        onConfirm={save}
+        saving={saving}
+        disabled={name.trim().length === 0}
+      >
+        {account ? "Save changes" : "Add account"}
+      </SheetActions>
     </ResponsiveSheet>
   );
 }

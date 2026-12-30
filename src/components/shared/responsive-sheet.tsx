@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { X } from "@/components/icons";
 
+import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -215,23 +216,44 @@ export function SheetBody({
 }
 
 /**
- * The part of a sheet that does not scroll, directly under the title.
- *
- * The add sheet's type tabs and its amount: the two things that must stay
- * on screen while the categories below them are scrolled, because they are
- * what the keypad at the bottom is editing.
+ * A form sheet's two buttons: Cancel, then the one that saves, named for
+ * what it does. Both wait while it saves, and the second one shows it.
  */
-export function SheetHead({
-  className,
+export function SheetActions({
+  onCancel,
+  onConfirm,
+  saving = false,
+  disabled = false,
   children,
 }: {
-  className?: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+  saving?: boolean;
+  /** Not ready to save yet. Saving already disables both. */
+  disabled?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn("shrink-0 space-y-2 px-4 pb-2 lg:px-0", className)}>
-      {children}
-    </div>
+    <SheetFooter>
+      <Button
+        variant="outline"
+        size="main"
+        className="flex-1"
+        onClick={onCancel}
+        disabled={saving}
+      >
+        Cancel
+      </Button>
+      <Button
+        size="main"
+        className="flex-1"
+        onClick={onConfirm}
+        disabled={saving || disabled}
+      >
+        {saving ? <Spinner /> : null}
+        {children}
+      </Button>
+    </SheetFooter>
   );
 }
 

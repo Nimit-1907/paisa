@@ -15,7 +15,7 @@
  * is the usual defence: the cell reads as text and the apostrophe is not
  * shown.
  */
-export function csvField(value: string | null | undefined): string {
+function csvField(value: string | null | undefined): string {
   const text = value ?? "";
   const guarded = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
 

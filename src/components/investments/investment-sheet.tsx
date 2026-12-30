@@ -4,7 +4,6 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { createInvestment, updateInvestment } from "@/actions/investments";
@@ -14,19 +13,19 @@ import { DatePicker } from "@/components/shared/date-picker";
 import {
   ResponsiveSheet,
   SheetBody,
-  SheetFooter,
+  SheetActions,
 } from "@/components/shared/responsive-sheet";
 import { SegmentedControl } from "@/components/shared/segmented-control";
 import { Stepper } from "@/components/shared/stepper";
 import { Tile } from "@/components/shared/tile";
 import { TilePicker } from "@/components/shared/tile-picker";
-import { Button } from "@/components/ui/button";
 import { AccountSelect } from "@/components/shared/account-select";
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
 import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { FormError } from "@/components/ui/form-error";
 import { minorToAmountText } from "@/lib/amount";
 import {
   CADENCE_LABELS,
@@ -674,11 +673,9 @@ export function InvestmentSheet({
                 )}
               </FormRow>
             </div>
-            {field === "maturityDate" || field === "maturity" ? (
-              <p role="alert" className="text-expense text-sm">
-                {error}
-              </p>
-            ) : null}
+            <FormError>
+              {field === "maturityDate" || field === "maturity" ? error : null}
+            </FormError>
           </fieldset>
         ) : null}
 
@@ -694,43 +691,25 @@ export function InvestmentSheet({
           )}
         </FormRow>
 
-        {(field === "firstDate" ||
-          field === "endDate" ||
-          field === "schedule") &&
-        error ? (
-          <p role="alert" className="text-expense text-sm">
-            {error}
-          </p>
-        ) : null}
-        {error && !field ? (
-          <p role="alert" className="text-expense text-sm">
-            {error}
-          </p>
-        ) : null}
+        <FormError>
+          {(field === "firstDate" ||
+            field === "endDate" ||
+            field === "schedule") &&
+          error
+            ? error
+            : null}
+        </FormError>
+        <FormError>{error && !field ? error : null}</FormError>
       </SheetBody>
 
-      <SheetFooter>
-        <Button
-          variant="outline"
-          size="main"
-          className="flex-1"
-          onClick={() => onOpenChange(false)}
-          disabled={saving}
-        >
-          Cancel
-        </Button>
-        <Button
-          size="main"
-          className="flex-1"
-          onClick={() => void save()}
-          disabled={saving || !canSave}
-        >
-          {saving ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : null}
-          {editing ? "Save changes" : "Add investment"}
-        </Button>
-      </SheetFooter>
+      <SheetActions
+        onCancel={() => onOpenChange(false)}
+        onConfirm={() => void save()}
+        saving={saving}
+        disabled={!canSave}
+      >
+        {editing ? "Save changes" : "Add investment"}
+      </SheetActions>
     </ResponsiveSheet>
   );
 }

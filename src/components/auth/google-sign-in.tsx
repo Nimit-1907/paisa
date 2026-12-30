@@ -2,11 +2,11 @@
 
 import * as React from "react";
 
-import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { startGoogleSignIn } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * "Continue with Google", under the email form.
@@ -52,11 +52,7 @@ export function GoogleSignIn({ next }: { next?: string }) {
           })
         }
       >
-        {busy ? (
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        ) : (
-          <GoogleMark />
-        )}
+        {busy ? <Spinner /> : <GoogleMark />}
         Continue with Google
       </Button>
     </div>

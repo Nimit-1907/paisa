@@ -15,21 +15,16 @@ import {
 } from "@/lib/queries/analysis";
 import { isUuid } from "@/lib/queries/recurring";
 import { localToday } from "@/lib/recurring-check";
+import { type SearchParams, singleParams } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: "Insights" };
 
 export default async function AnalysisPage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: Promise<SearchParams>;
 }) {
-  const params = await searchParams;
-  const single = Object.fromEntries(
-    Object.entries(params).map(([key, value]) => [
-      key,
-      Array.isArray(value) ? value[0] : value,
-    ]),
-  );
+  const single = singleParams(await searchParams);
 
   const profile = await getProfile();
   const timeZone = profile?.timezone ?? DEFAULT_TIME_ZONE;

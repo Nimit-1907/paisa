@@ -2,13 +2,12 @@
 
 import * as React from "react";
 
-import { Loader2 } from "@/components/icons";
-
 import { unlockApp } from "@/actions/app-lock";
 import { signOut } from "@/actions/auth";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { PinKeypad } from "@/components/shared/amount-keypad";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
 /**
@@ -127,10 +126,7 @@ export function LockScreen({
             className="flex h-6 items-center gap-3"
           >
             {checking ? (
-              <Loader2
-                className="text-text-secondary size-5 animate-spin"
-                aria-hidden="true"
-              />
+              <Spinner className="text-text-secondary size-5" />
             ) : (
               Array.from({ length }, (_, index) => (
                 <span

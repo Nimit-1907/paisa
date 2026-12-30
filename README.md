@@ -146,7 +146,7 @@ src/
     relative-day.ts   "tomorrow", "in 3 days", "Sat 21 Nov"
     routes.ts         which paths are app / auth / neutral
     schemas/          zod schemas shared by forms and actions
-    supabase/         server.ts, client.ts, middleware.ts, env.ts
+    supabase/         server.ts, middleware.ts, env.ts
   middleware.ts       refreshes the session and guards the route groups
 e2e/
   journey.spec.ts     signup → onboarding → records → budget →
@@ -194,13 +194,8 @@ background colour.
 
 | Export | What it is for |
 | --- | --- |
-| `FAST` (120ms) | Feedback on something just touched — a pressed button, a selected tile |
-| `BASE` (200ms) | Something arriving, leaving or changing shape |
-| `COUNT_UP` (400ms) | The longest anything may take: a number counting to its new value |
-| `EASE` | One curve, `cubic-bezier(0.2, 0, 0, 1)`, everywhere |
 | `PRESSABLE` | The Tailwind classes for a pressable row or button |
 | `usePrefersReducedMotion()` | Starts `true`, so nothing animates before the browser has answered |
-| `useCountUp(value)` | BigInt in, BigInt out; never animates the first value |
 | `useFirstFill(value)` | Zero for one frame, so a progress bar fills rather than appears |
 | `useShake()` | One 240ms shake, suppressed under reduced motion |
 | `haptic(enabled)` | A 10ms vibration where the device has one and the setting is on |

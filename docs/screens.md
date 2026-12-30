@@ -694,7 +694,6 @@ Measured with the sidebar showing: reading screens are 768px at both 1280 and
 | `EmptyState` / `ErrorState` | Ad-hoc empty blocks; error states that did not exist                                            |
 | `Amount`                    | `formatMoney` called directly in list rows                                                      |
 | `ColorDot` (Phase 12)       | Six hand-built coloured circles                                                                 |
-| `skeletons`                 | Loading shapes written per screen                                                               |
 
 ### Microcopy
 

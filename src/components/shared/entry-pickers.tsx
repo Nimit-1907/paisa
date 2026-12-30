@@ -5,17 +5,11 @@ import * as React from "react";
 import { Ellipsis as MoreHorizontal } from "@/components/icons";
 
 import { DynamicIcon } from "@/components/shared/dynamic-icon";
-import { FieldCard } from "@/components/shared/field-card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { PRESSABLE } from "@/lib/motion";
 import { SegmentedControl } from "@/components/shared/segmented-control";
 import { TileCell, TilePicker } from "@/components/shared/tile-picker";
+import { FormError } from "@/components/ui/form-error";
 import { cn } from "@/lib/utils";
 
 export type AccountOption = {
@@ -91,11 +85,7 @@ export function AccountSelect({
           );
         })}
       </div>
-      {error ? (
-        <p role="alert" className="text-expense text-sm">
-          {error}
-        </p>
-      ) : null}
+      <FormError>{error}</FormError>
     </div>
   );
 }
@@ -193,11 +183,7 @@ export function CategoryGrid({
         }
       />
 
-      {error ? (
-        <p role="alert" className="text-expense text-sm">
-          {error}
-        </p>
-      ) : null}
+      <FormError>{error}</FormError>
     </div>
   );
 }
@@ -232,73 +218,5 @@ export function TypeTabs({
         { value: "transfer", label: "Transfer" },
       ]}
     />
-  );
-}
-
-/**
- * The account, as a field card with a native select behind it.
- *
- * The chip row below ({@link AccountSelect}) is still right where choosing
- * the account *is* the step, the recurring-rule sheet asks for little else.
- * On the add sheet it is not: the category grid is the thing being chosen,
- * and a second wrapping row of chips underneath it made two grids compete.
- * One line that says which account, tappable, is what the reference shows.
- */
-export function AccountField({
-  id,
-  label,
-  accounts,
-  value,
-  onChange,
-  invalid = false,
-  className,
-}: {
-  id: string;
-  label: string;
-  accounts: AccountOption[];
-  value: string;
-  onChange: (id: string) => void;
-  invalid?: boolean;
-  className?: string;
-}) {
-  const chosen = accounts.find((account) => account.id === value);
-
-  const card = (
-    <FieldCard
-      label={label}
-      invalid={invalid}
-      className={className}
-      icon={
-        chosen ? (
-          <DynamicIcon
-            name={chosen.icon}
-            className="text-text-secondary size-3.5 shrink-0"
-          />
-        ) : null
-      }
-      value={
-        chosen ? (
-          chosen.name
-        ) : (
-          <span className="text-text-secondary font-normal">Choose</span>
-        )
-      }
-      asTrigger
-    />
-  );
-
-  return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger asChild aria-label={label} id={id} chevron={false}>
-        {card}
-      </SelectTrigger>
-      <SelectContent>
-        {accounts.map((account) => (
-          <SelectItem key={account.id} value={account.id}>
-            {account.name}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
   );
 }

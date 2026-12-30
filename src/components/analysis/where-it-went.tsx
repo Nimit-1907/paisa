@@ -5,8 +5,9 @@ import * as React from "react";
 import { CategoryList } from "@/components/analysis/category-list";
 import { CategoryReplay } from "@/components/analysis/category-replay";
 import { Section } from "@/components/analysis/section";
-import { Loader2, RotateCcw } from "@/components/icons";
+import { RotateCcw } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { loadReplay } from "@/lib/load-replay";
 import { bucketFor, type Period, periodBuckets } from "@/lib/period";
 import type { AnalysisData } from "@/lib/queries/analysis";
@@ -88,10 +89,7 @@ export function WhereItWent({
             ) : (
               <>
                 {loading ? (
-                  <Loader2
-                    className="size-[18px] animate-spin"
-                    aria-hidden="true"
-                  />
+                  <Spinner className="size-[18px]" />
                 ) : (
                   <RotateCcw className="size-[18px]" aria-hidden="true" />
                 )}

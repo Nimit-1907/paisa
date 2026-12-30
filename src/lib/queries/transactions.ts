@@ -54,7 +54,7 @@ export type TransactionPage = {
   nextOffset: number;
 };
 
-export const PAGE_SIZE = 40;
+const PAGE_SIZE = 40;
 
 /** A uuid no record carries: "these tags" with none existing matches nothing. */
 const NO_TAG = "00000000-0000-4000-8000-000000000000";
@@ -447,7 +447,7 @@ function searchTerms(term: string, decimals: number) {
 }
 
 /** How many results one search returns before it asks for a narrower term. */
-export const SEARCH_LIMIT = 100;
+const SEARCH_LIMIT = 100;
 
 export type SearchResult = {
   rows: TransactionRow[];
@@ -570,25 +570,6 @@ export async function getMonthSummary(
   const expense = fromDb(data?.total_expense ?? 0);
 
   return { income, expense, net: income - expense };
-}
-
-/** One record, for the edit sheet. */
-export async function getTransaction(
-  id: string,
-): Promise<TransactionRow | null> {
-  if (!UUID.test(id)) return null;
-
-  const supabase = await createClient();
-
-  const [{ data, error }, tintOf] = await Promise.all([
-    supabase.from("transactions").select(SELECT).eq("id", id).maybeSingle(),
-    getTintOf(),
-  ]);
-
-  if (error) throw new Error(error.message);
-  if (!data) return null;
-
-  return toRow(data as unknown as JoinedRow, tintOf);
 }
 
 /**

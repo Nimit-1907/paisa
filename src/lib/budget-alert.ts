@@ -1,8 +1,5 @@
 import { type FormatMoneyOptions, formatMoney } from "@/lib/money";
 
-/** The share of a budget at which a save says it is nearly used. */
-export const NEARLY = 0.8;
-
 /**
  * The sentence a save adds to its toast when it takes a category past 80%
  * or past 100% of its budget, or null when it crosses neither.

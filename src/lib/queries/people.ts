@@ -47,7 +47,7 @@ export async function getPeople(): Promise<PersonBalance[]> {
 }
 
 /** How many movements a person's sheet loads at a time. */
-export const HISTORY_PAGE = 50;
+const HISTORY_PAGE = 50;
 
 /**
  * One person's movements, newest first, a page at a time: those after the

@@ -447,7 +447,7 @@ export type AccountOtherMovement = {
 };
 
 /** How many of those an account's screen lists. */
-export const ACCOUNT_OTHER_SHOWN = 20;
+const ACCOUNT_OTHER_SHOWN = 20;
 
 const DEBT_LABEL: Record<string, (name: string) => string> = {
   lent: (name) => `Lent to ${name}`,

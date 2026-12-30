@@ -3,7 +3,6 @@
 import * as React from "react";
 
 import { useRouter } from "next/navigation";
-import { Loader2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { addBill, editBill } from "@/actions/groups";
@@ -20,10 +19,9 @@ import { CategoryPicker } from "@/components/shared/picker-button";
 import {
   ResponsiveSheet,
   SheetBody,
-  SheetFooter,
+  SheetActions,
 } from "@/components/shared/responsive-sheet";
 import { SegmentedControl } from "@/components/shared/segmented-control";
-import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,6 +31,7 @@ import {
   SelectItem,
   SelectTrigger,
 } from "@/components/ui/select";
+import { FormError } from "@/components/ui/form-error";
 import { fromMinor, tryToMinor } from "@/lib/money";
 import type { GroupBill } from "@/lib/queries/groups";
 import { equalShares } from "@/lib/split";
@@ -340,11 +339,7 @@ export function BillSheet({
                   : `${format(-left)} more than the bill.`}
             </p>
           ) : null}
-          {fieldError("shares") ? (
-            <p role="alert" className="text-expense px-1 text-sm">
-              {fieldError("shares")}
-            </p>
-          ) : null}
+          <FormError className="px-1">{fieldError("shares")}</FormError>
         </fieldset>
 
         {iPaid && posting.allowed ? (
@@ -384,35 +379,17 @@ export function BillSheet({
           </p>
         ) : null}
 
-        {error && !error.field ? (
-          <p role="alert" className="text-expense text-sm">
-            {error.message}
-          </p>
-        ) : null}
+        <FormError>{error && !error.field ? error.message : null}</FormError>
       </SheetBody>
 
-      <SheetFooter>
-        <Button
-          variant="outline"
-          size="main"
-          className="flex-1"
-          onClick={() => onOpenChange(false)}
-          disabled={saving}
-        >
-          Cancel
-        </Button>
-        <Button
-          size="main"
-          className="flex-1"
-          disabled={saving || !canSave}
-          onClick={() => void save()}
-        >
-          {saving ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : null}
-          {editing ? "Save changes" : "Add bill"}
-        </Button>
-      </SheetFooter>
+      <SheetActions
+        onCancel={() => onOpenChange(false)}
+        onConfirm={() => void save()}
+        saving={saving}
+        disabled={!canSave}
+      >
+        {editing ? "Save changes" : "Add bill"}
+      </SheetActions>
     </ResponsiveSheet>
   );
 }
