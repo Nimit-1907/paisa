@@ -26,11 +26,15 @@ export async function signInFormReady(page: Page) {
   });
 }
 
-export async function signIn(page: Page, landOn = "/records") {
+export async function signIn(
+  page: Page,
+  landOn = "/records",
+  email = DEMO_EMAIL,
+) {
   await page.goto("/login");
   await signInFormReady(page);
 
-  await page.getByLabel("Email").fill(DEMO_EMAIL);
+  await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(DEMO_PASSWORD);
   await page.getByRole("button", { name: /sign in/i }).click();
   await page.waitForURL(/\/home/, { timeout: 60_000 });
