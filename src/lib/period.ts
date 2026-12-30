@@ -117,7 +117,7 @@ export function prefsOf(prefs: CalendarPrefs): {
  * The period of `kind` containing `anchor`.
  *
  * `weekStart` is 0–6 with 0 = Sunday, the same shape `profiles.week_start`
- * and date-fns both use, so a week runs Monday–Sunday for most of the world
+ * and `getDay` both use, so a week runs Monday–Sunday for most of the world
  * and Sunday–Saturday where that is the convention.
  */
 export function periodContaining(

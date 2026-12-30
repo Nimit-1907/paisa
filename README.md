@@ -5,7 +5,7 @@ budgets and see where the money goes. Phones first (designed at 360px), clean
 on tablet and desktop.
 
 Stack: Next.js 15 (App Router, TS strict) · Supabase (local, via the CLI) ·
-Tailwind v4 + shadcn/ui · vaul · recharts · react-hook-form + zod · date-fns ·
+Tailwind v4 + shadcn/ui · vaul · recharts · react-hook-form + zod ·
 next-themes · Hugeicons · sonner · @react-pdf/renderer.
 
 The conventions this project must follow live in [CLAUDE.md](./CLAUDE.md).

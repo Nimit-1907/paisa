@@ -16,7 +16,8 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
 - vaul (bottom sheet drawers), recharts (charts). Icons are Hugeicons, stroke
   rounded, imported only from `src/components/icons.tsx`: one family, one
   weight, and the names stored on accounts and categories map there.
-- react-hook-form + zod (forms & validation), date-fns (dates)
+- react-hook-form + zod (forms & validation). Dates are our own
+  helpers in `src/lib` over `Intl`, with no date library
 - next-themes (light/dark/system)
 - Typography: Manrope via next/font. Text people read is 14px or larger;
   12 is for tab labels and chart ticks only. Current scale: docs/design-system.md.

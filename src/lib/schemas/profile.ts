@@ -111,7 +111,7 @@ export const updateProfileSchema = z.object({
     .toUpperCase()
     .refine((code) => CURRENCY_CODES.includes(code), "Pick a currency."),
   /**
-   * 0 = Sunday … 6 = Saturday, matching date-fns and profiles.week_start.
+   * 0 = Sunday … 6 = Saturday, matching JavaScript's getDay and profiles.week_start.
    *
    * Not coerced: `z.coerce.number()` turns null and "" into 0, which would
    * silently save Sunday for a field the user never touched.
