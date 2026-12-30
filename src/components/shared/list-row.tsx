@@ -226,12 +226,14 @@ export function ListRow({
       className={cn(
         "flex w-full items-center gap-3 text-left",
         dense ? "min-h-14 py-1.5" : "min-h-16 py-2",
+        // Room for the button under the figure, however short the words.
+        action && "min-h-[86px]",
         inset && "lg:px-2.5",
       )}
     >
       {leading ? <span className="shrink-0">{leading}</span> : null}
 
-      <span className="min-w-0 flex-1">
+      <span className={cn("min-w-0 flex-1", action && "self-start")}>
         <span className="flex items-center gap-1.5">
           <span
             className={cn(
@@ -257,8 +259,8 @@ export function ListRow({
               wrapSubtitle
                 ? "line-clamp-2 break-words"
                 : "flex items-center gap-1 truncate",
-              // The button's room, and its height.
-              action && "mr-28 min-h-12 pt-0.5",
+              // The button's room.
+              action && "mt-0.5 mr-28",
               // Not with the clamp, which needs a display of its own.
               action && !wrapSubtitle && "block",
             )}
