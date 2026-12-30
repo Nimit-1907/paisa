@@ -155,6 +155,7 @@ e2e/
 supabase/
   migrations/         SQL migrations (never change the DB by hand)
   seed.sql            demo user + ~3 months of sample records
+                      (and the screenshot tests' own user)
   tests/              pgTAP: rls, schema, recurring, budgets, analysis
 scripts/
   shots.mjs           takes the screenshots for docs/screens.md

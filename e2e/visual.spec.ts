@@ -1,5 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
+import { FIXED_EMAIL, test } from "./fixed-day";
 import { signIn } from "./sign-in";
 import { expectTheme, showTheme } from "./theme";
 
@@ -19,14 +20,11 @@ import { expectTheme, showTheme } from "./theme";
  *   npm run test:e2e -- e2e/visual.spec.ts
  *
  * Motion is switched off, so two runs of the same build produce the same
- * pixels, *given the same data*. These read the shared demo account, which
- * the other suites write to, and which the recurring catch-up adds to on the
- * first page load of a new day. Regenerate from a known state:
+ * pixels. It is always the same day here, on an account no other suite uses
+ * (fixed-day.ts), so a picture that differs is the design that moved, not the
+ * calendar or the data. The account comes with `npm run db:reset`.
  *
- *   npm run db:reset && npm run test:e2e -- e2e/visual.spec.ts
- *
- * A diff of a few hundred pixels of height usually means the demo data has
- * moved rather than the design.
+ * It starts the build in `.next` itself: build again after changing the app.
  */
 
 /** Every signed-in screen, by the heading that proves it has arrived. */
@@ -45,13 +43,10 @@ const SCREENS = [
     /*
      * The Appearance tiles are masked.
      *
-     * Which of the three carries the selected ring comes from the demo
-     * account's stored theme, and that is shared mutable state: anything
-     * that saves Settings during a run changes what this screen looks like
-     * for every run after it. Masking three 90px tiles keeps the rest of
-     * the screen under the same tight pixel budget as everywhere else,
-     * rather than loosening that budget for the whole page to absorb a
-     * difference that is not a regression.
+     * Which of the three carries the selected ring comes from the account's
+     * stored theme, not from the theme being drawn. Masking three 90px tiles
+     * keeps the rest of the screen under the same tight pixel budget as
+     * everywhere else, rather than loosening it for the whole page.
      */
     mask: '[role="radiogroup"][aria-label="Appearance"]',
   },
@@ -76,7 +71,7 @@ const WIDTHS = [
 const SETTLE = 1200;
 
 /**
- * Put the demo account into the state these baselines were taken in.
+ * Put the account into the state these baselines were taken in.
  *
  * Two things on Records vary with what has already happened today rather
  * than with the design, and both change the page's height by hundreds of
@@ -151,7 +146,7 @@ for (const size of WIDTHS) {
           colorScheme: theme,
           reducedMotion: "reduce",
         });
-        await signIn(page);
+        await signIn(page, "/records", FIXED_EMAIL);
         await settleDemoAccount(page);
         await showTheme(page, theme);
 
@@ -205,7 +200,7 @@ for (const size of WIDTHS) {
           colorScheme: theme,
           reducedMotion: "reduce",
         });
-        await signIn(page);
+        await signIn(page, "/records", FIXED_EMAIL);
         await showTheme(page, theme);
         await settleDemoAccount(page);
 
