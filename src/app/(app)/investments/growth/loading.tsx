@@ -1,6 +1,19 @@
 import { InvestmentsTabs } from "@/components/investments/investments-tabs";
-import { ListScreenSkeleton } from "@/components/layout/list-screen-skeleton";
+import {
+  FactsShape,
+  FieldsShape,
+  HeadingShape,
+  HeroShape,
+  ScreenSkeleton,
+} from "@/components/layout/list-screen-skeleton";
 
 export default function Loading() {
-  return <ListScreenSkeleton title="Growth" tabs={<InvestmentsTabs />} />;
+  return (
+    <ScreenSkeleton title="Growth" tabs={<InvestmentsTabs />}>
+      <HeroShape figures={2} />
+      <FieldsShape fields={2} />
+      <HeadingShape />
+      <FactsShape rows={4} />
+    </ScreenSkeleton>
+  );
 }

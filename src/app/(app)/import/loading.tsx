@@ -1,5 +1,14 @@
-import { ListScreenSkeleton } from "@/components/layout/list-screen-skeleton";
+import {
+  AskShape,
+  HeadingShape,
+  ScreenSkeleton,
+} from "@/components/layout/list-screen-skeleton";
 
 export default function Loading() {
-  return <ListScreenSkeleton title="Import" hero={false} />;
+  return (
+    <ScreenSkeleton title="Import">
+      <HeadingShape />
+      <AskShape />
+    </ScreenSkeleton>
+  );
 }

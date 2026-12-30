@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { ArrowLeft } from "@/components/icons";
 import { HeaderProfile, HeaderSearch } from "@/components/layout/header-chrome";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 /**
@@ -14,6 +15,7 @@ export function PageHeader({
   description,
   actions,
   back,
+  loading = false,
 }: {
   title: string;
   /**
@@ -25,6 +27,8 @@ export function PageHeader({
   actions?: React.ReactNode;
   /** The way back, for any screen reached from another. */
   back?: { href: string; label: string };
+  /** Its name is on its way: a bar in its place, and one for the line. */
+  loading?: boolean;
 }) {
   // A name of somebody's own ("HDFC Savings", "Metro card top-up") beside a
   // back link, a menu, search and the profile.
@@ -73,8 +77,16 @@ export function PageHeader({
                 fairlyLong && "max-[385px]:text-2xl max-[385px]:leading-8",
               )}
             >
-              {title}
+              {loading ? (
+                <>
+                  <span className="sr-only">{title}</span>
+                  <Skeleton className="my-1.5 h-5 w-32" />
+                </>
+              ) : (
+                title
+              )}
             </h1>
+            {loading ? <Skeleton className="mt-1.5 h-3 w-24" /> : null}
             {description ? (
               <p className="text-text-secondary mt-0.5 truncate text-sm">
                 {description}

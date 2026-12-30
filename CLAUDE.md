@@ -206,6 +206,10 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
 - A sheet that a screen only opens on a tap is loaded with `lazySheet`, after
   the screen. A screen with its own data has a `loading.tsx` with its real title;
   Home, Activity, Insights and Budgets have none (the dock prefetches them).
+- A `loading.tsx` is a `ScreenSkeleton` with that screen's own parts, in its
+  order (`HeroShape`, `RowsShape`, `GridShape`...). A list with detail pages
+  keeps its `page.tsx` and `loading.tsx` in a `(list)` folder, or the detail
+  would open on the list's shapes. What hides behind a row has `data-behind`.
 - Skeleton loaders, empty states with a clear call-to-action, and swipe-friendly lists.
 - Accessible: semantic HTML, aria-labels on icon buttons, visible focus, AA contrast in both themes.
 - Default currency ₹ (INR), user-changeable.

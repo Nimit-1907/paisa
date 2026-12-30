@@ -447,7 +447,7 @@
     background: linear-gradient(
       100deg,
       transparent 20%,
-      color-mix(in oklab, var(--panel) 75%, transparent) 50%,
+      color-mix(in oklab, var(--panel) 60%, transparent) 50%,
       transparent 80%
     );
     transform: translateX(-100%);
@@ -470,11 +470,11 @@
 }
 @utility handoff-light {
   position: absolute;
-  inset-block: 0;
-  left: 0;
-  width: 96px;
+  inset-inline: 0;
+  top: 0;
+  height: 72px;
   background: linear-gradient(
-    90deg,
+    180deg,
     color-mix(in oklab, var(--accent) 16%, transparent),
     var(--panel) 60%,
     transparent

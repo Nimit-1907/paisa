@@ -26,6 +26,29 @@ export function wantsLessMotion(): boolean {
 }
 
 /**
+ * An animation that waits for its first frame to be on the screen.
+ *
+ * A new screen can hold the phone up for a quarter of a second. Started
+ * straight away, most of the movement is over before anything is drawn, and
+ * Chrome on Android sometimes drew the first frame again after the last.
+ */
+export function animateOnceDrawn(
+  node: Element,
+  keyframes: Keyframe[],
+  options: KeyframeAnimationOptions,
+): Animation {
+  const animation = node.animate(keyframes, options);
+  animation.pause();
+  animation.currentTime = 0;
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      if (animation.playState === "paused") animation.play();
+    }),
+  );
+  return animation;
+}
+
+/**
  * Whether the person has asked for less movement.
  *
  * Starts as `true`, assume reduced motion until the browser says otherwise.

@@ -1,5 +1,12 @@
-import { ListScreenSkeleton } from "@/components/layout/list-screen-skeleton";
+import {
+  RowsShape,
+  ScreenSkeleton,
+} from "@/components/layout/list-screen-skeleton";
 
 export default function Loading() {
-  return <ListScreenSkeleton title="Payees" hero={false} />;
+  return (
+    <ScreenSkeleton title="Payees" description="Paid most this past year">
+      <RowsShape rows={7} />
+    </ScreenSkeleton>
+  );
 }

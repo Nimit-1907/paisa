@@ -422,6 +422,7 @@ function SwipeActions({
 }) {
   return (
     <div
+      data-behind=""
       className={cn(
         "absolute inset-y-0 flex",
         side === "left" ? "left-0" : "right-0 flex-row-reverse",

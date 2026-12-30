@@ -105,8 +105,15 @@ Each of these lives in one shared part, so a new screen gets it by using it:
 - **A switch's knob stretches**, and lands round.
 - **A menu grows from what opened it.**
 - **Search opens out from its button** (`lib/search-from.ts`).
-- **Loading shapes shine, then are wiped off the screen** that replaces them
-  (`Handoff`, in `ListScreenSkeleton`). The screen can be used at once.
+- **Loading shapes are the screen that is coming.** `Handoff`, in
+  `ScreenSkeleton`, draws the screen as it was last time: `lib/screen-shape.ts`
+  remembers where its cards, tiles and lines sat, on this device, never a word
+  or a figure. The first time it draws the parts its `loading.tsx` lists, in
+  the screen's own order. One light passes over them all, and then a light
+  runs down the screen and wipes them off, so no row is ever half and half.
+  The screen can be used at once.
+- **A motion on a new screen starts once that screen is drawn**
+  (`animateOnceDrawn`), or a phone would miss most of it.
 - **A slow button fills as it works** (`ProgressButton`, `useWork`). No
   percentage unless it is measured.
 - **Deleting something with a history is held, not tapped** (`hold` on

@@ -26,7 +26,7 @@ import {
 } from "@/lib/recent-searches";
 import { groupByMonth, monthBars } from "@/lib/search-groups";
 import type { SearchReason } from "@/lib/search-query";
-import { wantsLessMotion } from "@/lib/motion";
+import { animateOnceDrawn, wantsLessMotion } from "@/lib/motion";
 import { takeSearchTap } from "@/lib/search-from";
 import { cn } from "@/lib/utils";
 
@@ -104,30 +104,38 @@ export function Find({
     const near = Math.max(0, from.left - box.left);
     const far = Math.max(0, box.right - from.right);
     const timing = { duration: 300, easing: "cubic-bezier(0.2, 0, 0, 1)" };
-    node.animate(
+    const icon = node.querySelector("[data-glass]");
+    const close = node.querySelector("button");
+    animateOnceDrawn(
+      node,
       [
         { clipPath: `inset(0 ${far}px 0 ${near}px round 22px)` },
         { clipPath: "inset(0 0 0 0 round 12px)" },
       ],
       timing,
     );
-    node
-      .querySelector("[data-glass]")
-      ?.animate(
+    if (icon) {
+      animateOnceDrawn(
+        icon,
         [{ transform: `translateX(${near - 3}px)` }, { transform: "none" }],
         timing,
       );
+    }
     // The words come along behind the icon.
-    input.current?.animate(
-      [{ textIndent: `${near - 3}px` }, { textIndent: "0px" }],
-      timing,
-    );
-    node
-      .querySelector("button")
-      ?.animate(
+    if (input.current) {
+      animateOnceDrawn(
+        input.current,
+        [{ textIndent: `${near - 3}px` }, { textIndent: "0px" }],
+        timing,
+      );
+    }
+    if (close) {
+      animateOnceDrawn(
+        close,
         [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }],
         timing,
       );
+    }
   }, []);
 
   /*

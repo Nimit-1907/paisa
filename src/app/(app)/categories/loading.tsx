@@ -1,5 +1,16 @@
-import { ListScreenSkeleton } from "@/components/layout/list-screen-skeleton";
+import {
+  GridShape,
+  HeadingShape,
+  PillsShape,
+  ScreenSkeleton,
+} from "@/components/layout/list-screen-skeleton";
 
 export default function Loading() {
-  return <ListScreenSkeleton title="Categories" hero={false} />;
+  return (
+    <ScreenSkeleton title="Categories">
+      <PillsShape count={2} />
+      <HeadingShape action />
+      <GridShape tiles={12} />
+    </ScreenSkeleton>
+  );
 }

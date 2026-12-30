@@ -1,5 +1,15 @@
-import { ListScreenSkeleton } from "@/components/layout/list-screen-skeleton";
+import {
+  RowsShape,
+  WordsShape,
+  ScreenSkeleton,
+} from "@/components/layout/list-screen-skeleton";
 
 export default function Loading() {
-  return <ListScreenSkeleton title="About" />;
+  return (
+    <ScreenSkeleton title="About">
+      <WordsShape lines={8} />
+      <RowsShape rows={3} amount={false} writing />
+      <RowsShape rows={1} amount={false} />
+    </ScreenSkeleton>
+  );
 }

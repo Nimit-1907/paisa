@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { type Box, glidePath } from "@/lib/glide";
-import { wantsLessMotion } from "@/lib/motion";
+import { animateOnceDrawn, wantsLessMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /** Where each group's chosen pill was, for the one taking over from it. */
@@ -46,7 +46,8 @@ export function Glide({
         const scale =
           Math.abs(from.width - to.width) < 2 &&
           Math.abs(from.height - to.height) < 2;
-        node.animate(
+        animateOnceDrawn(
+          node,
           glidePath(from, to).map((box) => {
             const move = `translate(${box.left - to.left}px, ${box.top - to.top}px)`;
             return scale
