@@ -21,15 +21,10 @@ export type Shape = { width: number; pieces: Piece[] };
 /** More than any screen shows at once. */
 const MAX_PIECES = 160;
 
-const ID = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i;
+/** Screens remembered. One account, group or goal is a screen of its own. */
+const MAX_SCREENS = 40;
 
-/** One account looks like the next: `/accounts/<id>` is `/accounts/*`. */
-export function shapeRoute(path: string): string {
-  return path
-    .split("/")
-    .map((part) => (ID.test(part) ? "*" : part))
-    .join("/");
-}
+type Shapes = Record<string, Shape | null>;
 
 /** What was stored, or null when it is not a shape. */
 export function readShape(value: unknown): Shape | null {
@@ -46,9 +41,9 @@ export function readShape(value: unknown): Shape | null {
   return good.length > 0 ? { width, pieces: good.slice(0, MAX_PIECES) } : null;
 }
 
-let shapes: Record<string, Shape | null> | null = null;
+let shapes: Shapes | null = null;
 
-function all(): Record<string, Shape | null> {
+function all(): Shapes {
   if (shapes) return shapes;
   shapes = {};
   try {
@@ -67,14 +62,29 @@ function all(): Record<string, Shape | null> {
 }
 
 export function shapeOf(path: string): Shape | null {
-  return all()[shapeRoute(path)] ?? null;
+  return all()[path] ?? null;
+}
+
+/** With this one the newest, and the oldest let go when there are too many. */
+export function withShape(before: Shapes, path: string, shape: Shape): Shapes {
+  const others = Object.entries(before).filter(([route]) => route !== path);
+  return Object.fromEntries([...others.slice(1 - MAX_SCREENS), [path, shape]]);
+}
+
+/**
+ * What this tab knows and what is stored, in the stored order: that is the
+ * order the screens were last seen in, in any tab.
+ */
+export function newestLast(mine: Shapes, stored: Shapes): Shapes {
+  const onlyMine = Object.entries(mine).filter(([route]) => !(route in stored));
+  return { ...Object.fromEntries(onlyMine), ...stored };
 }
 
 export function rememberShape(path: string, shape: Shape): void {
   // Read again first: another tab may have remembered a screen since.
   const mine = shapes;
   shapes = null;
-  const next = { ...mine, ...all(), [shapeRoute(path)]: shape };
+  const next = withShape(newestLast(mine ?? {}, all()), path, shape);
   shapes = next;
   try {
     window.localStorage.setItem(KEY, JSON.stringify(next));

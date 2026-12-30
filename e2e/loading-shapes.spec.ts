@@ -58,7 +58,7 @@ for (const [name, from, link] of [
     await arrive();
     await expect
       .poll(() => page.evaluate(() => localStorage.getItem("paisa:shapes")))
-      .toContain(name === "one account" ? "/accounts/*" : link.split('"')[1]!);
+      .toContain(link.split('"')[1]!);
 
     const arriveAgain = await openHeld(page, from, link);
     const shapes = await cards(page);
@@ -83,10 +83,10 @@ test("remembering a long list measures only what is on the screen", async ({
   await arrive();
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem("paisa:shapes")))
-    .toContain("/accounts/*");
+    .toContain("/accounts/");
   const { lowest, widest, fold, width } = await page.evaluate(() => {
     const { pieces } = JSON.parse(localStorage.getItem("paisa:shapes")!)[
-      "/accounts/*"
+      location.pathname
     ] as { pieces: [string, number, number, number, number, number][] };
     return {
       lowest: Math.max(...pieces.map((piece) => piece[2])),
@@ -97,4 +97,33 @@ test("remembering a long list measures only what is on the screen", async ({
   });
   expect(lowest).toBeLessThan(fold);
   expect(widest).toBeLessThanOrEqual(width);
+});
+
+test("one account never loads in the shape of another", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/accounts");
+  const links = page.locator('main a[href^="/accounts/"]');
+  const [first, second] = await Promise.all(
+    [0, 1].map(async (at) => {
+      const href = await links.nth(at).getAttribute("href");
+      return `main a[href="${href}"]`;
+    }),
+  );
+  // Drawn from memory, and not the shape every account starts with.
+  const remembered = page.locator('main [data-handoff] [style*="path("]');
+
+  const arrive = await openHeld(page, "/accounts", first!);
+  await expect(remembered).toHaveCount(0);
+  await arrive();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("paisa:shapes")))
+    .toContain("/accounts/");
+
+  const arriveOther = await openHeld(page, "/accounts", second!);
+  await expect(remembered).toHaveCount(0);
+  await arriveOther();
+
+  const arriveAgain = await openHeld(page, "/accounts", first!);
+  await expect(remembered).toHaveCount(1);
+  await arriveAgain();
 });

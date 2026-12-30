@@ -108,8 +108,8 @@ Each of these lives in one shared part, so a new screen gets it by using it:
 - **Loading shapes are the screen that is coming.** `Handoff`, in
   `ScreenSkeleton`, draws the screen as it was last time: `lib/screen-shape.ts`
   remembers where its cards, tiles and lines sat, on this device, never a word
-  or a figure. The first time it draws the parts its `loading.tsx` lists, in
-  the screen's own order. One light passes over them all, and then a light
+  or a figure. Each account, group or goal has a shape of its own. The first
+  time it draws the parts its `loading.tsx` lists, in the screen's own order. One light passes over them all, and then a light
   runs down the screen and wipes them off, so no row is ever half and half.
   The screen can be used at once.
 - **A motion on a new screen starts once that screen is drawn**
