@@ -4,6 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { demoClient } from "./cleanup";
 import { drawReceipt, sharePicture } from "./receipt";
 import { signIn } from "./sign-in";
+import { expectTheme, showTheme } from "./theme";
 
 /*
  * App lock on the demo user: turned on in Settings, asked for in a new tab,
@@ -58,7 +59,8 @@ test("the app lock asks for the PIN and locks itself when idle", async ({
 
   // The lock screen itself, in both themes.
   for (const theme of ["light", "dark"] as const) {
-    await tab.emulateMedia({ colorScheme: theme });
+    await showTheme(tab, theme);
+    await expectTheme(tab, theme);
     const results = await new AxeBuilder({ page: tab })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();

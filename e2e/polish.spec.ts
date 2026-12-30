@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { signIn } from "./sign-in";
+import { expectTheme, showTheme } from "./theme";
 
 /**
  * The polish pass, as a test rather than a checklist.
@@ -91,7 +92,7 @@ test.describe("polish", () => {
 
   for (const theme of ["light", "dark"] as const) {
     test(`every screen is accessible in ${theme} mode`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: theme });
+      await showTheme(page, theme);
 
       for (const screen of SCREENS) {
         await page.goto(screen.path);
@@ -102,6 +103,7 @@ test.describe("polish", () => {
             exact: true,
           }),
         ).toBeVisible();
+        await expectTheme(page, theme);
 
         const results = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
