@@ -312,16 +312,17 @@ function BudgetRow({
     >
       <Tile tinted tint={line.tint} icon={line.icon} />
       <span className="min-w-0 flex-1">
-        {/* The words stand on the card, so the day line runs behind them. */}
-        <span className="flex items-baseline justify-between gap-2">
-          <span className="bg-background relative z-[1] min-w-0 truncate pr-2 font-semibold">
+        {/* The words stand on the card, so the day line runs behind them.
+            A name is never cut for its figures: they take the next line. */}
+        <span className="flex flex-wrap items-baseline justify-between">
+          <span className="bg-background relative z-[1] max-w-full truncate pr-1 font-semibold">
             {line.name}
           </span>
-          <span className="bg-background relative z-[1] shrink-0 pl-2">
+          <span className="bg-background relative z-[1] amount-lead ml-auto shrink-0 pl-1">
             <span className="font-semibold">
               <Amount value={spent} signDisplay="never" whole />
             </span>
-            <span className="text-text-secondary">
+            <span className="text-text-secondary text-sm">
               {" of "}
               <Amount value={budget} signDisplay="never" whole />
             </span>
@@ -356,7 +357,7 @@ function BudgetRow({
           />
         </span>
 
-        <span className="text-text-secondary flex items-baseline justify-between gap-2 text-sm">
+        <span className="amount-lead text-text-secondary flex items-baseline justify-between gap-2 text-sm">
           <span className="bg-background relative z-[1] pr-2">
             {over ? (
               <span className="text-expense font-semibold">

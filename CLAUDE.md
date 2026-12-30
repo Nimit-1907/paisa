@@ -191,6 +191,12 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   choices: `SegmentedControl`, filters, suggestions, weekday pickers.
 - The currency symbol takes the figure's own colour and weight at 0.8 of
   its size, everywhere: `amount-unit` in globals.css, nothing per screen.
+- A figure that starts a line or a card takes `amount-lead`, so a 1 leaves no
+  gap after the ₹. Figures stacked in a column stay tabular.
+- The phone's status bar is `status-bar.tsx`: the colour of the page under it
+  in Paisa's own theme, violet over Add Record. No screen exports `themeColor`.
+- A transfer names both accounts and a budget its category in full: where
+  they do not fit, the second account or the figures take the next line.
 - Empty states are `EmptyState` with an icon tile and, wherever there is a
   next step, one action.
 - Repeating records are made and managed on Recurring alone, through

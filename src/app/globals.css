@@ -577,6 +577,12 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* One that starts a line lines up with nothing, and a tabular 1 leaves a
+     hole after the ₹. */
+  .amount-lead .amount {
+    font-variant-numeric: proportional-nums;
+  }
+
   /* 16px minimum on form controls so iOS does not zoom on focus. */
   input,
   select,

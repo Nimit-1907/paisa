@@ -48,7 +48,7 @@ export function HeroStat({
     >
       <p
         className={cn(
-          "flex flex-wrap items-baseline gap-x-2 gap-y-1 leading-tight font-semibold",
+          "amount-lead flex flex-wrap items-baseline gap-x-2 gap-y-1 leading-tight font-semibold",
           tone === "expense" && "text-expense",
           tone === "income" && "text-income",
         )}
@@ -85,7 +85,7 @@ export function HeroSplit({
   return (
     <div className="flex min-w-0 flex-col-reverse justify-end">
       <dt className="text-text-secondary text-sm">{label}</dt>
-      <dd className="font-semibold">{value}</dd>
+      <dd className="amount-lead font-semibold">{value}</dd>
     </div>
   );
 }

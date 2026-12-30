@@ -44,56 +44,65 @@ export function MonthSummary({
       ? "under budget"
       : label.charAt(0).toLowerCase() + label.slice(1);
   return (
-    <section aria-label={words} className="panel rounded-card px-4 pt-3">
-      <p
-        className={cn(
-          "flex flex-wrap items-baseline gap-x-2 pb-3 leading-tight font-semibold",
-          over && "text-expense",
-        )}
-      >
-        <span className="text-[32px] leading-none font-extrabold tracking-[-0.03em]">
-          <RollingAmount value={(over ? -left : left).toString()} />
-        </span>
-        {words}
-      </p>
+    <section
+      aria-label={words}
+      className="amount-lead panel rounded-card px-4 pt-3"
+    >
+      {/* On a wide screen the month so far, and beside it where it is going. */}
+      <div className="lg:grid lg:grid-cols-2 lg:gap-10">
+        <div>
+          <p
+            className={cn(
+              "flex flex-wrap items-baseline gap-x-2 pb-3 leading-tight font-semibold",
+              over && "text-expense",
+            )}
+          >
+            <span className="text-[32px] leading-none font-extrabold tracking-[-0.03em]">
+              <RollingAmount value={(over ? -left : left).toString()} />
+            </span>
+            {words}
+          </p>
 
-      <ProgressBar
-        percent={percent}
-        // Nearly used is a warning only while the month still runs.
-        pace={isPastMonth ? 100 : null}
-        label="Share of this month's budgets spent"
-      />
-      <p className="text-text-secondary flex justify-between gap-3 pt-2 pb-3 text-sm">
-        <span>
-          <Amount value={spent} signDisplay="never" whole /> of{" "}
-          <Amount value={budget} signDisplay="never" whole /> spent
-        </span>
-        <span className="shrink-0">{Math.round(percent)}% used</span>
-      </p>
+          <ProgressBar
+            percent={percent}
+            // Nearly used is a warning only while the month still runs.
+            pace={isPastMonth ? 100 : null}
+            label="Share of this month's budgets spent"
+          />
+          <p className="text-text-secondary flex justify-between gap-3 pt-2 pb-3 text-sm">
+            <span>
+              <Amount value={spent} signDisplay="never" whole /> of{" "}
+              <Amount value={budget} signDisplay="never" whole /> spent
+            </span>
+            <span className="shrink-0">{Math.round(percent)}% used</span>
+          </p>
+        </div>
+        <div>
+          {outlook ? (
+            <Ahead
+              outlook={outlook}
+              budget={budget}
+              over={over}
+              daysLeft={data.daysLeft}
+            />
+          ) : null}
 
-      {outlook ? (
-        <Ahead
-          outlook={outlook}
-          budget={budget}
-          over={over}
-          daysLeft={data.daysLeft}
-        />
-      ) : null}
+          {isPastMonth && kept > 0 ? (
+            <p className="text-text-secondary pb-3 text-sm font-semibold">
+              {kept} of {data.lines.length}{" "}
+              {data.lines.length === 1 ? "category" : "categories"} stayed under
+            </p>
+          ) : null}
 
-      {isPastMonth && kept > 0 ? (
-        <p className="text-text-secondary pb-3 text-sm font-semibold">
-          {kept} of {data.lines.length}{" "}
-          {data.lines.length === 1 ? "category" : "categories"} stayed under
-        </p>
-      ) : null}
-
-      {unbudgeted > 0n ? (
-        <p className="text-text-secondary pb-3 text-sm">
-          Budgeted categories only.{" "}
-          <Amount value={unbudgeted} signDisplay="never" whole /> more went on
-          the rest.
-        </p>
-      ) : null}
+          {unbudgeted > 0n ? (
+            <p className="text-text-secondary pb-3 text-sm">
+              Budgeted categories only.{" "}
+              <Amount value={unbudgeted} signDisplay="never" whole /> more went
+              on the rest.
+            </p>
+          ) : null}
+        </div>
+      </div>
 
       <LimitRow onClick={onLimit} className="border-hairline border-t">
         {limited ? (
@@ -126,7 +135,7 @@ function Ahead({
   const forDays = `for ${daysLeft} ${daysLeft === 1 ? "day" : "days"}`;
 
   return (
-    <dl className="border-hairline grid grid-cols-2 gap-6 border-t pt-3 pb-3">
+    <dl className="border-hairline grid grid-cols-2 gap-6 border-t pt-3 pb-3 lg:border-t-0 lg:pt-0">
       <div className="flex min-w-0 flex-col-reverse justify-end">
         <dt className="text-text-secondary text-sm">
           {bills > 0n ? (

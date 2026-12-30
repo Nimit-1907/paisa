@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 
 import { ShareWorker } from "@/components/pwa/share-worker";
+import { BAR, PLAIN_PAGES } from "@/lib/brand";
 import { body } from "@/lib/fonts";
+import { StatusBar } from "@/components/status-bar";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { SITE, siteOrigin } from "@/lib/site";
@@ -37,12 +39,13 @@ export const metadata: Metadata = {
 };
 
 /**
- * Reads the stored choice, falls back to the system, and sets the class.
+ * Reads the stored choice, falls back to the system, and sets the class and
+ * the status bar's colour (see status-bar.tsx, which keeps it after this).
  *
  * Wrapped in try/catch because localStorage throws rather than returning null
  * in a locked-down browser, and a theme is not worth a blank page.
  */
-const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light"}catch(e){}})()`;
+const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";var m=document.createElement("meta");m.name="theme-color";m.setAttribute("data-status-bar","");m.content=d?"${BAR.ground.dark}":${PLAIN_PAGES}.test(location.pathname)?"${BAR.page.light}":"${BAR.ground.light}";document.head.prepend(m)}catch(e){}})()`;
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -50,13 +53,10 @@ export const viewport: Viewport = {
   // Lets the layout paint under the notch/home bar; `env(safe-area-inset-*)`
   // keeps the nav, FAB and sheets clear of them.
   viewportFit: "cover",
-  // The browser chrome around the app: the page background of each theme,
-  // written out because a meta tag cannot read a CSS variable. These were
-  // still the pre-Phase-14 slate, which put a blue-grey bar above a warm
-  // off-white page.
+  // Only for a browser with scripts off: StatusBar keeps the real one.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e0c15" },
+    { media: "(prefers-color-scheme: light)", color: BAR.ground.light },
+    { media: "(prefers-color-scheme: dark)", color: BAR.ground.dark },
   ],
 };
 
@@ -123,6 +123,7 @@ export default function RootLayout({
               right: "1rem",
             }}
           />
+          <StatusBar />
           <ShareWorker />
         </ThemeProvider>
       </body>

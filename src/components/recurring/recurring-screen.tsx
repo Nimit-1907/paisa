@@ -366,43 +366,39 @@ function RuleItem({
   );
 
   return (
-    <li className="flex items-center gap-3">
-      <div className="min-w-0 flex-1">
-        <ListRow
-          wrap
-          wrapSubtitle
-          pending={pending}
-          href={`/recurring/${rule.id}`}
-          leading={<DateTile day={rule.dueOn} dimmed={!rule.active} />}
-          title={title}
-          // The tile has the next date; what it cannot show is a rule that
-          // has stopped.
-          subtitle={`${describeSchedule(scheduleOf(rule))}, ${rule.accountName}${
-            rule.active && !rule.dueOn ? ". Finished" : ""
-          }`}
-          trailing={onPayNow ? undefined : amount}
-          swipeRight={edit}
-          swipeLeft={remove}
-          menu={menu}
-        />
-      </div>
-
-      {/* The rest of what a rule can do is on its own page, one tap away. */}
-      {onPayNow ? (
-        <div className="flex shrink-0 flex-col items-end py-1 font-semibold">
-          {amount}
-          <Button
-            variant="ghost"
-            size="touch"
-            className="bg-accent-soft text-accent mt-1 px-3"
-            disabled={pending}
-            onClick={onPayNow}
-            aria-label={`${now.word}: ${title}`}
-          >
-            {now.word}
-          </Button>
-        </div>
-      ) : null}
+    <li>
+      <ListRow
+        wrap
+        wrapSubtitle
+        pending={pending}
+        href={`/recurring/${rule.id}`}
+        leading={<DateTile day={rule.dueOn} dimmed={!rule.active} />}
+        title={title}
+        // The tile has the next date; what it cannot show is a rule that
+        // has stopped.
+        subtitle={`${describeSchedule(scheduleOf(rule))}, ${rule.accountName}${
+          rule.active && !rule.dueOn ? ". Finished" : ""
+        }`}
+        trailing={amount}
+        // The rest of what a rule can do is on its own page, one tap away.
+        action={
+          onPayNow ? (
+            <Button
+              variant="ghost"
+              size="touch"
+              className="bg-accent-soft text-accent px-3"
+              disabled={pending}
+              onClick={onPayNow}
+              aria-label={`${now.word}: ${title}`}
+            >
+              {now.word}
+            </Button>
+          ) : undefined
+        }
+        swipeRight={edit}
+        swipeLeft={remove}
+        menu={menu}
+      />
     </li>
   );
 }

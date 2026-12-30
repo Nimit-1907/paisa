@@ -61,6 +61,11 @@ type ListRowProps = {
   swipeLeft?: RowAction | RowAction[];
   /** Revealed by swiping right (sits against the left edge). */
   swipeRight?: RowAction | RowAction[];
+  /**
+   * The one button a row may carry, under its figure: "Mark paid". The
+   * figure moves up beside the title to make room for it.
+   */
+  action?: React.ReactNode;
   /** Right-click and long-press menu. */
   menu?: RowAction[];
   /** Shown on hover where there is a real pointer. Never the only route. */
@@ -111,6 +116,7 @@ export function ListRow({
   highlight = false,
   swipeLeft,
   swipeRight,
+  action,
   menu,
   hoverActions,
   dense = false,
@@ -220,22 +226,31 @@ export function ListRow({
       className={cn(
         "flex w-full items-center gap-3 text-left",
         dense ? "min-h-14 py-1" : "min-h-16 py-2",
+        // Room for the button under the figure, however short the words.
+        action && "min-h-[86px]",
         inset && "lg:px-3",
       )}
     >
       {leading ? <span className="shrink-0">{leading}</span> : null}
 
-      <span className="min-w-0 flex-1">
+      <span className={cn("min-w-0 flex-1", action && "self-start")}>
         <span className="flex items-center gap-1">
           <span
             className={cn(
               "text-base font-semibold",
-              wrap ? "line-clamp-2 leading-snug break-words" : "truncate",
+              wrap
+                ? "line-clamp-2 leading-snug text-pretty break-words"
+                : "truncate",
             )}
           >
             {title}
           </span>
           {titleBadge}
+          {action ? (
+            <span className="ml-auto shrink-0 self-start pl-2 text-base leading-snug font-semibold">
+              {trailing}
+            </span>
+          ) : null}
         </span>
         {subtitle ? (
           <span
@@ -244,6 +259,10 @@ export function ListRow({
               wrapSubtitle
                 ? "line-clamp-2 break-words"
                 : "flex items-center gap-1 truncate",
+              // The button's room.
+              action && "mt-0.5 mr-28",
+              // Not with the clamp, which needs a display of its own.
+              action && !wrapSubtitle && "block",
             )}
           >
             {typeof subtitle === "string" && !wrapSubtitle ? (
@@ -255,7 +274,7 @@ export function ListRow({
         ) : null}
       </span>
 
-      {trailing || trailingMeta ? (
+      {!action && (trailing || trailingMeta) ? (
         <span className="shrink-0 text-right">
           {trailing ? (
             <span className="block text-base font-semibold">{trailing}</span>
@@ -365,6 +384,10 @@ export function ListRow({
         )}
       >
         {interactive}
+
+        {action ? (
+          <div className="absolute right-0 bottom-2">{action}</div>
+        ) : null}
 
         {hoverActions ? (
           // Only where there is a pointer to hover with, and only as a
