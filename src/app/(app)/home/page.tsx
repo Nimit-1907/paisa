@@ -45,7 +45,6 @@ import {
   getTopSpends,
 } from "@/lib/queries/transactions";
 import { localToday } from "@/lib/recurring-check";
-import { readAgain } from "@/lib/read-again";
 import { spendable } from "@/lib/spendable";
 
 export const metadata: Metadata = { title: "Home" };
@@ -91,48 +90,42 @@ export default async function HomePage({
     quickAdds,
     profile,
   ] = await Promise.all([
-    readAgain(() => getAccountsOverview()),
-    readAgain(() => getMonthSummary(year, number)),
-    readAgain(() => getMonthDays(year, number, startDay)),
-    readAgain(() => getMonthDays(before.year, before.month, startDay)),
-    readAgain(() => getMonthBills({ year, month: number, timeZone, startDay })),
-    readAgain(() =>
-      getBudgetMonth({
-        year,
-        month: number,
-        today,
-        isCurrentMonth: running,
-        startDay,
-      }),
-    ),
-    readAgain(() => getRecurringRules()),
-    readAgain(() => getPeople()),
-    readAgain(() => getSpendingByCategory(bounds.startsOn, bounds.endsOn)),
-    readAgain(() =>
-      getMonthTransactions({
-        year,
-        month: number,
-        timeZone,
-        decimals: currency.decimals,
-        startDay,
-        limit: 3,
-      }),
-    ),
-    running ? readAgain(getQuickAdds) : Promise.resolve([]),
+    getAccountsOverview(),
+    getMonthSummary(year, number),
+    getMonthDays(year, number, startDay),
+    getMonthDays(before.year, before.month, startDay),
+    getMonthBills({ year, month: number, timeZone, startDay }),
+    getBudgetMonth({
+      year,
+      month: number,
+      today,
+      isCurrentMonth: running,
+      startDay,
+    }),
+    getRecurringRules(),
+    getPeople(),
+    getSpendingByCategory(bounds.startsOn, bounds.endsOn),
+    getMonthTransactions({
+      year,
+      month: number,
+      timeZone,
+      decimals: currency.decimals,
+      startDay,
+      limit: 3,
+    }),
+    running ? getQuickAdds() : Promise.resolve([]),
     getProfile(),
   ]);
 
   // Not awaited: they show only once a category is opened.
   const top = spending.slice(0, 4);
-  const spends = readAgain(() =>
-    getTopSpends({
-      categoryIds: top.map((category) => category.categoryId),
-      year,
-      month: number,
-      timeZone,
-      startDay,
-    }),
-  ).catch((thrown: unknown) => {
+  const spends = getTopSpends({
+    categoryIds: top.map((category) => category.categoryId),
+    year,
+    month: number,
+    timeZone,
+    startDay,
+  }).catch((thrown: unknown) => {
     console.error("[home]", thrown);
     return null;
   });

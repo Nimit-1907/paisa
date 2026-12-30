@@ -3,17 +3,55 @@ import { describe, expect, it } from "vitest";
 import {
   inkPath,
   joinLines,
+  newestLast,
   type Piece,
   readShape,
-  shapeRoute,
+  type Shape,
+  withShape,
 } from "@/lib/screen-shape";
 
-describe("shapeRoute", () => {
-  it("is the same for every account", () => {
-    expect(shapeRoute("/accounts/3d6745f8-6a9e-4e94-80a2-993123e6bb84")).toBe(
-      "/accounts/*",
+describe("withShape", () => {
+  const shape = (width: number): Shape => ({
+    width,
+    pieces: [["ink", 1, 2, 3, 4, 5]],
+  });
+
+  it("keeps one account's shape apart from another's", () => {
+    const shapes = withShape(
+      { "/accounts/a": shape(1) },
+      "/accounts/b",
+      shape(2),
     );
-    expect(shapeRoute("/investments/goals")).toBe("/investments/goals");
+    expect(shapes).toEqual({
+      "/accounts/a": shape(1),
+      "/accounts/b": shape(2),
+    });
+  });
+
+  it("lets go of the screens seen longest ago", () => {
+    let shapes: Record<string, Shape | null> = {};
+    for (let i = 0; i < 40; i++) shapes = withShape(shapes, `/${i}x`, shape(i));
+    shapes = withShape(shapes, "/0x", shape(100));
+    shapes = withShape(shapes, "/new", shape(101));
+    expect(Object.keys(shapes)).toHaveLength(40);
+    expect(shapes["/0x"]).toEqual(shape(100));
+    expect(shapes["/1x"]).toBeUndefined();
+  });
+});
+
+describe("newestLast", () => {
+  it("goes by the order another tab stored, not this one's", () => {
+    const a: Shape = { width: 1, pieces: [["ink", 1, 2, 3, 4, 5]] };
+    const b: Shape = { ...a, width: 2 };
+    const shapes = newestLast(
+      { "/x": a, "/only": a, "/y": a },
+      { "/y": b, "/x": b },
+    );
+    expect(Object.entries(shapes)).toEqual([
+      ["/only", a],
+      ["/y", b],
+      ["/x", b],
+    ]);
   });
 });
 
