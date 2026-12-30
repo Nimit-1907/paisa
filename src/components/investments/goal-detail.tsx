@@ -115,7 +115,7 @@ export function GoalDetail({
         }
       >
         {target && percent !== null ? (
-          <div className="mt-3 space-y-1.5">
+          <div className="mt-3 space-y-2">
             <ProgressBar
               percent={percent}
               label={`${Math.round(percent)}% of target`}
@@ -134,7 +134,7 @@ export function GoalDetail({
           </div>
         ) : null}
         {monthly > 0 ? (
-          <p className="text-text-secondary mt-1.5 text-sm">
+          <p className="text-text-secondary mt-2 text-sm">
             {whole(inFiveYears.total)} put in by {inFiveYears.until.slice(0, 4)}
           </p>
         ) : null}

@@ -23,7 +23,7 @@ export function Fold({
         type="button"
         onClick={() => setOpen((on) => !on)}
         aria-expanded={open}
-        className="text-text-secondary hoverable:text-text rounded-control flex min-h-11 w-full items-center gap-1.5 px-1 font-semibold"
+        className="text-text-secondary hoverable:text-text rounded-control flex min-h-11 w-full items-center gap-2 px-1 font-semibold"
       >
         {title} {count}
         <ChevronDown

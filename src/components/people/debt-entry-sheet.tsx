@@ -161,13 +161,13 @@ export function DebtEntrySheet({
                 autoComplete="off"
               />
               {suggestions.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {suggestions.map((person) => (
                     <button
                       key={person.id}
                       type="button"
                       onClick={() => setName(person.name)}
-                      className="bg-surface text-text hoverable:bg-surface-muted flex h-11 items-center rounded-full px-3.5 text-sm font-semibold"
+                      className="bg-surface text-text hoverable:bg-surface-muted flex h-11 items-center rounded-full px-3 text-sm font-semibold"
                     >
                       {person.name}
                     </button>

@@ -83,7 +83,7 @@ export function TimeZoneBanner({ saved }: { saved: string }) {
       aria-label="Time zone"
       className="bg-surface border-hairline rounded-card flex flex-col gap-3 p-3 sm:flex-row sm:items-center"
     >
-      <div className="flex min-w-0 flex-1 items-start gap-2.5">
+      <div className="flex min-w-0 flex-1 items-start gap-3">
         <Globe2
           className="text-text mt-0.5 size-4 shrink-0"
           aria-hidden="true"

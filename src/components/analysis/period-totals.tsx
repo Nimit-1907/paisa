@@ -79,7 +79,7 @@ export function PeriodTotals({
       </p>
 
       {total > 0n ? (
-        <dl className="border-hairline grid grid-cols-2 gap-6 border-t pt-2.5 pb-1">
+        <dl className="border-hairline grid grid-cols-2 gap-6 border-t pt-3 pb-1">
           <div className="flex min-w-0 flex-col-reverse justify-end">
             <dt className="text-text-secondary text-sm">
               over {over} {over === 1 ? "day" : "days"}

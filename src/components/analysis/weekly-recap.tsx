@@ -54,7 +54,7 @@ export function WeeklyRecapCard({ recap }: { recap: WeeklyRecap }) {
     >
       <Link
         href={`/analysis?${new URLSearchParams(periodParams(week)).toString()}`}
-        className="rounded-control flex min-h-14 min-w-0 flex-1 items-center gap-2.5 leading-[1.35]"
+        className="rounded-control flex min-h-14 min-w-0 flex-1 items-center gap-3 leading-[1.35]"
       >
         <CalendarDays className="size-5 shrink-0" aria-hidden="true" />
         <span className="min-w-0">

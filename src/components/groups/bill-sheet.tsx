@@ -235,7 +235,7 @@ export function BillSheet({
         </FormRow>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="bill-paid-by">Paid by</Label>
             <Select value={paidBy} onValueChange={setPaidBy}>
               <SelectTrigger id="bill-paid-by">

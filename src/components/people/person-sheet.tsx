@@ -254,7 +254,7 @@ export function PersonSheet({
         <FormError>{error?.on === "history" ? error.message : null}</FormError>
 
         {movements.length > 0 ? (
-          <section aria-label="History" className="space-y-1.5">
+          <section aria-label="History" className="space-y-2">
             <h3 className="text-text-secondary px-1 text-sm font-semibold">
               History
             </h3>

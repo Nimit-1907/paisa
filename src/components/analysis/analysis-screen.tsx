@@ -128,7 +128,7 @@ export function AnalysisScreen({
   const byDay = data.bucket === "day" ? "Day by day" : "Month by month";
 
   return (
-    <div className="pt-1.5 lg:grid lg:grid-cols-[7fr_5fr] lg:gap-x-4">
+    <div className="pt-2 lg:grid lg:grid-cols-[7fr_5fr] lg:gap-x-4">
       <div className="lg:col-span-2">
         <PeriodTotals
           data={data}

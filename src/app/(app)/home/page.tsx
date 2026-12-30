@@ -319,7 +319,7 @@ export default async function HomePage({
             {hasBudget ? (
               <Link
                 href="/accounts"
-                className="panel rounded-card mt-2 flex min-h-14 items-center gap-2.5 px-4"
+                className="panel rounded-card mt-2 flex min-h-14 items-center gap-3 px-4"
               >
                 <Wallet className="size-[22px] shrink-0" aria-hidden="true" />
                 <span className="min-w-0 flex-1">
@@ -338,7 +338,7 @@ export default async function HomePage({
             ) : firstRun ? null : (
               <Link
                 href={running ? "/budgets" : `/budgets?m=${key(year, number)}`}
-                className="panel rounded-card mt-2 flex min-h-14 items-center gap-2.5 px-4"
+                className="panel rounded-card mt-2 flex min-h-14 items-center gap-3 px-4"
               >
                 <Target className="size-[22px] shrink-0" aria-hidden="true" />
                 <span className="min-w-0 flex-1 font-semibold">
@@ -397,7 +397,7 @@ export default async function HomePage({
                   ) : null}
                   <dl className="grid grid-cols-2 border-b">
                     <div className="min-w-0 py-3 pr-2">
-                      <dt className="text-text-secondary flex items-center gap-1.5 text-sm">
+                      <dt className="text-text-secondary flex items-center gap-1 text-sm">
                         <ArrowDownLeft
                           className="size-[18px]"
                           aria-hidden="true"
@@ -409,7 +409,7 @@ export default async function HomePage({
                       </dd>
                     </div>
                     <div className="min-w-0 py-3">
-                      <dt className="text-text-secondary flex items-center gap-1.5 text-sm">
+                      <dt className="text-text-secondary flex items-center gap-1 text-sm">
                         <ArrowUpRight
                           className="size-[18px]"
                           aria-hidden="true"

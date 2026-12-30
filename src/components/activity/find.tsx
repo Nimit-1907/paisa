@@ -247,7 +247,7 @@ export function Find({
   return (
     <div role="search" className="pb-6">
       <div className="pt-safe">
-        <div className="pt-2.5 lg:pt-5">
+        <div className="pt-2 lg:pt-5">
           <div ref={field} className="relative">
             <Search
               data-glass=""
@@ -270,7 +270,7 @@ export function Find({
               aria-label="Search every month, or add a record"
               placeholder="Search, or add: 250 chai"
               // Chrome draws its own clear inside a search field.
-              className="bg-surface h-[50px] w-full border-transparent pr-13 pl-[46px] text-base text-ellipsis [&::-webkit-search-cancel-button]:appearance-none"
+              className="bg-surface h-[50px] w-full border-transparent pr-13 pl-12 text-base text-ellipsis [&::-webkit-search-cancel-button]:appearance-none"
             />
             <button
               type="button"
@@ -492,7 +492,7 @@ function Answer({
       )}
 
       {bars && !adding ? (
-        <div aria-hidden="true" className="mt-3.5 flex items-end gap-2">
+        <div aria-hidden="true" className="mt-4 flex items-end gap-2">
           {bars.map((bar) => (
             <div
               key={bar.key}
@@ -520,7 +520,7 @@ function Answer({
         const sum = kind === "expense" ? group.expense : group.income;
         return (
           <section key={group.key} aria-label={group.label}>
-            <div className="flex items-baseline justify-between gap-3 border-b pt-5 pb-1.5">
+            <div className="flex items-baseline justify-between gap-3 border-b pt-5 pb-2">
               <h2 className="text-base font-semibold">{group.label}</h2>
               {sum > 0n ? (
                 <span className="text-text-secondary text-sm font-semibold">

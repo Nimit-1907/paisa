@@ -216,7 +216,7 @@ export function SettingsScreen({
 
       <Section title="Money and dates">
         <Card className="space-y-4 p-4">
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="currency">Currency</Label>
             <button
               id="currency"
@@ -268,7 +268,7 @@ export function SettingsScreen({
           {/* A select, not seven chips: seven 44px chips do not fit a
               360px card on one line, and almost everybody picks one of
               the first three. */}
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="week-start">Week starts on</Label>
             <Select
               value={String(weekStart)}
@@ -287,7 +287,7 @@ export function SettingsScreen({
             </Select>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="month-start">Month starts on</Label>
             <Select
               value={String(monthStartDay)}
@@ -311,7 +311,7 @@ export function SettingsScreen({
             </p>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="time-zone">Time zone</Label>
             <TimeZoneButton
               id="time-zone"
@@ -700,7 +700,7 @@ function ThemePreview({ theme }: { theme: "light" | "dark" | "system" }) {
     <span
       aria-hidden="true"
       className={cn(
-        "flex h-10 flex-col justify-center gap-1 overflow-hidden px-1.5",
+        "flex h-10 flex-col justify-center gap-1 overflow-hidden px-2",
         dark ? "bg-preview-dark-page" : "bg-preview-light-page",
         className,
       )}

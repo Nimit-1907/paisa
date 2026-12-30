@@ -234,9 +234,9 @@ export function DayStrip({
             ahead: day > today,
           }))}
           selected={selected}
-          className="mt-1.5 h-[42px] lg:h-14"
+          className="mt-2 h-[42px] lg:h-14"
         />
-        <div className="flex min-h-9 items-center justify-between gap-3 pt-1.5 pb-1.5 text-sm">
+        <div className="flex min-h-9 items-center justify-between gap-3 pt-2 pb-2 text-sm">
           <span className="truncate font-semibold">{name}</span>
           <span className="text-text-secondary shrink-0">
             {amount > 0n ? (

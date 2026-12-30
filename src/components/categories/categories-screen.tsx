@@ -179,7 +179,7 @@ export function CategoriesScreen({
       {archived.length > 0 ? (
         <Fold title="Archived" count={archived.length}>
           <Card className="p-2">
-            <p className="text-text-secondary px-2 pt-1.5 pb-2 text-sm">
+            <p className="text-text-secondary px-2 pt-2 pb-2 text-sm">
               Still shown on the records that use them, but not offered when you
               add something new.
             </p>
@@ -218,7 +218,7 @@ export function CategoriesScreen({
 }
 
 const CATEGORY_TILE =
-  "hoverable:bg-surface active:bg-surface rounded-control flex h-full w-full flex-col items-center gap-1.5 px-0.5 py-2.5 transition-colors";
+  "hoverable:bg-surface active:bg-surface rounded-control flex h-full w-full flex-col items-center gap-1 px-0.5 py-2 transition-colors";
 
 /** Its name, and what went under it this month where that is known. */
 function CategoryTile({

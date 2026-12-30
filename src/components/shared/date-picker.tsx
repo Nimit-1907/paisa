@@ -1161,7 +1161,7 @@ function RangePresetPills({
     matching.find((preset) => preset.label === tapped) ?? matching.at(-1);
 
   return (
-    <div className={cn("flex flex-wrap gap-1.5", className)}>
+    <div className={cn("flex flex-wrap gap-2", className)}>
       {options.map((preset) => {
         const active = preset === on;
 

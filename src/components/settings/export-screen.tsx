@@ -190,7 +190,7 @@ export function ExportScreen({
         </Card>
       ) : (
         <Card className="p-4">
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="export-month">Month</Label>
             <Select value={month} onValueChange={setMonth}>
               <SelectTrigger id="export-month">

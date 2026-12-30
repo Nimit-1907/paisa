@@ -107,7 +107,7 @@ function Colours({ theme }: { theme: "light" | "dark" }) {
               className="block h-8 rounded-[9px] border"
               style={{ backgroundColor: hex }}
             />
-            <span className="mt-1.5 block text-[11px] font-semibold">
+            <span className="mt-2 block text-[11px] font-semibold">
               {name}
             </span>
             <span className="text-text-secondary block font-mono text-[10px]">
@@ -260,10 +260,10 @@ function Lists() {
       />
       <ListCard>
         {rows.map((row) => (
-          <li key={row.name} className="flex items-center gap-3 px-3.5 py-2.5">
+          <li key={row.name} className="flex items-center gap-3 px-3 py-2">
             <Tile tint={row.tint} icon={row.icon} />
             <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-1.5">
+              <span className="flex items-center gap-1">
                 <span className="truncate text-sm font-semibold">
                   {row.name}
                 </span>
@@ -435,7 +435,7 @@ function Progress() {
 function Feedback() {
   return (
     <Group title="Feedback">
-      <div className="bg-surface rounded-toast flex items-center gap-2.5 border px-3 py-2.5">
+      <div className="bg-surface rounded-toast flex items-center gap-3 border px-3 py-3">
         <span className="bg-tint-mint text-text flex size-7 items-center justify-center rounded-[9px]">
           ✓
         </span>

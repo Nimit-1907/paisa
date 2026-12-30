@@ -78,7 +78,7 @@ export function TilePicker({
             aria-checked={active}
             onClick={() => onChange(option.id)}
             className={cn(
-              "rounded-control pressable flex min-h-[72px] flex-col items-center justify-center gap-1.5 py-2",
+              "rounded-control pressable flex min-h-[72px] flex-col items-center justify-center gap-1 py-2",
               "duration-[120ms] transition-[border-color,box-shadow] motion-reduce:transition-none",
               active
                 ? "bg-accent-soft border-accent border"
@@ -124,7 +124,7 @@ export function TileCell({
     <button
       type="button"
       onClick={onClick}
-      className="rounded-control pressable flex min-h-[72px] flex-col items-center justify-center gap-1.5 border border-transparent px-1 py-2"
+      className="rounded-control pressable flex min-h-[72px] flex-col items-center justify-center gap-1 border border-transparent px-1 py-2"
     >
       <span
         aria-hidden="true"

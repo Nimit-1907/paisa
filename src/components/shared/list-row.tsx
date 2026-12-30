@@ -219,14 +219,14 @@ export function ListRow({
     <span
       className={cn(
         "flex w-full items-center gap-3 text-left",
-        dense ? "min-h-14 py-1.5" : "min-h-16 py-2",
-        inset && "lg:px-2.5",
+        dense ? "min-h-14 py-1" : "min-h-16 py-2",
+        inset && "lg:px-3",
       )}
     >
       {leading ? <span className="shrink-0">{leading}</span> : null}
 
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5">
+        <span className="flex items-center gap-1">
           <span
             className={cn(
               "text-base font-semibold",

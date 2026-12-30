@@ -66,7 +66,7 @@ function ContextMenuItem({
       className={cn(
         // 44px tall: a menu item is a tap target like any other, and a
         // long-press menu is reached by thumb more often than by mouse.
-        "rounded-control relative flex min-h-11 cursor-default items-center gap-2.5 px-3 text-sm font-medium outline-none select-none",
+        "rounded-control relative flex min-h-11 cursor-default items-center gap-3 px-3 text-sm font-medium outline-none select-none",
         "data-highlighted:bg-surface-muted data-highlighted:text-text",
         "[&_svg]:size-4 [&_svg]:shrink-0",
         tone === "destructive"

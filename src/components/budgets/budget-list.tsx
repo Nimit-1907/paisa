@@ -233,7 +233,7 @@ function DayRail({
         <span
           aria-hidden="true"
           className={cn(
-            "rounded-segment absolute top-[11px] z-[2] flex h-[30px] items-center gap-[3px] px-2.5 text-sm font-semibold whitespace-nowrap transition-colors",
+            "rounded-segment absolute top-[11px] z-[2] flex h-[30px] items-center gap-1 px-2 text-sm font-semibold whitespace-nowrap transition-colors",
             held ? "bg-accent text-on-accent" : "bg-accent-soft text-accent",
           )}
           // Centred on its line, and kept inside the card at either end.
@@ -313,11 +313,11 @@ function BudgetRow({
       <Tile tinted tint={line.tint} icon={line.icon} />
       <span className="min-w-0 flex-1">
         {/* The words stand on the card, so the day line runs behind them. */}
-        <span className="flex items-baseline justify-between gap-2.5">
-          <span className="bg-background relative z-[1] min-w-0 truncate pr-1.5 font-semibold">
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="bg-background relative z-[1] min-w-0 truncate pr-2 font-semibold">
             {line.name}
           </span>
-          <span className="bg-background relative z-[1] shrink-0 pl-1.5">
+          <span className="bg-background relative z-[1] shrink-0 pl-2">
             <span className="font-semibold">
               <Amount value={spent} signDisplay="never" whole />
             </span>
@@ -336,7 +336,7 @@ function BudgetRow({
           aria-valuenow={Math.round(percent)}
           aria-valuemin={0}
           aria-valuemax={100}
-          className="bg-surface-muted relative mt-[7px] mb-1.5 block h-1.5 overflow-hidden rounded-full"
+          className="bg-surface-muted relative mt-2 mb-1 block h-1.5 overflow-hidden rounded-full"
         >
           {ahead ? (
             <span
@@ -356,8 +356,8 @@ function BudgetRow({
           />
         </span>
 
-        <span className="text-text-secondary flex items-baseline justify-between gap-2.5 text-sm">
-          <span className="bg-background relative z-[1] pr-1.5">
+        <span className="text-text-secondary flex items-baseline justify-between gap-2 text-sm">
+          <span className="bg-background relative z-[1] pr-2">
             {over ? (
               <span className="text-expense font-semibold">
                 <TriangleAlert
@@ -374,14 +374,14 @@ function BudgetRow({
             )}
           </span>
           {quick ? (
-            <span className="bg-background text-warning relative z-[1] shrink-0 pl-1.5 font-semibold">
+            <span className="bg-background text-warning relative z-[1] shrink-0 pl-2 font-semibold">
               Ahead of the month
             </span>
           ) : null}
         </span>
 
         {carry !== 0n ? (
-          <span className="bg-background text-text-secondary relative z-[1] inline-block pr-1.5 text-sm">
+          <span className="bg-background text-text-secondary relative z-[1] inline-block pr-2 text-sm">
             {carry > 0n ? "Includes " : "Less "}
             <Amount
               value={carry > 0n ? carry : -carry}

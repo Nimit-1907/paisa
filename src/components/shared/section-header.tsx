@@ -28,14 +28,14 @@ export function SectionHeader({
     <div
       className={cn(
         "flex min-h-11 items-center justify-between gap-3 px-1",
-        description && "pt-1.5 pb-2",
+        description && "pt-2 pb-2",
         className,
       )}
     >
       <div className="min-w-0">
         <h2
           className={cn(
-            "text-text flex items-baseline gap-1.5 font-semibold",
+            "text-text flex items-baseline gap-2 font-semibold",
             "text-xl tracking-[-0.01em]",
           )}
         >

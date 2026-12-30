@@ -60,7 +60,7 @@ function DrawerContent({
         )}
         {...props}
       >
-        <div className="mx-auto mt-[9px] hidden h-1 w-10 shrink-0 rounded-full bg-hairline group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />
+        <div className="mx-auto mt-2 hidden h-1 w-10 shrink-0 rounded-full bg-hairline group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />
         {children}
       </DrawerPrimitive.Content>
     </DrawerPortal>

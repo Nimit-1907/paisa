@@ -256,7 +256,7 @@ function CategoryPills({
             aria-pressed={on}
             onClick={() => onChange(category.id)}
             className={cn(
-              "pressable rounded-segment flex h-11 shrink-0 items-center gap-2 pr-4 pl-1.5 text-sm font-semibold",
+              "pressable rounded-segment flex h-11 shrink-0 items-center gap-2 pr-4 pl-2 text-sm font-semibold",
               on ? "chosen" : "bg-surface",
             )}
           >

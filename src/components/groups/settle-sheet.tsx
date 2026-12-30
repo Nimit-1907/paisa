@@ -133,7 +133,7 @@ export function SettleSheet({
     onChange: (next: string) => void,
   ) {
     return (
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <Label htmlFor={id}>{label}</Label>
         <Select value={value} onValueChange={onChange}>
           <SelectTrigger id={id}>

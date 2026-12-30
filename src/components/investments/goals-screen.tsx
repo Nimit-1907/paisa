@@ -123,7 +123,7 @@ function GoalCard({ row }: { row: GoalTotal }) {
         </span>
       </span>
 
-      <span className="mt-1.5 text-2xl leading-none font-extrabold tracking-[-0.02em]">
+      <span className="mt-2 text-2xl leading-none font-extrabold tracking-[-0.02em]">
         <Amount value={BigInt(row.net)} whole />
       </span>
 

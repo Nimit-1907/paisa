@@ -89,7 +89,7 @@ export function DeleteRuleDialog({
           />
         </div>
 
-        <DialogFooter className="flex-row gap-2.5">
+        <DialogFooter className="flex-row gap-2">
           <Button
             variant="outline"
             size="main"

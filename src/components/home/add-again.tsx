@@ -67,7 +67,7 @@ export function AddAgain({
               disabled={!sheet.ready}
               aria-busy={busy}
               onClick={(event) => void save(quick, event.currentTarget)}
-              className="bg-surface pressable hoverable:bg-surface-muted flex h-14 w-full items-center gap-2.5 rounded-full pr-4 pl-2 text-left"
+              className="bg-surface pressable hoverable:bg-surface-muted flex h-14 w-full items-center gap-2 rounded-full pr-4 pl-2 text-left"
             >
               <Tile
                 tinted

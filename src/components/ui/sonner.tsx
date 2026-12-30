@@ -82,9 +82,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast:
-            "cn-toast shadow-toast! min-h-[52px]! gap-2.5! py-1! pr-1.5! pl-3.5! text-[15px]! leading-[1.35]!",
+            "cn-toast shadow-toast! min-h-[52px]! gap-2! py-1! pr-2! pl-3! text-[15px]! leading-[1.35]!",
           icon: "m-0! size-6!",
-          content: "min-w-0 flex-1 py-1.5",
+          content: "min-w-0 flex-1 py-2",
           title: "font-medium!",
           description: "text-text-secondary! text-sm!",
           actionButton:

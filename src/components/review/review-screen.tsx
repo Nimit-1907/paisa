@@ -298,7 +298,7 @@ export function ReviewScreen({
                       <button
                         type="button"
                         onClick={() => setEditing(item)}
-                        className="w-full space-y-1.5 text-left"
+                        className="w-full space-y-2 text-left"
                       >
                         <span className="flex items-baseline justify-between gap-2">
                           <span
@@ -462,7 +462,7 @@ function PasteSheet({
               rows={5}
               maxLength={2000}
               placeholder="Rs.450.00 debited from A/c XX4821…"
-              className="bg-surface rounded-control placeholder:text-text-secondary focus-visible:border-accent aria-invalid:border-expense block min-h-28 w-full resize-y border px-3 py-2.5 text-base"
+              className="bg-surface rounded-control placeholder:text-text-secondary focus-visible:border-accent aria-invalid:border-expense block min-h-28 w-full resize-y border px-3 py-3 text-base"
             />
           )}
         </FormRow>
@@ -607,7 +607,7 @@ function ReviewSheet({
                 Paisa will remember this account for ····{item.last4} next time.
               </p>
             ) : null}
-            <p className="text-text-secondary bg-surface rounded-control px-2.5 py-2 text-sm leading-relaxed break-words">
+            <p className="text-text-secondary bg-surface rounded-control px-3 py-2 text-sm leading-relaxed break-words">
               “{item.body}”
             </p>
           </SheetBody>

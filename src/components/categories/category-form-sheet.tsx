@@ -172,7 +172,7 @@ export function CategoryFormSheet({
             </div>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label>Icon</Label>
             <IconPicker value={icon} onChange={setIcon} />
           </div>

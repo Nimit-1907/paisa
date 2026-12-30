@@ -110,7 +110,7 @@ export function SmsSetup({
         }
       >
         <Card className="space-y-4 p-4">
-          <ol className="list-decimal space-y-2.5 pl-5 leading-snug">
+          <ol className="list-decimal space-y-3 pl-5 leading-snug">
             {SHARE_STEPS[phone].map((step) => (
               <li key={step}>{step}</li>
             ))}
@@ -163,7 +163,7 @@ export function SmsSetup({
           <div className="space-y-2">
             <Card className="space-y-3 p-4">
               <h3 className="font-semibold">Your private link</h3>
-              <p className="bg-surface rounded-control text-text-secondary px-3 py-2.5 text-sm break-all select-all">
+              <p className="bg-surface rounded-control text-text-secondary px-3 py-3 text-sm break-all select-all">
                 {origin ? link : "…"}
               </p>
               <div className="flex gap-2">
@@ -206,7 +206,7 @@ export function SmsSetup({
               </p>
             </Card>
             <Card className="p-4">
-              <ol className="list-decimal space-y-2.5 pl-5 leading-snug">
+              <ol className="list-decimal space-y-3 pl-5 leading-snug">
                 {FORWARD_STEPS[phone].map((step) => (
                   <li key={step}>{step}</li>
                 ))}

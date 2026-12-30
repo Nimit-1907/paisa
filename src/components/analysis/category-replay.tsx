@@ -102,7 +102,7 @@ export function CategoryReplay({
 
   return (
     <div ref={root}>
-      <div className="border-hairline mb-1 border-b pt-2 pb-1.5">
+      <div className="border-hairline mb-1 border-b pt-2 pb-2">
         <div
           role="slider"
           tabIndex={0}
@@ -135,7 +135,7 @@ export function CategoryReplay({
             className="h-11"
           />
         </div>
-        <p className="flex min-h-8 items-center justify-between gap-3 pt-1.5 text-sm whitespace-nowrap">
+        <p className="flex min-h-8 items-center justify-between gap-3 pt-2 text-sm whitespace-nowrap">
           <span className="font-semibold">{name}</span>
           <span className="text-text-secondary">
             <span className="text-text font-semibold">

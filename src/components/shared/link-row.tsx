@@ -21,7 +21,7 @@ export function LinkRow({
   return (
     <Link
       href={href}
-      className="hoverable:bg-surface flex min-h-16 items-center gap-3 py-2.5 transition-colors"
+      className="hoverable:bg-surface flex min-h-16 items-center gap-3 py-2 transition-colors"
     >
       <span className="bg-surface-muted text-text rounded-control flex size-10 shrink-0 items-center justify-center">
         <RowIcon className="size-5" aria-hidden="true" />

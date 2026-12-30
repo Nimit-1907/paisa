@@ -80,13 +80,13 @@ export function PageHeader({
               {loading ? (
                 <>
                   <span className="sr-only">{title}</span>
-                  <Skeleton className="my-1.5 h-5 w-32" />
+                  <Skeleton className="my-1 h-6 w-32" />
                 </>
               ) : (
                 title
               )}
             </h1>
-            {loading ? <Skeleton className="mt-1.5 h-3 w-24" /> : null}
+            {loading ? <Skeleton className="mt-2 h-3 w-24" /> : null}
             {description ? (
               <p className="text-text-secondary mt-0.5 truncate text-sm">
                 {description}

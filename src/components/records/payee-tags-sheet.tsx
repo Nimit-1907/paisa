@@ -160,7 +160,7 @@ export function PayeeTagsSheet({
                   autoComplete="off"
                 />
                 {payeeMatches.length > 0 ? (
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-2">
                     {payeeMatches.map((hint) => (
                       <button
                         key={hint}
@@ -168,7 +168,7 @@ export function PayeeTagsSheet({
                         onClick={() => setDraftPayee(hint)}
                         className={cn(
                           PRESSABLE,
-                          "bg-surface hoverable:bg-surface-muted h-11 max-w-[16rem] truncate rounded-full px-3.5 text-sm",
+                          "bg-surface hoverable:bg-surface-muted h-11 max-w-[16rem] truncate rounded-full px-3 text-sm",
                         )}
                       >
                         {hint}

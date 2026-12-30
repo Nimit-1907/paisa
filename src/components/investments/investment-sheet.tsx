@@ -341,7 +341,7 @@ export function InvestmentSheet({
             </div>
           </div>
         ) : (
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <span className="flex items-baseline gap-0.5">
               <Label>Kind</Label>
               <span aria-hidden="true" className="text-expense">
@@ -370,12 +370,12 @@ export function InvestmentSheet({
         </FormRow>
 
         {goals.length > 0 ? (
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label id="investment-goal-label">Goal</Label>
             <div
               role="radiogroup"
               aria-labelledby="investment-goal-label"
-              className="flex flex-wrap gap-1.5"
+              className="flex flex-wrap gap-2"
             >
               {[
                 ...goals.map((goal) => ({ id: goal.id, name: goal.name })),
@@ -390,7 +390,7 @@ export function InvestmentSheet({
                     aria-checked={active}
                     onClick={() => setGoalId(option.id)}
                     className={cn(
-                      "pressable flex h-11 items-center rounded-full px-3.5 text-sm font-semibold",
+                      "pressable flex h-11 items-center rounded-full px-3 text-sm font-semibold",
                       "duration-[120ms] transition-[background-color,box-shadow,border-color] motion-reduce:transition-none",
                       choicePill(active),
                     )}
@@ -449,7 +449,7 @@ export function InvestmentSheet({
         </div>
 
         {meta.schedule === "optional" ? (
-          <div className="rounded-control flex items-center justify-between gap-3 border px-3 py-2.5">
+          <div className="rounded-control flex items-center justify-between gap-3 border px-3 py-3">
             <div className="min-w-0">
               <Label htmlFor="investment-repeats">Repeats</Label>
               <p className="text-text-secondary mt-0.5 text-sm">
@@ -510,7 +510,7 @@ export function InvestmentSheet({
             />
 
             {kind === "rd" ? null : (
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label id="investment-ends-label">Ends</Label>
                 <SegmentedControl
                   label="Ends"

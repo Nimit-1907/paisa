@@ -389,7 +389,7 @@ function RuleItem({
 
       {/* The rest of what a rule can do is on its own page, one tap away. */}
       {onPayNow ? (
-        <div className="flex shrink-0 flex-col items-end py-1.5 font-semibold">
+        <div className="flex shrink-0 flex-col items-end py-1 font-semibold">
           {amount}
           <Button
             variant="ghost"

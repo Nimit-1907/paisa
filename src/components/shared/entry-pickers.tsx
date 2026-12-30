@@ -55,13 +55,13 @@ export function AccountSelect({
   error?: string;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <Label id={`${id}-label`}>{label}</Label>
       <div
         id={id}
         role="group"
         aria-labelledby={`${id}-label`}
-        className="flex flex-wrap gap-1.5"
+        className="flex flex-wrap gap-2"
       >
         {accounts.map((account) => {
           const active = account.id === value;
@@ -73,7 +73,7 @@ export function AccountSelect({
               onClick={() => onChange(account.id)}
               className={cn(
                 PRESSABLE,
-                "rounded-segment flex h-11 max-w-full items-center gap-2 px-3.5 text-sm font-semibold",
+                "rounded-segment flex h-11 max-w-full items-center gap-2 px-3 text-sm font-semibold",
                 active
                   ? "chosen"
                   : "bg-surface text-text hoverable:bg-surface-muted",
@@ -139,7 +139,7 @@ export function CategoryGrid({
   }
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <div
         className={cn(
           "flex items-baseline justify-between gap-2",

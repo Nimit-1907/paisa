@@ -76,7 +76,7 @@ export function SelectionBar({
       <Button
         variant="ghost"
         size="touch"
-        className="text-toast-action px-2.5"
+        className="text-toast-action px-3"
         onClick={onAll}
       >
         {all ? "None" : "All"}

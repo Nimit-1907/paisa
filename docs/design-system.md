@@ -73,6 +73,22 @@ figures, 56 for the amount in Add Record.
 `src/components/icons.tsx`. The set has no backspace, so the keypad's is drawn
 there in the same stroke.
 
+### Space
+
+Padding, margins and gaps are multiples of 4px. It is 4 and not 8 because the
+44px tap target is not a multiple of 8, and Add Record has to fit 360 by 640.
+
+| Where | Use |
+| --- | --- |
+| Icon beside its text | 4 |
+| Inside a component | 4, 8, 12, 16 |
+| Between cards in a group | 8 |
+| Between groups and sections | 8, 16, 24, 32 |
+| Nudging one line of text | 2 |
+
+Sizes, hairlines and the bars of a chart are not space.
+`src/lib/spacing.test.ts` fails on anything else and names the exceptions.
+
 ## 3. The mark
 
 A stem and a coin that read as a P: `src/components/shared/brand-mark.tsx`.

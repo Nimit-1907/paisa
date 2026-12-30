@@ -171,12 +171,12 @@ export function NewGroupSheet({
               </div>
               {people.length > 0 ? (
                 <ul
-                  className="flex flex-wrap gap-1.5"
+                  className="flex flex-wrap gap-2"
                   aria-label="People added"
                 >
                   {people.map((person) => (
                     <li key={person}>
-                      <span className="bg-surface-muted rounded-segment flex h-11 items-center gap-1 pr-1 pl-3.5 text-sm font-semibold">
+                      <span className="bg-surface-muted rounded-segment flex h-11 items-center gap-1 pr-1 pl-3 text-sm font-semibold">
                         {person}
                         <button
                           type="button"

@@ -61,7 +61,7 @@ export function WorthItToggle({
     <div
       role="group"
       aria-label="Worth it?"
-      className={cn("grid grid-cols-2 gap-2.5", className)}
+      className={cn("grid grid-cols-2 gap-2", className)}
     >
       <Choice
         pressed={shown === true}

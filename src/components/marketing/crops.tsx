@@ -131,7 +131,7 @@ function BarRow({
           <span className="font-medium">{name}</span>
           {figure}
         </div>
-        <div className="bg-surface-muted mt-1.5 h-1 overflow-hidden rounded-full">
+        <div className="bg-surface-muted mt-2 h-1 overflow-hidden rounded-full">
           <div
             className={cn("h-full rounded-full", tone)}
             style={{ width: `${used}%` }}
@@ -317,12 +317,12 @@ function InstallCrop() {
       <div className="grid grid-cols-4 justify-items-center gap-y-4 py-5">
         {Array.from({ length: 8 }, (_, index) =>
           index === 5 ? (
-            <span key={index} className="flex flex-col items-center gap-1.5">
+            <span key={index} className="flex flex-col items-center gap-2">
               <MarkSvg size={48} fill="var(--accent)" on="var(--on-accent)" />
               <span className="text-xs font-medium">Paisa</span>
             </span>
           ) : (
-            <span key={index} className="flex flex-col items-center gap-2.5">
+            <span key={index} className="flex flex-col items-center gap-2">
               <span className="bg-surface-muted rounded-toast size-12" />
               <span className="bg-surface-muted h-1.5 w-8 rounded-full" />
             </span>

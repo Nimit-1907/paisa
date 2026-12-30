@@ -95,7 +95,7 @@ export function AppPreview() {
             <SampleRows rows={ROWS} />
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <div className="bg-dock shadow-float grid h-13 min-w-0 flex-1 grid-cols-4 rounded-full p-1">
               {TABS.map(({ label, icon: TabIcon }, index) => (
                 <span

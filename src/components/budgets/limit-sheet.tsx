@@ -108,7 +108,7 @@ export function LimitSheet({
       description={description}
       className="[&_[data-slot=drawer-header]]:pb-1"
     >
-      <SheetBody fill className="space-y-1.5 pt-1.5 pb-1.5">
+      <SheetBody fill className="space-y-2 pt-2 pb-2">
         {above}
         <AmountDisplay
           value={amount}

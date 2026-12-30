@@ -77,7 +77,7 @@ export function JoinGroup({
             Somebody added these names before they joined. Take yours and its
             bills come with it.
           </p>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {open.map((member) => (
               <button
                 key={member.id}
@@ -85,7 +85,7 @@ export function JoinGroup({
                 aria-pressed={claim === member.id}
                 onClick={() => setClaim(claim === member.id ? null : member.id)}
                 className={cn(
-                  "rounded-segment flex h-11 items-center gap-1.5 px-3.5 text-sm font-semibold",
+                  "rounded-segment flex h-11 items-center gap-2 px-3 text-sm font-semibold",
                   claim === member.id
                     ? "chosen"
                     : "bg-surface-muted text-text hoverable:bg-hairline",

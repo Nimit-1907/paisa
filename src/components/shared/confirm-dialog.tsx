@@ -71,7 +71,7 @@ export function ConfirmDialog({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
-        <DialogFooter className="flex-row gap-2.5">
+        <DialogFooter className="flex-row gap-2">
           <Button
             variant="outline"
             size="main"

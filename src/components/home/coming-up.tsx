@@ -77,7 +77,7 @@ export function ComingUp({
         {bills.map((bill) => (
           <li
             key={bill.key}
-            className="bg-surface rounded-card flex w-[268px] shrink-0 snap-start items-center gap-2.5 py-2 pr-2 pl-4 lg:w-full"
+            className="bg-surface rounded-card flex w-[268px] shrink-0 snap-start items-center gap-2 py-2 pr-2 pl-4 lg:w-full"
           >
             <Link
               href={bill.href}
@@ -100,7 +100,7 @@ export function ComingUp({
             ) : paid.includes(bill.key) ? (
               <span
                 role="status"
-                className="text-income flex min-h-11 items-center gap-1.5 px-2.5 font-semibold"
+                className="text-income flex min-h-11 items-center gap-2 px-3 font-semibold"
               >
                 <Check className="size-[18px]" aria-hidden="true" />
                 Paid

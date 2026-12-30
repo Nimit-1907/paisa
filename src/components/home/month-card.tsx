@@ -46,14 +46,14 @@ export function MonthCard({
         <span
           data-home-balance={isBalance ? "" : undefined}
           className={cn(
-            "mr-[3px] font-semibold tracking-[-0.035em]",
+            "mr-1 font-semibold tracking-[-0.035em]",
             long ? "text-[34px]" : "text-[40px]",
           )}
         >
           <RollingAmount value={figure} />
         </span>{" "}
         {over ? (
-          <span className="bg-background text-expense rounded-segment inline-flex items-center gap-1 py-[5px] pr-3 pl-[7px] align-[5px] text-base font-semibold">
+          <span className="bg-background text-expense rounded-segment inline-flex items-center gap-1 py-1 pr-3 pl-2 align-[5px] text-base font-semibold">
             <TriangleAlert className="size-[22px]" aria-hidden="true" />
             {words}
           </span>

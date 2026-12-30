@@ -198,7 +198,7 @@ export function AccountFormSheet({
           )}
         </FormRow>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Label htmlFor="account-type">Type</Label>
           {/* Six options wrap to two rows, which a segmented control does
               not do, this is a pill set, like the date presets. */}
@@ -206,7 +206,7 @@ export function AccountFormSheet({
             id="account-type"
             role="radiogroup"
             aria-label="Account type"
-            className="flex flex-wrap gap-1.5"
+            className="flex flex-wrap gap-2"
           >
             {ACCOUNT_TYPES.map((value) => {
               const active = value === type;
@@ -239,7 +239,7 @@ export function AccountFormSheet({
                     }
                   }}
                   className={cn(
-                    "pressable flex h-11 items-center rounded-full px-3.5 text-sm font-semibold",
+                    "pressable flex h-11 items-center rounded-full px-3 text-sm font-semibold",
                     "duration-[120ms] transition-[background-color,box-shadow,border-color] motion-reduce:transition-none",
                     choicePill(active),
                   )}
@@ -251,7 +251,7 @@ export function AccountFormSheet({
           </div>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Label>Icon</Label>
           <div className="flex items-center gap-3">
             {/* The tile exactly as the lists will draw it. */}
@@ -298,7 +298,7 @@ export function AccountFormSheet({
                 />
               )}
             </FormRow>
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="account-due-day">Bill due on</Label>
               <Select
                 value={dueDay === null ? "none" : String(dueDay)}
@@ -322,7 +322,7 @@ export function AccountFormSheet({
           </div>
         ) : null}
 
-        <div className="flex items-center justify-between gap-3 rounded-control border px-3 py-2.5">
+        <div className="flex items-center justify-between gap-3 rounded-control border px-3 py-3">
           <div className="min-w-0">
             <Label htmlFor="include-in-total">Include in total</Label>
             <p className="text-text-secondary mt-0.5 text-sm">

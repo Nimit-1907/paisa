@@ -135,7 +135,7 @@ export default function LandingPage() {
           {STEPS.map((step, index) => (
             <li
               key={step}
-              className="bg-background rounded-control flex items-center gap-2.5 border p-3"
+              className="bg-background rounded-control flex items-center gap-3 border p-3"
             >
               <span className="bg-accent-soft text-accent flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums">
                 {index + 1}
@@ -181,7 +181,7 @@ export default function LandingPage() {
             "Amounts are whole paise end to end. Nothing divides your money into a decimal.",
             "Export every record as a CSV, or a month as a PDF, whenever you want it.",
           ].map((point) => (
-            <li key={point} className="flex gap-2.5 text-sm">
+            <li key={point} className="flex gap-3 text-sm">
               <Check
                 className="text-income mt-0.5 size-4 shrink-0"
                 aria-hidden="true"

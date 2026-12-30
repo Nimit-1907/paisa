@@ -70,7 +70,7 @@ export function AmountKeypad({
         data-number-keys=""
         aria-label="Keypad"
         className={cn(
-          "grid grid-cols-3 gap-1.5 [@media(max-height:700px)]:gap-[3px]",
+          "grid grid-cols-3 gap-2 [@media(max-height:700px)]:gap-1",
           className,
         )}
       >
@@ -113,7 +113,7 @@ export function AmountKeypad({
         className,
       )}
     >
-      <div className="mx-auto grid max-w-md grid-cols-4 gap-1.5">
+      <div className="mx-auto grid max-w-md grid-cols-4 gap-2">
         {(["7", "8", "9"] as const).map((digit) => (
           <Key key={digit} onPress={() => press(digit)}>
             {digit}
@@ -202,7 +202,7 @@ export function PinKeypad({
       role="group"
       aria-label="PIN keypad"
       aria-disabled={disabled || undefined}
-      className={cn("grid grid-cols-3 gap-x-1.5 gap-y-0.5", className)}
+      className={cn("grid grid-cols-3 gap-x-2 gap-y-0.5", className)}
     >
       {(["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const).map((digit) => (
         <Key key={digit} onPress={press(() => onDigit(digit))}>

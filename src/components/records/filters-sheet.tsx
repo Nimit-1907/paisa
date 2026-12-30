@@ -156,7 +156,7 @@ export function FiltersSheet({
               onOpenChange(false);
               onSelect();
             }}
-            className="bg-surface rounded-control pressable flex min-h-[60px] w-full items-center gap-3 px-3.5 text-left"
+            className="bg-surface rounded-control pressable flex min-h-[60px] w-full items-center gap-3 px-3 text-left"
           >
             <CheckSquare
               className="text-accent size-[22px] shrink-0"
@@ -197,7 +197,7 @@ export function FiltersSheet({
           )}
         </FormRow>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Label>Worth it?</Label>
           <SegmentedControl
             label="Worth it?"
@@ -213,7 +213,7 @@ export function FiltersSheet({
           />
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Label>Accounts</Label>
           <TilePicker
             label="Accounts"
@@ -237,7 +237,7 @@ export function FiltersSheet({
           category, so with Transfer there is no grid.
         */}
         {categoryGroups.map((group) => (
-          <div key={group.kind} className="space-y-1.5">
+          <div key={group.kind} className="space-y-2">
             <Label>{group.label}</Label>
             {/* The same grid the add sheet uses. Forty category names in a
                 wrapping row is a wall of text; the tiles are how people
@@ -259,7 +259,7 @@ export function FiltersSheet({
         ))}
 
         {allTags.length > 0 ? (
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label>Tags</Label>
             <TagChips
               label="Tags"
@@ -301,7 +301,7 @@ export function FiltersSheet({
           </FormRow>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Label id="filter-dates-label">Dates</Label>
           {/* The same presets and From and To pickers as Analysis and
               Export. A second tap on the active preset clears it, so the
@@ -324,7 +324,7 @@ export function FiltersSheet({
         </div>
       </SheetBody>
 
-      <SheetFooter className="flex-row gap-2.5">
+      <SheetFooter className="flex-row gap-2">
         <Button variant="secondary" size="main" onClick={clearAll}>
           Clear
         </Button>

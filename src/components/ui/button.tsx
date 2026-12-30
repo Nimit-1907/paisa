@@ -47,9 +47,9 @@ const buttonVariants = cva(
         link: "text-text rounded-control underline underline-offset-4",
       },
       size: {
-        default: "h-9 gap-1.5 px-3",
+        default: "h-9 gap-2 px-3",
         xs: "h-6 gap-1 px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-8 gap-1 px-2.5 text-[13px] [&_svg:not([class*='size-'])]:size-3.5",
+        sm: "h-8 gap-1 px-3 text-[13px] [&_svg:not([class*='size-'])]:size-3.5",
         lg: "h-10 gap-2 px-4",
         icon: "size-9",
         "icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3",

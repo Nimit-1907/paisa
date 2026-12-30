@@ -199,6 +199,10 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   `pt-[max(0.5rem,env(safe-area-inset-top))]`.
 - No em dash in any user-facing string. Use a full stop, a colon or a
   comma; a sentence that needs an em dash usually wants to be two.
+- Space (padding, margin, gap) is a multiple of 4px: 4, 8, 12 or 16 inside a
+  component, 8, 16, 24 or 32 between groups. 2px is allowed to nudge text.
+  `src/lib/spacing.test.ts` checks it and lists the few exceptions. Sizes are
+  not space: a tap target stays 44px.
 - Never put a margin on a child of a `space-y-*` stack. Tailwind v4 emits
   those gaps at zero specificity, so the child's margin silently wins and
   the gap collapses. Let the stack own the vertical gap.

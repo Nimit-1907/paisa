@@ -887,7 +887,7 @@ export function RecordSheet({
       */}
       <div className="on-side:flex-row too-short:overflow-y-auto flex min-h-0 flex-1 flex-col">
         <div className="on-side:flex on-side:min-h-0 on-side:flex-1 on-side:flex-col on-side:overflow-y-auto contents">
-          <div className="bg-hero text-on-hero rounded-b-sheet relative z-10 shrink-0 px-4 pt-[max(0.375rem,env(safe-area-inset-top))] pb-2 text-center [@media(max-height:700px)]:pb-1">
+          <div className="bg-hero text-on-hero rounded-b-sheet relative z-10 shrink-0 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 text-center [@media(max-height:700px)]:pb-1">
             <header className="-mx-2 flex min-h-11 items-center justify-between gap-1">
               <Button
                 variant="ghost"
@@ -976,10 +976,10 @@ export function RecordSheet({
                 id={STATUS_ID}
                 role={problem ? "alert" : "status"}
                 className={cn(
-                  "flex min-w-0 items-center gap-1.5",
+                  "flex min-w-0 items-center gap-1",
                   !told &&
                     status.tone === "warning" &&
-                    "bg-background text-expense rounded-control px-2.5 py-0.5 font-semibold",
+                    "bg-background text-expense rounded-control px-2 py-0.5 font-semibold",
                 )}
               >
                 {!told && status.tone === "warning" ? (
@@ -998,7 +998,7 @@ export function RecordSheet({
                   aria-label={`Undo: ${told.text}`}
                   disabled={undoing}
                   onClick={() => void undoSent()}
-                  className="focus-visible:outline-on-hero -my-2.5 h-11 shrink-0 px-2 font-semibold underline underline-offset-2"
+                  className="focus-visible:outline-on-hero -my-3 h-11 shrink-0 px-2 font-semibold underline underline-offset-2"
                 >
                   Undo
                 </button>
@@ -1037,7 +1037,7 @@ export function RecordSheet({
               <div
                 role="group"
                 aria-label="Earlier notes"
-                className="bg-background text-text absolute inset-x-0 top-full flex gap-2 overflow-x-auto border-b px-4 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="bg-background text-text absolute inset-x-0 top-full flex gap-2 overflow-x-auto border-b px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {noteMatches.map((entry) => (
                   <button
@@ -1052,7 +1052,7 @@ export function RecordSheet({
                     }}
                     className={cn(
                       PRESSABLE,
-                      "bg-surface-muted hoverable:bg-hairline flex h-11 max-w-[16rem] shrink-0 items-center gap-2 rounded-full px-3.5 text-sm font-semibold",
+                      "bg-surface-muted hoverable:bg-hairline flex h-11 max-w-[16rem] shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold",
                     )}
                   >
                     {entry.categoryId ? (
@@ -1081,7 +1081,7 @@ export function RecordSheet({
               <div
                 role="group"
                 aria-label="Quick add"
-                className="-mx-4 flex shrink-0 gap-2.5 overflow-x-auto px-4 [scrollbar-width:none] lg:hidden [@media(max-height:799px)]:hidden [&::-webkit-scrollbar]:hidden"
+                className="-mx-4 flex shrink-0 gap-2 overflow-x-auto px-4 [scrollbar-width:none] lg:hidden [@media(max-height:799px)]:hidden [&::-webkit-scrollbar]:hidden"
               >
                 {quickAdds.map((quick) => (
                   <QuickAddChip
@@ -1110,7 +1110,7 @@ export function RecordSheet({
                 Picking the wrong way round is the mistake people make here,
                 and the swap fixes it in one tap.
               */
-              <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-1.5">
+              <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2">
                 <AccountPicker
                   id="from-account"
                   look="card"
@@ -1227,7 +1227,7 @@ export function RecordSheet({
             className="shrink-0 px-4"
           />
 
-          <footer className="bg-background sticky bottom-0 z-10 flex shrink-0 gap-2 px-4 pt-1.5 pb-1">
+          <footer className="bg-background sticky bottom-0 z-10 flex shrink-0 gap-2 px-4 pt-1 pb-1">
             {!editing ? (
               <Button
                 variant="secondary"
@@ -1374,11 +1374,11 @@ function QuickAddChip({
       }}
       className={cn(
         PRESSABLE,
-        "bg-surface hoverable:bg-surface-muted flex h-11 max-w-[14rem] shrink-0 items-center gap-2.5 rounded-full pr-3.5 pl-[5px] text-sm select-none [-webkit-touch-callout:none]",
+        "bg-surface hoverable:bg-surface-muted flex h-11 max-w-[14rem] shrink-0 items-center gap-2 rounded-full pr-3 pl-1 text-sm select-none [-webkit-touch-callout:none]",
       )}
     >
       <span
-        className="tile-tint flex size-[34px] shrink-0 items-center justify-center rounded-full"
+        className="tile-tint flex size-9 shrink-0 items-center justify-center rounded-full"
         style={{ "--tile": tintVar(tint) } as React.CSSProperties}
       >
         <DynamicIcon name={quick.icon} className="size-[18px]" />

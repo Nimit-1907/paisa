@@ -74,7 +74,7 @@ export function RecurringSuggestions({
           );
           const income = suggestion.type === "income";
           return (
-            <li key={suggestion.key} className="space-y-2.5 py-3">
+            <li key={suggestion.key} className="space-y-3 py-3">
               <div className="flex gap-3">
                 <Tile
                   tinted

@@ -181,7 +181,7 @@ export function TypedRecord({
             type="button"
             disabled={typed.saving}
             onClick={() => void typed.save()}
-            className="bg-on-hero text-hero rounded-control pressable min-h-12 shrink-0 px-[18px] text-base font-semibold disabled:opacity-70"
+            className="bg-on-hero text-hero rounded-control pressable min-h-12 shrink-0 px-4 text-base font-semibold disabled:opacity-70"
           >
             {typed.ready ? "Save" : "Next"}
           </button>

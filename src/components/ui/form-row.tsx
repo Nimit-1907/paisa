@@ -79,7 +79,7 @@ export function FormRow({
   );
 
   return (
-    <div className={cn("space-y-1.5", className)}>
+    <div className={cn("space-y-2", className)}>
       {action ? (
         <div className="flex items-baseline justify-between gap-3">
           {labelled}

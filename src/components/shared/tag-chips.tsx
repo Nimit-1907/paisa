@@ -28,7 +28,7 @@ export function TagChips({
 }) {
   if (names.length === 0) return null;
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
       {names.map((name) => {
         const on = isOn(name);
         return (
@@ -40,7 +40,7 @@ export function TagChips({
             onClick={() => onToggle(name)}
             className={cn(
               PRESSABLE,
-              "flex h-11 max-w-full items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold disabled:opacity-50",
+              "flex h-11 max-w-full items-center gap-2 rounded-full px-3 text-sm font-semibold disabled:opacity-50",
               choicePill(on),
             )}
           >

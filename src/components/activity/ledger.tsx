@@ -54,7 +54,7 @@ export function Ledger({
             <section
               data-day={day.key}
               aria-label={day.label}
-              className="panel rounded-card mb-1.5 grid grid-cols-[44px_minmax(0,1fr)] pr-4 pl-1"
+              className="panel rounded-card mb-2 grid grid-cols-[44px_minmax(0,1fr)] pr-4 pl-1"
             >
               <h2
                 className={cn(
@@ -67,7 +67,7 @@ export function Ledger({
                 </span>{" "}
                 <span
                   className={cn(
-                    "mt-[3px] block text-sm leading-[1.1] font-medium",
+                    "mt-0.5 block text-sm leading-[1.1] font-medium",
                     !now && "text-text-secondary",
                   )}
                 >

@@ -39,7 +39,7 @@ export function ErrorState({
         className,
       )}
     >
-      <span className="bg-expense-soft text-expense rounded-card mb-3.5 flex size-14 items-center justify-center">
+      <span className="bg-expense-soft text-expense rounded-card mb-4 flex size-14 items-center justify-center">
         <TriangleAlert className="size-6" aria-hidden="true" />
       </span>
       <h2 className="text-xl font-semibold">{title}</h2>
@@ -48,7 +48,7 @@ export function ErrorState({
       </p>
       <Button
         size="main"
-        className="mt-[18px]"
+        className="mt-4"
         onClick={onRetry ?? (() => window.location.reload())}
       >
         <RotateCcw aria-hidden="true" />

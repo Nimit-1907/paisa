@@ -28,9 +28,9 @@ export function Dock() {
     <nav
       aria-label="Main"
       // Away while records are being picked: their bar takes its place.
-      className="in-data-[picking]:invisible pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex items-center justify-center gap-2.5 px-4 lg:hidden"
+      className="in-data-[picking]:invisible pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex items-center justify-center gap-2 px-4 lg:hidden"
     >
-      <ul className="bg-dock rounded-dock isolate shadow-float pointer-events-auto grid h-16 max-w-md flex-1 grid-cols-4 gap-0.5 p-1.5">
+      <ul className="bg-dock rounded-dock isolate shadow-float pointer-events-auto grid h-16 max-w-md flex-1 grid-cols-4 gap-0.5 p-1">
         {NAV_ITEMS.map((item) => (
           <li key={item.href} className="min-w-0">
             <DockLink item={item} active={isNavItemActive(item, pathname)} />
@@ -57,7 +57,7 @@ function DockLink({ item, active }: { item: NavItem; active: boolean }) {
       prefetch
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative flex h-[52px] flex-col items-center justify-center gap-0.5 rounded-[26px] text-xs transition-colors duration-150",
+        "relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-[28px] text-xs transition-colors duration-150",
         active
           ? "text-accent font-semibold"
           : "text-text-secondary hoverable:text-text",

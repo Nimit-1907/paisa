@@ -35,7 +35,7 @@ export function TotalChip({
       disabled={disabled}
       onClick={onPress}
       className={cn(
-        "rounded-control relative min-h-[52px] py-1 pl-2 text-left leading-[1.25] transition-colors disabled:opacity-45 max-[340px]:pl-1.5",
+        "rounded-control relative min-h-[52px] py-1 pl-2 text-left leading-[1.25] transition-colors disabled:opacity-45 max-[340px]:pl-1",
         on && "bg-accent-soft text-accent",
       )}
     >

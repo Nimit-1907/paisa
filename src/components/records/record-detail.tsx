@@ -170,7 +170,7 @@ function RecordFacts({
         ) : null}
         {record.tags.length > 0 ? (
           <Fact label="Tags">
-            <span className="flex flex-wrap justify-end gap-1.5">
+            <span className="flex flex-wrap justify-end gap-2">
               {record.tags.map((tag) => (
                 <Pill key={tag}>#{tag}</Pill>
               ))}
@@ -201,11 +201,11 @@ function RecordFacts({
         <WorthItToggle
           recordId={record.id}
           value={record.worthIt}
-          className="mt-3.5"
+          className="mt-4"
         />
       ) : null}
 
-      <div className="mt-2.5 grid grid-cols-[1fr_1.6fr] gap-2.5">
+      <div className="mt-2 grid grid-cols-[1fr_1.6fr] gap-2">
         <Button variant="destructive" size="main" onClick={onDelete}>
           Delete
         </Button>

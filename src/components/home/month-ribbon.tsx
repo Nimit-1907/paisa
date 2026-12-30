@@ -144,7 +144,7 @@ export function MonthRibbon({
             className="border-on-hero/70 pointer-events-none absolute inset-x-0 border-t"
             style={{ bottom: `${heights.line}%` }}
           >
-            <span className="bg-hero absolute right-0 bottom-1 rounded-[6px] px-[5px] text-xs leading-4 font-semibold">
+            <span className="bg-hero absolute right-0 bottom-1 rounded-[6px] px-1 text-xs leading-4 font-semibold">
               <Amount value={BigInt(line!)} whole /> a day
             </span>
           </span>

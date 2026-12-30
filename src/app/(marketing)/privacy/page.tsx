@@ -36,7 +36,7 @@ export default function PrivacyPage() {
 
       <section className="mt-8">
         <h2 className="text-lg font-semibold tracking-tight">What is stored</h2>
-        <ul className="text-text-secondary mt-2 list-disc space-y-1.5 pl-5 text-sm">
+        <ul className="text-text-secondary mt-2 list-disc space-y-2 pl-5 text-sm">
           <li>
             Your email address and a hashed password, so you can sign back in.
             A display name, if you set one.
@@ -69,7 +69,7 @@ export default function PrivacyPage() {
         <h2 className="text-lg font-semibold tracking-tight">
           What is never collected
         </h2>
-        <ul className="text-text-secondary mt-2 list-disc space-y-1.5 pl-5 text-sm">
+        <ul className="text-text-secondary mt-2 list-disc space-y-2 pl-5 text-sm">
           <li>
             No bank credentials. {SITE.name} has no connection to any bank and
             never asks you to sign in to one.

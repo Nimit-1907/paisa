@@ -142,7 +142,7 @@ function PickerButton({
   }
 
   return (
-    <div className="min-w-0 space-y-1.5">
+    <div className="min-w-0 space-y-2">
       <span
         id={labelId}
         aria-hidden="true"

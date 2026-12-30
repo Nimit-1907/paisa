@@ -284,7 +284,7 @@ export function InvestmentDetail({
                 </Fact>
               ) : null}
               <Fact label="Matures on">
-                <span className="flex items-center justify-end gap-1.5">
+                <span className="flex items-center justify-end gap-1">
                   {formatDay(investment.maturityDate)}
                   {open && maturityDays !== null && maturityDays <= 30 ? (
                     <Pill tone="warning">
@@ -413,7 +413,7 @@ export function InvestmentDetail({
           <dl className="divide-hairline divide-y px-4 py-0.5">
             <Fact label="Goal">
               {goal ? (
-                <span className="flex items-center justify-end gap-1.5">
+                <span className="flex items-center justify-end gap-1">
                   {goal.name}
                 </span>
               ) : (

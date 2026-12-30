@@ -52,7 +52,7 @@ export function TintPicker({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn("flex flex-wrap gap-1.5", className)}
+      className={cn("flex flex-wrap gap-2", className)}
     >
       {TINT_KEYS.map((tint) => {
         const active = tint === value;

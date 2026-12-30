@@ -28,7 +28,7 @@ export function ActionRow({
     <Card
       role="group"
       aria-label={label}
-      className="grid auto-cols-fr grid-flow-col gap-1 p-1.5"
+      className="grid auto-cols-fr grid-flow-col gap-1 p-1"
     >
       {actions.map((action) => (
         <button

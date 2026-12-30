@@ -59,7 +59,7 @@ export function TitleHeader({
             className="text-text-secondary rounded-control absolute inset-0 flex items-end gap-1 text-left text-sm leading-5"
           >
             {under}
-            <Icon className="mb-[3px] size-3.5 shrink-0" aria-hidden="true" />
+            <Icon className="mb-0.5 size-3.5 shrink-0" aria-hidden="true" />
           </button>
         </div>
 

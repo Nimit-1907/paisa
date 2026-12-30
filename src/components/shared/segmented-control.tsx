@@ -57,10 +57,10 @@ export function SegmentedControl<T extends string>({
               // 44px, not the 32 the reference draws. This is a control a
               // thumb hits on the screen it is used most (the add sheet),
               // and CLAUDE.md's floor is not negotiable against a mockup.
-              "rounded-segment pressable relative flex h-11 shrink-0 items-center justify-center px-3.5 text-sm font-semibold",
+              "rounded-segment pressable relative flex h-11 shrink-0 items-center justify-center px-3 text-sm font-semibold",
               tone === "hero"
                 ? cn(
-                    "max-[345px]:px-1.5 focus-visible:outline-on-hero px-3",
+                    "max-[345px]:px-1 focus-visible:outline-on-hero px-3",
                     active ? "text-hero" : "text-on-hero",
                   )
                 : active

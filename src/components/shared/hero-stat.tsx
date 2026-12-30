@@ -48,7 +48,7 @@ export function HeroStat({
     >
       <p
         className={cn(
-          "flex flex-wrap items-baseline gap-x-1.5 gap-y-1 leading-tight font-semibold",
+          "flex flex-wrap items-baseline gap-x-2 gap-y-1 leading-tight font-semibold",
           tone === "expense" && "text-expense",
           tone === "income" && "text-income",
         )}
@@ -60,13 +60,13 @@ export function HeroStat({
       </p>
       {trend ? <div className="mt-2">{trend}</div> : null}
       {helper ? (
-        <p className="text-text-secondary mt-1.5 text-sm">{helper}</p>
+        <p className="text-text-secondary mt-2 text-sm">{helper}</p>
       ) : null}
 
       {children}
 
       {split ? (
-        <dl className="border-hairline mt-3 grid grid-cols-2 gap-6 border-t pt-2.5">
+        <dl className="border-hairline mt-3 grid grid-cols-2 gap-6 border-t pt-3">
           {split}
         </dl>
       ) : null}

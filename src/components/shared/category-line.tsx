@@ -31,7 +31,7 @@ export function CategoryLine({
     <>
       <Tile tinted tint={category.tint} icon={category.icon} />
       <span className="min-w-0 flex-1">
-        <span className="flex items-baseline justify-between gap-2.5 font-semibold">
+        <span className="flex items-baseline justify-between gap-2 font-semibold">
           <span className="min-w-0 flex-1 truncate">{category.name}</span>
           {share ? (
             <span className="text-text-secondary shrink-0 text-sm font-medium tabular-nums">

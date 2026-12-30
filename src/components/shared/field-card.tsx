@@ -59,7 +59,7 @@ export function FieldCard({
   const inside = (
     <>
       <span className="text-text-secondary block text-sm">{label}</span>
-      <span className="text-text mt-0.5 flex items-center gap-1.5 text-base font-semibold">
+      <span className="text-text mt-0.5 flex items-center gap-1 text-base font-semibold">
         {icon}
         <span className="truncate">{value}</span>
       </span>

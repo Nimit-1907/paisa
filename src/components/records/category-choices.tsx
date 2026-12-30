@@ -42,7 +42,7 @@ export function CategoryChoices({
       role="group"
       aria-label="Category"
       className={cn(
-        "panel rounded-card on-side:flex-none grid shrink-0 grow grid-cols-4 content-evenly gap-x-1 gap-y-2 px-1 py-2 [@media(max-height:700px)]:gap-y-0.5 [@media(max-height:700px)]:py-1.5",
+        "panel rounded-card on-side:flex-none grid shrink-0 grow grid-cols-4 content-evenly gap-x-1 gap-y-2 px-1 py-2 [@media(max-height:700px)]:gap-y-0.5 [@media(max-height:700px)]:py-1",
         shaking && "shake",
       )}
     >
@@ -56,7 +56,7 @@ export function CategoryChoices({
             aria-pressed={active}
             onClick={() => onChange(category.id)}
             className={cn(
-              "pressable flex min-w-0 flex-col items-center gap-[3px] text-sm",
+              "pressable flex min-w-0 flex-col items-center gap-1 text-sm",
               active ? "font-semibold" : "text-text-secondary",
             )}
           >

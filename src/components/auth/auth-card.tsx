@@ -44,7 +44,7 @@ export function AuthCard({
             {title}
           </h1>
           {description ? (
-            <p className="text-text-secondary mt-1.5 text-sm text-balance">
+            <p className="text-text-secondary mt-2 text-sm text-balance">
               {description}
             </p>
           ) : null}
@@ -53,7 +53,7 @@ export function AuthCard({
         {children}
 
         {reassurance ? (
-          <p className="text-text-secondary mt-6 flex items-center justify-center gap-1.5 text-sm">
+          <p className="text-text-secondary mt-6 flex items-center justify-center gap-1 text-sm">
             <Lock className="size-3 shrink-0" aria-hidden="true" />
             Your records stay yours. No ads, no trackers.
           </p>

@@ -47,7 +47,7 @@ export function MonthSummary({
     <section aria-label={words} className="panel rounded-card px-4 pt-3">
       <p
         className={cn(
-          "flex flex-wrap items-baseline gap-x-1.5 pb-3 leading-tight font-semibold",
+          "flex flex-wrap items-baseline gap-x-2 pb-3 leading-tight font-semibold",
           over && "text-expense",
         )}
       >
@@ -126,7 +126,7 @@ function Ahead({
   const forDays = `for ${daysLeft} ${daysLeft === 1 ? "day" : "days"}`;
 
   return (
-    <dl className="border-hairline grid grid-cols-2 gap-6 border-t pt-2.5 pb-3">
+    <dl className="border-hairline grid grid-cols-2 gap-6 border-t pt-3 pb-3">
       <div className="flex min-w-0 flex-col-reverse justify-end">
         <dt className="text-text-secondary text-sm">
           {bills > 0n ? (
@@ -194,7 +194,7 @@ export function LimitRow({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex min-h-13 w-full items-center gap-2.5 py-1.5 text-left",
+        "flex min-h-13 w-full items-center gap-3 py-1 text-left",
         className,
       )}
     >

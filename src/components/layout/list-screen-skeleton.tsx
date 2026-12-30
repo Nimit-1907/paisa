@@ -67,9 +67,9 @@ export function HeroShape({
   button?: boolean;
 }) {
   return (
-    <Card className="px-4 py-3.5">
+    <Card className="px-4 py-4">
       <Skeleton className="my-1 h-7 w-48" />
-      {line ? <Skeleton className="mt-2.5 mb-1 h-3 w-40" /> : null}
+      {line ? <Skeleton className="mt-2 mb-1 h-3 w-40" /> : null}
       {figures > 0 ? (
         <div className="border-hairline mt-3 grid grid-cols-2 gap-3 border-t pt-3">
           {times(figures).map((index) => (
@@ -157,11 +157,11 @@ export function FactsShape({ rows }: { rows: number }) {
 /** The row of an icon and a word: Edit, Archive, Delete. */
 export function ActionsShape({ count }: { count: number }) {
   return (
-    <Card className="flex py-1.5">
+    <Card className="flex py-1">
       {times(count).map((index) => (
         <div
           key={index}
-          className="flex min-h-13 flex-1 flex-col items-center justify-center gap-2"
+          className="flex min-h-14 flex-1 flex-col items-center justify-center gap-2"
         >
           <Skeleton className="size-5" />
           <Skeleton className="h-2.5 w-10" />
@@ -176,7 +176,7 @@ export function GridShape({ tiles }: { tiles: number }) {
   return (
     <Card className="grid grid-cols-3 gap-y-4 px-2 py-4">
       {times(tiles).map((tile) => (
-        <div key={tile} className="flex h-24 flex-col items-center gap-2.5">
+        <div key={tile} className="flex h-24 flex-col items-center gap-2">
           <Skeleton className="rounded-control size-11" />
           <Skeleton className="h-3 w-14" />
           <Skeleton className="h-3 w-10" />
@@ -202,7 +202,7 @@ export function FieldsShape({ fields }: { fields: number }) {
   return (
     <Card className="space-y-4 px-4 py-4">
       {times(fields).map((field) => (
-        <div key={field} className="space-y-2.5">
+        <div key={field} className="space-y-2">
           <Skeleton className="h-3 w-24" />
           <Skeleton className="h-12 w-full" />
         </div>

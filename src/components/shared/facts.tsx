@@ -13,7 +13,7 @@ export function Fact({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-12 items-center justify-between gap-4 py-2.5">
+    <div className="flex min-h-12 items-center justify-between gap-4 py-3">
       <dt className="text-text-secondary shrink-0 text-sm">{label}</dt>
       <dd className="min-w-0 text-right font-semibold break-words">
         {children}

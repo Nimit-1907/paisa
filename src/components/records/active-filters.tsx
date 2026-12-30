@@ -95,14 +95,14 @@ export function ActiveFilters({
   if (chips.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap items-center gap-2 pt-1.5">
+    <div className="flex flex-wrap items-center gap-2 pt-2">
       {chips.map((chip) => (
         <button
           key={`${String(chip.key)}:${chip.value ?? ""}`}
           type="button"
           onClick={() => onRemove(chip.key, chip.value)}
           aria-label={`Remove filter: ${chip.label}`}
-          className="bg-accent-soft text-accent pressable flex h-11 items-center gap-1.5 rounded-full pr-2.5 pl-3.5 text-sm font-semibold"
+          className="bg-accent-soft text-accent pressable flex h-11 items-center gap-2 rounded-full pr-2 pl-3 text-sm font-semibold"
         >
           <span className="max-w-[16ch] truncate">{chip.label}</span>
           <X className="size-[18px] shrink-0" aria-hidden="true" />

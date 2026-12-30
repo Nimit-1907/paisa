@@ -142,7 +142,7 @@ export function PayoutSheet({
           />
         </div>
 
-        <div className="rounded-control flex items-center justify-between gap-3 border px-3 py-2.5">
+        <div className="rounded-control flex items-center justify-between gap-3 border px-3 py-3">
           <div className="min-w-0">
             <Label htmlFor="payout-close">Close this investment</Label>
             <p className="text-text-secondary mt-0.5 text-sm">

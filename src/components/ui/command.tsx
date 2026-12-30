@@ -62,7 +62,7 @@ function CommandInput({
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
-    <div className="flex items-center gap-2.5 border-b px-4">
+    <div className="flex items-center gap-3 border-b px-4">
       <Search
         className="text-text-secondary size-4 shrink-0"
         aria-hidden="true"
@@ -116,7 +116,7 @@ function CommandGroup({
       data-slot="command-group"
       className={cn(
         "text-text overflow-hidden",
-        "[&_[cmdk-group-heading]]:text-text-secondary [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:uppercase",
+        "[&_[cmdk-group-heading]]:text-text-secondary [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-2 [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:uppercase",
         className,
       )}
       {...props}
@@ -132,7 +132,7 @@ function CommandItem({
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "rounded-control relative flex min-h-11 cursor-default items-center gap-2.5 px-3 text-sm font-medium outline-none select-none",
+        "rounded-control relative flex min-h-11 cursor-default items-center gap-3 px-3 text-sm font-medium outline-none select-none",
         "data-[selected=true]:bg-surface-muted data-[selected=true]:text-text",
         "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
         "[&_svg]:text-text-secondary [&_svg]:size-4 [&_svg]:shrink-0",
@@ -148,7 +148,7 @@ function CommandShortcut({ className, ...props }: React.ComponentProps<"kbd">) {
   return (
     <kbd
       className={cn(
-        "bg-surface-muted text-text-secondary ml-auto rounded px-1.5 py-0.5 font-sans text-sm font-semibold",
+        "bg-surface-muted text-text-secondary ml-auto rounded px-1 py-0.5 font-sans text-sm font-semibold",
         className,
       )}
       {...props}

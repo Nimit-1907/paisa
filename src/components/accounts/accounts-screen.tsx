@@ -319,7 +319,7 @@ function NetWorthParts({
     });
   }
   return (
-    <dl className="mt-3 space-y-1.5 text-sm">
+    <dl className="mt-3 space-y-2 text-sm">
       {rows.map((row) => (
         <div
           key={row.label}

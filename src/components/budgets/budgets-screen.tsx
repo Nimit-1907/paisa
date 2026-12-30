@@ -146,7 +146,7 @@ export function BudgetsScreen({
           </div>
         </>
       ) : (
-        <div className="pt-1.5 lg:grid lg:grid-cols-[5fr_7fr] lg:items-start lg:gap-4">
+        <div className="pt-2 lg:grid lg:grid-cols-[5fr_7fr] lg:items-start lg:gap-4">
           <div className="lg:sticky lg:top-4">
             <MonthSummary
               data={data}
