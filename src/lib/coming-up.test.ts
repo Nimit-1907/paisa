@@ -97,8 +97,37 @@ describe("comingUp", () => {
     expect(comingUp({ ...month, rules })).toEqual({
       bills: [],
       total: "0",
+      later: "0",
       days: [],
     });
+  });
+
+  it("keeps what falls after the month ends out of this month's total", () => {
+    const today = "2026-12-29";
+    const metro = { nextRunOn: "2026-12-31", dueOn: "2026-12-31" };
+    const rent = { nextRunOn: "2027-01-03", dueOn: "2027-01-03" };
+    const rules = [
+      rule({ ...weekly, ...metro, startDate: "2026-12-31" }),
+      rule({ id: "rent", amount: "2200000", ...rent, anchorDay: 3 }),
+    ];
+    const { bills, total, later } = comingUp({ ...month, today, rules });
+    expect(bills).toHaveLength(2);
+    expect(total).toBe("50000");
+    expect(total).toBe(billsStillDue(rules, month.endsOn).toString());
+    expect(later).toBe("2200000");
+  });
+
+  it("splits a weekly bill that falls on both sides of the month's end", () => {
+    const metro = { ...weekly, nextRunOn: "2026-12-29", dueOn: "2026-12-29" };
+    const rules = [rule({ ...metro, startDate: "2026-12-29" })];
+    const { bills, total, later } = comingUp({
+      ...month,
+      today: "2026-12-29",
+      rules,
+    });
+    expect(bills.map((bill) => bill.times)).toEqual([1]);
+    expect(total).toBe("50000");
+    expect(later).toBe("50000");
   });
 
   it("marks each day a bill falls on for the ribbon", () => {

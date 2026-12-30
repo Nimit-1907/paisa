@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
+import { deleteDemoRows } from "./cleanup";
 import { signIn } from "./sign-in";
 
 /**
@@ -254,4 +255,48 @@ test("Add Record fits a 360 by 640 phone without scrolling", async ({
   });
   expect(hidden).toBeLessThanOrEqual(0);
   expect(sideways).toBeLessThanOrEqual(0);
+});
+
+test("says when more went out than came in, and stops calling it safe", async ({
+  page,
+}) => {
+  const main = page.getByRole("main");
+  const short = main.getByRole("link", { name: /more out than in/ });
+  await expect(card(page)).toContainText("is safe");
+  await expect(short).toHaveCount(0);
+
+  try {
+    // Rent has no budget, so the budget itself stays as it was.
+    await page
+      .getByRole("button", { name: /add record/i })
+      .first()
+      .click();
+    const sheet = page.getByRole("dialog", { name: "Add record" });
+    await sheet.getByLabel("Amount").pressSequentially("50000");
+    await sheet.getByLabel("Note", { exact: true }).fill("E2E short");
+    await sheet
+      .getByRole("group", { name: "Category" })
+      .getByRole("button", { name: "Rent" })
+      .click();
+    await sheet.getByRole("button", { name: /^Save ₹50,000 to/ }).click();
+    await expect(sheet).toBeHidden();
+
+    await expect(short).toBeVisible();
+    await expect(card(page)).toContainText("keeps to budget");
+    await expect(card(page)).not.toContainText("is safe");
+    await short.click();
+    await expect(page).toHaveURL(/\/analysis/);
+  } finally {
+    await deleteDemoRows([
+      { table: "transactions", column: "note", pattern: "E2E short" },
+    ]);
+  }
+});
+
+test("bills after the month ends are not in what it still has to pay", async ({
+  page,
+}) => {
+  const list = page.getByRole("region", { name: "Coming up" });
+  await expect(list).toContainText(/set aside|this month|next month/);
+  await expect(list).not.toContainText("to pay");
 });

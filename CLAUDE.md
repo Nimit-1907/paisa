@@ -94,7 +94,10 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   saves, with Undo), Coming up (Mark paid for a recurring bill), Where it
   went and Recent. It adds no number of its own: `spendable`, `monthOutlook`
   and the rules behind `dueSoon` are shared with Accounts, Budgets and
-  Recurring, so no two screens can disagree. A saved amount flies into its
+  Recurring, so no two screens can disagree. It says "safe" only while
+  that is true: `overspent` (more out than in, never before a salary still due)
+  adds a line under the card and drops the word. Bills after the month ends
+  are totalled apart from this month's. A saved amount flies into its
   day's bar (`home/landing.tsx`); nothing else on the screen moves unasked.
 - Activity (`/records`) is a month: its name as the title (tap for any other
   month), three totals that are also the filter by type, a bar for each day
