@@ -164,14 +164,11 @@ characters to the person typing them. Measured in the browser:
 - Names the address it sent to. "Check your email" is useless if you have
   three, and this is the last moment a typo is catchable — seeing `nimt@…` on
   screen turns a dead end into a correction.
-- **Resend after 30 seconds**, with the countdown shown. Offering it
-  immediately mostly spends someone's rate limit on a second copy of an email
-  already in flight. Measured: disabled on arrival, "You can ask for another
-  in 30 seconds."
-- The timer keeps ticking past the threshold rather than clearing itself —
-  clearing it meant a second send, which resets the count, had nothing left to
-  tick it back up, and the button stayed disabled for as long as the screen
-  was open. Found and fixed before it shipped.
+- Asks for the six-digit code from the email (`CodeStep`), on sign-up,
+  forgotten password, and a sign-in to an account never confirmed. The last
+  digit submits. There is no link in the email.
+- **Resend after 60 seconds**, with the countdown on the button. Supabase
+  refuses a second email to one address within a minute.
 - `resendConfirmation` answers the same way whatever happens, like
   `requestPasswordReset` already did: a different answer for "no such account"
   would let an anonymous caller test addresses one at a time. Rate limiting is
@@ -959,7 +956,7 @@ safe to save instantly already do.
 | 31    | Landing (`/`)                                             | ✅                                                    |
 | 32    | Features, FAQ, Privacy                                    | ✅                                                    |
 | 33–35 | Login, Sign up, Forgot / Reset                            | ✅                                                    |
-| 36    | Email confirmation / callback                             | ✅ (a route handler plus the check-your-email notice) |
+| 36    | Email confirmation / callback                             | ✅ (a route handler for Google, `CodeStep` for email) |
 | 37    | Onboarding                                                | ✅                                                    |
 | 38    | Welcome screen                                            | ✅                                                    |
 | 66    | 404, error, offline                                       | ✅                                                    |

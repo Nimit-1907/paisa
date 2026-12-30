@@ -184,10 +184,16 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# Uncomment to customize email template
-# [auth.email.template.invite]
-# subject = "You have been invited"
-# content_path = "./supabase/templates/invite.html"
+# Both emails carry a six-digit code and no link: the app asks for the code
+# on the same screen. The hosted project needs the same two templates
+# (docs/auth-email.md).
+[auth.email.template.confirmation]
+subject = "{{ .Token }} is your Paisa code"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "{{ .Token }} is your Paisa code"
+content_path = "./supabase/templates/recovery.html"
 
 [auth.sms]
 # Allow/disallow new user signups via SMS to your project.

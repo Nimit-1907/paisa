@@ -9,7 +9,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "@/lib/toast";
 
-import { signIn } from "@/actions/auth";
+import { resendConfirmation, signIn } from "@/actions/auth";
+import { CodeStep } from "@/components/auth/code-step";
 import {
   rememberEmail,
   emailToRestore,
@@ -21,8 +22,20 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { type SignInInput, signInSchema } from "@/lib/schemas/auth";
 
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm({
+  next,
+  children,
+}: {
+  next?: string;
+  /** Other ways in, under the form. Gone once a code is asked for. */
+  children?: React.ReactNode;
+}) {
   const router = useRouter();
+  /** Set when the password was right but the email was never confirmed. */
+  const [confirming, setConfirming] = React.useState<{
+    email: string;
+    next: string;
+  } | null>(null);
 
   const {
     register,
@@ -75,76 +88,106 @@ export function LoginForm({ next }: { next?: string }) {
 
     rememberEmail(values.email);
 
+    if (result.data.needsCode) {
+      setConfirming({ email: values.email, next: result.data.next });
+      return;
+    }
+
     // router.refresh() so the layouts above re-read the new session cookie
     // before the records page renders against it.
     router.replace(result.data.next);
     router.refresh();
   });
 
+  if (confirming) {
+    return (
+      <CodeStep
+        email={confirming.email}
+        purpose="signup"
+        onResend={() => resendConfirmation({ email: confirming.email })}
+        onChangeEmail={() => setConfirming(null)}
+        onVerified={() => {
+          router.replace(confirming.next);
+          router.refresh();
+        }}
+      >
+        Your email is not confirmed yet. No code? Check spam.
+      </CodeStep>
+    );
+  }
+
   return (
-    <form
-      // Before React hydrates, a submit falls back to the browser, which
-      // defaults to GET, and a GET puts the password in the URL, where it
-      // lands in history and in the server log.
-      method="post"
-      onSubmit={onSubmit}
-      className="space-y-4"
-      noValidate
-    >
-      <FormRow id="email" label="Email" error={errors.email?.message} required>
-        {(field) => (
-          <Input
-            {...field}
-            {...register("email")}
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            autoCapitalize="none"
-            autoCorrect="off"
-            placeholder="you@example.com"
-          />
-        )}
-      </FormRow>
-
-      <FormRow
-        id="password"
-        label="Password"
-        required
-        error={errors.password?.message}
-        action={
-          <Link
-            href="/forgot-password"
-            className="text-text-secondary hoverable:text-text rounded-control -my-3 inline-flex min-h-11 items-center px-1 text-sm"
-          >
-            Forgot password?
-          </Link>
-        }
+    <>
+      <form
+        // Before React hydrates, a submit falls back to the browser, which
+        // defaults to GET, and a GET puts the password in the URL, where it
+        // lands in history and in the server log.
+        method="post"
+        onSubmit={onSubmit}
+        className="space-y-4"
+        noValidate
       >
-        {(field) => (
-          <PasswordInput
-            {...field}
-            {...register("password")}
-            autoComplete="current-password"
-            placeholder="••••••••"
-          />
-        )}
-      </FormRow>
+        <FormRow
+          id="email"
+          label="Email"
+          error={errors.email?.message}
+          required
+        >
+          {(field) => (
+            <Input
+              {...field}
+              {...register("email")}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              placeholder="you@example.com"
+            />
+          )}
+        </FormRow>
 
-      <Button
-        type="submit"
-        size="touch"
-        className="w-full"
-        disabled={isSubmitting}
-      >
-        {isSubmitting ? (
-          <>
-            <Spinner />
-            Signing in…
-          </>
-        ) : (
-          "Sign in"
-        )}
-      </Button>
-    </form>
+        <FormRow
+          id="password"
+          label="Password"
+          required
+          error={errors.password?.message}
+          action={
+            <Link
+              href="/forgot-password"
+              className="text-text-secondary hoverable:text-text rounded-control -my-3 inline-flex min-h-11 items-center px-1 text-sm"
+            >
+              Forgot password?
+            </Link>
+          }
+        >
+          {(field) => (
+            <PasswordInput
+              {...field}
+              {...register("password")}
+              autoComplete="current-password"
+              placeholder="••••••••"
+            />
+          )}
+        </FormRow>
+
+        <Button
+          type="submit"
+          size="touch"
+          className="w-full"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? (
+            <>
+              <Spinner />
+              Signing in…
+            </>
+          ) : (
+            "Sign in"
+          )}
+        </Button>
+      </form>
+      {children}
+    </>
   );
 }

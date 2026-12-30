@@ -11,7 +11,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthCard
       title="Forgot your password?"
-      description="Enter your email and we will send you a link to set a new one."
+      description="We will email you a code to set a new one."
       footer={
         <Link
           href="/login"

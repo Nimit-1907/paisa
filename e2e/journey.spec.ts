@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { confirmationLink, uniqueEmail } from "./mailpit";
+import { emailedCode, uniqueEmail } from "./mailpit";
 
 /**
  * One account's first half-hour with Paisa.
@@ -119,16 +119,9 @@ test("signup, onboarding, records, budget, recurring, analysis, export", async (
     await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await page.getByRole("button", { name: /create account|sign up/i }).click();
 
-    // The app says to go and check the inbox; the test goes and checks it.
-    await expect(page.getByText(/check your (email|inbox)/i)).toBeVisible();
-
-    // The link ends on the site_url in supabase/config.toml, port 3000. Follow
-    // it into the app under test instead, whichever port that is on.
-    const answer = await page.request.get(await confirmationLink(EMAIL), {
-      maxRedirects: 0,
-    });
-    const landing = new URL(answer.headers()["location"] ?? "");
-    await page.goto(landing.pathname + landing.search);
+    // The code comes by email, and the last digit submits it.
+    await expect(page.getByText(/check your email/i)).toBeVisible();
+    await page.getByLabel("Code").fill(await emailedCode(EMAIL));
     await page.waitForURL(/\/onboarding/, { timeout: 30_000 });
   });
 

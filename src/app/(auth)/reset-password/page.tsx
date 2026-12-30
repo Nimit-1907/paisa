@@ -10,16 +10,15 @@ import { getCurrentUser } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "New password" };
 
 export default async function ResetPasswordPage() {
-  // The recovery link signs the user in on its way through /auth/callback.
-  // No session here means the link expired, was already used, or someone
-  // wandered in directly.
+  // The emailed code signs the user in on /forgot-password. No session here
+  // means it has run out since, or someone wandered in directly.
   const user = await getCurrentUser();
 
   if (!user) {
     return (
       <AuthCard
-        title="That link has expired"
-        description="Reset links work once and last an hour. Ask for a fresh one and you will be back in a minute."
+        title="Start with a new code"
+        description="To choose a new password, first enter the code we email you."
         footer={
           <Link
             href="/login"
@@ -30,7 +29,7 @@ export default async function ResetPasswordPage() {
         }
       >
         <Button asChild size="touch" className="w-full">
-          <Link href="/forgot-password">Send a new link</Link>
+          <Link href="/forgot-password">Get a code</Link>
         </Button>
       </AuthCard>
     );

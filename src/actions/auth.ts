@@ -9,12 +9,14 @@ import {
   type SignInInput,
   type SignUpInput,
   type UpdatePasswordInput,
+  type VerifyCodeInput,
   type GoogleSignInInput,
   googleSignInSchema,
   resetRequestSchema,
   signInSchema,
   signUpSchema,
   updatePasswordSchema,
+  verifyCodeSchema,
 } from "@/lib/schemas/auth";
 import { HOME_PATH, LOGIN_PATH, safeNextPath } from "@/lib/routes";
 import { googleSignInEnabled, oauthCallbackUrl } from "@/lib/oauth";
@@ -30,15 +32,11 @@ export async function signUp(
   if (!parsed.ok) return parsed;
 
   const supabase = await createClient();
-  const origin = siteOrigin();
 
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      // Lands on the callback, which swaps the code for a session and sends
-      // the new user into onboarding.
-      emailRedirectTo: `${origin}/auth/callback?next=/onboarding`,
       data: parsed.data.displayName
         ? { display_name: parsed.data.displayName }
         : undefined,
@@ -53,17 +51,20 @@ export async function signUp(
   // is already registered. Deliberately not surfaced: answering differently
   // here would let anyone test an address for an account, which is the same
   // leak requestPasswordReset is careful to avoid. The cost is that someone
-  // who forgot they have an account is told to check their email, the sign
-  // in and reset links are right there on the next screen.
+  // who forgot they have an account is told to check their email; the next
+  // screen says what to do when no code comes.
   return ok({
     needsEmailConfirmation: data.session === null,
     email: parsed.data.email,
   });
 }
 
+/** `needsCode`: the password was right, but the email is not confirmed yet. */
+export type SignInData = { next: string; needsCode: boolean };
+
 export async function signIn(
   input: SignInInput,
-): Promise<ActionResult<{ next: string }>> {
+): Promise<ActionResult<SignInData>> {
   const parsed = parseInput(signInSchema, input);
   if (!parsed.ok) return parsed;
 
@@ -74,12 +75,21 @@ export async function signIn(
     password: parsed.data.password,
   });
 
+  const next = safeNextPath(parsed.data.next);
+
+  // Auth checks the password before it says this, so only the owner of the
+  // account gets here. Send a code and let them finish signing up.
+  if (error?.code === "email_not_confirmed") {
+    const sent = await resendConfirmation({ email: parsed.data.email });
+    return sent.ok ? ok({ next, needsCode: true }) : sent;
+  }
+
   if (error) {
     return fail(authMessage(error.message));
   }
 
   revalidatePath("/", "layout");
-  return ok({ next: safeNextPath(parsed.data.next) });
+  return ok({ next, needsCode: false });
 }
 
 export async function signOut(): Promise<never> {
@@ -97,11 +107,9 @@ export async function requestPasswordReset(
   if (!parsed.ok) return parsed;
 
   const supabase = await createClient();
-  const origin = siteOrigin();
 
   const { error } = await supabase.auth.resetPasswordForEmail(
     parsed.data.email,
-    { redirectTo: `${origin}/auth/callback?next=/reset-password` },
   );
 
   if (error) {
@@ -135,14 +143,10 @@ export async function resendConfirmation(
   if (!parsed.ok) return parsed;
 
   const supabase = await createClient();
-  const origin = siteOrigin();
 
   const { error } = await supabase.auth.resend({
     type: "signup",
     email: parsed.data.email,
-    options: {
-      emailRedirectTo: `${origin}/auth/callback?next=/onboarding`,
-    },
   });
 
   if (error) {
@@ -158,6 +162,38 @@ export async function resendConfirmation(
   return ok(undefined);
 }
 
+/**
+ * Trade the emailed code for a session.
+ *
+ * One answer for a wrong code, an expired one and an address with no
+ * account, so this cannot be used to test addresses either. Guessing is
+ * held back by Auth's own limit on verifications.
+ */
+export async function verifyEmailCode(
+  input: VerifyCodeInput,
+): Promise<ActionResult<undefined>> {
+  const parsed = parseInput(verifyCodeSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+
+  const { error } = await supabase.auth.verifyOtp({
+    email: parsed.data.email,
+    token: parsed.data.code,
+    type: parsed.data.purpose === "signup" ? "email" : "recovery",
+  });
+
+  if (error?.code === "otp_expired") {
+    return fail("That code is wrong or has expired.", "code");
+  }
+  if (error) {
+    return fail(authMessage(error.message));
+  }
+
+  revalidatePath("/", "layout");
+  return ok(undefined);
+}
+
 export async function updatePassword(
   input: UpdatePasswordInput,
 ): Promise<ActionResult<{ next: string }>> {
@@ -166,7 +202,7 @@ export async function updatePassword(
 
   const supabase = await createClient();
 
-  // The recovery link already signed this user in; without that session there
+  // The recovery code already signed this user in; without that session there
   // is nothing to update.
   const {
     data: { user },
@@ -174,7 +210,7 @@ export async function updatePassword(
 
   if (!user) {
     return fail(
-      "That reset link has expired. Request a new one and try again.",
+      "Your reset has expired. Ask for a new code and try again.",
     );
   }
 
@@ -201,9 +237,6 @@ function authMessage(message: string): string {
   if (normalised.includes("invalid login credentials")) {
     return "That email and password do not match.";
   }
-  if (normalised.includes("email not confirmed")) {
-    return "Confirm your email first. Check your inbox for the link.";
-  }
   if (normalised.includes("same password")) {
     return "Choose a password you have not used here before.";
   }
@@ -213,7 +246,12 @@ function authMessage(message: string): string {
   ) {
     return "That password is too easy to guess. Try a longer one.";
   }
-  if (normalised.includes("rate limit") || normalised.includes("too many")) {
+  if (
+    normalised.includes("rate limit") ||
+    normalised.includes("too many") ||
+    // "For security purposes, you can only request this after 40 seconds."
+    normalised.includes("security purposes")
+  ) {
     return "Too many attempts just now. Try again in a minute.";
   }
 

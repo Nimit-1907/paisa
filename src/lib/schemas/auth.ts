@@ -47,6 +47,23 @@ export type GoogleSignInInput = z.infer<typeof googleSignInSchema>;
 
 export const resetRequestSchema = z.object({ email: emailSchema });
 
+/** How many digits the emailed code has: `otp_length` in Supabase Auth. */
+export const CODE_LENGTH = 6;
+
+export const verifyCodeSchema = z.object({
+  email: emailSchema,
+  code: z
+    .string()
+    .trim()
+    .regex(
+      new RegExp(`^\\d{${CODE_LENGTH}}$`),
+      `Enter the ${CODE_LENGTH} digits from the email.`,
+    ),
+  purpose: z.enum(["signup", "recovery"]),
+});
+
+export type VerifyCodeInput = z.input<typeof verifyCodeSchema>;
+
 export const updatePasswordSchema = z
   .object({
     password: passwordSchema,
