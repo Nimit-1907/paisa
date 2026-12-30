@@ -42,6 +42,9 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
 - Every table has user_id and Row Level Security: user can only access own rows.
 - All mutations go through Server Actions validated with zod; return typed results
   { ok: true, data } | { ok: false, error }. Show errors via toast.
+- A read that gets no answer is asked once more, on every screen, by
+  `lib/supabase/ask-again.ts`; a write never is. A new database function that
+  only reads is `stable` and goes in its `READ_FUNCTIONS`.
 - Generate DB types with `supabase gen types typescript --local > src/types/database.ts`
   after every migration. No `any`.
 - Folder structure:
