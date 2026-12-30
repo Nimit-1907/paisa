@@ -5,12 +5,14 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { Pencil, Trash2 } from "@/components/icons";
+import { willLeave } from "@/lib/leaving";
 import { toast } from "@/lib/toast";
 
 import { deleteInvestment } from "@/actions/investments";
 import { Amount } from "@/components/shared/amount";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { ListRow } from "@/components/shared/list-row";
+import { FoldRow } from "@/components/shared/fold-row";
 import { ListCard } from "@/components/shared/surface";
 import { Tile } from "@/components/shared/tile";
 import {
@@ -61,6 +63,7 @@ export function InvestmentList({
         toast.error(result.error);
         return;
       }
+      willLeave([target.id]);
       toast.success(`${target.name} deleted.`);
       setDeleteOpen(false);
       router.refresh();
@@ -73,7 +76,7 @@ export function InvestmentList({
     <>
       <ListCard>
         {investments.map((investment) => (
-          <li key={investment.id}>
+          <FoldRow key={investment.id} ids={investment.id}>
             <InvestmentRow
               investment={investment}
               showKind={showKind}
@@ -83,7 +86,7 @@ export function InvestmentList({
                 setDeleteOpen(true);
               }}
             />
-          </li>
+          </FoldRow>
         ))}
       </ListCard>
 

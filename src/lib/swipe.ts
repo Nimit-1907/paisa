@@ -1,6 +1,25 @@
 /** How wide each button a swipe uncovers is, and so how far a row parks. */
 export const SWIPE_ACTION_WIDTH = 88;
 
+/** How much further than its buttons a row can be pulled. */
+export const SWIPE_STRETCH = 24;
+
+/**
+ * Where one button sits while the row is pulled `pulled` pixels off it.
+ *
+ * The buttons share what is uncovered: each starts `at` from the edge and is
+ * `middle` wide to its centre, so they spread as the row goes and stretch
+ * when it is pulled too far. `size` is the icon's, full once it is all in view.
+ */
+export function swipeSlot(pulled: number, count: number, index: number) {
+  const slot = Math.max(0, pulled) / count;
+  return {
+    at: slot * index,
+    middle: slot / 2,
+    size: Math.min(1, 0.6 + (0.4 * slot) / SWIPE_ACTION_WIDTH),
+  };
+}
+
 /**
  * Where a row comes to rest when the finger lifts.
  *

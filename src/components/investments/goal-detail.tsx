@@ -11,6 +11,7 @@ import { NewInvestmentButton } from "@/components/investments/new-investment-but
 import { useCurrency, useFormatMoney } from "@/components/profile-provider";
 import { Amount } from "@/components/shared/amount";
 import { EmptyNote, EmptyState } from "@/components/shared/empty-state";
+import { DrawnCheck } from "@/components/shared/drawn-check";
 import { HeroStat } from "@/components/shared/hero-stat";
 import { ProgressBar } from "@/components/shared/progress-bar";
 import { Section } from "@/components/shared/section";
@@ -121,15 +122,20 @@ export function GoalDetail({
               label={`${Math.round(percent)}% of target`}
               tone="towards"
             />
-            <p className="text-text-secondary text-sm">
-              {percent >= 100
-                ? `Target of ${whole(target)} reached`
-                : `${Math.round(percent)}% of ${whole(target)}${
-                    goal?.targetDate
-                      ? ` by ${goalMonthLabel(goal.targetDate)}`
-                      : ""
-                  }, ${whole(target - net)} to go`}
-            </p>
+            {percent >= 100 ? (
+              <p className="text-income flex items-center gap-2 text-sm font-semibold">
+                <DrawnCheck />
+                Target of {whole(target)} reached
+              </p>
+            ) : (
+              <p className="text-text-secondary text-sm">
+                {`${Math.round(percent)}% of ${whole(target)}${
+                  goal?.targetDate
+                    ? ` by ${goalMonthLabel(goal.targetDate)}`
+                    : ""
+                }, ${whole(target - net)} to go`}
+              </p>
+            )}
             {plan ? <PlanLine plan={plan} whole={whole} /> : null}
           </div>
         ) : null}

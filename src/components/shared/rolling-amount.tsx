@@ -4,11 +4,12 @@ import * as React from "react";
 
 import { Amount } from "@/components/shared/amount";
 
-const MS = 650;
+/** Longer than the last digit takes, whatever the figure's length. */
+const MS = 900;
 
 /**
- * A headline figure that counts to its new value when it changes: a save, or
- * another period. It never counts on arrival.
+ * A headline figure whose digits roll into place when it changes: a save, or
+ * another period. It never rolls on arrival.
  */
 export function RollingAmount({
   value,
@@ -17,34 +18,33 @@ export function RollingAmount({
   value: string;
   compact?: boolean;
 }) {
-  const [shown, setShown] = React.useState(value);
-  const latest = React.useRef(value);
+  const [turn, setTurn] = React.useState<{
+    value: string;
+    from: string | null;
+    count: number;
+  }>({ value, from: null, count: 0 });
+  // In the same render, so the new figure is never on screen before its roll.
+  if (turn.value !== value) {
+    setTurn({ value, from: turn.value, count: turn.count + 1 });
+  }
 
+  // Plain text again once it has settled.
   React.useEffect(() => {
-    const from = Number(latest.current);
-    const to = Number(value);
-    if (
-      from === to ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      latest.current = value;
-      setShown(value);
-      return;
-    }
+    if (turn.from === null) return;
+    const timer = window.setTimeout(
+      () => setTurn((now) => ({ ...now, from: null })),
+      MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [turn.count, turn.from]);
 
-    const start = performance.now();
-    let frame = requestAnimationFrame(function step(now) {
-      const part = Math.min(1, Math.max(0, (now - start) / MS));
-      const next =
-        part < 1
-          ? String(Math.round(from + (to - from) * (1 - (1 - part) ** 3)))
-          : value;
-      latest.current = next;
-      setShown(next);
-      if (part < 1) frame = requestAnimationFrame(step);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [value]);
-
-  return <Amount value={BigInt(shown)} whole compact={compact} />;
+  return (
+    <Amount
+      key={turn.count}
+      value={BigInt(turn.value)}
+      from={turn.from === null ? undefined : BigInt(turn.from)}
+      whole
+      compact={compact}
+    />
+  );
 }

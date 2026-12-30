@@ -11,6 +11,7 @@ import {
   Scale,
   Trash2,
 } from "@/components/icons";
+import { willLeave } from "@/lib/leaving";
 import { toast } from "@/lib/toast";
 
 import { deleteAccount, setAccountArchived } from "@/actions/accounts";
@@ -104,6 +105,7 @@ export function useAccountActions({
         toast.error(result.error);
         return;
       }
+      willLeave([account.id]);
       toast.success(`${account.name} deleted`);
       setDialog(null);
       onDeleted?.();

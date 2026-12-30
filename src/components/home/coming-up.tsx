@@ -5,9 +5,10 @@ import * as React from "react";
 import Link from "next/link";
 
 import { useLanding } from "@/components/home/landing";
-import { Check, ChevronRight } from "@/components/icons";
+import { ChevronRight } from "@/components/icons";
 import { useRuleActions } from "@/components/recurring/use-rule-actions";
 import { Amount } from "@/components/shared/amount";
+import { DrawnCheck } from "@/components/shared/drawn-check";
 import { SectionHeader } from "@/components/shared/section-header";
 import type { ComingBill } from "@/lib/coming-up";
 import { dayName } from "@/lib/day-name";
@@ -102,7 +103,7 @@ export function ComingUp({
                 role="status"
                 className="text-income flex min-h-11 items-center gap-2 px-3 font-semibold"
               >
-                <Check className="size-[18px]" aria-hidden="true" />
+                <DrawnCheck />
                 Paid
               </span>
             ) : (

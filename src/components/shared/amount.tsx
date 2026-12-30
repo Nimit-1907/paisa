@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { useCurrency, useShowPaise } from "@/components/profile-provider";
+import { Digits } from "@/components/shared/digits";
 import {
   type FormatMoneyOptions,
   formatCompact,
@@ -28,6 +29,8 @@ const TONES: Record<AmountTone, string> = {
 
 type AmountProps = {
   value: bigint;
+  /** Rolls from this figure to `value`: only through `RollingAmount`. */
+  from?: bigint;
   tone?: AmountTone;
   /**
    * Whether to draw paise that are exactly zero.
@@ -70,6 +73,7 @@ type AmountProps = {
  */
 export function Amount({
   value,
+  from,
   tone = "inherit",
   paise = "preference",
   signDisplay,
@@ -101,11 +105,22 @@ export function Amount({
   const abbreviated = compact && !revealed;
 
   const body = abbreviated ? (
-    <span aria-hidden="true">{formatCompact(value, options)}</span>
+    <span aria-hidden="true">
+      <Figure
+        text={formatCompact(value, options)}
+        from={from === undefined ? undefined : formatCompact(from, options)}
+        up={from !== undefined && value > from}
+      />
+    </span>
   ) : (
     // Only a neutral figure can afford a colour step on the paise. On a
     // coloured one, `ink-2` would read as a third money colour.
-    <Parts value={value} options={options} dimMinor={tone === "ink"} />
+    <Parts
+      value={value}
+      from={from}
+      options={options}
+      dimMinor={tone === "ink"}
+    />
   );
 
   const content = (
@@ -129,13 +144,27 @@ export function Amount({
   );
 }
 
+function Figure({
+  text,
+  from,
+  up,
+}: {
+  text: string;
+  from?: string;
+  up: boolean;
+}) {
+  return from === undefined ? text : <Digits text={text} from={from} up={up} />;
+}
+
 /** The four pieces, each at its own size and weight. */
 function Parts({
   value,
+  from,
   options,
   dimMinor,
 }: {
   value: bigint;
+  from?: bigint;
   options: FormatMoneyOptions;
   dimMinor: boolean;
 }) {
@@ -145,7 +174,11 @@ function Parts({
     <span aria-hidden="true">
       {signGlyph(sign)}
       <span className="amount-unit">{symbol}</span>
-      {whole}
+      <Figure
+        text={whole}
+        from={from === undefined ? undefined : moneyParts(from, options).whole}
+        up={from !== undefined && value > from}
+      />
       {fraction ? (
         <span className={cn("amount-minor", dimMinor && "text-text-secondary")}>
           {point}

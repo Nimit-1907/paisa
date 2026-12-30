@@ -2,6 +2,7 @@
 
 import { RecordRow } from "@/components/records/record-row";
 import { useRecordList } from "@/components/records/use-record-list";
+import { FoldRow } from "@/components/shared/fold-row";
 import { Card } from "@/components/shared/surface";
 import { instantToLocal } from "@/lib/dates";
 import { dayName } from "@/lib/day-name";
@@ -31,18 +32,22 @@ export function HomeRecords({
       {shown.length > 0 ? (
         <Card className="px-4 pb-1">
           {days.map((day) => (
-            <div key={day.on}>
+            <FoldRow
+              key={day.on}
+              as="div"
+              ids={day.rows.map((record) => record.id)}
+            >
               <h3 className="text-text-secondary pt-3 pb-0.5 text-sm font-semibold">
                 {dayName(day.on, today)}
               </h3>
               <ul className="divide-hairline divide-y">
                 {day.rows.map((record) => (
-                  <li key={record.id}>
+                  <FoldRow key={record.id} ids={record.id}>
                     <RecordRow {...rowProps(record)} />
-                  </li>
+                  </FoldRow>
                 ))}
               </ul>
-            </div>
+            </FoldRow>
           ))}
         </Card>
       ) : null}

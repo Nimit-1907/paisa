@@ -7,6 +7,9 @@ import { GripVertical } from "@/components/icons";
 import { wantsLessMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
+/** Into its place: the row let go of, and each one it passes. */
+const SLIDE = { duration: 180, easing: "cubic-bezier(0.2, 0, 0, 1)" };
+
 /**
  * A reorderable list that works with a thumb.
  *
@@ -173,8 +176,14 @@ export function SortableList<T>({
     const neighbour = rowRefs.current.get(getId(order[neighbourIndex]));
     if (!neighbour) return;
 
-    const neighbourRect = neighbour.getBoundingClientRect();
-    const neighbourCentre = neighbourRect.top + neighbourRect.height / 2;
+    // By their places in the list, which a row still sliding aside is not at.
+    const row = rowRefs.current.get(getId(order[state.index]));
+    if (!row) return;
+    const height = neighbour.offsetHeight;
+    const neighbourCentre =
+      state.centre +
+      (neighbour.offsetTop + height / 2) -
+      (row.offsetTop + row.offsetHeight / 2);
 
     // The leading edge, not the centre: a row should take the slot below it
     // once it covers half of it, which is half a row of travel rather than a
@@ -193,9 +202,20 @@ export function SortableList<T>({
     next.splice(neighbourIndex, 0, moved);
     setOrderIds(next);
 
+    // The one it passed slides into the empty place.
+    if (!wantsLessMotion()) {
+      neighbour.animate(
+        [
+          { transform: `translateY(${direction * state.height}px)` },
+          { transform: "none" },
+        ],
+        SLIDE,
+      );
+    }
+
     // The rows have swapped places, so move the origin and the recorded
     // centre by one row to keep the dragged row under the finger.
-    const shift = direction * neighbourRect.height;
+    const shift = direction * height;
     const startY = state.startY + shift;
     drag.current = {
       index: neighbourIndex,
@@ -210,6 +230,14 @@ export function SortableList<T>({
     if (!drag.current) return;
 
     drag.current = null;
+    if (draggingId && !wantsLessMotion()) {
+      rowRefs.current
+        .get(draggingId)
+        ?.animate(
+          [{ transform: `translateY(${offset}px)` }, { transform: "none" }],
+          SLIDE,
+        );
+    }
     setDraggingId(null);
     setOffset(0);
 
@@ -242,9 +270,9 @@ export function SortableList<T>({
             }
             className={cn(
               "relative bg-inherit",
-              isDragging &&
-                "shadow-lg transition-[rotate] duration-150 ease-out",
-              !isDragging && draggingId && "transition-transform",
+              isDragging && "scale-[1.02] shadow-lg motion-reduce:scale-100",
+              // On every row, so that it lifts and settles rather than jumps.
+              "transition-[rotate,scale,box-shadow] duration-150 ease-out",
               itemClassName,
             )}
           >

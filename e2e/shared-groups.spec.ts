@@ -111,6 +111,18 @@ test("a group splits a bill, takes a member by link, and settles up", async ({
   await page.getByRole("button", { name: "Add group" }).click();
   await expect(page.getByRole("heading", { name: GROUP })).toBeVisible();
 
+  // Its people are a stack that spreads, with a name under each.
+  const faces = page.getByRole("button", {
+    name: "3 people: You, Ben, Chitra",
+  });
+  const last = faces.locator(".face").last();
+  const stacked = (await last.boundingBox())!.x;
+  await faces.click();
+  await expect(faces).toHaveAttribute("aria-expanded", "true");
+  await expect
+    .poll(async () => (await last.boundingBox())!.x - stacked)
+    .toBeGreaterThan(40);
+
   // ₹900, equally, paid from an account: ₹600 owed back.
   await page.getByRole("button", { name: "Add bill" }).first().click();
   const sheet = page.getByRole("dialog", { name: "Add a bill" });

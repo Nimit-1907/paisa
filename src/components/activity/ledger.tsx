@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { FoldRow } from "@/components/shared/fold-row";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { dateFormat } from "@/lib/date-format";
@@ -51,7 +52,9 @@ export function Ledger({
                 {MONTH.format(new Date(`${day.key.slice(0, 7)}-01T00:00:00Z`))}
               </h2>
             ) : null}
-            <section
+            <FoldRow
+              as="section"
+              ids={day.rows.map((record) => record.id)}
               data-day={day.key}
               aria-label={day.label}
               className="panel rounded-card mb-2 grid grid-cols-[44px_minmax(0,1fr)] pr-4 pl-1"
@@ -76,10 +79,12 @@ export function Ledger({
               </h2>
               <ul className="divide-hairline min-w-0 divide-y">
                 {day.rows.map((record) => (
-                  <li key={record.id}>{children(record)}</li>
+                  <FoldRow key={record.id} ids={record.id}>
+                    {children(record)}
+                  </FoldRow>
                 ))}
               </ul>
-            </section>
+            </FoldRow>
           </React.Fragment>
         );
       })}
