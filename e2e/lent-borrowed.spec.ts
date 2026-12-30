@@ -21,7 +21,12 @@ async function add(
   amount: string,
   dueToday: boolean,
 ) {
-  await page.getByRole("button", { name: /^Add/ }).first().click();
+  // The screen's own Add: while it loads, the only one is the Add record button.
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: /^Add/ })
+    .first()
+    .click();
   const sheet = page.getByRole("dialog");
   await sheet.getByRole("radio", { name: direction }).click();
   await sheet.locator("#debt-person").fill(who);
