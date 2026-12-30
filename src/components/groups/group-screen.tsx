@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { willLeave } from "@/lib/leaving";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import {
@@ -34,6 +35,8 @@ import { useCurrency } from "@/components/profile-provider";
 import { Amount } from "@/components/shared/amount";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
+import { FaceStack } from "@/components/shared/face-stack";
+import { FoldRow } from "@/components/shared/fold-row";
 import { HeroStat } from "@/components/shared/hero-stat";
 import { ListRow, type RowAction } from "@/components/shared/list-row";
 import {
@@ -168,6 +171,7 @@ export function GroupScreen({
         toast.error(result.error);
         return;
       }
+      willLeave([item.kind === "bill" ? item.bill.id : item.settlement.id]);
       toast.success(
         item.kind === "bill" ? `${item.bill.note} deleted` : "Payment deleted",
       );
@@ -238,7 +242,7 @@ export function GroupScreen({
       );
       const payer = byId.get(bill.paidBy);
       return (
-        <li key={`b-${bill.id}`}>
+        <FoldRow key={`b-${bill.id}`} ids={bill.id}>
           <ListRow
             {...common}
             leading={<Tile icon="ReceiptText" size="md" />}
@@ -259,13 +263,13 @@ export function GroupScreen({
               )
             }
           />
-        </li>
+        </FoldRow>
       );
     }
 
     const payment = item.settlement;
     return (
-      <li key={`s-${payment.id}`}>
+      <FoldRow key={`s-${payment.id}`} ids={payment.id}>
         <ListRow
           {...common}
           leading={<Tile icon="ArrowLeftRight" size="md" />}
@@ -281,7 +285,7 @@ export function GroupScreen({
             </span>
           }
         />
-      </li>
+      </FoldRow>
     );
   }
 
@@ -308,7 +312,16 @@ export function GroupScreen({
         }
         value={<Amount value={myNet < 0n ? -myNet : myNet} />}
         tone={myNet > 0n ? "income" : myNet < 0n ? "expense" : "default"}
-      />
+      >
+        <div className="border-hairline mt-3 border-t pt-2">
+          <FaceStack
+            people={choices.map((member) => ({
+              id: member.id,
+              name: who(member),
+            }))}
+          />
+        </div>
+      </HeroStat>
 
       <ActionRow
         label="This group"

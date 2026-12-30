@@ -19,6 +19,7 @@ import type {
   RecordSubmit,
 } from "@/components/records/record-sheet";
 import { useRemoveRecords } from "@/hooks/use-remove-records";
+import { willLeave } from "@/lib/leaving";
 import type { TransactionRow } from "@/lib/queries/transactions";
 import {
   belongs,
@@ -247,6 +248,7 @@ export function useRecordList({
   // and kept out if a refresh still carries it.
   const forget = React.useCallback(
     (id: string) => {
+      willLeave([id]);
       setGone((current) => new Set([...current, id]));
       setLoaded((current) => current.filter((row) => row.id !== id));
       changed();

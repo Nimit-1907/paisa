@@ -17,6 +17,7 @@ import { Fold } from "@/components/shared/fold";
 import { ReorderButton } from "@/components/shared/heading-button";
 import { ListRow, type RowAction } from "@/components/shared/list-row";
 import { Section } from "@/components/shared/section";
+import { FoldRow } from "@/components/shared/fold-row";
 import { DragHandle, SortableList } from "@/components/shared/sortable-list";
 import { ListCard } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
@@ -221,7 +222,9 @@ export function AccountsScreen({
           >
             <ListCard>
               {(holding.length > 0 ? holding : owing).map((account) => (
-                <li key={account.id}>{row(account)}</li>
+                <FoldRow key={account.id} ids={account.id}>
+                  {row(account)}
+                </FoldRow>
               ))}
               {/* The list's own last row: adding sits where accounts are. */}
               <li>
@@ -255,7 +258,9 @@ export function AccountsScreen({
             >
               <ListCard>
                 {owing.map((account) => (
-                  <li key={account.id}>{row(account)}</li>
+                  <FoldRow key={account.id} ids={account.id}>
+                    {row(account)}
+                  </FoldRow>
                 ))}
               </ListCard>
             </Section>
@@ -267,7 +272,9 @@ export function AccountsScreen({
         <Fold title="Archived" count={archived.length}>
           <ListCard>
             {archived.map((account) => (
-              <li key={account.id}>{row(account)}</li>
+              <FoldRow key={account.id} ids={account.id}>
+                {row(account)}
+              </FoldRow>
             ))}
           </ListCard>
         </Fold>

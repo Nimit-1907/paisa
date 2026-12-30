@@ -125,9 +125,10 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   Insights; Budgets keeps its name and has the month under it). A total that is also a button is `TotalChip`, bars to slide along
   are `BarStrip` with `useBarSlide`, and a category with its amount and bar is
   `CategoryLine`. A figure that changes when the period does counts there with
-  `RollingAmount`, and its bars grow from the old size.
+  `RollingAmount` (its digits roll), and its bars grow from the old size.
 - One record row (`RecordRow`) and one record sheet (`RecordDetail`) on Home,
-  Activity and search. Holding a record picks it and starts choosing several;
+  Activity and search. A row that can be deleted is a `FoldRow`, and the
+  delete calls `willLeave` first, or it will not fold. Holding a record picks it and starts choosing several;
   a mouse gets the menu. Deleting is `useRemoveRecords`, with Undo.
 - Say it in a toast when it can be undone or only needs reading; ask in a
   `ConfirmDialog` only for what cannot be undone. A toast is one line with no
@@ -268,7 +269,7 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   `ErrorState`,
   `ConfirmDialog`, `BrandMark`, `SheetActions` (a form sheet's Cancel and
   save buttons), `FormError`, `Spinner`, `Glide` (the chosen
-  one slides over), `ProgressButton`, `HoldButton`, and the `Select` and dropdown-menu
+  one slides over), `DrawnCheck`, `FaceStack`, `ProgressButton`, `HoldButton`, and the `Select` and dropdown-menu
   primitives. If a screen needs something one of these nearly does, change
   the shared one. A signature screen may have its own layout and components.
 - How wide a screen is belongs to the screen: `<PageShell>` is 768px for

@@ -78,13 +78,13 @@ there in the same stroke.
 Padding, margins and gaps are multiples of 4px. It is 4 and not 8 because the
 44px tap target is not a multiple of 8, and Add Record has to fit 360 by 640.
 
-| Where | Use |
-| --- | --- |
-| Icon beside its text | 4 |
-| Inside a component | 4, 8, 12, 16 |
-| Between cards in a group | 8 |
+| Where                       | Use           |
+| --------------------------- | ------------- |
+| Icon beside its text        | 4             |
+| Inside a component          | 4, 8, 12, 16  |
+| Between cards in a group    | 8             |
 | Between groups and sections | 8, 16, 24, 32 |
-| Nudging one line of text | 2 |
+| Nudging one line of text    | 2             |
 
 Sizes, hairlines and the bars of a chart are not space.
 `src/lib/spacing.test.ts` fails on anything else and names the exceptions.
@@ -134,7 +134,19 @@ Each of these lives in one shared part, so a new screen gets it by using it:
   percentage unless it is measured.
 - **Deleting something with a history is held, not tapped** (`hold` on
   `ConfirmDialog`). A key press or a screen reader does it at once.
-- **A dragged row swings** with its speed, at most 2 degrees.
+- **A deleted row folds away, and Undo opens it again** (`FoldRow`). Whoever
+  deletes calls `willLeave` (`lib/leaving.ts`) first; a row that goes for any
+  other reason, a filter or another month, just goes. A day's card folds whole.
+- **A figure's digits roll into place** when it changes (`RollingAmount`),
+  only the ones that changed. The figure in the page is always the new one:
+  the digits it passes are drawn by CSS.
+- **Swipe buttons spread and stretch** with the row (`ListRow`, `swipeSlot`).
+- **Done draws itself** (`DrawnCheck`): a circle closes, then the tick. In
+  every success toast, on a bill just paid and where a goal is reached.
+- **A new theme spreads from what was tapped** (`wipeTheme`).
+- **A group's people are a stack that spreads on a tap** (`FaceStack`).
+- **A dragged row lifts, and swings** with its speed, at most 2 degrees. The
+  rows it passes slide aside, and it slides into its place when let go.
 - **"Worth it?" pours full** when it is tapped, not when it is opened.
 - **The sidebar's Add record leans to the mouse** (`Magnet`).
 

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { Check, ChevronRight, Globe2, Search } from "@/components/icons";
 import { useTheme } from "next-themes";
+import { wipeTheme } from "@/lib/theme-wipe";
 import { toast } from "@/lib/toast";
 
 import { updateProfile } from "@/actions/profile";
@@ -134,14 +135,18 @@ export function SettingsScreen({
   const saved = React.useRef(profile.theme);
   const chosen = React.useRef(profile.theme);
   chosen.current = theme;
+  // next-themes makes a new `setTheme` for every theme. An effect that
+  // depended on it was cleaned up by the very tap it was there to undo later.
+  const apply = React.useRef(setTheme);
+  apply.current = setTheme;
 
   React.useEffect(() => {
     return () => {
       // Read on the way out, not on the way in: a save updates saved.current,
       // and a cleanup holding the pre-save value would undo the save.
-      if (chosen.current !== saved.current) setTheme(saved.current);
+      if (chosen.current !== saved.current) apply.current(saved.current);
     };
-  }, [setTheme]);
+  }, []);
 
   const dirty =
     displayName !== profile.displayName ||
@@ -344,11 +349,17 @@ export function SettingsScreen({
                   type="button"
                   role="radio"
                   aria-checked={active}
-                  onClick={() => {
-                    setThemeValue(option.value);
+                  onClick={(event) => {
                     // Applied straight away: a theme you cannot see until you
                     // press Save is a guess, not a choice.
-                    setTheme(option.value);
+                    wipeTheme(
+                      option.value,
+                      () => {
+                        setThemeValue(option.value);
+                        setTheme(option.value);
+                      },
+                      event.currentTarget,
+                    );
                   }}
                   className={cn(
                     "rounded-control pressable flex flex-col items-center gap-2 p-2",

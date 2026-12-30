@@ -534,6 +534,91 @@
   }
 }
 
+/* A line that draws itself, from its start to its end: `DrawnCheck`. */
+@utility draw {
+  stroke-dasharray: 1;
+  animation: paisa-draw 320ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+@utility draw-after {
+  animation-duration: 200ms;
+  animation-delay: 260ms;
+}
+@keyframes paisa-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+
+/*
+ * One place of a figure on its way to the next: see `shared/digits.tsx`.
+ *
+ * The digits it rolls past are drawn, not written, so the figure in the page
+ * is always the new one. Cut with `clip-path`: hiding the overflow would move
+ * the baseline.
+ */
+@utility roll {
+  position: relative;
+  display: inline-block;
+  -webkit-text-fill-color: transparent;
+  clip-path: inset(0 -0.05em);
+  &::before {
+    content: attr(data-strip);
+    position: absolute;
+    top: 0;
+    left: 0;
+    -webkit-text-fill-color: currentColor;
+    white-space: pre;
+    animation: paisa-roll 520ms cubic-bezier(0.2, 0, 0, 1) var(--roll-wait, 0ms)
+      both;
+  }
+}
+@keyframes paisa-roll {
+  to {
+    transform: translateY(calc(var(--roll-by) * -1lh));
+  }
+}
+
+/* The new theme, spreading over the old one: `lib/theme-wipe.ts`. */
+html[data-wipe]::view-transition-old(root),
+html[data-wipe]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Circles in a stack that spread to a cell each: `shared/face-stack.tsx`. */
+@utility face-stack {
+  container-type: inline-size;
+}
+@utility face {
+  position: relative;
+  width: calc(100% / var(--cells));
+  flex: none;
+  transform: translateX(calc(var(--at) * (32px - 100cqi / var(--cells))));
+  transition: transform 280ms cubic-bezier(0.2, 0, 0, 1);
+  [data-open] & {
+    transform: none;
+  }
+}
+@utility face-name {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.2, 0, 0, 1),
+    opacity 200ms;
+  & > * {
+    min-height: 0;
+  }
+  [data-open] & {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
 /*
  * The new row, washed in the accent and fading back to its surface.
  *

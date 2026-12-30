@@ -2,16 +2,11 @@
 
 import { useTheme } from "next-themes";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
-import {
-  Check,
-  Info,
-  Loader2,
-  TriangleAlert,
-  X,
-} from "@/components/icons";
+import { Info, Loader2, TriangleAlert, X } from "@/components/icons";
+import { DrawnCheck } from "@/components/shared/drawn-check";
 import { cn } from "@/lib/utils";
 
-/** The square the icon sits on: green for done, red for not, violet for news. */
+/** The circle the icon sits on: green for done, red for not, violet for news. */
 function Mark({
   className,
   children,
@@ -22,7 +17,7 @@ function Mark({
   return (
     <span
       className={cn(
-        "flex size-6 shrink-0 items-center justify-center rounded-[8px]",
+        "flex size-6 shrink-0 items-center justify-center rounded-full",
         className,
       )}
     >
@@ -49,7 +44,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       icons={{
         success: (
           <Mark className="bg-toast-ok text-toast-ok-ink">
-            <Check className="size-4" />
+            <DrawnCheck />
           </Mark>
         ),
         info: (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { settleSwipe, SWIPE_ACTION_WIDTH } from "./swipe";
+import { settleSwipe, SWIPE_ACTION_WIDTH, swipeSlot } from "./swipe";
 
 const W = SWIPE_ACTION_WIDTH;
 
@@ -21,5 +21,22 @@ describe("settleSwipe", () => {
 
   it("never opens a side that has nothing in it", () => {
     expect(settleSwipe(W * 2, { left: 0, right: 1 })).toBe(0);
+  });
+});
+
+describe("swipeSlot", () => {
+  it("shares what is uncovered between the buttons", () => {
+    expect(swipeSlot(W, 2, 1)).toMatchObject({ at: W / 2, middle: W / 4 });
+    expect(swipeSlot(2 * W, 2, 1)).toEqual({ at: W, middle: W / 2, size: 1 });
+  });
+
+  it("stretches past the end and is tucked away when closed", () => {
+    expect(swipeSlot(W + 20, 1, 0)).toEqual({
+      at: 0,
+      middle: W / 2 + 10,
+      size: 1,
+    });
+    // A row pulled the other way uncovers nothing on this side.
+    expect(swipeSlot(-40, 1, 0)).toEqual({ at: 0, middle: 0, size: 0.6 });
   });
 });
