@@ -14,14 +14,29 @@ const bar = (page: Page) =>
         ?.content,
   );
 
-// The demo account is set to light, so a dark phone is where they part.
+/**
+ * Light on this page alone, the way another tab would say it: the theme saved
+ * on the demo account is shared, and other suites change it.
+ */
+const chooseLight = (page: Page) =>
+  page.evaluate(() => {
+    localStorage.setItem("theme", "light");
+    window.dispatchEvent(
+      new StorageEvent("storage", { key: "theme", newValue: "light" }),
+    );
+  });
+
+// A dark phone, so the two themes differ.
 test.use({ colorScheme: "dark" });
 
 test("the status bar follows Paisa's theme, not the phone's", async ({
   page,
 }) => {
   await signIn(page, "/home");
-  await expect.poll(() => bar(page)).toBe("#f4f3f8");
+  await expect(async () => {
+    await chooseLight(page);
+    expect(await bar(page)).toBe("#f4f3f8");
+  }).toPass();
 
   for (const name of ["Activity", "Insights", "More", "Home"]) {
     await page.getByRole("link", { name, exact: true }).first().click();

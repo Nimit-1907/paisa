@@ -20,6 +20,7 @@ const HapticsContext = React.createContext(true);
 /** Whether lists should draw ".00". Off by default; see the migration. */
 const ShowPaiseContext = React.createContext(false);
 const DisplayNameContext = React.createContext("");
+const EmailContext = React.createContext("");
 const TimeZoneContext = React.createContext("Asia/Kolkata");
 /** 0 = Sunday, 1 = Monday: the first column of every calendar. */
 const WeekStartContext = React.createContext(1);
@@ -27,9 +28,9 @@ const WeekStartContext = React.createContext(1);
 /**
  * Carries the signed-in user's currency down to Client Components.
  *
- * Only the currency: everything here travels in the RSC payload on every
- * page, so the name and email stay on the server until something client-side
- * genuinely needs them. The (app) layout has the profile loaded already, so
+ * Only what the client draws by itself: everything here travels in the RSC
+ * payload. The name is on every header, and both it and the email are on
+ * More, which the phone draws without asking the server. The (app) layout has the profile loaded already, so
  * the alternative is every amount on screen either firing its own query or
  * quietly rendering in rupees for someone who picked dollars.
  */
@@ -38,6 +39,7 @@ export function ProfileProvider({
   haptics,
   showPaise,
   displayName,
+  email = "",
   timeZone,
   weekStart = 1,
   children,
@@ -47,6 +49,8 @@ export function ProfileProvider({
   showPaise: boolean;
   /** For the header's profile avatar, which is on every screen. */
   displayName: string;
+  /** For More, which says who is signed in. */
+  email?: string;
   /** The profile's time zone, for anything on the client that asks "today". */
   timeZone: string;
   /** From the profile; every calendar starts its week here. */
@@ -58,11 +62,13 @@ export function ProfileProvider({
       <HapticsContext.Provider value={haptics}>
         <ShowPaiseContext.Provider value={showPaise}>
           <DisplayNameContext.Provider value={displayName}>
-            <TimeZoneContext.Provider value={timeZone}>
-              <WeekStartContext.Provider value={weekStart}>
-                {children}
-              </WeekStartContext.Provider>
-            </TimeZoneContext.Provider>
+            <EmailContext.Provider value={email}>
+              <TimeZoneContext.Provider value={timeZone}>
+                <WeekStartContext.Provider value={weekStart}>
+                  {children}
+                </WeekStartContext.Provider>
+              </TimeZoneContext.Provider>
+            </EmailContext.Provider>
           </DisplayNameContext.Provider>
         </ShowPaiseContext.Provider>
       </HapticsContext.Provider>
@@ -83,6 +89,11 @@ export function useWeekStart(): number {
 /** The signed-in user's display name, or "" if they have not set one. */
 export function useDisplayName(): string {
   return React.useContext(DisplayNameContext);
+}
+
+/** The signed-in user's email. */
+export function useEmail(): string {
+  return React.useContext(EmailContext);
 }
 
 /**

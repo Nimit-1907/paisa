@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { Search, User } from "@/components/icons";
 
+import { MorePending } from "@/components/more/more-at-once";
 import { useDisplayName } from "@/components/profile-provider";
 import { Button } from "@/components/ui/button";
 import { initials } from "@/lib/initials";
@@ -73,6 +74,7 @@ export function HeaderProfile() {
       }
       className="bg-accent-soft text-accent pressable flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
     >
+      <MorePending />
       {letters ? (
         <span aria-hidden="true">{letters}</span>
       ) : (

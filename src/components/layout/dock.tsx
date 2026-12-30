@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Plus } from "@/components/icons";
 import { NavIcon } from "@/components/layout/link-pending";
 import { Glide } from "@/components/shared/glide";
+import { MorePending, useMoreOpening } from "@/components/more/more-at-once";
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
 import { NAV_ITEMS, type NavItem, isNavItemActive } from "@/lib/nav";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,8 @@ import { cn } from "@/lib/utils";
 export function Dock() {
   const pathname = usePathname();
   const sheet = useRecordSheet();
+  // More is on screen before its address is.
+  const shown = useMoreOpening() ? "/more" : pathname;
 
   return (
     <nav
@@ -33,7 +36,7 @@ export function Dock() {
       <ul className="bg-dock rounded-dock isolate shadow-float pointer-events-auto grid h-16 max-w-md flex-1 grid-cols-4 gap-0.5 p-1">
         {NAV_ITEMS.map((item) => (
           <li key={item.href} className="min-w-0">
-            <DockLink item={item} active={isNavItemActive(item, pathname)} />
+            <DockLink item={item} active={isNavItemActive(item, shown)} />
           </li>
         ))}
       </ul>
@@ -64,6 +67,7 @@ function DockLink({ item, active }: { item: NavItem; active: boolean }) {
       )}
     >
       {active ? <Glide group="dock" className="bg-accent-soft" /> : null}
+      {item.href === "/more" ? <MorePending /> : null}
       <NavIcon icon={item.icon} className="size-6 shrink-0" />
       <span className="relative z-10">{item.label}</span>
     </Link>

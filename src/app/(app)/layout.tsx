@@ -11,6 +11,7 @@ import { ThemeSync, type ThemeChoice } from "@/components/theme-sync";
 import { RefreshWake } from "@/components/layout/refresh-wake";
 import { SkipLink } from "@/components/layout/skip-link";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
+import { MoreAtOnce } from "@/components/more/more-at-once";
 import { ProfileProvider } from "@/components/profile-provider";
 import { RecordSheetProvider } from "@/components/records/record-sheet-provider";
 import { InvestmentsDueToast } from "@/components/investments/investments-due-toast";
@@ -143,6 +144,7 @@ export default async function AppLayout({
       haptics={profile?.haptics ?? true}
       showPaise={profile?.show_paise ?? false}
       displayName={profile?.display_name ?? ""}
+      email={user.email ?? ""}
       timeZone={profile?.timezone ?? "Asia/Kolkata"}
       weekStart={profile?.week_start ?? 1}
     >
@@ -166,7 +168,7 @@ export default async function AppLayout({
               and a screen you scan across want different answers.
             */}
             <main id="main" className="pb-dock w-full lg:pb-16">
-              {children}
+              <MoreAtOnce>{children}</MoreAtOnce>
             </main>
           </div>
 

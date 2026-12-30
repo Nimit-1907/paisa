@@ -88,6 +88,9 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   URLs are older than the names: Activity is `/records`, Insights is
   `/analysis`. `src/lib/nav.ts` is the one list behind the bar, the
   sidebar, More and the command palette.
+  More asks the server for nothing and is drawn by the phone at the tap
+  (`more-at-once.tsx`), so keep it that way: a figure on it would bring the
+  wait back. A `Link` to it carries `<MorePending />`.
 - Home (`/home`) is where a signed-in user lands. One violet card says what
   is left to spend, what a day may cost and the month as bars; with no budget
   it says the balance instead. Under it: the balance, Add again (one tap
