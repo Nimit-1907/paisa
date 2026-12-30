@@ -7,10 +7,15 @@
 export const BRAND = { fill: "#6548f0", on: "#ffffff" } as const;
 
 /**
- * The browser's own bar over a screen on the soft page, so there is no
- * white strip above a grey one. Dark is the same as everywhere.
+ * The phone's status bar, which takes the colour of what is under it: the
+ * soft page, the white of signing in, or the violet head of Add record.
+ * The same values as globals.css; brand.test.ts holds them to it.
  */
-export const GROUND_BAR = [
-  { media: "(prefers-color-scheme: light)", color: "#f4f3f8" },
-  { media: "(prefers-color-scheme: dark)", color: "#0e0c15" },
-];
+export const BAR = {
+  ground: { light: "#f4f3f8", dark: "#0e0c15" },
+  page: { light: "#ffffff", dark: "#0e0c15" },
+  hero: { light: "#6548f0", dark: "#3d3187" },
+} as const;
+
+/** The screens on the plain page rather than the soft one. */
+export const PLAIN_PAGES = /^\/(login|signup|forgot-password|reset-password)/;

@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AddAgain } from "@/components/home/add-again";
@@ -26,7 +26,6 @@ import { SectionHeader } from "@/components/shared/section-header";
 import { Button } from "@/components/ui/button";
 import { budgetLeftLabel, monthOutlook } from "@/lib/budget-outlook";
 import { comingUp } from "@/lib/coming-up";
-import { GROUND_BAR } from "@/lib/brand";
 import { cycleBounds, cycleDayNumber } from "@/lib/cycle";
 import { cardBills, debtsDue } from "@/lib/due-soon";
 import { getMonthContext } from "@/lib/month-param";
@@ -48,8 +47,6 @@ import {
 import { localToday } from "@/lib/recurring-check";
 import { readAgain } from "@/lib/read-again";
 import { spendable } from "@/lib/spendable";
-
-export const viewport: Viewport = { themeColor: GROUND_BAR };
 
 export const metadata: Metadata = { title: "Home" };
 

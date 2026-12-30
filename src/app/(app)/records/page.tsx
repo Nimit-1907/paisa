@@ -1,8 +1,7 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 
 import { ActivityScreen } from "@/components/activity/activity-screen";
 import { PageShell } from "@/components/layout/page-shell";
-import { GROUND_BAR } from "@/lib/brand";
 import { cycleBounds } from "@/lib/cycle";
 import { daysBetween } from "@/lib/day-bars";
 import { toAccountOptions, toCategoryOptions } from "@/lib/entry-options";
@@ -20,8 +19,6 @@ import { getPendingSmsCount } from "@/lib/queries/sms";
 import { localToday } from "@/lib/recurring-check";
 import { transactionFiltersSchema } from "@/lib/schemas/transactions";
 import { type SearchParams, singleParams } from "@/lib/search-params";
-
-export const viewport: Viewport = { themeColor: GROUND_BAR };
 
 export const metadata: Metadata = { title: "Activity" };
 

@@ -16,6 +16,7 @@ import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { AmountKeypad } from "@/components/shared/amount-keypad";
 import { DateTimeButton } from "@/components/shared/date-picker";
 import { FullScreenSheet } from "@/components/shared/full-screen-sheet";
+import { useVioletBar } from "@/components/status-bar";
 import { AccountPicker } from "@/components/shared/picker-button";
 import {
   type AccountOption,
@@ -203,6 +204,7 @@ export function RecordSheet({
   /** False when the balance lookup failed, so the overdraw check cannot run. */
   balancesKnown?: boolean;
 }) {
+  useVioletBar(open);
   const currency = useCurrency();
   const editing = draft ?? null;
 

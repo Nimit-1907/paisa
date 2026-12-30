@@ -40,13 +40,13 @@ export function MonthCard({
   return (
     <section
       aria-label={label}
-      className="bg-hero text-on-hero rounded-card px-4 pt-5 pb-2"
+      className="amount-lead bg-hero text-on-hero rounded-card px-4 pt-5 pb-2"
     >
       <p className="text-lg leading-[1.1] break-words">
         <span
           data-home-balance={isBalance ? "" : undefined}
           className={cn(
-            "mr-[3px] font-semibold tracking-[-0.035em]",
+            "mr-[3px] font-semibold tracking-[-0.02em]",
             long ? "text-[34px]" : "text-[40px]",
           )}
         >

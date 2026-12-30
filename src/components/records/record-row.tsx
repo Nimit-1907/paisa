@@ -152,16 +152,15 @@ export function RecordRow({
               : `to ${record.toAccountName ?? ""}`}
           </span>
         ) : transfer ? (
-          // Each account gives up its end, so where the money went is never
-          // the part that is cut.
-          <span className="flex min-w-0 whitespace-pre">
-            {when ? <span className="shrink-0">{when}, </span> : null}
-            <span className="truncate">
+          // Both accounts whole: where they do not fit side by side, the one
+          // it went to takes the next line.
+          <span className="flex min-w-0 flex-wrap gap-x-1">
+            <span className="max-w-full truncate">
+              {when ? `${when}, ` : ""}
               <Marked text={record.accountName} term={term} />
-            </span>
-            <span className="shrink-0"> to </span>
-            <span className="truncate">
-              <Marked text={record.toAccountName ?? ""} term={term} />
+            </span>{" "}
+            <span className="max-w-full truncate">
+              to <Marked text={record.toAccountName ?? ""} term={term} />
             </span>
           </span>
         ) : (

@@ -146,8 +146,8 @@ export function BudgetsScreen({
           </div>
         </>
       ) : (
-        <div className="pt-1.5 lg:grid lg:grid-cols-[5fr_7fr] lg:items-start lg:gap-4">
-          <div className="lg:sticky lg:top-4">
+        <div className="pt-1.5">
+          <div>
             <MonthSummary
               data={data}
               outlook={outlook}
@@ -155,7 +155,7 @@ export function BudgetsScreen({
               onLimit={() => setLimitOpen(true)}
             />
           </div>
-          <div className="mt-4 min-w-0 lg:mt-0">
+          <div className="mt-4 min-w-0">
             {data.lines.length > 0 ? (
               <BudgetList
                 // Another month starts on its own today.

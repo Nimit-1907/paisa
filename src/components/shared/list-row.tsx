@@ -61,6 +61,11 @@ type ListRowProps = {
   swipeLeft?: RowAction | RowAction[];
   /** Revealed by swiping right (sits against the left edge). */
   swipeRight?: RowAction | RowAction[];
+  /**
+   * The one button a row may carry, under its figure: "Mark paid". The
+   * figure moves up beside the title to make room for it.
+   */
+  action?: React.ReactNode;
   /** Right-click and long-press menu. */
   menu?: RowAction[];
   /** Shown on hover where there is a real pointer. Never the only route. */
@@ -111,6 +116,7 @@ export function ListRow({
   highlight = false,
   swipeLeft,
   swipeRight,
+  action,
   menu,
   hoverActions,
   dense = false,
@@ -230,12 +236,19 @@ export function ListRow({
           <span
             className={cn(
               "text-base font-semibold",
-              wrap ? "line-clamp-2 leading-snug break-words" : "truncate",
+              wrap
+                ? "line-clamp-2 leading-snug text-pretty break-words"
+                : "truncate",
             )}
           >
             {title}
           </span>
           {titleBadge}
+          {action ? (
+            <span className="ml-auto shrink-0 self-start pl-1.5 text-base leading-snug font-semibold">
+              {trailing}
+            </span>
+          ) : null}
         </span>
         {subtitle ? (
           <span
@@ -244,6 +257,10 @@ export function ListRow({
               wrapSubtitle
                 ? "line-clamp-2 break-words"
                 : "flex items-center gap-1 truncate",
+              // The button's room, and its height.
+              action && "mr-28 min-h-12 pt-0.5",
+              // Not with the clamp, which needs a display of its own.
+              action && !wrapSubtitle && "block",
             )}
           >
             {typeof subtitle === "string" && !wrapSubtitle ? (
@@ -255,7 +272,7 @@ export function ListRow({
         ) : null}
       </span>
 
-      {trailing || trailingMeta ? (
+      {!action && (trailing || trailingMeta) ? (
         <span className="shrink-0 text-right">
           {trailing ? (
             <span className="block text-base font-semibold">{trailing}</span>
@@ -365,6 +382,10 @@ export function ListRow({
         )}
       >
         {interactive}
+
+        {action ? (
+          <div className="absolute right-0 bottom-2">{action}</div>
+        ) : null}
 
         {hoverActions ? (
           // Only where there is a pointer to hover with, and only as a

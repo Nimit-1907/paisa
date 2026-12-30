@@ -39,7 +39,7 @@ export function TotalChip({
         on && "bg-accent-soft text-accent",
       )}
     >
-      <span className="block text-base leading-6 font-semibold tracking-[-0.02em] whitespace-nowrap max-[340px]:text-sm max-[340px]:leading-6">
+      <span className="amount-lead block text-base leading-6 font-semibold tracking-[-0.02em] whitespace-nowrap max-[340px]:text-sm max-[340px]:leading-6">
         {rolls ? (
           <RollingAmount value={amount.toString()} compact={compact} />
         ) : (
