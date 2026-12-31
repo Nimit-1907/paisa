@@ -114,7 +114,7 @@ test("a shared receipt waits behind the lock, and is read after the PIN", async 
   await tab.goto("/home");
   await expect(tab.getByText("Paisa is locked")).toBeVisible();
   await sharePicture(tab, picture);
-  await tab.waitForURL(/\/share\?receipt=1/);
+  await tab.waitForURL(/\/share\?receipt=\d+/);
   await expect(tab.getByText("Paisa is locked")).toBeVisible();
 
   // Given time to take the picture, it has not.

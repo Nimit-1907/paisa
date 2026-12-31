@@ -15,6 +15,7 @@ import { useUnlocked } from "@/components/app-lock/use-unlocked";
 import { PageShell } from "@/components/layout/page-shell";
 import { useCurrency, useTimeZone } from "@/components/profile-provider";
 import { CategoryChoices } from "@/components/records/category-choices";
+import { NoAccount } from "@/components/records/no-account";
 import { ReceiptPicture } from "@/components/records/receipt-picture";
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
 import { WorkFill } from "@/components/shared/progress-button";
@@ -23,12 +24,12 @@ import { Button } from "@/components/ui/button";
 import { receiptHints } from "@/actions/receipts";
 import { takeHeldReceipt } from "@/lib/receipt/held";
 import { matchAccount, shopCategory } from "@/lib/receipt/match";
-import { receiptDraft, type Receipt } from "@/lib/receipt/parse";
+import { dateUnsure, receiptDraft, type Receipt } from "@/lib/receipt/parse";
 import { readReceipt, UnreadablePicture } from "@/lib/receipt/read";
 import { readerReady } from "@/lib/receipt/reader-ready";
 import { HOME_PATH } from "@/lib/routes";
 
-type Stage = "reading" | "failed" | "pending" | "again";
+type Stage = "reading" | "failed" | "pending" | "again" | "ready";
 
 const NOTHING_READ: Receipt = {
   status: "paid",
@@ -41,6 +42,14 @@ const NOTHING_READ: Receipt = {
 
 type Hints = { categoryId: string | null; accountId: string | null };
 const NO_HINTS: Hints = { categoryId: null, accountId: null };
+
+/** A receipt that has been read, and what could not be made out on it. */
+type Read = {
+  receipt: Receipt;
+  shown: Blob | null;
+  hints: Hints;
+  missing: string | null;
+};
 /** What was chosen before is a convenience: the record does not wait on it. */
 const HINTS_WITHIN_MS = 4000;
 
@@ -79,7 +88,23 @@ const STOPPED = {
     title: "Share it again",
     description: "Paisa was not ready for that picture. Share it once more.",
   },
+  ready: {
+    icon: ReceiptIcon,
+    title: "Your receipt is ready",
+    description: "It was read while you were adding another record.",
+  },
 };
+
+/** The one line about what the person has to fill in, if anything. */
+function missingFrom(receipt: Receipt, timeZone: string): string | null {
+  const noDate = dateUnsure(receipt.at, { timeZone, now: new Date() });
+  if (!receipt.amount) {
+    return noDate
+      ? "Could not read the amount or the date. Fill them in."
+      : "Could not read the amount. Type it in.";
+  }
+  return noDate ? "Could not read the date, so it is set to now" : null;
+}
 
 /**
  * Reads a shared receipt on this device, then opens Add Record with it.
@@ -87,24 +112,41 @@ const STOPPED = {
  * The category is the one this name had last, or a well-known shop's, and
  * one picked here while it reads wins over both. The account is the one its
  * last digits were saved to before. Nothing is saved until Save.
+ *
+ * When Add Record is already open by then, the receipt waits here for a tap:
+ * neither entry may take the other's place.
  */
-export function ReceiptLanding({ again = false }: { again?: boolean }) {
+export function ReceiptLanding({
+  share,
+}: {
+  /** Which held picture is this page's. Null when none could be held. */
+  share: string | null;
+}) {
   const sheet = useRecordSheet();
   const currency = useCurrency();
   const timeZone = useTimeZone();
   const router = useRouter();
-  const [stage, setStage] = React.useState<Stage>(again ? "again" : "reading");
+  const [stage, setStage] = React.useState<Stage>(
+    share === null ? "again" : "reading",
+  );
+  const [read, setRead] = React.useState<Read | null>(null);
   const [picture, setPicture] = React.useState<Blob | null>(null);
   const [categoryId, setCategoryId] = React.useState("");
   const unlocked = useUnlocked();
   const [firstTime, setFirstTime] = React.useState(false);
   const reading = React.useRef<AbortController | null>(null);
 
-  function openWith(
-    receipt: Receipt,
-    shown: Blob | null,
-    hints: Hints = NO_HINTS,
-  ) {
+  function finish(done: Read) {
+    if (sheet.isOpen()) {
+      setRead(done);
+      setStage("ready");
+      toast.info("Receipt read. Close this to add it");
+      return;
+    }
+    openWith(done);
+  }
+
+  function openWith({ receipt, shown, hints, missing }: Read) {
     const accounts = sheet.sheetData?.accounts ?? [];
     const open = (sheet.sheetData?.categories ?? []).filter(
       ({ kind }) => kind === receipt.type,
@@ -128,23 +170,25 @@ export function ReceiptLanding({ again = false }: { again?: boolean }) {
         "",
       receipt: shown ?? undefined,
     });
+    if (missing) toast.info(missing);
   }
   // The reading outlasts renders, and must finish with what is true then.
-  const openLatest = React.useRef(openWith);
+  const finishLatest = React.useRef(finish);
   React.useEffect(() => {
-    openLatest.current = openWith;
+    finishLatest.current = finish;
   });
 
   React.useEffect(() => {
     // Behind the lock the picture stays held.
-    if (again || !unlocked) return;
+    if (share === null || !unlocked) return;
+    const mine = share;
     const controller = new AbortController();
     reading.current = controller;
 
-    async function read() {
+    async function readIt() {
       let held: Blob | null = null;
       try {
-        held = await takeHeldReceipt();
+        held = await takeHeldReceipt(mine);
       } catch (thrown) {
         // The phone would not hand the picture over: ask for it again.
         console.error("[share] held receipt", thrown);
@@ -166,31 +210,42 @@ export function ReceiptLanding({ again = false }: { again?: boolean }) {
         }
         const hints = await hintsFor(receipt);
         if (controller.signal.aborted) return;
-        openLatest.current(receipt, held, hints);
-        if (!receipt.amount) {
-          toast.info("Could not read the amount. Type it in.");
-        } else if (!receipt.at) {
-          toast.info("Could not read the date, so it is set to now");
-        }
+        finishLatest.current({
+          receipt,
+          shown: held,
+          hints,
+          missing: missingFrom(receipt, timeZone),
+        });
       } catch (thrown) {
         if (controller.signal.aborted) return;
         console.error("[share]", thrown);
-        openLatest.current(
-          NOTHING_READ,
-          thrown instanceof UnreadablePicture ? null : held,
-        );
-        toast.info("Could not read that picture. Fill it in yourself.");
+        finishLatest.current({
+          receipt: NOTHING_READ,
+          shown: thrown instanceof UnreadablePicture ? null : held,
+          hints: NO_HINTS,
+          missing: "Could not read that picture. Fill it in yourself.",
+        });
       }
     }
 
     // A tick later, so an effect React runs twice in development does not
     // take the one held picture and then throw it away.
-    const start = window.setTimeout(() => void read(), 0);
+    const start = window.setTimeout(() => void readIt(), 0);
     return () => {
       window.clearTimeout(start);
       controller.abort();
     };
-  }, [again, unlocked]);
+  }, [share, unlocked, timeZone]);
+
+  // Not when they only failed to load: that has its own message and Retry.
+  const noAccount = !sheet.ready && !sheet.sheetData?.failed;
+  if (noAccount && (stage === "reading" || stage === "ready")) {
+    return (
+      <PageShell>
+        <NoAccount />
+      </PageShell>
+    );
+  }
 
   if (stage !== "reading") {
     return (
@@ -198,9 +253,15 @@ export function ReceiptLanding({ again = false }: { again?: boolean }) {
         <EmptyState
           {...STOPPED[stage]}
           action={
-            <Button asChild size="main">
-              <Link href={HOME_PATH}>Go to Home</Link>
-            </Button>
+            stage === "ready" && read ? (
+              <Button size="main" onClick={() => openWith(read)}>
+                Add it
+              </Button>
+            ) : (
+              <Button asChild size="main">
+                <Link href={HOME_PATH}>Go to Home</Link>
+              </Button>
+            )
           }
         />
       </PageShell>
@@ -251,7 +312,12 @@ export function ReceiptLanding({ again = false }: { again?: boolean }) {
           size="main"
           onClick={() => {
             reading.current?.abort();
-            openWith(NOTHING_READ, picture);
+            openWith({
+              receipt: NOTHING_READ,
+              shown: picture,
+              hints: NO_HINTS,
+              missing: null,
+            });
           }}
         >
           Enter it myself

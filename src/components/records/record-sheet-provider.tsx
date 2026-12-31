@@ -41,6 +41,11 @@ type RecordSheetContextValue = {
    */
   openFilled: (draft: Omit<RecordDraft, "mode">) => void;
   /**
+   * Whether an entry is on screen, asked when it matters. What opens the
+   * sheet by itself asks first: a second draft would not replace the first.
+   */
+  isOpen: () => boolean;
+  /**
    * Lets the screen showing the records take over saving, so the row can
    * appear before the server answers. Returns the undo function.
    */
@@ -74,6 +79,7 @@ const RecordSheetContext = React.createContext<RecordSheetContextValue>({
   openAdd: () => {},
   openEdit: () => {},
   openFilled: () => {},
+  isOpen: () => false,
   setSubmitHandler: () => () => {},
   setDeleteHandler: () => () => {},
   setForgetHandler: () => () => {},
@@ -82,6 +88,9 @@ const RecordSheetContext = React.createContext<RecordSheetContextValue>({
   sheetData: null,
   save: async () => ({ ok: false, error: "Not ready yet." }),
 });
+
+/** Longer than the sheet takes to slide away. */
+const SHUT_MS = 1000;
 
 /**
  * Holds the one Add Record sheet the whole app shares.
@@ -113,6 +122,8 @@ export function RecordSheetProvider({
   const formatMoney = useFormatMoney();
   const tap = useHaptic();
   const [open, setOpen] = React.useState(false);
+  const openNow = React.useRef(open);
+  openNow.current = open;
   // The resolved sheet data, lifted out of the Suspense boundary below for
   // the two things outside it that need it: whether Add is ready, and the
   // category name in the saved toast.
@@ -160,6 +171,7 @@ export function RecordSheetProvider({
         setDraft(next);
         setOpen(true);
       },
+      isOpen: () => openNow.current,
       setSubmitHandler: (handler) => {
         handlerRef.current = handler;
         return () => {
@@ -325,6 +337,15 @@ export function RecordSheetProvider({
     setDraft(kept);
     setOpen(true);
   }, []);
+
+  // A shared receipt's picture is let go of with its entry, once the sheet is
+  // out of sight. One kept for Resume holds its own.
+  const heldPicture = draft?.receipt !== undefined;
+  React.useEffect(() => {
+    if (open || !heldPicture) return;
+    const timer = window.setTimeout(() => setDraft(null), SHUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [open, heldPicture]);
 
   // A sheet opened while the pickers loaded, which then came back with no
   // account to book to: close it rather than leave an empty form open.

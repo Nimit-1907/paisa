@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { dropStaleReceipt } from "@/lib/receipt/held";
+import { dropStaleReceipts } from "@/lib/receipt/held";
 import { wantsReader } from "@/lib/receipt/reader-ready";
 
 /** After the screen the person opened Paisa for has loaded. */
@@ -21,11 +21,21 @@ export function ShareWorker() {
   React.useEffect(() => {
     if (!("serviceWorker" in navigator) || !("caches" in window)) return;
 
+    const failed = (thrown: unknown) => console.error("[share]", thrown);
+    let timer = 0;
+    // One left waiting at the sign-in or the lock goes when its time is up,
+    // and not only the next time Paisa is opened.
+    const tidy = async () => {
+      const left = await dropStaleReceipts();
+      window.clearTimeout(timer);
+      if (left !== null) {
+        timer = window.setTimeout(() => void tidy().catch(failed), left + 1000);
+      }
+    };
+
     // Without it the app works, and a shared picture asks to be sent again.
-    navigator.serviceWorker
-      .register("/sw.js")
-      .then(dropStaleReceipt)
-      .catch((thrown: unknown) => console.error("[share]", thrown));
+    navigator.serviceWorker.register("/sw.js").then(tidy).catch(failed);
+    return () => window.clearTimeout(timer);
   }, []);
 
   React.useEffect(() => {

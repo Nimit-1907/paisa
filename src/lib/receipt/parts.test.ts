@@ -7,6 +7,8 @@ import {
   isCentred,
   nameEnd,
   nameStart,
+  theirLine,
+  withoutStatusBar,
   withUnsigned,
   type ReadLine,
 } from "./parts";
@@ -69,6 +71,59 @@ describe("isCentred", () => {
       true,
     );
     expect(isCentred(tall, [])).toBe(true);
+  });
+});
+
+describe("withoutStatusBar", () => {
+  const texts = (...lines: ReadLine[]) =>
+    withoutStatusBar(lines, HEIGHT).map(({ text }) => text);
+
+  it("drops the phone's clock, and only at the top", () => {
+    expect(
+      texts(
+        line(34, ["9:41", 40, 120], ["AM", 130, 170], ["83", 990, 1036]),
+        line(900, ["7:42", 40, 120], ["pm", 130, 170]),
+      ),
+    ).toEqual(["7:42 pm"]);
+  });
+
+  it("keeps what a picture without a status bar starts with", () => {
+    expect(
+      texts(
+        line(20, ["Asha", 40, 120]),
+        line(
+          60,
+          ["7:42", 40, 120],
+          ["pm,", 130, 170],
+          ["28 Dec 2026", 180, 400],
+        ),
+      ),
+    ).toHaveLength(2);
+  });
+});
+
+describe("theirLine", () => {
+  const read = (...texts: string[]) =>
+    theirLine(texts.map((text) => ({ text, words: [] })));
+
+  it("is the heading, whichever way the money went", () => {
+    expect(read("To Asha Test", "From: ME", "To: ASHA TEST")).toBe(
+      "To Asha Test",
+    );
+    expect(read("From Asha Test", "To: ME", "From: ASHA TEST")).toBe(
+      "From Asha Test",
+    );
+  });
+
+  it("is the person paid when there is only the list", () => {
+    expect(read("From: ME", "To: ASHA TEST")).toBe("To: ASHA TEST");
+    expect(read("From: ASHA TEST")).toBe("From: ASHA TEST");
+  });
+
+  it("is never advice", () => {
+    expect(read("To avoid fraud, never share your PIN")).toBe("");
+    expect(read("To avoid fraud, never share it", "To rahul")).toBe("To rahul");
+    expect(read("Completed")).toBe("");
   });
 });
 

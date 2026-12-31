@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { deleteDemoRows, demoClient } from "./cleanup";
+import { anonClient, deleteDemoRows, demoClient } from "./cleanup";
+import { emailedCode } from "./mailpit";
 import { drawCentredReceipt, drawReceipt, sharePicture } from "./receipt";
 import { DEMO_EMAIL, DEMO_PASSWORD, signIn, signInFormReady } from "./sign-in";
 
@@ -294,14 +295,158 @@ test("of two receipts shared, the newest is the one read", async ({
   const sent = page.waitForEvent("load");
   await sharePicture(page, second);
   await sent;
+  const newest = new URL(page.url()).searchParams.get("next") ?? "";
   expect(
     await page.evaluate(
       async () => (await (await caches.open("paisa-share")).keys()).length,
     ),
   ).toBe(1);
   await signIn(page);
-  await page.goto("/share?receipt=1");
+  await page.goto(newest);
   await expect(page.getByLabel("Amount")).toHaveValue("289.72");
+});
+
+test("a second receipt shared while the first is taken is not lost", async ({
+  page,
+  browser,
+}) => {
+  await signIn(page);
+  // The first page is slow to take its picture, so the second lands meanwhile.
+  await page.addInitScript(() => {
+    const blob = Response.prototype.blob;
+    Response.prototype.blob = async function () {
+      document.documentElement.dataset.taking = "yes";
+      await new Promise((resolve) => setTimeout(resolve, 2500));
+      return blob.call(this);
+    };
+  });
+  const [first, second] = [
+    await drawReceipt(browser),
+    await drawReceipt(browser, { amount: "₹289.72" }),
+  ];
+  await sharePicture(page, first);
+  await expect(page.locator("html")).toHaveAttribute("data-taking", "yes");
+  const landing = await page.evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const body = new FormData();
+    body.set("receipt", new File([bytes], "r.png", { type: "image/png" }));
+    return (await fetch("/share/receive", { method: "POST", body })).url;
+  }, second.toString("base64"));
+  // The first one has been taken by now, and tidied up after.
+  await expect(page.locator('img[src^="blob:"]')).toBeVisible();
+  await page.goto(landing);
+  await expect(page.getByLabel("Amount")).toHaveValue("289.72");
+});
+
+test("adding a record while a receipt is read loses neither", async ({
+  page,
+  browser,
+}) => {
+  await signIn(page);
+  await sharePicture(page, await drawReceipt(browser));
+  await expect(page.getByText("Reading your receipt")).toBeVisible();
+  await page.getByRole("button", { name: "Add record" }).click();
+  await page.getByLabel("Amount").fill("7");
+  await expect(
+    page.getByText("Receipt read. Close this to add it"),
+  ).toBeVisible();
+  await expect(page.getByLabel("Amount")).toHaveValue("7");
+  await expect(
+    page.getByRole("button", { name: "See the receipt" }),
+  ).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByText("Your receipt is ready")).toBeVisible();
+  // What was typed is still offered too.
+  await expect(page.getByRole("button", { name: "Resume" })).toBeVisible();
+  await page.getByRole("button", { name: "Add it" }).click();
+  await expect(page.getByLabel("Amount")).toHaveValue("450");
+  await expect(
+    page.getByRole("button", { name: "See the receipt" }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/records$/);
+});
+
+test("a date that cannot be right is said, not swapped for today", async ({
+  page,
+  browser,
+}) => {
+  await signIn(page);
+  await sharePicture(
+    page,
+    await drawReceipt(browser, { when: "07:42 pm on 28 Nov 2031" }),
+  );
+  await expect(page.getByLabel("Amount")).toHaveValue("450");
+  await expect(
+    page.getByText("Could not read the date, so it is set to now"),
+  ).toBeVisible();
+});
+
+test("a phone that will not hand the picture over is said so", async ({
+  page,
+  browser,
+}) => {
+  await signIn(page);
+  await page.addInitScript(() => {
+    CacheStorage.prototype.open = () => Promise.reject(new Error("storage"));
+  });
+  await sharePicture(page, await drawReceipt(browser));
+  await expect(page.getByText("Share it again")).toBeVisible();
+});
+
+test.describe("with no account to save to", () => {
+  const EMAIL = "e2e-no-account@example.com";
+  const forget = async () => {
+    const user = anonClient();
+    const { error } = await user.auth.signInWithPassword({
+      email: EMAIL,
+      password: DEMO_PASSWORD,
+    });
+    if (!error) await user.rpc("delete_own_account");
+  };
+
+  test.beforeAll(async () => {
+    await forget();
+    const user = anonClient();
+    const signedUp = await user.auth.signUp({
+      email: EMAIL,
+      password: DEMO_PASSWORD,
+    });
+    expect(signedUp.error).toBeNull();
+    const confirmed = await user.auth.verifyOtp({
+      email: EMAIL,
+      token: await emailedCode(EMAIL),
+      type: "email",
+    });
+    expect(confirmed.error).toBeNull();
+    const id = confirmed.data.user!.id;
+    const named = await user
+      .from("profiles")
+      .update({ display_name: "Noor" })
+      .eq("id", id);
+    expect(named.error).toBeNull();
+    const archived = await user
+      .from("accounts")
+      .update({ archived: true })
+      .eq("user_id", id);
+    expect(archived.error).toBeNull();
+  });
+  test.afterAll(forget);
+
+  test("a shared receipt or text asks for an account first", async ({
+    page,
+    browser,
+  }) => {
+    await signIn(page, "/home", EMAIL);
+    await sharePicture(page, await drawReceipt(browser));
+    await expect(page.getByText("Add an account first")).toBeVisible();
+    await page.goto("/share?text=Paid%20Rs%20120%20to%20E2E");
+    await expect(page.getByText("Add an account first")).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.getByRole("link", { name: "Go to Accounts" }).click();
+    await expect(page).toHaveURL(/\/accounts$/);
+  });
 });
 
 /** What the browser says of an installed app, which a test cannot install. */

@@ -9,6 +9,7 @@ import { useUnlocked } from "@/components/app-lock/use-unlocked";
 import { useCurrency, useTimeZone } from "@/components/profile-provider";
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
 import { PageShell } from "@/components/layout/page-shell";
+import { NoAccount } from "@/components/records/no-account";
 import { sharedDraft } from "@/lib/share";
 import { isBankSms } from "@/lib/sms-parse";
 import { toast } from "@/lib/toast";
@@ -35,7 +36,10 @@ export function ShareLanding({ text }: { text: string }) {
   const bank = isBankSms(text);
 
   React.useEffect(() => {
-    if (opened.current || !sheet.ready || !unlocked) return;
+    // Once the accounts are here: with none, the sheet would only shut again.
+    if (opened.current || !sheet.sheetData || !sheet.ready || !unlocked) {
+      return;
+    }
     opened.current = true;
 
     const openAddRecord = () => {
@@ -73,6 +77,15 @@ export function ShareLanding({ text }: { text: string }) {
         openAddRecord();
       });
   }, [sheet, unlocked, text, bank, currency.decimals, timeZone, router]);
+
+  // Not when they only failed to load: that has its own message and Retry.
+  if (!sheet.ready && !sheet.sheetData?.failed && !opened.current) {
+    return (
+      <PageShell>
+        <NoAccount />
+      </PageShell>
+    );
+  }
 
   return (
     <PageShell>

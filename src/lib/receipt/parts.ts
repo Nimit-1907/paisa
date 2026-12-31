@@ -63,7 +63,7 @@ export async function readParts(
 ): Promise<ReceiptReading> {
   const { width, height } = image;
   const gray = toGray(image);
-  const lines = await reader.lines(gray);
+  const lines = withoutStatusBar(await reader.lines(gray), height);
 
   // White on a colour is lost when the whole picture is read at once.
   const end = headerEnd(image);
@@ -94,7 +94,7 @@ export async function readParts(
         }),
         "block",
       )
-    : (lines.find((line) => /^\W*(to|from)\b/i.test(line.text))?.text ?? "");
+    : theirLine(lines);
 
   // Every figure has to read, and to agree: one that does not may be the
   // payment, and the one that does a cashback or part of an account number.
@@ -145,6 +145,35 @@ function toGray({
       10;
   }
   return { width, height, data: gray };
+}
+
+/** Without the phone's own clock, which is not when anything was paid. */
+export function withoutStatusBar(lines: ReadLine[], height: number) {
+  return lines.filter(
+    ({ text, words }) =>
+      !(
+        /^\W*\d{1,2}:\d{2}(?!.*\d{4})/.test(text) &&
+        words.every(({ box }) => box.y1 <= height * STATUS_BAR)
+      ),
+  );
+}
+
+/**
+ * Who was paid, or who paid, when the amount has a line to itself.
+ *
+ * The heading says it: "To Asha". The list lower down has both sides, "From:
+ * me" and "To: Asha", so there the person paid is the one wanted. Advice at
+ * the foot ("To avoid fraud, never share your PIN") is neither.
+ */
+export function theirLine(lines: ReadLine[]): string {
+  const sides = lines
+    .map(({ text }) => text)
+    .filter((text) => /^\W*(?:to|from)\b/i.test(text))
+    .filter((text) => !/^\W*\w+\s+\p{Ll}+\s+\S+\s+\S/u.test(text));
+  const heading = sides.find((text) => !/^\W*\w+\s*:/.test(text));
+  return (
+    heading ?? sides.find((text) => /^\W*to\b/i.test(text)) ?? sides[0] ?? ""
+  );
 }
 
 /** Where a line ends in a figure at the right edge, top to bottom. */

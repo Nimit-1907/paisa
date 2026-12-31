@@ -32,9 +32,16 @@ export type Receipt = {
 };
 
 const MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
-const DAY = /\b(\d{1,2})\s+([a-z]{3})[a-z]*\.?,?\s+(\d{4})\b/i;
+// Two digits are a year only from 20 on, and never when they start a time:
+// "28 Dec 12:30" has no year in it.
+const YEAR = String.raw`(\d{4}|'?[2-9]\d)(?![:.]?\d)`;
+const DAY = new RegExp(
+  String.raw`\b(\d{1,2})(?:st|nd|rd|th)?[\s-]+(${MONTHS.join("|")})[a-z]*\.?,?[\s-]+${YEAR}`,
+  "i",
+);
 const MONTH_FIRST = /\b([a-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})\b/i;
-const NUMBERS = /\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b/;
+const NUMBERS = new RegExp(String.raw`\b(\d{1,2})([/.-])(\d{1,2})\2${YEAR}`);
+const YEAR_FIRST = /\b(\d{4})-(\d{2})-(\d{2})(?!\d)/;
 // "pmon": the reader often closes the gap in "pm on".
 const TIME = /\b(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap])\.?m(?:on)?\b/i;
 const TIME_24 = /\b([01]?\d|2[0-3]):([0-5]\d)(?![\d:]*\s*[ap]\.?m)/i;
@@ -61,9 +68,14 @@ export function agreedAmount(amounts: (string | null)[]): string | null {
 const two = (value: number | string | undefined) =>
   String(value).padStart(2, "0");
 
+const fullYear = (year = "") =>
+  year.length < 4 ? `20${year.replace("'", "")}` : year;
+
 /** The first day printed, `yyyy-mm-dd`, and the line it is on. */
 function readDay(text: string): { day: string; line: string } | null {
   for (const line of text.split("\n")) {
+    const iso = YEAR_FIRST.exec(line);
+    if (iso) return { day: iso[0], line };
     const named = DAY.exec(line);
     const first = MONTH_FIRST.exec(line);
     const numbers = NUMBERS.exec(line);
@@ -71,10 +83,12 @@ function readDay(text: string): { day: string; line: string } | null {
       ? [named[1], named[2], named[3]]
       : [first?.[2], first?.[1], first?.[3]];
     const month = MONTHS.indexOf((name ?? "").toLowerCase()) + 1;
-    if (month > 0) return { day: `${year}-${two(month)}-${two(date)}`, line };
+    if (month > 0) {
+      return { day: `${fullYear(year)}-${two(month)}-${two(date)}`, line };
+    }
     if (numbers) {
-      const [, d, m, y] = numbers;
-      return { day: `${y}-${two(m)}-${two(d)}`, line };
+      const [, d, , m, y] = numbers;
+      return { day: `${fullYear(y)}-${two(m)}-${two(d)}`, line };
     }
   }
   return null;
@@ -83,8 +97,8 @@ function readDay(text: string): { day: string; line: string } | null {
 /**
  * "09:18 pm on 28 Dec 2026", either way round, as a local date and time.
  *
- * Without am or pm only a time beside the day counts: the phone's own clock
- * is on a screenshot too. A day alone is taken at midday, or at nothing when
+ * The time beside the day comes first: the phone's own clock is on a
+ * screenshot too, and without am or pm no other time counts. A day alone is taken at midday, or at nothing when
  * a time is `required`.
  */
 export function readWhen(text: string, required = false): string | null {
@@ -92,8 +106,8 @@ export function readWhen(text: string, required = false): string | null {
   if (!found) return null;
 
   let clock = "12:00";
-  const time = TIME.exec(text);
   const time24 = TIME_24.exec(found.line);
+  const time = TIME.exec(found.line) ?? (time24 ? null : TIME.exec(text));
   if (time) {
     const hour = Number(time[1]);
     if (hour < 1 || hour > 12) return null;
@@ -245,22 +259,31 @@ function cameIn({ header, body, name }: ReceiptReading): boolean {
   );
 }
 
+/** "Paid to" and the like, before the name or on a line above it. */
+const WHOSE =
+  /^(?:(?:paid|sent|payment) to|received from|to|from)(?:\s*:\s*|\s+|$)/i;
+/** What a receipt prints under the name, which is no part of it. */
+const NOT_A_NAME =
+  /^\W*(?:banking name|upi\b|utr\b|(?:transaction|reference|ref|order) (?:id|no|number)\b|debited from|credited to|paid (?:from|using|via|on)|payment method)|^\W*(?:completed|success(?:ful)?|(?:payment|transaction) successful)\W*$/i;
+/** A figure alone on its line, with or without its sign. */
+const FIGURE = /^\W*(?:rs\.?\s*)?[\d,]+(?:\.\d{1,2})?\W*$/i;
+
 function readName(text: string): string | null {
   const lines: string[] = [];
   for (const line of text.split("\n")) {
-    // The name ends where the UPI ID or the account number starts.
-    if (/@|x{4,}|\d{6,}|^\W*banking name/i.test(line)) break;
+    // The name ends where the UPI ID, the account number or anything else
+    // the receipt says begins.
+    if (/@|x{4,}|\d{6,}/i.test(line) || NOT_A_NAME.test(line)) break;
+    if (readDay(line) || TIME.test(line)) break;
+    if (lines.length > 0 && FIGURE.test(line)) break;
     // What the reader made of the picture beside the name: "(5) ", "+. ".
     const clean = line
       .replace(/^(?:\([^)]{0,2}\)|[^\p{L}\p{N}]+|\s)+/u, "")
       .trim();
-    if (clean) lines.push(clean);
+    const own = lines.length > 0 ? clean : clean.replace(WHOSE, "");
+    if (own) lines.push(own);
   }
-  const name = lines
-    .join(" ")
-    .replace(/^(?:to|from)(?::\s*|\s+)/i, "")
-    .slice(0, MAX_NAME)
-    .trim();
+  const name = lines.join(" ").slice(0, MAX_NAME).trim();
   return name || null;
 }
 
@@ -287,6 +310,22 @@ export function receiptDraft(
     recurringRuleId: null,
     card: receipt.card ?? undefined,
   };
+}
+
+/** How far ahead a receipt's clock may be of the phone's. */
+const CLOCKS_APART_MS = 5 * 60 * 1000;
+
+/**
+ * Whether the date is a guess: none was read, or one still to come, which
+ * is a misreading. `receiptDraft` puts now in its place, and that is said.
+ */
+export function dateUnsure(
+  at: string | null,
+  { timeZone, now }: { timeZone: string; now: Date },
+): boolean {
+  const instant = at && localToInstant(at, timeZone);
+  if (!instant) return true;
+  return instant.getTime() - now.getTime() > CLOCKS_APART_MS;
 }
 
 /** The time a payment gives for itself, unless it has not happened yet. */
