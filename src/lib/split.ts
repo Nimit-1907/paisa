@@ -152,3 +152,24 @@ function payDown(members: MemberNet[]): Payment[] {
   }
   return payments;
 }
+
+/**
+ * What your groups come to in your own currency. A group in another one
+ * cannot be added to it, so `partial` says when such a group still has
+ * something open, and the total must not be called the whole.
+ */
+export function groupsTotal(
+  groups: { currencyCode: string; myNet: string }[],
+  code: string,
+): { coming: bigint; owing: bigint; partial: boolean } {
+  let coming = 0n;
+  let owing = 0n;
+  let partial = false;
+  for (const group of groups) {
+    const net = BigInt(group.myNet);
+    if (group.currencyCode !== code) partial ||= net !== 0n;
+    else if (net > 0n) coming += net;
+    else owing -= net;
+  }
+  return { coming, owing, partial };
+}

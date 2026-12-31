@@ -4,6 +4,7 @@ import {
   equalShares,
   owedBetween,
   splitOrder,
+  groupsTotal,
   suggestPayments,
 } from "@/lib/split";
 
@@ -157,5 +158,27 @@ describe("suggestPayments", () => {
 
   it("suggests nothing when everyone is settled", () => {
     expect(suggestPayments([member("A", 0n), member("B", 0n)])).toEqual([]);
+  });
+});
+
+describe("groupsTotal", () => {
+  const inr = (myNet: string) => ({ currencyCode: "INR", myNet });
+
+  it("adds up what is coming and what is owed apart", () => {
+    expect(groupsTotal([inr("500"), inr("-200"), inr("0")], "INR")).toEqual({
+      coming: 500n,
+      owing: 200n,
+      partial: false,
+    });
+  });
+
+  it("leaves another currency out, and says so only while it is open", () => {
+    const usd = (myNet: string) => ({ currencyCode: "USD", myNet });
+    expect(groupsTotal([inr("500"), usd("-50")], "INR")).toEqual({
+      coming: 500n,
+      owing: 0n,
+      partial: true,
+    });
+    expect(groupsTotal([inr("500"), usd("0")], "INR").partial).toBe(false);
   });
 });
