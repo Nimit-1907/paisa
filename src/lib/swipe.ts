@@ -21,6 +21,25 @@ export function swipeSlot(pulled: number, count: number, index: number) {
 }
 
 /**
+ * Where a row is while a finger drags it `dx` from where it was.
+ *
+ * It only travels towards a side that has buttons. One that starts open only
+ * goes back to closed: the other side takes a swipe of its own, or closing
+ * Delete a little too briskly would open Edit.
+ */
+export function dragSwipe(
+  base: number,
+  dx: number,
+  counts: { left: number; right: number },
+): number {
+  const reach = (count: number) =>
+    count > 0 ? count * SWIPE_ACTION_WIDTH + SWIPE_STRETCH : 0;
+  const min = base > 0 ? 0 : -reach(counts.right);
+  const max = base < 0 ? 0 : reach(counts.left);
+  return Math.max(min, Math.min(max, base + dx)) || 0;
+}
+
+/**
  * Where a row comes to rest when the finger lifts.
  *
  * `left` and `right` count the buttons parked against each edge: a swipe

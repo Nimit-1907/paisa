@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { settleSwipe, SWIPE_ACTION_WIDTH, swipeSlot } from "./swipe";
+import {
+  dragSwipe,
+  settleSwipe,
+  SWIPE_ACTION_WIDTH,
+  SWIPE_STRETCH,
+  swipeSlot,
+} from "./swipe";
 
 const W = SWIPE_ACTION_WIDTH;
 
@@ -21,6 +27,24 @@ describe("settleSwipe", () => {
 
   it("never opens a side that has nothing in it", () => {
     expect(settleSwipe(W * 2, { left: 0, right: 1 })).toBe(0);
+  });
+});
+
+describe("dragSwipe", () => {
+  const both = { left: 1, right: 1 };
+
+  it("follows the finger, and a little past the button", () => {
+    expect(dragSwipe(0, -40, both)).toBe(-40);
+    expect(dragSwipe(0, 300, both)).toBe(W + SWIPE_STRETCH);
+  });
+
+  it("stays put on a side that has nothing in it", () => {
+    expect(dragSwipe(0, 60, { left: 0, right: 1 })).toBe(0);
+  });
+
+  it("closes an open row without opening its other side", () => {
+    expect(dragSwipe(-W, 200, both)).toBe(0);
+    expect(dragSwipe(W, -200, both)).toBe(0);
   });
 });
 

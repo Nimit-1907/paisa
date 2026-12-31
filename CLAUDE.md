@@ -279,4 +279,5 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   Budgets and Accounts. Home and Insights are wide, capped at 1040px. The app shell sets no width.
 - Every action on a row is reachable three ways — swipe, long-press or
   right-click menu, and a visible control. Nothing lives only behind a
-  gesture.
+  gesture. Right is always Edit and left always Delete. The card a row
+  is in has `row-edges` (`ListCard` does), so the button fills to its edge.

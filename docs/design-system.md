@@ -141,6 +141,9 @@ Each of these lives in one shared part, so a new screen gets it by using it:
   only the ones that changed. The figure in the page is always the new one:
   the digits it passes are drawn by CSS.
 - **Swipe buttons spread and stretch** with the row (`ListRow`, `swipeSlot`).
+  Right is always Edit, left is always Delete. The button fills to the card's
+  edge (`row-edges`), one row is open at a time, and a scroll or a touch
+  elsewhere shuts it.
 - **Done draws itself** (`DrawnCheck`): a circle closes, then the tick. In
   every success toast, on a bill just paid and where a goal is reached.
 - **A new theme spreads from what was tapped** (`wipeTheme`).

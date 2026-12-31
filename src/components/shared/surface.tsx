@@ -39,7 +39,7 @@ export function ListCard({
   return (
     <Tag
       className={cn(
-        "panel rounded-card divide-hairline divide-y px-4 py-0.5",
+        "panel rounded-card divide-hairline divide-y px-4 row-edges",
         className,
       )}
       {...rest}

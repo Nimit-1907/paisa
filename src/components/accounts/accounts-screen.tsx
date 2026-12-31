@@ -189,7 +189,7 @@ export function AccountsScreen({
               );
               router.refresh();
             }}
-            className="panel rounded-card divide-hairline divide-y px-4 py-0.5"
+            className="panel rounded-card divide-hairline divide-y px-4"
             renderItem={(account, { handleProps, isDragging }) => (
               <div
                 className={cn(
@@ -417,6 +417,7 @@ function AccountRow({
         </span>
       }
       swipeRight={{ label: "Edit", icon: Pencil, onAction: onEdit }}
+      swipeLeft={actions.find((action) => action.tone === "destructive")}
       menu={actions}
     />
   );
