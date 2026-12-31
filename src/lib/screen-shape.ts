@@ -9,14 +9,25 @@
 
 const KEY = "paisa:shapes";
 
-/** `card` lies on the page, `ink` is anything on a card, `line` a hairline. */
-export type Kind = "card" | "ink" | "line";
-const KINDS: Kind[] = ["card", "ink", "line"];
+/**
+ * `card` lies on the page and `hero` is a violet one, `ink` is anything on a
+ * card, `line` a hairline.
+ */
+export type Kind = "card" | "hero" | "ink" | "line";
+const KINDS: Kind[] = ["card", "hero", "ink", "line"];
+
+/** The corner of a line of text, and of nothing painted beside one. */
+const TEXT_CORNER = 6;
 
 /** Kind, left, top, width, height, corner. */
 export type Piece = [Kind, number, number, number, number, number];
 
-export type Shape = { width: number; pieces: Piece[] };
+export type Shape = {
+  width: number;
+  pieces: Piece[];
+  /** How much lower than the loading header the real one ends. */
+  shift?: number;
+};
 
 /** More than any screen shows at once. */
 const MAX_PIECES = 160;
@@ -29,7 +40,9 @@ type Shapes = Record<string, Shape | null>;
 /** What was stored, or null when it is not a shape. */
 export function readShape(value: unknown): Shape | null {
   if (typeof value !== "object" || value === null) return null;
-  const { width, pieces } = value as Partial<Record<keyof Shape, unknown>>;
+  const { width, pieces, shift } = value as Partial<
+    Record<keyof Shape, unknown>
+  >;
   if (typeof width !== "number" || !Array.isArray(pieces)) return null;
   const good = pieces.filter(
     (piece): piece is Piece =>
@@ -38,7 +51,12 @@ export function readShape(value: unknown): Shape | null {
       KINDS.includes(piece[0] as Kind) &&
       piece.slice(1).every((part) => Number.isFinite(part)),
   );
-  return good.length > 0 ? { width, pieces: good.slice(0, MAX_PIECES) } : null;
+  if (good.length === 0) return null;
+  return {
+    width,
+    pieces: good.slice(0, MAX_PIECES),
+    ...(Number.isFinite(shift) ? { shift: shift as number } : null),
+  };
 }
 
 let shapes: Shapes | null = null;
@@ -180,7 +198,7 @@ export function takeShape(root: Element, top: number): Shape | null {
         round(box.top + (box.height - height) / 2 - top),
         round(width),
         height,
-        6,
+        TEXT_CORNER,
       ]);
     }
     return lines;
@@ -219,7 +237,7 @@ export function takeShape(root: Element, top: number): Shape | null {
         add("ink", box, corner);
         return;
       }
-      add("card", box, corner);
+      add(element.classList.contains("bg-hero") ? "hero" : "card", box, corner);
       under = colour;
     } else if (box.width > 40 && box.top >= top) {
       const width = parseFloat(style.borderTopWidth);
@@ -252,8 +270,11 @@ export function takeShape(root: Element, top: number): Shape | null {
   walk(root, "", page);
 
   // Joined again, for a symbol and its figure in elements of their own.
-  const ink = joinLines(pieces.filter(([kind]) => kind === "ink"));
-  const rest = pieces.filter(([kind]) => kind !== "ink");
+  // Text alone: the bars of a chart are as close, and stay bars.
+  const isText = ([kind, , , , , corner]: Piece) =>
+    kind === "ink" && corner === TEXT_CORNER;
+  const ink = joinLines(pieces.filter(isText));
+  const rest = pieces.filter((piece) => !isText(piece));
   return pieces.length > 0
     ? { width: round(page.width), pieces: [...rest, ...ink] }
     : null;

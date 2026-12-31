@@ -127,3 +127,32 @@ test("one account never loads in the shape of another", async ({ page }) => {
   await expect(remembered).toHaveCount(1);
   await arriveAgain();
 });
+
+test("a scroll while loading does not move the shapes", async ({ page }) => {
+  await signIn(page);
+  const link = 'main a[href^="/accounts/"]';
+  const arrive = await openHeld(page, "/accounts", link);
+  await page.evaluate(() => window.scrollTo(0, 120));
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(40);
+  // Back at the top as it lands: a scrolled screen is not remembered at all.
+  await page.evaluate(() => {
+    new MutationObserver((_, observer) => {
+      if (document.querySelector("main [data-handoff]")) return;
+      observer.disconnect();
+      window.scrollTo(0, 0);
+    }).observe(document.querySelector("main")!, {
+      childList: true,
+      subtree: true,
+    });
+  });
+  await arrive();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("paisa:shapes")))
+    .toContain("/accounts/");
+  const shift = await page.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem("paisa:shapes")!)[location.pathname]
+        .shift ?? 0,
+  );
+  expect(Math.abs(shift)).toBeLessThan(24);
+});

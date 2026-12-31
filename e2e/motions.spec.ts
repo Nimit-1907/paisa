@@ -137,10 +137,49 @@ test.describe("with a finger", () => {
     // Pulled too far: full size, and in the middle of what is uncovered.
     await expect.poll(async () => (await label()).width).toBe(88);
     const middle = (await label()).x + 44;
-    expect(Math.abs(box.x + box.width - 56 - middle)).toBeLessThanOrEqual(1);
+    // Uncovered as far as the card's own edge, 16px past the row's figures.
+    const edge = box.x + box.width + 16;
+    expect(Math.abs(edge - 56 - middle)).toBeLessThanOrEqual(1);
     await touch("touchEnd");
 
     // Left open, with the button there to tap.
     await expect(row.getByRole("button", { name: "Delete" })).toBeVisible();
+  });
+
+  test("one row is open at a time, and closing never opens the other side", async ({
+    page,
+  }) => {
+    await signIn(page);
+    const rows = page.locator("main section[data-day] li");
+    const client = await page.context().newCDPSession(page);
+    const swipe = async (index: number, from: number, to: number) => {
+      const box = (await rows.nth(index).boundingBox())!;
+      const y = box.y + box.height / 2;
+      const touch = (type: string, x?: number) =>
+        client.send("Input.dispatchTouchEvent", {
+          type: type as "touchStart",
+          touchPoints: x === undefined ? [] : [{ x, y }],
+        });
+      await touch("touchStart", from);
+      for (let step = 1; step <= 8; step++) {
+        await touch("touchMove", from + ((to - from) * step) / 8);
+      }
+      await touch("touchEnd");
+    };
+    const open = page.locator("[data-behind] button[aria-hidden=false]");
+
+    await swipe(0, 300, 150);
+    await expect(open).toHaveText(["Delete"]);
+    await swipe(1, 300, 150);
+    await expect(open).toHaveCount(1);
+    await expect(rows.nth(1).locator(open)).toHaveCount(1);
+
+    await swipe(1, 120, 320);
+    await expect(open).toHaveCount(0);
+    await swipe(1, 120, 320);
+    await expect(open).toHaveText(["Edit"]);
+
+    await page.mouse.wheel(0, 200);
+    await expect(open).toHaveCount(0);
   });
 });

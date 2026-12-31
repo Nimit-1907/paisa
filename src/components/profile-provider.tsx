@@ -24,6 +24,8 @@ const EmailContext = React.createContext("");
 const TimeZoneContext = React.createContext("Asia/Kolkata");
 /** 0 = Sunday, 1 = Monday: the first column of every calendar. */
 const WeekStartContext = React.createContext(1);
+/** The day of the month a month starts on: 1, or payday. */
+const MonthStartContext = React.createContext(1);
 
 /**
  * Carries the signed-in user's currency down to Client Components.
@@ -42,6 +44,7 @@ export function ProfileProvider({
   email = "",
   timeZone,
   weekStart = 1,
+  monthStart = 1,
   children,
 }: {
   currency: CurrencySettings;
@@ -55,6 +58,8 @@ export function ProfileProvider({
   timeZone: string;
   /** From the profile; every calendar starts its week here. */
   weekStart?: number;
+  /** From the profile; 1 is the calendar month. */
+  monthStart?: number;
   children: React.ReactNode;
 }) {
   return (
@@ -65,7 +70,9 @@ export function ProfileProvider({
             <EmailContext.Provider value={email}>
               <TimeZoneContext.Provider value={timeZone}>
                 <WeekStartContext.Provider value={weekStart}>
-                  {children}
+                  <MonthStartContext.Provider value={monthStart}>
+                    {children}
+                  </MonthStartContext.Provider>
                 </WeekStartContext.Provider>
               </TimeZoneContext.Provider>
             </EmailContext.Provider>
@@ -84,6 +91,11 @@ export function useTimeZone(): string {
 /** The day every calendar's week starts on: 0 Sunday, 1 Monday. */
 export function useWeekStart(): number {
   return React.useContext(WeekStartContext);
+}
+
+/** The day of the month the user's months start on. */
+export function useMonthStart(): number {
+  return React.useContext(MonthStartContext);
 }
 
 /** The signed-in user's display name, or "" if they have not set one. */

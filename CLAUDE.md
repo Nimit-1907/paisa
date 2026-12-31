@@ -88,9 +88,11 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   URLs are older than the names: Activity is `/records`, Insights is
   `/analysis`. `src/lib/nav.ts` is the one list behind the bar, the
   sidebar, More and the command palette.
-  More asks the server for nothing and is drawn by the phone at the tap
-  (`more-at-once.tsx`), so keep it that way: a figure on it would bring the
-  wait back. A `Link` to it carries `<MorePending />`.
+  A tab answers its tap at once (`layout/at-once.tsx`): it lights up, and
+  one not on the phone yet shows its real title over its last shapes
+  (`tab-shape.tsx`, whose widths are the page's). More is drawn whole, so it
+  asks the server for nothing: a figure on it would bring the wait back. A
+  `Link` to a tab from the bar, sidebar or header carries `<TabPending />`.
 - Home (`/home`) is where a signed-in user lands. One violet card says what
   is left to spend, what a day may cost and the month as bars; with no budget
   it says the balance instead. Under it: the balance, Add again (one tap
@@ -277,4 +279,5 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   Budgets and Accounts. Home and Insights are wide, capped at 1040px. The app shell sets no width.
 - Every action on a row is reachable three ways — swipe, long-press or
   right-click menu, and a visible control. Nothing lives only behind a
-  gesture.
+  gesture. Right is always Edit and left always Delete. The card a row
+  is in has `row-edges` (`ListCard` does), so the button fills to its edge.

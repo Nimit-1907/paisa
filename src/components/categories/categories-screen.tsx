@@ -131,7 +131,7 @@ export function CategoriesScreen({
                 );
                 router.refresh();
               }}
-              className="panel rounded-card divide-hairline divide-y px-4 py-0.5"
+              className="panel rounded-card divide-hairline divide-y px-4"
               renderItem={(category, { handleProps, isDragging }) => (
                 <div
                   className={cn(

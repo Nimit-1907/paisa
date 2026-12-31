@@ -11,6 +11,7 @@ import {
   shapeOf,
   takeShape,
 } from "@/lib/screen-shape";
+import { cn } from "@/lib/utils";
 
 const SWEEP_MS = 480;
 
@@ -27,9 +28,17 @@ const never = () => () => {};
  * and a light passes down it, wiping them off the real thing. The screen is
  * there and can be tapped from the first moment.
  */
-export function Handoff({ children }: { children: React.ReactNode }) {
+export function Handoff({
+  path: coming,
+  children,
+}: {
+  /** The screen on its way, where the address is not its own yet. */
+  path?: string;
+  children: React.ReactNode;
+}) {
   const ref = React.useRef<HTMLDivElement>(null);
-  const path = usePathname();
+  const here = usePathname();
+  const path = coming ?? here;
   const shape = React.useSyncExternalStore(
     never,
     () => shapeOf(path),
@@ -46,13 +55,16 @@ export function Handoff({ children }: { children: React.ReactNode }) {
 
     return () => {
       const box = node.getBoundingClientRect();
+      const page = root.getBoundingClientRect();
       if (box.height === 0) return;
       const picture = node.cloneNode(true) as HTMLElement;
       queueMicrotask(() => {
         // Left for somewhere else while it was still loading.
         if (window.location.pathname !== path || !screenNow()) return;
-        if (!wantsLessMotion()) sweep(picture, box);
-        window.setTimeout(() => remember(path, box.top), SETTLED_MS);
+        if (!wantsLessMotion()) sweep(picture, box, page);
+        // From the top of the page, however far it was scrolled while loading.
+        const top = box.top - page.top;
+        window.setTimeout(() => rememberScreen(path, top), SETTLED_MS);
       });
     };
   }, [path]);
@@ -67,7 +79,8 @@ export function Handoff({ children }: { children: React.ReactNode }) {
 
 const screenNow = () => document.querySelector("main [data-ground]");
 
-function remember(path: string, top: number) {
+/** Keeps the shape of the screen under `top`, if it is there to be seen. */
+export function rememberScreen(path: string, top: number) {
   const root = screenNow();
   if (
     !root ||
@@ -77,8 +90,13 @@ function remember(path: string, top: number) {
   ) {
     return;
   }
-  const shape = takeShape(root, top);
-  if (shape) rememberShape(path, shape);
+  // A long name is set smaller, so its header is not as tall as the one it
+  // loaded under. Much higher up, and there are tabs between the two.
+  const header = root.querySelector("header")?.getBoundingClientRect().bottom;
+  const shift = Math.round((header ?? top) - top);
+  const moved = shift > -24 ? shift : 0;
+  const shape = takeShape(root, top + moved);
+  if (shape) rememberShape(path, moved ? { ...shape, shift: moved } : shape);
 }
 
 /** The cards, the hairlines, and everything on them as one piece of ink. */
@@ -93,35 +111,68 @@ function Drawn({ shape }: { shape: Shape }) {
   });
   const only = (kind: string) =>
     shape.pieces.filter((piece) => piece[0] === kind);
+  const heroes = only("hero");
+  const within = ([, x, y]: Shape["pieces"][number]) =>
+    heroes.some(
+      ([, left, top, w, h]) =>
+        x >= left && x < left + w && y >= top && y < top + h,
+    );
+  const ink = only("ink");
+  const onHero = ink.filter(within);
+  const rest = ink.filter((piece) => !within(piece));
 
   return (
     <div
       aria-hidden="true"
       className="relative -mx-4 overflow-hidden lg:-mx-6"
-      style={{ height }}
+      style={{ height, marginTop: shape.shift }}
     >
       {only("card").map((piece, index) => (
         <div key={index} className="panel absolute" style={at(piece)} />
       ))}
+      {heroes.map((piece, index) => (
+        <div key={index} className="bg-hero absolute" style={at(piece)} />
+      ))}
       {only("line").map((piece, index) => (
         <div key={index} className="bg-hairline absolute" style={at(piece)} />
       ))}
-      <div
-        className="shine bg-surface-muted absolute! inset-0"
-        style={{ clipPath: `path("${inkPath(shape.pieces)}")` }}
+      <Ink pieces={rest} className="bg-surface-muted" />
+      {/* A grey made for white cards is a hole in a violet one. */}
+      <Ink
+        pieces={onHero}
+        className="bg-on-hero/25 [--shine:color-mix(in_oklab,var(--on-hero)_40%,transparent)]"
       />
     </div>
   );
 }
 
-function sweep(picture: HTMLElement, box: DOMRect) {
+/** One light passes over all of it. */
+function Ink({
+  pieces,
+  className,
+}: {
+  pieces: Shape["pieces"];
+  className: string;
+}) {
+  if (pieces.length === 0) return null;
+  return (
+    <div
+      className={cn("shine absolute! inset-0", className)}
+      style={{ clipPath: `path("${inkPath(pieces)}")` }}
+    />
+  );
+}
+
+function sweep(picture: HTMLElement, box: DOMRect, page: DOMRect) {
   const cover = document.createElement("div");
   cover.className = "handoff on-ground";
   cover.setAttribute("aria-hidden", "true");
   Object.assign(cover.style, {
-    left: `${box.left}px`,
+    // The gutters too: a row that runs off the side would show in them.
+    left: `${page.left}px`,
     top: `${box.top}px`,
-    width: `${box.width}px`,
+    width: `${page.width}px`,
+    paddingInline: `${box.left - page.left}px`,
     // To the bottom of the window: nothing under it shows before its turn.
     height: `${window.innerHeight - box.top}px`,
   });

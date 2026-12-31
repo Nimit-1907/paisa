@@ -347,6 +347,26 @@
 }
 
 /*
+ * A card that holds rows says how much room it leaves beside them, and a row
+ * takes it back (`ListRow`): what a swipe uncovers fills to the card's edge,
+ * and the card's own corners round it. `clip`, not `hidden`, or a sticky
+ * date inside would stop sticking. With a date on the left the row stops
+ * short of it, so that side has its own corner and the words fade out.
+ */
+@utility row-edges {
+  --row-l: 16px;
+  --row-r: 16px;
+  overflow: clip;
+}
+@utility row-edges-dated {
+  --row-l: 8px;
+  --row-r: 16px;
+  --row-corner: var(--radius-control);
+  --row-fade: 24px;
+  overflow: clip;
+}
+
+/*
  * A screen made of cards: the page is a soft grey and what sits on it is
  * white. Both say so by moving the tokens under them, so a shared part is
  * right on either without knowing where it is. On the ground a `surface` is
@@ -447,7 +467,7 @@
     background: linear-gradient(
       100deg,
       transparent 20%,
-      color-mix(in oklab, var(--panel) 60%, transparent) 50%,
+      color-mix(in oklab, var(--shine, var(--panel)) 60%, transparent) 50%,
       transparent 80%
     );
     transform: translateX(-100%);

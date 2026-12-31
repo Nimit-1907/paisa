@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/context-menu";
 import { useHold } from "@/hooks/use-hold";
 import {
+  dragSwipe,
   settleSwipe,
   SWIPE_ACTION_WIDTH,
   SWIPE_STRETCH,
@@ -140,6 +141,7 @@ export function ListRow({
   } | null>(null);
 
   const hold = useHold(() => onHold?.());
+  const shell = React.useRef<HTMLDivElement>(null);
   const touched = React.useRef(false);
 
   const leftActions = toList(swipeRight);
@@ -148,6 +150,29 @@ export function ListRow({
   const leftOpen = settleSwipe(offset, counts) > 0;
   const rightOpen = settleSwipe(offset, counts) < 0;
   const parked = leftOpen || rightOpen;
+
+  // One row open at a time: a touch anywhere else, or a scroll, shuts it.
+  React.useEffect(() => {
+    if (!parked) return;
+    const shut = (event: Event) => {
+      if (event.type === "scroll" && drag.current) return;
+      if (
+        event.type === "pointerdown" &&
+        shell.current?.contains(event.target as Node)
+      ) {
+        return;
+      }
+      drag.current = null;
+      setOffset(0);
+    };
+    const options = { capture: true, passive: true };
+    document.addEventListener("pointerdown", shut, options);
+    document.addEventListener("scroll", shut, options);
+    return () => {
+      document.removeEventListener("pointerdown", shut, options);
+      document.removeEventListener("scroll", shut, options);
+    };
+  }, [parked]);
 
   function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
     touched.current = event.pointerType !== "mouse";
@@ -193,12 +218,7 @@ export function ListRow({
       event.currentTarget.setPointerCapture(event.pointerId);
     }
 
-    // A row only travels in a direction that has something to show.
-    const min =
-      -counts.right * SWIPE_ACTION_WIDTH - (counts.right ? SWIPE_STRETCH : 0);
-    const max =
-      counts.left * SWIPE_ACTION_WIDTH + (counts.left ? SWIPE_STRETCH : 0);
-    setOffset(Math.max(min, Math.min(max, state.base + dx)));
+    setOffset(dragSwipe(state.base, dx, counts));
   }
 
   function onPointerUp() {
@@ -231,11 +251,12 @@ export function ListRow({
   const body = (
     <span
       className={cn(
-        "flex w-full items-center gap-3 text-left",
+        "flex w-full items-center gap-3 pr-(--row-r,0px) pl-(--row-l,0px) text-left",
         dense ? "min-h-14 py-1" : "min-h-16 py-2",
         // Room for the button under the figure, however short the words.
         action && "min-h-[86px]",
-        inset && "lg:px-3",
+        inset &&
+          "lg:pr-[calc(var(--row-r,0px)+12px)] lg:pl-[calc(var(--row-l,0px)+12px)]",
       )}
     >
       {leading ? <span className="shrink-0">{leading}</span> : null}
@@ -344,7 +365,14 @@ export function ListRow({
 
   const row = (
     <div
-      className={cn("bg-background group relative overflow-hidden", className)}
+      ref={shell}
+      // Out to the card's edges, by the room the card says it leaves
+      // (`--row-l`, `--row-r`), and the words back in by as much. So a
+      // button fills to the edge, and the figure keeps clear of it.
+      className={cn(
+        "bg-background group relative -mr-(--row-r,0px) -ml-(--row-l,0px) overflow-hidden",
+        className,
+      )}
     >
       {/*
         No swipe layers behind a row that is still being saved.
@@ -400,7 +428,7 @@ export function ListRow({
         {interactive}
 
         {action ? (
-          <div className="absolute right-0 bottom-2">{action}</div>
+          <div className="absolute right-(--row-r,0px) bottom-2">{action}</div>
         ) : null}
 
         {hoverActions ? (
@@ -411,6 +439,14 @@ export function ListRow({
           </div>
         ) : null}
       </div>
+
+      {/* Beside a date, the words fade out before they reach it. */}
+      {offset < 0 ? (
+        <span
+          aria-hidden="true"
+          className="from-background pointer-events-none absolute inset-y-0 left-0 w-(--row-fade,0px) bg-linear-to-r from-30% to-transparent"
+        />
+      ) : null}
     </div>
   );
 
@@ -486,8 +522,8 @@ function SwipeActions({
             className={cn(
               "absolute inset-y-0 text-sm font-semibold",
               side === "left"
-                ? "rounded-l-control left-0"
-                : "rounded-r-control right-0",
+                ? "left-0 rounded-l-(--row-corner,0px)"
+                : "right-0",
               action.tone === "destructive"
                 ? "bg-expense-soft text-expense"
                 : "bg-accent-soft text-accent",
