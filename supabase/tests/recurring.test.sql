@@ -14,6 +14,9 @@
 -- rows come from the other.
 
 begin;
+-- The app's day is the one in India. In UTC, the 1st starts five and a half
+-- hours late, and until then this file and the app mean different months.
+set local time zone 'Asia/Kolkata';
 
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
