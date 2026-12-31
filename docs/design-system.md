@@ -147,7 +147,9 @@ Each of these lives in one shared part, so a new screen gets it by using it:
 - **Done draws itself** (`DrawnCheck`): a circle closes, then the tick. In
   every success toast, on a bill just paid and where a goal is reached.
 - **A new theme spreads from what was tapped** (`wipeTheme`).
-- **A group's people are a stack that spreads on a tap** (`FaceStack`).
+- **A group's people are a stack that spreads on a tap** (`FaceStack`), until
+  somebody owes. Then they are a bar each (`BalanceChart`), up for what they
+  get back and down for what they owe, slid along like the day bars.
 - **A dragged row lifts, and swings** with its speed, at most 2 degrees. The
   rows it passes slide aside, and it slides into its place when let go.
 - **"Worth it?" pours full** when it is tapped, not when it is opened.

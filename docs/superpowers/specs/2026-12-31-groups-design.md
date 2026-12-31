@@ -1,6 +1,7 @@
 # Groups, done properly
 
-Status: step 1 (safe figures) approved and built. The rest is not built, and
+Status: steps 1 (safe figures) and 2 (the group screen) approved and built.
+The rest is not built, and
 section 10 has to be answered before steps 4 and 5.
 Board: https://claude.ai/artifact/GhvEW7bBMKVZ5CZ6f1jxTN
 

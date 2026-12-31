@@ -3,17 +3,15 @@
 import * as React from "react";
 
 import { willLeave } from "@/lib/leaving";
-import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import {
   Check,
+  ChevronRight,
   HandCoins,
-  LogOut,
   Pencil,
   Plus,
   Receipt,
   Trash2,
-  Users,
 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
@@ -24,17 +22,24 @@ import {
   leaveGroup,
   renameGroup,
 } from "@/actions/groups";
-import { InviteCard } from "@/components/groups/invite-card";
+import { BalanceChart } from "@/components/groups/balance-chart";
+import type { MoreChoice } from "@/components/groups/more-sheet";
 import type { SettlePreset } from "@/components/groups/settle-sheet";
 import {
   type MemberChoice,
   type Posting,
+  dayOf,
+  isMine,
+  paymentWords,
+  size,
   who,
 } from "@/components/groups/types";
 import { useLast } from "@/components/groups/use-last";
 import { useCurrency, useFormatMoney } from "@/components/profile-provider";
 import { Amount } from "@/components/shared/amount";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { Fact } from "@/components/shared/facts";
+import { Fold } from "@/components/shared/fold";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FaceStack } from "@/components/shared/face-stack";
 import { FoldRow } from "@/components/shared/fold-row";
@@ -46,27 +51,44 @@ import {
   SheetFooter,
   SheetActions,
 } from "@/components/shared/responsive-sheet";
-import { ActionRow } from "@/components/shared/action-row";
 import { HeadingButton } from "@/components/shared/heading-button";
 import { Initials } from "@/components/shared/initials";
 import { Section } from "@/components/shared/section";
-import { ListCard } from "@/components/shared/surface";
+import { Card, ListCard } from "@/components/shared/surface";
+import { DayCard, MonthHeading } from "@/components/shared/day-card";
+import { DrawnCheck } from "@/components/shared/drawn-check";
 import { Tile } from "@/components/shared/tile";
 import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
-import { dateFormat } from "@/lib/date-format";
 import { fromMinor } from "@/lib/money";
 import type {
   GroupBill,
   GroupDetail,
+  GroupMember,
   GroupSettlement,
 } from "@/lib/queries/groups";
-import { suggestPayments } from "@/lib/split";
+import { type Payment, suggestPayments } from "@/lib/split";
 import { lazySheet } from "@/components/shared/lazy-sheet";
 
 const BillSheet = lazySheet(() =>
   import("@/components/groups/bill-sheet").then((file) => file.BillSheet),
+);
+const EveryoneSheet = lazySheet(() =>
+  import("@/components/groups/balance-sheets").then(
+    (file) => file.EveryoneSheet,
+  ),
+);
+const PersonSheet = lazySheet(() =>
+  import("@/components/groups/balance-sheets").then((file) => file.PersonSheet),
+);
+const PaymentsSheet = lazySheet(() =>
+  import("@/components/groups/balance-sheets").then(
+    (file) => file.PaymentsSheet,
+  ),
+);
+const MoreSheet = lazySheet(() =>
+  import("@/components/groups/more-sheet").then((file) => file.MoreSheet),
 );
 const PeopleSheet = lazySheet(() =>
   import("@/components/groups/people-sheet").then((file) => file.PeopleSheet),
@@ -75,8 +97,8 @@ const SettleSheet = lazySheet(() =>
   import("@/components/groups/settle-sheet").then((file) => file.SettleSheet),
 );
 
-const DAY = dateFormat({ timeZone: "UTC", day: "numeric", month: "short" });
-const dayOf = (iso: string) => DAY.format(new Date(`${iso}T00:00:00Z`));
+/** Payments on the screen before the rest go behind a row. */
+const SHOWN = 3;
 
 type Item =
   | { kind: "bill"; at: string; created: string; bill: GroupBill }
@@ -88,17 +110,22 @@ type Item =
     };
 
 /**
- * One group: where you stand, who should pay whom, the people, and every
- * bill and payment, newest first.
+ * One group: where you stand and everyone else beside you, who should pay
+ * whom, and every bill and payment by day, newest first.
  */
 export function GroupScreen({
   group,
   today,
   posting,
+  moreOpen,
+  onMoreChange,
 }: {
   group: GroupDetail;
   today: string;
   posting: Posting;
+  /** The header's button opens it. */
+  moreOpen: boolean;
+  onMoreChange: (open: boolean) => void;
 }) {
   const router = useRouter();
   const currency = useCurrency();
@@ -107,6 +134,9 @@ export function GroupScreen({
   const [settleOpen, setSettleOpen] = React.useState(false);
   const [preset, setPreset] = React.useState<SettlePreset | undefined>();
   const [peopleOpen, setPeopleOpen] = React.useState(false);
+  const [everyoneOpen, setEveryoneOpen] = React.useState(false);
+  const [paymentsOpen, setPaymentsOpen] = React.useState(false);
+  const [person, setPerson] = React.useState<GroupMember | null>(null);
   const [openItem, setOpenItem] = React.useState<Item | null>(null);
   const [removing, setRemoving] = React.useState<Item | null>(null);
   const [editingBill, setEditingBill] = React.useState<GroupBill | null>(null);
@@ -130,22 +160,29 @@ export function GroupScreen({
   const owing = group.members.filter(
     (member) => BigInt(member.net) < 0n,
   ).length;
-  const othersHere = group.members.some(
-    (member) => member.joined && !member.isMe,
-  );
 
-  const payments = suggestPayments(
-    group.members.map((member) => ({
-      id: member.id,
-      name: member.name,
-      net: BigInt(member.net),
-    })),
-  ).sort((a, b) => {
+  // Up to fifteen people are worked out exactly, which is worth doing once.
+  const payments = React.useMemo(() => {
     // Yours first: those are the ones you can act on.
-    const mine = (p: { fromId: string; toId: string }) =>
-      p.fromId === group.myMemberId || p.toId === group.myMemberId ? 0 : 1;
-    return mine(a) - mine(b);
-  });
+    const place = (payment: Payment) =>
+      isMine(payment, group.myMemberId) ? 0 : 1;
+    return suggestPayments(
+      group.members.map((member) => ({
+        id: member.id,
+        name: member.name,
+        net: BigInt(member.net),
+      })),
+    ).sort((a, b) => place(a) - place(b));
+  }, [group.members, group.myMemberId]);
+  const withYou = payments.filter((payment) =>
+    isMine(payment, group.myMemberId),
+  ).length;
+  // Three of them, yours if there are any; the rest are one tap away.
+  const shown =
+    payments.length <= SHOWN
+      ? payments
+      : payments.slice(0, Math.min(SHOWN, withYou || SHOWN));
+  const square = payments.length === 0 && group.bills.length > 0;
 
   const items: Item[] = [
     ...group.bills.map((bill) => ({
@@ -164,9 +201,36 @@ export function GroupScreen({
     (a, b) => b.at.localeCompare(a.at) || b.created.localeCompare(a.created),
   );
 
+  const days: { key: string; items: Item[] }[] = [];
+  for (const item of items) {
+    const day = days.at(-1);
+    if (day?.key === item.at) day.items.push(item);
+    else days.push({ key: item.at, items: [item] });
+  }
+
+  // A day says no month of its own, so once one is not from this month they
+  // all stand under theirs.
+  const months = days.some((day) => day.key.slice(0, 7) !== today.slice(0, 7));
+
   function settle(next?: SettlePreset) {
     setPreset(next);
     setSettleOpen(true);
+  }
+
+  function record(payment: Payment) {
+    setPaymentsOpen(false);
+    settle({
+      from: payment.fromId,
+      to: payment.toId,
+      amount: fromMinor(payment.amount, currency.decimals),
+    });
+  }
+
+  function chooseMore(choice: MoreChoice) {
+    onMoreChange(false);
+    if (choice === "people") setPeopleOpen(true);
+    else if (choice === "rename") setRenaming(true);
+    else setEnding(choice);
   }
 
   async function removeItem(item: Item) {
@@ -183,7 +247,7 @@ export function GroupScreen({
         toast.error(result.error);
         return;
       }
-      willLeave([item.kind === "bill" ? item.bill.id : item.settlement.id]);
+      willLeave([idOf(item)]);
       toast.success(
         item.kind === "bill" ? `${item.bill.note} deleted` : "Payment deleted",
       );
@@ -255,7 +319,7 @@ export function GroupScreen({
             {...common}
             leading={<Tile icon="ReceiptText" size="md" />}
             title={bill.note}
-            subtitle={`${who(payer)} paid, ${dayOf(bill.spentOn)}`}
+            subtitle={`${who(payer)} paid`}
             trailing={
               <span>
                 <Amount value={BigInt(bill.amount)} />
@@ -286,7 +350,7 @@ export function GroupScreen({
               ? "you"
               : who(byId.get(payment.toMember))
           }`}
-          subtitle={`Settling up, ${dayOf(payment.settledOn)}`}
+          subtitle="Settling up"
           trailing={
             <span>
               <Amount value={BigInt(payment.amount)} />
@@ -297,76 +361,52 @@ export function GroupScreen({
     );
   }
 
-  // Coloured by what it means to you, as in Lent and borrowed: green is
-  // coming to you, red is yours to pay, and between two others it is neither.
-  function toneOf(member: (typeof group.members)[number]): string | undefined {
-    if (member.isMe) return myNet > 0n ? "text-income" : "text-expense";
-    if (payments.some((p) => p.fromId === member.id && byId.get(p.toId)?.isMe))
-      return "text-income";
-    if (payments.some((p) => p.toId === member.id && byId.get(p.fromId)?.isMe))
-      return "text-expense";
-    return undefined;
-  }
-
   return (
     <div className="space-y-2">
-      <HeroStat
-        label={
-          myNet > 0n
-            ? "owed to you in this group"
-            : myNet < 0n
-              ? "you owe in this group"
-              : "owed either way"
-        }
-        value={<Amount value={myNet < 0n ? -myNet : myNet} />}
-        tone={myNet > 0n ? "income" : myNet < 0n ? "expense" : "default"}
-      >
-        <div className="border-hairline mt-3 border-t pt-2">
-          <FaceStack
-            people={choices.map((member) => ({
-              id: member.id,
-              name: who(member),
-            }))}
-          />
-        </div>
-      </HeroStat>
-
-      <ActionRow
-        label="This group"
-        actions={[
-          ...(group.isOwner
-            ? [
-                {
-                  label: "Rename",
-                  icon: Pencil,
-                  onAction: () => setRenaming(true),
-                },
-                {
-                  label: "Delete",
-                  icon: Trash2,
-                  tone: "destructive",
-                  onAction: () => setEnding("delete"),
-                } as const,
-              ]
-            : []),
-          // Somebody has to be left who can open it.
-          ...(othersHere
-            ? [
-                {
-                  label: "Leave",
-                  icon: LogOut,
-                  tone: "destructive",
-                  onAction: () => setEnding("leave"),
-                } as const,
-              ]
-            : []),
-        ]}
-      />
+      {square ? (
+        <Card as="section" className="flex items-center gap-3 p-4">
+          <DrawnCheck still className="text-income size-8" />
+          <p>
+            <span className="block text-xl font-extrabold">All square</span>
+            <span className="text-text-secondary block text-sm">
+              Nobody owes anybody
+            </span>
+          </p>
+        </Card>
+      ) : (
+        <HeroStat
+          label={
+            myNet > 0n
+              ? "owed to you"
+              : myNet < 0n
+                ? "you owe"
+                : "owed either way"
+          }
+          value={<Amount value={size(myNet)} />}
+          tone={myNet > 0n ? "income" : myNet < 0n ? "expense" : "default"}
+        >
+          {payments.length > 0 ? (
+            <BalanceChart
+              members={group.members}
+              onEveryone={() => setEveryoneOpen(true)}
+              onPerson={setPerson}
+            />
+          ) : (
+            <div className="border-hairline mt-3 border-t pt-2">
+              <FaceStack
+                people={choices.map((member) => ({
+                  id: member.id,
+                  name: who(member),
+                }))}
+              />
+            </div>
+          )}
+        </HeroStat>
+      )}
 
       {payments.length > 0 ? (
         <Section
           title="Settle up"
-          description="The fewest payments that square everyone"
           trailing={
             <HeadingButton icon={HandCoins} onClick={() => settle()}>
               Other
@@ -374,7 +414,7 @@ export function GroupScreen({
           }
         >
           <ListCard>
-            {payments.map((payment) => {
+            {shown.map((payment) => {
               const from = byId.get(payment.fromId);
               const to = byId.get(payment.toId);
               return (
@@ -382,11 +422,10 @@ export function GroupScreen({
                   key={`${payment.fromId}-${payment.toId}`}
                   className="flex min-h-16 items-center gap-3"
                 >
-                  <Initials name={from?.name ?? ""} />
+                  <Initials name={(from?.isMe ? to?.name : from?.name) ?? ""} />
                   <span className="min-w-0 flex-1">
                     <span className="block leading-snug font-semibold">
-                      {who(from)} {from?.isMe ? "pay" : "pays"}{" "}
-                      {to?.isMe ? "you" : who(to)}
+                      {paymentWords(from, to)}
                     </span>
                     <span className="text-text-secondary block text-sm">
                       <Amount value={payment.amount} />
@@ -397,13 +436,7 @@ export function GroupScreen({
                     size="touch"
                     // Starts with what the button says, for voice control.
                     aria-label={`Paid: ${who(from)} to ${to?.isMe ? "you" : who(to)}`}
-                    onClick={() =>
-                      settle({
-                        from: payment.fromId,
-                        to: payment.toId,
-                        amount: fromMinor(payment.amount, currency.decimals),
-                      })
-                    }
+                    onClick={() => record(payment)}
                   >
                     <Check className="size-4" aria-hidden="true" />
                     Paid
@@ -411,13 +444,33 @@ export function GroupScreen({
                 </li>
               );
             })}
+            {shown.length < payments.length ? (
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setPaymentsOpen(true)}
+                  className="flex min-h-14 w-full items-center gap-3 text-left"
+                >
+                  <span className="min-w-0 flex-1 font-semibold">
+                    {payments.length} payments in all
+                  </span>
+                  <span className="text-text-secondary text-sm">
+                    {withYou > 0 ? `${withYou} with you` : "None with you"}
+                  </span>
+                  <ChevronRight
+                    className="text-text-secondary size-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                </button>
+              </li>
+            ) : null}
           </ListCard>
         </Section>
       ) : null}
 
       <Section
-        title="Bills and payments"
-        count={items.length}
+        title="Bills"
+        count={group.bills.length}
         trailing={
           items.length > 0 ? (
             <HeadingButton icon={Plus} onClick={() => setAdding(true)}>
@@ -427,7 +480,22 @@ export function GroupScreen({
         }
       >
         {items.length > 0 ? (
-          <ListCard>{items.map(row)}</ListCard>
+          days.map((day, index) => (
+            <React.Fragment key={day.key}>
+              {months &&
+              days[index - 1]?.key.slice(0, 7) !== day.key.slice(0, 7) ? (
+                <MonthHeading day={day.key} />
+              ) : null}
+              <DayCard
+                day={day.key}
+                today={today}
+                label={dayOf(day.key)}
+                ids={day.items.map(idOf)}
+              >
+                {day.items.map(row)}
+              </DayCard>
+            </React.Fragment>
+          ))
         ) : (
           <EmptyState
             icon={Receipt}
@@ -443,47 +511,37 @@ export function GroupScreen({
         )}
       </Section>
 
-      <Section
-        title="People"
-        count={group.members.length}
-        trailing={
-          <HeadingButton icon={Users} onClick={() => setPeopleOpen(true)}>
-            Manage
-          </HeadingButton>
-        }
-      >
-        <ListCard>
-          {group.members.map((member) => {
-            const net = BigInt(member.net);
-            return (
-              <li key={member.id} className="flex min-h-14 items-center gap-3">
-                <Initials name={member.name} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold">
-                    {member.isMe ? "You" : member.name}
-                  </span>
-                  <span className="text-text-secondary block text-sm">
-                    {net > 0n ? "Gets back" : net < 0n ? "Owes" : "Settled"}
-                  </span>
-                </span>
-                {net !== 0n ? (
-                  <span className={cn("font-semibold", toneOf(member))}>
-                    <Amount value={net < 0n ? -net : net} />
-                  </span>
-                ) : null}
-              </li>
-            );
-          })}
-        </ListCard>
-      </Section>
-
-      <InviteCard
-        groupId={group.id}
-        groupName={group.name}
-        token={group.inviteToken}
-        canRenew={group.isOwner}
+      <EveryoneSheet
+        open={everyoneOpen}
+        onOpenChange={setEveryoneOpen}
+        group={group}
+        onPerson={(member) => {
+          setEveryoneOpen(false);
+          setPerson(member);
+        }}
       />
-
+      <PersonSheet
+        open={person !== null}
+        onOpenChange={(next) => {
+          if (!next) setPerson(null);
+        }}
+        member={person}
+        group={group}
+      />
+      <PaymentsSheet
+        open={paymentsOpen}
+        onOpenChange={setPaymentsOpen}
+        payments={payments}
+        members={byId}
+        myMemberId={group.myMemberId}
+        onPick={record}
+      />
+      <MoreSheet
+        open={moreOpen}
+        onOpenChange={onMoreChange}
+        group={group}
+        onChoose={chooseMore}
+      />
       <BillSheet
         open={adding || editingBill !== null}
         onOpenChange={(next) => {
@@ -590,6 +648,10 @@ export function GroupScreen({
   );
 }
 
+function idOf(item: Item) {
+  return item.kind === "bill" ? item.bill.id : item.settlement.id;
+}
+
 function canChange(item: Item) {
   return item.kind === "bill" ? item.bill.canChange : item.settlement.canChange;
 }
@@ -635,27 +697,7 @@ function ItemSheet({
     >
       <SheetBody>
         {item?.kind === "bill" ? (
-          <ul className="divide-hairline divide-y" aria-label="Shares">
-            {item.bill.shares.map((share) => (
-              <li
-                key={share.memberId}
-                className="flex min-h-12 items-center justify-between gap-3"
-              >
-                <span className="truncate text-sm font-semibold">
-                  {who(members.get(share.memberId))}
-                </span>
-                <span className="text-sm">
-                  <Amount value={BigInt(share.amount)} />
-                </span>
-              </li>
-            ))}
-            <li className="flex min-h-12 items-center justify-between gap-3">
-              <span className="text-sm font-semibold">Total</span>
-              <span>
-                <Amount value={BigInt(item.bill.amount)} />
-              </span>
-            </li>
-          </ul>
+          <BillShares bill={item.bill} members={members} />
         ) : item ? (
           <p className="text-base font-semibold">
             <Amount value={BigInt(item.settlement.amount)} />
@@ -707,6 +749,76 @@ function ItemSheet({
         ) : null}
       </SheetFooter>
     </ResponsiveSheet>
+  );
+}
+
+/** Shares written out at once; more than this many are folded away. */
+const LISTED = 6;
+
+/** What a bill came to and for whom: a line each, or one for many people. */
+function BillShares({
+  bill,
+  members,
+}: {
+  bill: GroupBill;
+  members: Map<string, MemberChoice>;
+}) {
+  // You, then by name: with fifteen people a name has to be found.
+  const place = (share: GroupBill["shares"][number]) => {
+    const member = members.get(share.memberId);
+    return member?.isMe ? "" : (member?.name ?? "");
+  };
+  const shares = [...bill.shares].sort((a, b) =>
+    place(a).localeCompare(place(b)),
+  );
+  const each = shares[0]?.amount;
+  // Not when a paisa was left over: then the shares are not all one figure.
+  const same = shares.every((share) => share.amount === each);
+  const mine = shares.find((share) => members.get(share.memberId)?.isMe);
+  const many = shares.length > LISTED;
+
+  const list = (
+    <dl className="divide-hairline divide-y" aria-label="Shares">
+      {shares.map((share) => (
+        <Fact key={share.memberId} label={who(members.get(share.memberId))}>
+          <Amount value={BigInt(share.amount)} />
+        </Fact>
+      ))}
+    </dl>
+  );
+
+  return (
+    <>
+      {many ? null : list}
+      <dl className="divide-hairline divide-y">
+        <Fact label="Total">
+          <Amount value={BigInt(bill.amount)} />
+        </Fact>
+        {many ? (
+          <Fact label={`Between ${shares.length} people`}>
+            {same && each ? (
+              <>
+                <Amount value={BigInt(each)} /> each
+              </>
+            ) : bill.split === "equal" ? (
+              "Equal shares"
+            ) : (
+              "By amount"
+            )}
+          </Fact>
+        ) : null}
+        {many && !same ? (
+          <Fact label="Your share">
+            <Amount value={BigInt(mine?.amount ?? "0")} />
+          </Fact>
+        ) : null}
+      </dl>
+      {many ? (
+        <Fold title="Each person" count={shares.length}>
+          {list}
+        </Fold>
+      ) : null}
+    </>
   );
 }
 

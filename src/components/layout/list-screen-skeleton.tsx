@@ -58,12 +58,15 @@ const times = (count: number) => Array.from({ length: count }, (_, i) => i);
 export function HeroShape({
   line = true,
   figures = 0,
+  bars = false,
   button = false,
 }: {
   /** The line of fact under the figure. */
   line?: boolean;
   /** Smaller figures under a hairline. */
   figures?: number;
+  /** A row of bars, and the line under it that opens something. */
+  bars?: boolean;
   button?: boolean;
 }) {
   return (
@@ -79,6 +82,20 @@ export function HeroShape({
             </div>
           ))}
         </div>
+      ) : null}
+      {bars ? (
+        <>
+          <div className="mt-4 flex h-24 items-end gap-2">
+            {["h-24", "h-16", "h-12", "h-8", "h-12", "h-16"].map(
+              (height, index) => (
+                <Skeleton key={index} className={cn("flex-1", height)} />
+              ),
+            )}
+          </div>
+          <div className="border-hairline mt-3 border-t pt-4">
+            <Skeleton className="h-4 w-32" />
+          </div>
+        </>
       ) : null}
       {button ? <Skeleton className="mt-3 h-11 w-full" /> : null}
     </Card>

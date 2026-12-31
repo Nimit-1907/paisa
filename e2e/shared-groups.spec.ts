@@ -141,7 +141,7 @@ test("a group splits a bill, takes a member by link, and settles up", async ({
     .click();
   await sheet.getByRole("button", { name: "Add bill" }).click();
   await expect(page.getByText("Dinner added")).toBeVisible();
-  await expect(page.getByText("owed to you in this group")).toBeVisible();
+  await expect(page.getByText("owed to you", { exact: true })).toBeVisible();
   await expect(
     page.getByRole("listitem").filter({ hasText: "Ben pays you" }),
   ).toBeVisible();
@@ -166,7 +166,7 @@ test("a group splits a bill, takes a member by link, and settles up", async ({
   });
   await benPage.getByRole("button", { name: "Ben", exact: true }).click();
   await benPage.getByRole("button", { name: "Join as Ben" }).click();
-  await expect(benPage.getByText("you owe in this group")).toBeVisible();
+  await expect(benPage.getByText("you owe", { exact: true })).toBeVisible();
 
   // He pays his ₹300, from the suggestion.
   await benPage.getByRole("button", { name: /^Paid: You to/ }).click();
@@ -180,7 +180,7 @@ test("a group splits a bill, takes a member by link, and settles up", async ({
 
   // The demo user is now owed only Chitra's ₹300.
   await page.reload();
-  await expect(page.getByText("owed to you in this group")).toBeVisible();
+  await expect(page.getByText("owed to you", { exact: true })).toBeVisible();
   await expect(
     page.getByRole("listitem").filter({ hasText: "Chitra pays you" }),
   ).toBeVisible();
@@ -347,17 +347,20 @@ test("a group's figures survive two people using it", async ({ page }) => {
   ).toBeInViewport({ ratio: 0.95 });
   await settle.getByRole("button", { name: "Cancel" }).click();
   await page.reload();
-  await expect(page.getByText("owed either way")).toBeVisible();
+  await expect(page.getByText("All square")).toBeVisible();
 
   // Leaving says who takes over; removing Ben makes him a name again.
-  await page.getByRole("button", { name: "Leave", exact: true }).click();
+  const more = page.getByRole("button", { name: "More about this group" });
+  await more.click();
+  await page.getByRole("button", { name: /^Leave/ }).click();
   await expect(
     page.getByText(/Somebody else will look after it/),
   ).toBeVisible();
   await page.getByRole("button", { name: "Cancel" }).click();
   // Closing, it never turns into the question about deleting.
   await expect(page.getByText(`Delete ${name}?`)).toHaveCount(0);
-  await page.getByRole("button", { name: "Manage" }).click();
+  await more.click();
+  await page.getByRole("button", { name: /^People/ }).click();
   const people = page.getByRole("dialog", { name: "People" });
   await people.getByRole("button", { name: "Remove Ben" }).click();
   await page.getByRole("button", { name: "Remove", exact: true }).click();
@@ -365,4 +368,133 @@ test("a group's figures survive two people using it", async ({ page }) => {
   await expect(people.getByText("A name only")).toBeVisible();
   const seen = await ben.from("split_groups").select("id").eq("id", groupId);
   expect(seen.data).toEqual([]);
+});
+
+/*
+ * Fifteen people. The chart is no taller than for three and says the same
+ * as the figures; every sheet fits a small phone; the sums can be checked.
+ */
+test("a group of fifteen reads on a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  const names = [
+    "Asha",
+    "Anil",
+    "Arjun",
+    "Bhavna",
+    "Dev",
+    "Farah",
+    "Ishan",
+    "Kabir",
+    "Karan",
+    "Meera",
+    "Neha",
+    "Ravi",
+    "Sana",
+    "Zoya",
+  ];
+  const demo = await demoClient();
+  const { data: groupId, error } = await demo.rpc("create_split_group", {
+    p_name: `${GROUP} big`,
+    p_my_name: "Demo",
+    p_names: names,
+  });
+  if (error) throw new Error(error.message);
+  const { data: members } = await demo
+    .from("split_members")
+    .select("id, name")
+    .eq("group_id", groupId);
+  const idOf = (who: string) =>
+    members!.find((member) => member.name === who)!.id;
+  const everyone = members!.map((member) => ({ member_id: member.id }));
+  for (const [note, amount, payer, day, shares] of [
+    ["Villa, 3 nights", 4500000, "Demo", "2026-12-26", everyone],
+    ["Bus", 2250000, "Anil", "2026-11-26", everyone],
+    ["Paragliding", 1200000, "Dev", "2026-12-27", everyone.slice(0, 6)],
+    ["Dinner", 945000, "Kabir", "2026-12-28", everyone],
+  ] as const) {
+    const added = await demo.rpc("add_split_bill", {
+      p_group: groupId,
+      p_note: note,
+      p_amount: amount,
+      p_spent_on: day,
+      p_paid_by: idOf(payer),
+      p_split: "equal",
+      p_shares: [...shares],
+    });
+    if (added.error) throw new Error(added.error.message);
+  }
+
+  await signIn(page, `/groups/${groupId}`);
+  const chart = page.getByRole("slider", { name: "Balance of each person" });
+  await expect(chart).toHaveAttribute("aria-valuetext", /^You get back ₹/);
+  expect((await chart.boundingBox())!.height).toBeLessThan(150);
+  await expect(page.getByRole("button", { name: /^Paid:/ })).toHaveCount(3);
+  // Two bills on a 26th: the month over each says which.
+  for (const month of ["December 2026", "November 2026"]) {
+    await expect(page.getByRole("heading", { name: month })).toHaveCount(1);
+  }
+
+  // One slide to the other end: somebody who owes, and how it adds up.
+  const box = (await chart.boundingBox())!;
+  await page.touchscreen.tap(box.x + box.width - 8, box.y + 20);
+  await expect(chart).toHaveAttribute("aria-valuetext", / owes ₹/);
+  await chart.press("Home");
+  await expect(chart).toHaveAttribute("aria-valuetext", /back ₹/);
+  await chart.press("End");
+  const line = page.getByRole("button", { name: / owes ₹/ });
+  await line.click();
+  await expect(page.getByText("How what they owe adds up")).toBeVisible();
+  await expect(page.getByText("Their share of bills")).toBeVisible();
+  expect(await violationsOn(page), "how it adds up").toEqual([]);
+  await page.getByRole("button", { name: "Close" }).first().click();
+
+  // A bill between many is one line until each person is asked for.
+  await page.getByRole("button", { name: /^Dinner/ }).click();
+  await expect(page.getByText("Between 15 people")).toBeVisible();
+  await expect(page.getByLabel("Shares")).toBeHidden();
+  await page.getByRole("button", { name: "Each person 15" }).click();
+  await expect(page.getByLabel("Shares").getByRole("term")).toHaveCount(15);
+  await expect(page.getByLabel("Shares").getByRole("term").nth(1)).toHaveText(
+    "Anil",
+  );
+  expect(await violationsOn(page), "a bill between many").toEqual([]);
+  await page.getByRole("button", { name: "Close" }).first().click();
+  await expect(page.getByText("Between 15 people")).toBeHidden();
+
+  // Every payment, and everyone.
+  await page.getByRole("button", { name: /payments in all/ }).click();
+  await expect(page.getByText("Between the others")).toBeVisible();
+  expect(await violationsOn(page), "every payment").toEqual([]);
+  // One of them opens the payment, filled in, in place of the list.
+  await page.getByRole("button", { name: /^Arjun pays you/ }).click();
+  await expect(page.getByLabel("Amount")).toHaveValue("7,130.00");
+  await expect(page.getByRole("dialog")).toHaveCount(1);
+  await page.getByRole("button", { name: "Close" }).first().click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByText("Between the others")).toBeHidden();
+  await chart.press("Home");
+  for (let step = 0; step < 15; step += 1) {
+    if (/^You /.test((await chart.getAttribute("aria-valuetext"))!)) break;
+    await chart.press("ArrowRight");
+  }
+  await page.getByRole("button", { name: /All 15 people/ }).click();
+  const sheet = page.getByRole("dialog", { name: "Everyone" });
+  await expect(sheet.getByRole("listitem")).toHaveCount(15);
+  expect(await violationsOn(page), "everyone").toEqual([]);
+  await sheet.getByRole("button", { name: /^Anil/ }).click();
+  await expect(page.getByText("How what they get back adds up")).toBeVisible();
+  await expect(sheet).toBeHidden();
+  await page.getByRole("button", { name: "Close" }).first().click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  for (const theme of ["light", "dark"] as const) {
+    await showTheme(page, theme);
+    await expectTheme(page, theme);
+    await expect(chart).toBeVisible();
+    expect(await violationsOn(page), `fifteen in ${theme} mode`).toEqual([]);
+    const wide = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(wide).toBe(false);
+  }
 });

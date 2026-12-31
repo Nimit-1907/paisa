@@ -123,6 +123,11 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   to come take it (`lib/budget-days.ts`, the same sum as `monthOutlook`) and
   the heading says how many would be over. "Ahead of the month" means the
   budget would run out at this pace, so a paid rent never says it.
+- A group (`/groups/[id]`) is made for up to fifteen people: a bar each
+  (`BalanceChart`, one slider), at most three payments to settle up, yours
+  first, then its bills by day. Every balance opens how it adds up. Whatever
+  is used once in a while is behind the header's More button. The payments
+  are the fewest there can be (`suggestPayments`).
 - A header whose title is a stretch of time is `TitleHeader` (Activity,
   Insights; Budgets keeps its name and has the month under it). A total that is also a button is `TotalChip`, bars to slide along
   are `BarStrip` with `useBarSlide`, and a category with its amount and bar is
@@ -266,7 +271,7 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
 - Reuse the shared components for controls and ordinary lists:
   `PageHeader`, `PageShell`, `HeroStat`, `Section`, `ListRow`, `LinkRow`,
   `Card`, `ListCard`, `ActionRow`, `Facts`, `Fold`, `Initials`, `Tile`, `TilePicker`, `FieldCard`,
-  `SegmentedControl`, `ProgressBar`, `DatePicker`, `DateRangeField`,
+  `SegmentedControl`, `ProgressBar`, `DayCard`, `DatePicker`, `DateRangeField`,
   `Stepper`, `Pill`, `StickyActionBar`, `EmptyState`, `EmptyNote`,
   `ErrorState`,
   `ConfirmDialog`, `BrandMark`, `SheetActions` (a form sheet's Cancel and

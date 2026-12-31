@@ -12,9 +12,11 @@ export default function Loading() {
       named={false}
       back={{ href: "/groups", label: "Groups" }}
     >
-      <HeroShape figures={2} />
+      <HeroShape line={false} bars />
       <HeadingShape action />
-      <RowsShape rows={5} />
+      <RowsShape rows={2} />
+      <HeadingShape action />
+      <RowsShape rows={4} />
     </ScreenSkeleton>
   );
 }
