@@ -63,6 +63,9 @@ export function PreferenceToggle({
   );
 
   async function toggle() {
+    // One answer at a time. The switch does not fade meanwhile: that hid
+    // the knob on its way over, and looked switched off for good.
+    if (saving) return;
     const next = !on;
 
     setOn(next);
@@ -132,9 +135,10 @@ export function PreferenceToggle({
       <Switch
         id={id}
         checked={on}
-        disabled={saving || disabled}
+        disabled={disabled}
+        aria-busy={saving || undefined}
         onCheckedChange={() => void toggle()}
-        className={cn("shrink-0", saving && "opacity-50")}
+        className="shrink-0"
       />
     </label>
   );

@@ -10,7 +10,6 @@ import { NavIcon } from "@/components/layout/link-pending";
 import { type Icon, Plus } from "@/components/icons";
 
 import { Glide } from "@/components/shared/glide";
-import { Magnet } from "@/components/shared/magnet";
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
 import { Button } from "@/components/ui/button";
 
@@ -77,7 +76,7 @@ export function SidebarNav() {
         The dock is `lg:hidden`, and with the separate FAB gone in Phase 14
         the sidebar was the one layout with no way to add a record at all.
       */}
-      <Magnet className="px-3 pb-3">
+      <div className="px-3 pb-3">
         <Button
           variant="default"
           size="touch"
@@ -85,12 +84,10 @@ export function SidebarNav() {
           onClick={() => sheet.openAdd()}
           disabled={!sheet.ready}
         >
-          <span className="magnet-label flex items-center gap-2">
-            <Plus className="size-[18px]" aria-hidden="true" />
-            Add record
-          </span>
+          <Plus className="size-[18px]" aria-hidden="true" />
+          Add record
         </Button>
-      </Magnet>
+      </div>
 
       <nav
         aria-label="Main"

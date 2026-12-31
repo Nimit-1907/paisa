@@ -151,7 +151,6 @@ Each of these lives in one shared part, so a new screen gets it by using it:
 - **A dragged row lifts, and swings** with its speed, at most 2 degrees. The
   rows it passes slide aside, and it slides into its place when let go.
 - **"Worth it?" pours full** when it is tapped, not when it is opened.
-- **The sidebar's Add record leans to the mouse** (`Magnet`).
 
 ## 6. The sixteen tints
 

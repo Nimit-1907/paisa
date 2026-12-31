@@ -70,10 +70,10 @@ test("reminders turn on, stay on, and turn off", async ({ page, context }) => {
 
   await toggle(page).click();
   await expect(toggle(page)).toBeChecked();
-  await expect(toggle(page)).toBeEnabled();
+  await expect(toggle(page)).not.toHaveAttribute("aria-busy");
   await toggle(page).click();
   await expect(toggle(page)).not.toBeChecked();
-  await expect(toggle(page)).toBeEnabled();
+  await expect(toggle(page)).not.toHaveAttribute("aria-busy");
   await page.reload();
   await expect(toggle(page)).toBeEnabled();
   await expect(toggle(page)).not.toBeChecked();

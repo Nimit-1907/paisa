@@ -24,7 +24,7 @@ export function Digits({
           {
             "--roll-by": strip.length - 1,
             // The units first, the way a counter turns over.
-            "--roll-wait": `${(rolling.length - 1 - rolling.indexOf(index)) * 35}ms`,
+            "--roll-wait": `${(rolling.length - 1 - rolling.indexOf(index)) * 20}ms`,
           } as React.CSSProperties
         }
       >
