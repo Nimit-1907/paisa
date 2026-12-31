@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { Card } from "@/components/shared/surface";
 import { ArrowLeftRight, Trash2, TriangleAlert, X } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
@@ -1187,7 +1188,7 @@ export function RecordSheet({
               />
             )}
 
-            <div className="panel rounded-card [&>*+*]:before:bg-hairline flex shrink-0 [&>*+*]:relative [&>*+*]:before:absolute [&>*+*]:before:inset-y-3 [&>*+*]:before:left-0 [&>*+*]:before:w-px">
+            <Card className="[&>*+*]:before:bg-hairline flex shrink-0 [&>*+*]:relative [&>*+*]:before:absolute [&>*+*]:before:inset-y-3 [&>*+*]:before:left-0 [&>*+*]:before:w-px">
               {type === "transfer" ? null : (
                 <AccountPicker
                   id="account"
@@ -1216,7 +1217,7 @@ export function RecordSheet({
                 tags={tags}
                 onOpen={() => setPayeeTagsOpen(true)}
               />
-            </div>
+            </Card>
           </div>
         </div>
 

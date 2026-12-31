@@ -106,7 +106,7 @@ export function GoalSheet({
         return;
       }
 
-      toast.success(goal ? "Goal saved." : `Goal ${name.trim()} added.`);
+      toast.success(`${name.trim()} ${goal ? "saved" : "added"}`);
       if (!goal && result.data && "id" in result.data) {
         onCreated?.(result.data.id);
       }

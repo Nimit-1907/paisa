@@ -14,6 +14,7 @@ import {
   YAxis,
 } from "recharts";
 
+import { Card } from "@/components/shared/surface";
 import {
   CHART_COLORS,
   ChartTable,
@@ -168,7 +169,7 @@ export function BalanceLine({
           </DropdownMenu>
         }
       />
-      <div className="panel rounded-card px-4 pt-3 pb-1">
+      <Card className="px-4 pt-3 pb-1">
         {/* The table below carries these numbers; recharts' own SVG would
           read out as a list of paths. */}
         <div aria-hidden="true">
@@ -295,7 +296,7 @@ export function BalanceLine({
           }))}
           signed
         />
-      </div>
+      </Card>
     </section>
   );
 }

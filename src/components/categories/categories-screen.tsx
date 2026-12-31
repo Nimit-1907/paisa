@@ -16,7 +16,7 @@ import { ReorderButton } from "@/components/shared/heading-button";
 import { SectionHeader } from "@/components/shared/section-header";
 import { SegmentedControl } from "@/components/shared/segmented-control";
 import { DragHandle, SortableList } from "@/components/shared/sortable-list";
-import { Card } from "@/components/shared/surface";
+import { Card, LIST_CARD } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
 import { CATEGORY_KINDS, type CategoryKind } from "@/lib/schemas/categories";
 import { cn } from "@/lib/utils";
@@ -131,7 +131,7 @@ export function CategoriesScreen({
                 );
                 router.refresh();
               }}
-              className="panel rounded-card divide-hairline divide-y px-4"
+              className={LIST_CARD}
               renderItem={(category, { handleProps, isDragging }) => (
                 <div
                   className={cn(

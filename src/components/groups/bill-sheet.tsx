@@ -167,9 +167,7 @@ export function BillSheet({
         toast.error(result.error);
         return;
       }
-      toast.success(
-        editing ? `${note.trim()} changed` : `${note.trim()} added`,
-      );
+      toast.success(editing ? `${note.trim()} saved` : `${note.trim()} added`);
       onOpenChange(false);
       router.refresh();
     } catch {

@@ -13,7 +13,7 @@ import { HeroStat } from "@/components/shared/hero-stat";
 import { Pill } from "@/components/shared/pill";
 import { Fact, Facts } from "@/components/shared/facts";
 import { Section } from "@/components/shared/section";
-import { ListCard } from "@/components/shared/surface";
+import { Card, ListCard } from "@/components/shared/surface";
 import { DEFAULT_TIME_ZONE } from "@/lib/month-param";
 import { getProfile } from "@/lib/profile";
 import { toAccountOptions, toCategoryOptions } from "@/lib/entry-options";
@@ -165,7 +165,7 @@ export default async function RecurringRulePage({
             </EmptyNote>
           ) : (
             // On one line, because the dates are one thing continuing.
-            <ol className="panel rounded-card p-4">
+            <Card as="ol" className="p-4">
               {next.map((on, index) => (
                 <li key={on} className="relative flex gap-3 pb-4 last:pb-0">
                   {index < next.length - 1 ? (
@@ -193,7 +193,7 @@ export default async function RecurringRulePage({
                   </span>
                 </li>
               ))}
-            </ol>
+            </Card>
           )}
         </Section>
 

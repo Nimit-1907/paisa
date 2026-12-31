@@ -4,15 +4,16 @@ import * as React from "react";
 
 import Link from "next/link";
 
+import { CARD } from "@/components/shared/surface";
 import { Plus, Target } from "@/components/icons";
 
 import { HeadingButton } from "@/components/shared/heading-button";
 import { Section } from "@/components/shared/section";
-import { useFormatMoney } from "@/components/profile-provider";
 import { Amount } from "@/components/shared/amount";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ProgressBar } from "@/components/shared/progress-bar";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   type GoalTotal,
   goalTotals,
@@ -101,7 +102,6 @@ function NewGoalButton({
 }
 
 function GoalCard({ row }: { row: GoalTotal }) {
-  const formatMoney = useFormatMoney();
   // Investments with no goal are a bucket, not a goal: named as one and
   // drawn with a dashed edge, so the card does not read as a goal you set.
   const name = row.goal?.name ?? "No goal";
@@ -112,7 +112,7 @@ function GoalCard({ row }: { row: GoalTotal }) {
   return (
     <Link
       href={`/investments/goals/${row.goal?.id ?? "none"}`}
-      className="panel rounded-card pressable flex h-full flex-col px-4 py-3"
+      className={cn(CARD, "pressable flex h-full flex-col px-4 py-3")}
     >
       <span className="flex items-baseline justify-between gap-3">
         <span className="line-clamp-2 min-w-0 font-semibold break-words">
@@ -138,15 +138,24 @@ function GoalCard({ row }: { row: GoalTotal }) {
         />
       ) : null}
       <span className="text-text-secondary mt-2 text-sm">
-        {row.basis === "target" && target
-          ? percent >= 100
-            ? `Target of ${formatMoney(BigInt(target), { whole: true })} reached`
-            : `${percent}% of ${formatMoney(BigInt(target), { whole: true })}${
-                row.goal?.targetDate
-                  ? ` by ${goalMonthLabel(row.goal.targetDate)}`
-                  : ""
-              }, ${formatMoney(BigInt(Math.max(0, target - row.net)), { whole: true })} to go`
-          : `${percent}% of everything invested${unassigned ? "" : ", no target"}`}
+        {row.basis === "target" && target ? (
+          percent >= 100 ? (
+            <>
+              Target of <Amount value={BigInt(target)} whole /> reached
+            </>
+          ) : (
+            <>
+              {percent}% of <Amount value={BigInt(target)} whole />
+              {row.goal?.targetDate
+                ? ` by ${goalMonthLabel(row.goal.targetDate)}`
+                : ""}
+              , <Amount value={BigInt(Math.max(0, target - row.net))} whole />{" "}
+              to go
+            </>
+          )
+        ) : (
+          `${percent}% of everything invested${unassigned ? "" : ", no target"}`
+        )}
       </span>
     </Link>
   );

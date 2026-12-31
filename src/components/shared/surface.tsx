@@ -6,6 +6,15 @@ import { cn } from "@/lib/utils";
  * floats.
  */
 
+/**
+ * The look of a card, for the few elements that cannot be a `Card`: a link, a
+ * row that folds, a list that is sorted. Anything else is a `Card`.
+ */
+export const CARD = "panel rounded-card";
+
+/** The same, for a card of rows. */
+export const LIST_CARD = `${CARD} divide-hairline divide-y px-4`;
+
 /** A card. What is filled with `bg-surface` inside it is a shade darker. */
 export function Card({
   as: Tag = "div",
@@ -13,12 +22,12 @@ export function Card({
   children,
   ...rest
 }: {
-  as?: "div" | "section" | "ul" | "li" | "article";
+  as?: "div" | "section" | "ul" | "ol" | "li" | "article";
   className?: string;
   children: React.ReactNode;
 } & React.HTMLAttributes<HTMLElement>) {
   return (
-    <Tag className={cn("panel rounded-card", className)} {...rest}>
+    <Tag className={cn(CARD, className)} {...rest}>
       {children}
     </Tag>
   );
@@ -37,13 +46,7 @@ export function ListCard({
   children: React.ReactNode;
 } & React.HTMLAttributes<HTMLElement>) {
   return (
-    <Tag
-      className={cn(
-        "panel rounded-card divide-hairline divide-y px-4 row-edges",
-        className,
-      )}
-      {...rest}
-    >
+    <Tag className={cn(LIST_CARD, "row-edges", className)} {...rest}>
       {children}
     </Tag>
   );

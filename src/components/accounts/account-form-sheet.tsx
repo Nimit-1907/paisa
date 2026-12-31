@@ -153,7 +153,7 @@ export function AccountFormSheet({
         return;
       }
 
-      toast.success(account ? "Account updated" : "Account added");
+      toast.success(`${name.trim()} ${account ? "saved" : "added"}`);
       onOpenChange(false);
       // revalidatePath marks the cache; this is what makes the open page
       // actually re-render with the new data.

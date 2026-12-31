@@ -1,3 +1,4 @@
+import { Card } from "@/components/shared/surface";
 import {
   ChartPie,
   House,
@@ -80,7 +81,7 @@ export function AppPreview() {
             </p>
           </div>
 
-          <div className="panel rounded-card flex items-center gap-2 px-4 py-3 text-sm">
+          <Card className="flex items-center gap-2 px-4 py-3 text-sm">
             <Wallet className="size-[18px]" />
             <span>
               <span className="font-semibold tabular-nums">
@@ -89,11 +90,11 @@ export function AppPreview() {
               </span>{" "}
               <span className="text-text-secondary">available</span>
             </span>
-          </div>
+          </Card>
 
-          <div className="panel rounded-card px-3">
+          <Card className="px-3">
             <SampleRows rows={ROWS} />
-          </div>
+          </Card>
 
           <div className="flex items-center gap-1">
             <div className="bg-dock shadow-float grid h-13 min-w-0 flex-1 grid-cols-4 rounded-full p-1">
