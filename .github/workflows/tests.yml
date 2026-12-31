@@ -84,6 +84,17 @@ jobs:
         # Only the parts the app talks to.
         run: supabase start -x studio,postgres-meta,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,supavisor
 
+      # On the 1st the demo month is empty, and tests about a month of spending
+      # have nothing to look at. The containers share this machine's clock.
+      - name: Early in a month, go back into the last one
+        run: |
+          if [ "$(date +%-d)" -lt 10 ]; then
+            sudo timedatectl set-ntp false
+            sudo date -s '12 days ago'
+            echo MOVED=1 >> "$GITHUB_ENV"
+            supabase db reset
+          fi
+
       - name: Point the app at it
         run: |
           supabase status -o env \
@@ -98,6 +109,10 @@ jobs:
       # Not visual.spec.ts: its pictures are kept on each computer, not here.
       - name: Test
         run: npx playwright test --shard=${{ matrix.part }}/4 --grep-invert visual.spec
+
+      - name: Put the clock right
+        if: always() && env.MOVED
+        run: sudo date -s '12 days' && sudo timedatectl set-ntp true
 
       - name: Keep what failed
         if: failure()
