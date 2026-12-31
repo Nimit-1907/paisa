@@ -129,6 +129,12 @@ export function Find({
         timing,
       );
     }
+    // What is under it comes in with it, not all at once before it.
+    for (const part of node.closest("[role=search]")?.children ?? []) {
+      if (!part.contains(node)) {
+        animateOnceDrawn(part, [{ opacity: 0 }, { opacity: 1 }], timing);
+      }
+    }
     if (close) {
       animateOnceDrawn(
         close,

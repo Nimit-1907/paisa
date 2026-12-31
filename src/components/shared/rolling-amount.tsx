@@ -5,7 +5,7 @@ import * as React from "react";
 import { Amount } from "@/components/shared/amount";
 
 /** Longer than the last digit takes, whatever the figure's length. */
-const MS = 900;
+const MS = 600;
 
 /**
  * A headline figure whose digits roll into place when it changes: a save, or

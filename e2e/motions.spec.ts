@@ -108,6 +108,26 @@ test("less motion: nothing folds, rolls or spreads", async ({ page }) => {
   expect(await seen()).toEqual([]);
 });
 
+test("a switch stays bright while it saves", async ({ page }) => {
+  await signIn(page, "/settings");
+  let letGo = () => {};
+  const held = new Promise<void>((done) => (letGo = done));
+  // Never reaches the server, so nothing of the demo user's changes.
+  await page.route("**/settings", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    await held;
+    await route.abort();
+  });
+  const knob = page.getByRole("switch").first();
+  const was = (await knob.getAttribute("aria-checked"))!;
+  await knob.click();
+  await expect(knob).not.toHaveAttribute("aria-checked", was);
+  await expect(knob).toHaveCSS("opacity", "1");
+  await expect(knob).toHaveAttribute("aria-busy", "true");
+  letGo();
+  await expect(knob).toHaveAttribute("aria-checked", was);
+});
+
 test.describe("with a finger", () => {
   test.use({
     viewport: { width: 360, height: 760 },
