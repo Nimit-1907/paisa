@@ -57,7 +57,7 @@ export function Ledger({
               ids={day.rows.map((record) => record.id)}
               data-day={day.key}
               aria-label={day.label}
-              className="panel rounded-card mb-2 grid grid-cols-[44px_minmax(0,1fr)] pr-4 pl-1"
+              className="panel rounded-card row-edges-dated mb-2 grid grid-cols-[44px_minmax(0,1fr)] pr-4 pl-1"
             >
               <h2
                 className={cn(

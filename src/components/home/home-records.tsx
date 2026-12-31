@@ -30,7 +30,7 @@ export function HomeRecords({
   return (
     <>
       {shown.length > 0 ? (
-        <Card className="px-4 pb-1">
+        <Card className="row-edges px-4">
           {days.map((day) => (
             <FoldRow
               key={day.on}
