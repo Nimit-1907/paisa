@@ -107,6 +107,54 @@ describe("suggestPayments", () => {
     expect([...left.values()].every((net) => net === 0n)).toBe(true);
   });
 
+  it("finds fewer payments than paying the largest first would", () => {
+    const people = [
+      member("A", 500n),
+      member("B", 300n),
+      member("C", 300n),
+      member("D", -600n),
+      member("E", -500n),
+    ];
+    expect(suggestPayments(people)).toHaveLength(3);
+  });
+
+  it("squares any group, in at most one payment fewer than its people", () => {
+    // Not random: the same groups every run, or a failure could not be found.
+    let seed = 7;
+    const next = (below: number) => {
+      seed = (seed * 48271) % 2147483647;
+      return seed % below;
+    };
+    for (let round = 0; round < 300; round += 1) {
+      const count = 2 + next(round % 10 === 0 ? 17 : 8);
+      const nets = Array.from({ length: count - 1 }, () =>
+        BigInt(next(2001) - 1000),
+      );
+      nets.push(-nets.reduce((sum, net) => sum + net, 0n));
+      const people = nets.map((net, index) => member(`P${index}`, net));
+      const payments = suggestPayments(people);
+      const left = new Map(people.map((person) => [person.id, person.net]));
+      for (const { fromId, toId, amount } of payments) {
+        expect(amount > 0n).toBe(true);
+        left.set(fromId, left.get(fromId)! + amount);
+        left.set(toId, left.get(toId)! - amount);
+      }
+      expect([...left.values()].every((net) => net === 0n)).toBe(true);
+      const owing = nets.filter((net) => net !== 0n).length;
+      expect(payments.length).toBeLessThanOrEqual(Math.max(0, owing - 1));
+    }
+  });
+
+  it("is quick for fifteen people", () => {
+    const people = Array.from({ length: 15 }, (_, index) =>
+      member(`P${index}`, index < 14 ? BigInt(index * 37 - 200) : 0n),
+    );
+    people[14]!.net = -people.reduce((sum, person) => sum + person.net, 0n);
+    const start = performance.now();
+    suggestPayments(people);
+    expect(performance.now() - start).toBeLessThan(250);
+  });
+
   it("suggests nothing when everyone is settled", () => {
     expect(suggestPayments([member("A", 0n), member("B", 0n)])).toEqual([]);
   });
