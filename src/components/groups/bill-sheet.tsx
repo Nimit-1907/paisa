@@ -11,6 +11,7 @@ import {
   type Posting,
   who,
 } from "@/components/groups/types";
+import { useOneSave } from "@/components/groups/use-one-save";
 import { useCurrency, useFormatMoney } from "@/components/profile-provider";
 import { AccountSelect } from "@/components/shared/account-select";
 import { AmountInput } from "@/components/shared/amount-input";
@@ -34,7 +35,7 @@ import {
 import { FormError } from "@/components/ui/form-error";
 import { fromMinor, tryToMinor } from "@/lib/money";
 import type { GroupBill } from "@/lib/queries/groups";
-import { equalShares } from "@/lib/split";
+import { equalShares, splitOrder } from "@/lib/split";
 
 /**
  * A bill: what, how much, who paid, and how it splits. Equal between the
@@ -62,7 +63,7 @@ export function BillSheet({
   members: MemberChoice[];
   today: string;
   posting: Posting;
-  /** A bill you added, to change. */
+  /** A bill you may change. */
   editing?: GroupBill | null;
 }) {
   const router = useRouter();
@@ -118,12 +119,22 @@ export function BillSheet({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
+  const { saveId, anyway, question, footError } = useOneSave({
+    open,
+    error,
+    setError,
+    about: [amount, spentOn, note, paidBy],
+  });
+
   const total = tryToMinor(amount || "0", currency.decimals) ?? 0n;
   const sharing = members.filter((member) => ticked.has(member.id));
   const equal = equalShares(total, sharing.length);
-  const equalOf = new Map(
-    sharing.map((member, index) => [member.id, equal[index]]),
+  const order = splitOrder(
+    sharing.map((member) => member.id),
+    total,
+    spentOn,
   );
+  const equalOf = new Map(order.map((id, index) => [id, equal[index]]));
   const exactSum = members.reduce(
     (sum, member) =>
       sum + (tryToMinor(exact[member.id] || "0", currency.decimals) ?? 0n),
@@ -132,7 +143,9 @@ export function BillSheet({
   const left = total - exactSum;
 
   const iPaid = paidBy === me?.id;
-  const posts = iPaid && posting.allowed && accountId !== "";
+  // What a bill put in somebody's records belongs to whoever added it.
+  const canPost = posting.allowed && (!editing || editing.mine);
+  const posts = iPaid && canPost && accountId !== "";
   const myShare =
     split === "equal"
       ? (equalOf.get(me?.id ?? "") ?? 0n)
@@ -151,7 +164,7 @@ export function BillSheet({
         split,
         shares:
           split === "equal"
-            ? sharing.map((member) => ({ memberId: member.id }))
+            ? order.map((id) => ({ memberId: id }))
             : members.map((member) => ({
                 memberId: member.id,
                 amount: exact[member.id] || "0",
@@ -160,11 +173,23 @@ export function BillSheet({
         categoryId: posts && myShare > 0n ? categoryId : undefined,
       };
       const result = editing
-        ? await editBill({ ...bill, billId: editing.id })
-        : await addBill(bill);
+        ? await editBill({
+            ...bill,
+            billId: editing.id,
+            version: editing.version,
+          })
+        : await addBill({ ...bill, saveId: saveId(bill), anyway });
       if (!result.ok) {
+        if (result.field === "stale") {
+          // Theirs is the bill now: show it rather than write over it.
+          toast.error(result.error);
+          onOpenChange(false);
+          router.refresh();
+          return;
+        }
         setError({ message: result.error, field: result.field });
-        toast.error(result.error);
+        // The question is by the button; a toast would only say it twice.
+        if (result.field !== "duplicate") toast.error(result.error);
         return;
       }
       toast.success(
@@ -342,7 +367,7 @@ export function BillSheet({
           <FormError className="px-1">{fieldError("shares")}</FormError>
         </fieldset>
 
-        {iPaid && posting.allowed ? (
+        {iPaid && canPost ? (
           <div className="space-y-3">
             <AccountSelect
               id="bill-account"
@@ -379,7 +404,9 @@ export function BillSheet({
           </p>
         ) : null}
 
-        <FormError>{error && !error.field ? error.message : null}</FormError>
+        <div ref={question}>
+          <FormError>{footError}</FormError>
+        </div>
       </SheetBody>
 
       <SheetActions
@@ -388,7 +415,7 @@ export function BillSheet({
         saving={saving}
         disabled={!canSave}
       >
-        {editing ? "Save changes" : "Add bill"}
+        {editing ? "Save changes" : anyway ? "Add anyway" : "Add bill"}
       </SheetActions>
     </ResponsiveSheet>
   );

@@ -28,6 +28,8 @@ async function violationsOn(page: Page) {
   }));
 }
 
+test.beforeAll(makeBen);
+
 test.afterAll(async () => {
   const supabase = await demoClient();
   const { data: groups } = await supabase
@@ -98,7 +100,6 @@ test("a group splits a bill, takes a member by link, and settles up", async ({
   page,
   browser,
 }) => {
-  await makeBen();
   await signIn(page, "/groups");
 
   // A group with two names.
@@ -223,4 +224,145 @@ test("a group splits a bill, takes a member by link, and settles up", async ({
   await page.getByRole("button", { name: "Add bill" }).first().click();
   await expect(page.getByRole("dialog", { name: "Add a bill" })).toBeVisible();
   expect(await violationsOn(page), "the bill sheet").toEqual([]);
+});
+
+/*
+ * The mistakes two people make with one group, each from the screen: the
+ * same bill twice, one payment recorded by both, an edit of a bill that has
+ * changed since, and somebody who has to go.
+ */
+test("a group's figures survive two people using it", async ({ page }) => {
+  const name = `${GROUP} safe`;
+  const today = new Date().toLocaleDateString("en-CA", {
+    timeZone: "Asia/Kolkata",
+  });
+  const demo = await demoClient();
+  const { data: groupId, error } = await demo.rpc("create_split_group", {
+    p_name: name,
+    p_my_name: "Asha",
+    p_names: ["Ben"],
+  });
+  if (error) throw new Error(error.message);
+  const { data: group } = await demo
+    .from("split_groups")
+    .select("invite_token, members:split_members(id, name)")
+    .eq("id", groupId)
+    .single();
+  const idOf = (who: string) =>
+    group!.members.find((member) => member.name === who)!.id;
+
+  const ben = anonClient();
+  await ben.auth.signInWithPassword({
+    email: BEN_EMAIL,
+    password: BEN_PASSWORD,
+  });
+  const joined = await ben.rpc("join_split_group", {
+    p_token: group!.invite_token,
+    p_member: idOf("Ben"),
+  });
+  if (joined.error) throw new Error(joined.error.message);
+
+  // Ben has already added the dinner Asha paid.
+  const dinner = {
+    p_note: "Dinner",
+    p_spent_on: today,
+    p_paid_by: idOf("Asha"),
+    p_split: "equal",
+    p_shares: [{ member_id: idOf("Asha") }, { member_id: idOf("Ben") }],
+  };
+  const { data: billId } = await ben.rpc("add_split_bill", {
+    p_group: groupId,
+    p_amount: 90000,
+    ...dinner,
+  });
+
+  await signIn(page, `/groups/${groupId}`);
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+
+  // The same amount again is asked about, by the button, and not saved.
+  await page.getByRole("button", { name: "Add bill" }).first().click();
+  const sheet = page.getByRole("dialog", { name: "Add a bill" });
+  await sheet.getByLabel("Amount").fill("900");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await sheet.getByLabel("What for").fill("Food");
+  await sheet.getByLabel("In my records, paid from").click();
+  await page.getByRole("option", { name: "Leave out of my records" }).click();
+  await sheet.getByRole("button", { name: "Add bill" }).click();
+  await expect(sheet.getByText(/looks the same as Dinner on/)).toBeInViewport({
+    ratio: 0.95,
+  });
+  const anyway = sheet.getByRole("button", { name: "Add anyway" });
+  await expect(anyway).toBeVisible();
+  expect(await violationsOn(page), "the duplicate question").toEqual([]);
+  // Another amount is another bill: the question goes.
+  await sheet.getByLabel("Amount").fill("901");
+  await expect(anyway).toHaveCount(0);
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await sheet.getByRole("button", { name: "Cancel" }).click();
+  await expect(sheet).toBeHidden();
+
+  // Asha opens the dinner Ben added, because she paid it. It changes under
+  // her, and her edit does not write over his.
+  const row = page.getByRole("listitem").filter({ hasText: "Dinner" }).first();
+  await row.click();
+  await page
+    .getByRole("dialog", { name: "Dinner" })
+    .getByRole("button", { name: "Edit" })
+    .click();
+  const edit = page.getByRole("dialog", { name: "Change the bill" });
+  await expect(edit.getByLabel("What for")).toHaveValue("Dinner");
+  const changed = await ben.rpc("edit_split_bill", {
+    p_bill: billId!,
+    p_amount: 100000,
+    ...dinner,
+  });
+  if (changed.error) throw new Error(changed.error.message);
+  await edit.getByLabel("What for").fill("Supper");
+  await edit.getByRole("button", { name: "Save changes" }).click();
+  await expect(
+    page.getByText("Somebody changed this bill first"),
+  ).toBeVisible();
+  await expect(edit).toBeHidden();
+  await expect(row).toContainText("1,000");
+
+  // Ben says he paid his ₹500. Asha records it too, and is asked.
+  await page.getByRole("button", { name: /^Paid: Ben to you/ }).click();
+  const settle = page.getByRole("dialog", { name: "Settle up" });
+  await expect(settle.getByLabel("Amount")).toHaveValue(/^500(\.00)?$/);
+  await settle.getByLabel("Amount").fill("700");
+  await expect(settle.getByText(/200(\.00)? more than is owed/)).toBeVisible();
+  await settle.getByLabel("Amount").fill("500");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  const paid = await ben.rpc("settle_split", {
+    p_group: groupId,
+    p_from: idOf("Ben"),
+    p_to: idOf("Asha"),
+    p_amount: 50000,
+    p_settled_on: today,
+  });
+  if (paid.error) throw new Error(paid.error.message);
+  await settle.getByRole("button", { name: "Save payment" }).click();
+  await expect(
+    settle.getByText(/looks the same as a payment on/),
+  ).toBeInViewport({ ratio: 0.95 });
+  await settle.getByRole("button", { name: "Cancel" }).click();
+  await page.reload();
+  await expect(page.getByText("owed either way")).toBeVisible();
+
+  // Leaving says who takes over; removing Ben makes him a name again.
+  await page.getByRole("button", { name: "Leave", exact: true }).click();
+  await expect(
+    page.getByText(/Somebody else will look after it/),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  // Closing, it never turns into the question about deleting.
+  await expect(page.getByText(`Delete ${name}?`)).toHaveCount(0);
+  await page.getByRole("button", { name: "Manage" }).click();
+  const people = page.getByRole("dialog", { name: "People" });
+  await people.getByRole("button", { name: "Remove Ben" }).click();
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(page.getByText("Ben removed")).toBeVisible();
+  await expect(people.getByText("A name only")).toBeVisible();
+  const seen = await ben.from("split_groups").select("id").eq("id", groupId);
+  expect(seen.data).toEqual([]);
 });

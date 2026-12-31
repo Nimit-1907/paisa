@@ -31,7 +31,8 @@ import {
   type Posting,
   who,
 } from "@/components/groups/types";
-import { useCurrency } from "@/components/profile-provider";
+import { useLast } from "@/components/groups/use-last";
+import { useCurrency, useFormatMoney } from "@/components/profile-provider";
 import { Amount } from "@/components/shared/amount";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -101,6 +102,7 @@ export function GroupScreen({
 }) {
   const router = useRouter();
   const currency = useCurrency();
+  const format = useFormatMoney();
   const [adding, setAdding] = React.useState(false);
   const [settleOpen, setSettleOpen] = React.useState(false);
   const [preset, setPreset] = React.useState<SettlePreset | undefined>();
@@ -110,7 +112,8 @@ export function GroupScreen({
   const [editingBill, setEditingBill] = React.useState<GroupBill | null>(null);
   const [deletingItem, setDeletingItem] = React.useState(false);
   const [renaming, setRenaming] = React.useState(false);
-  const [ending, setEnding] = React.useState(false);
+  const [ending, setEnding] = React.useState<"leave" | "delete" | null>(null);
+  const leaving = useLast(ending) === "leave";
   const [endingPending, startEnding] = React.useTransition();
 
   const choices: MemberChoice[] = group.members.map((member) => ({
@@ -121,6 +124,15 @@ export function GroupScreen({
   const byId = new Map(choices.map((member) => [member.id, member]));
   const me = group.members.find((member) => member.isMe);
   const myNet = BigInt(me?.net ?? "0");
+  const nets = new Map(
+    group.members.map((member) => [member.id, BigInt(member.net)]),
+  );
+  const owing = group.members.filter(
+    (member) => BigInt(member.net) < 0n,
+  ).length;
+  const othersHere = group.members.some(
+    (member) => member.joined && !member.isMe,
+  );
 
   const payments = suggestPayments(
     group.members.map((member) => ({
@@ -185,12 +197,8 @@ export function GroupScreen({
     }
   }
 
-  function itemMine(item: Item) {
-    return item.kind === "bill" ? item.bill.mine : item.settlement.mine;
-  }
-
   function row(item: Item) {
-    const remove: RowAction | undefined = itemMine(item)
+    const remove: RowAction | undefined = canChange(item)
       ? {
           label: "Delete",
           icon: Trash2,
@@ -198,9 +206,9 @@ export function GroupScreen({
           onAction: () => setRemoving(item),
         }
       : undefined;
-    // A bill you added can change; a payment is deleted and recorded again.
+    // A bill can change; a payment is deleted and recorded again.
     const edit: RowAction | undefined =
-      item.kind === "bill" && item.bill.mine
+      item.kind === "bill" && item.bill.canChange
         ? {
             label: "Edit",
             icon: Pencil,
@@ -325,8 +333,8 @@ export function GroupScreen({
 
       <ActionRow
         label="This group"
-        actions={
-          group.isOwner
+        actions={[
+          ...(group.isOwner
             ? [
                 {
                   label: "Rename",
@@ -337,18 +345,22 @@ export function GroupScreen({
                   label: "Delete",
                   icon: Trash2,
                   tone: "destructive",
-                  onAction: () => setEnding(true),
-                },
+                  onAction: () => setEnding("delete"),
+                } as const,
               ]
-            : [
+            : []),
+          // Somebody has to be left who can open it.
+          ...(othersHere
+            ? [
                 {
                   label: "Leave",
                   icon: LogOut,
                   tone: "destructive",
-                  onAction: () => setEnding(true),
-                },
+                  onAction: () => setEnding("leave"),
+                } as const,
               ]
-        }
+            : []),
+        ]}
       />
 
       {payments.length > 0 ? (
@@ -490,6 +502,7 @@ export function GroupScreen({
         onOpenChange={setSettleOpen}
         groupId={group.id}
         members={choices}
+        nets={nets}
         today={today}
         posting={posting}
         preset={preset}
@@ -499,6 +512,7 @@ export function GroupScreen({
         onOpenChange={setPeopleOpen}
         groupId={group.id}
         members={group.members}
+        isOwner={group.isOwner}
       />
       <ItemSheet
         item={openItem}
@@ -537,22 +551,37 @@ export function GroupScreen({
         }}
       />
       <ConfirmDialog
-        open={ending}
-        onOpenChange={setEnding}
-        title={group.isOwner ? `Delete ${group.name}?` : `Leave ${group.name}?`}
+        open={ending !== null}
+        onOpenChange={(next) => {
+          if (!next) setEnding(null);
+        }}
+        title={leaving ? `Leave ${group.name}?` : `Delete ${group.name}?`}
         description={
-          group.isOwner
-            ? "Its bills and payments go for everyone in it. What they put in anyone's own records stays, because that money really moved."
-            : "You stop seeing it. Your name and your share of its bills stay, so everyone else's sums still add up."
+          leaving
+            ? `${
+                myNet < 0n
+                  ? `You still owe ${format(-myNet)}. `
+                  : myNet > 0n
+                    ? `You are still owed ${format(myNet)}. `
+                    : ""
+              }You stop seeing it. Your name and your share of its bills stay, so everyone else's sums still add up.${
+                group.isOwner ? " Somebody else will look after it." : ""
+              }`
+            : `${
+                owing > 0
+                  ? `${owing} ${owing === 1 ? "person still owes" : "people still owe"} money here. `
+                  : ""
+              }Its bills and payments go for everyone in it. What they put in anyone's own records stays, because that money really moved.`
         }
-        hold={group.isOwner}
-        confirmLabel={group.isOwner ? "Delete" : "Leave group"}
+        hold={!leaving}
+        confirmLabel={leaving ? "Leave group" : "Delete"}
         pending={endingPending}
         onConfirm={() =>
           startEnding(async () => {
-            const result = group.isOwner
-              ? await deleteGroup({ groupId: group.id })
-              : await leaveGroup({ groupId: group.id });
+            const result =
+              ending === "delete"
+                ? await deleteGroup({ groupId: group.id })
+                : await leaveGroup({ groupId: group.id });
             if (result && !result.ok) toast.error(result.error);
           })
         }
@@ -561,7 +590,11 @@ export function GroupScreen({
   );
 }
 
-/** A bill or payment in full: who paid, each share, and Delete if yours. */
+function canChange(item: Item) {
+  return item.kind === "bill" ? item.bill.canChange : item.settlement.canChange;
+}
+
+/** A bill or payment in full: who paid, each share, and what you may do. */
 function ItemSheet({
   item,
   onClose,
@@ -575,11 +608,11 @@ function ItemSheet({
   onDelete: (item: Item) => void;
   onEdit: (bill: GroupBill) => void;
 }) {
-  const mine = item
-    ? item.kind === "bill"
-      ? item.bill.mine
-      : item.settlement.mine
-    : false;
+  const allowed = item !== null && canChange(item);
+  const changedBy =
+    item?.kind === "bill" && item.bill.changedBy
+      ? members.get(item.bill.changedBy)
+      : undefined;
 
   return (
     <ResponsiveSheet
@@ -628,9 +661,16 @@ function ItemSheet({
             <Amount value={BigInt(item.settlement.amount)} />
           </p>
         ) : null}
-        {item && !mine ? (
+        {changedBy ? (
           <p className="text-text-secondary text-sm">
-            Only the person who added it can change or delete it.
+            Last changed by {changedBy.isMe ? "you" : changedBy.name}
+          </p>
+        ) : null}
+        {item && !allowed ? (
+          <p className="text-text-secondary text-sm">
+            {item.kind === "bill"
+              ? "The person who added it can change or delete it. So can whoever paid or looks after the group, unless it is in that person's own records."
+              : "The person who recorded it can delete it. So can the two people in it or whoever looks after the group, unless it is in that person's own records."}
           </p>
         ) : null}
       </SheetBody>
@@ -643,7 +683,7 @@ function ItemSheet({
         >
           Close
         </Button>
-        {item?.kind === "bill" && mine ? (
+        {item?.kind === "bill" && allowed ? (
           <Button
             variant="outline"
             size="main"
@@ -654,7 +694,7 @@ function ItemSheet({
             Edit
           </Button>
         ) : null}
-        {item && mine ? (
+        {item && allowed ? (
           <Button
             variant="destructive"
             size="main"

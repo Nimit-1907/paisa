@@ -18,6 +18,30 @@ export function equalShares(amount: bigint, count: number): bigint[] {
   );
 }
 
+/**
+ * The order an equal split hands its odd paise out in. It starts from a
+ * different person by the bill's day and amount, so nobody collects them
+ * all, and it is the same whoever's phone works it out.
+ */
+export function splitOrder(
+  ids: string[],
+  amount: bigint,
+  day: string,
+): string[] {
+  if (ids.length === 0) return [];
+  const sorted = [...ids].sort();
+  const days = Math.floor(Date.parse(`${day}T00:00:00Z`) / 86_400_000) || 0;
+  const start = Number((amount + BigInt(days)) % BigInt(sorted.length));
+  return [...sorted.slice(start), ...sorted.slice(0, start)];
+}
+
+/** What is owed between two people: no more than one owes or the other is due. */
+export function owedBetween(fromNet: bigint, toNet: bigint): bigint {
+  const owes = fromNet < 0n ? -fromNet : 0n;
+  const due = toNet > 0n ? toNet : 0n;
+  return owes < due ? owes : due;
+}
+
 export type MemberNet = { id: string; name: string; net: bigint };
 export type Payment = {
   fromId: string;
