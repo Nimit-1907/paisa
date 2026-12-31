@@ -4,8 +4,8 @@ import { BrandMark } from "@/components/shared/brand-mark";
 import * as React from "react";
 import Link from "next/link";
 
+import { TabPending, useShownPath } from "@/components/layout/at-once";
 import { NavIcon } from "@/components/layout/link-pending";
-import { usePathname } from "next/navigation";
 
 import { type Icon, Plus } from "@/components/icons";
 
@@ -51,7 +51,8 @@ function SidebarLink({
         )}
       >
         {active ? <Glide group="sidebar" className="bg-accent-soft" /> : null}
-        <NavIcon icon={Icon} className="size-[18px] shrink-0" />
+        {prefetch ? <TabPending href={href} /> : null}
+        <NavIcon icon={Icon} lit={active} className="size-[18px] shrink-0" />
         <span className="relative z-10">{label}</span>
       </Link>
     </li>
@@ -60,7 +61,7 @@ function SidebarLink({
 
 /** Left sidebar shown from `lg` up, replacing the bottom tab bar. */
 export function SidebarNav() {
-  const pathname = usePathname();
+  const pathname = useShownPath();
   const sheet = useRecordSheet();
 
   return (

@@ -17,9 +17,12 @@ import { cn } from "@/lib/utils";
 export function NavIcon({
   icon: Icon,
   className,
+  lit = false,
 }: {
   icon: Icon;
   className?: string;
+  /** The link is drawn as chosen, which already says the tap was heard. */
+  lit?: boolean;
 }) {
   const { pending } = useLinkStatus();
 
@@ -29,7 +32,7 @@ export function NavIcon({
         aria-hidden="true"
         className={cn(
           "bg-surface-muted pointer-events-none absolute inset-0 z-0 rounded-[inherit] transition-opacity duration-[120ms] motion-reduce:transition-none",
-          pending ? "opacity-100" : "opacity-0",
+          pending && !lit ? "opacity-100" : "opacity-0",
         )}
       />
       <Icon

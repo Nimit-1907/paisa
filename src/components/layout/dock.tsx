@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
 import { Plus } from "@/components/icons";
+import { TabPending, useShownPath } from "@/components/layout/at-once";
 import { NavIcon } from "@/components/layout/link-pending";
 import { Glide } from "@/components/shared/glide";
-import { MorePending, useMoreOpening } from "@/components/more/more-at-once";
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
 import { NAV_ITEMS, type NavItem, isNavItemActive } from "@/lib/nav";
 import { cn } from "@/lib/utils";
@@ -22,10 +21,8 @@ import { cn } from "@/lib/utils";
  * bar is still the page.
  */
 export function Dock() {
-  const pathname = usePathname();
   const sheet = useRecordSheet();
-  // More is on screen before its address is.
-  const shown = useMoreOpening() ? "/more" : pathname;
+  const shown = useShownPath();
 
   return (
     <nav
@@ -67,8 +64,8 @@ function DockLink({ item, active }: { item: NavItem; active: boolean }) {
       )}
     >
       {active ? <Glide group="dock" className="bg-accent-soft" /> : null}
-      {item.href === "/more" ? <MorePending /> : null}
-      <NavIcon icon={item.icon} className="size-6 shrink-0" />
+      <TabPending href={item.href} />
+      <NavIcon icon={item.icon} lit={active} className="size-6 shrink-0" />
       <span className="relative z-10">{item.label}</span>
     </Link>
   );

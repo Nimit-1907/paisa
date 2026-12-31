@@ -134,3 +134,30 @@ test("the profile button opens it at once too", async ({ page }) => {
   await page.getByRole("link", { name: /Your profile and settings/ }).click();
   await expect(row(page, /^Budgets/)).toBeVisible({ timeout: 2000 });
 });
+
+test("a scroll of another tab's shapes does not move More", async ({
+  page,
+}) => {
+  await page.route(/\/analysis(\?|$)/, async (route) => {
+    await new Promise((done) => setTimeout(done, HELD));
+    await route.continue().catch(() => undefined);
+  });
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Recent" })).toBeVisible();
+  const over = page.locator("main [data-at-once]");
+  await expect(async () => {
+    await tab(page, "Insights").click();
+    await expect(over).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  const moved = await over.evaluate((node) => {
+    // Taller than the screen, as remembered shapes can be on a small phone.
+    (node.firstElementChild as HTMLElement).style.minHeight = "2000px";
+    node.scrollTo(0, 300);
+    return node.scrollTop;
+  });
+  expect(moved).toBe(300);
+  await tab(page, "More").click();
+  await expect(page).toHaveURL(/\/more$/, { timeout: 15_000 });
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
