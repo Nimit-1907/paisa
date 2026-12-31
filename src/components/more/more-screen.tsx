@@ -13,7 +13,7 @@ import { MORE_GROUPS } from "@/lib/nav";
 /**
  * More: every screen that is not on the bar, from the list the sidebar uses.
  *
- * It asks the server for nothing, so `MoreAtOnce` can draw it at the tap and
+ * It asks the server for nothing, so `AtOnce` can draw it at the tap and
  * the page draws the same. There is no `loading.tsx`: a third copy would only
  * swap the rows once more under somebody's finger.
  */

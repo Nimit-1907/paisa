@@ -56,6 +56,12 @@ describe("newestLast", () => {
 });
 
 describe("readShape", () => {
+  it("keeps how far its header moved it, if that is a number", () => {
+    const shape: Shape = { width: 1, pieces: [["hero", 1, 2, 3, 4, 5]] };
+    expect(readShape({ ...shape, shift: -6 })).toEqual({ ...shape, shift: -6 });
+    expect(readShape({ ...shape, shift: "6" })).toEqual(shape);
+  });
+
   it("keeps only what is a piece", () => {
     const good: Piece = ["ink", 1, 2, 3, 4, 5];
     expect(
