@@ -77,6 +77,7 @@ import MoreHorizontalCircle01Icon from "@hugeicons/core-free-icons/MoreHorizonta
 import Mortarboard01Icon from "@hugeicons/core-free-icons/Mortarboard01Icon";
 import MusicNote01Icon from "@hugeicons/core-free-icons/MusicNote01Icon";
 import NextIcon from "@hugeicons/core-free-icons/NextIcon";
+import Notification01Icon from "@hugeicons/core-free-icons/Notification01Icon";
 import PauseIcon from "@hugeicons/core-free-icons/PauseIcon";
 import PawPrintIcon from "@hugeicons/core-free-icons/PawPrintIcon";
 import PencilEdit01Icon from "@hugeicons/core-free-icons/PencilEdit01Icon";
@@ -172,6 +173,7 @@ export const ArrowLeftRight = icon(
 export const ArrowRight = icon("ArrowRight", ArrowRight02Icon);
 export const ArrowUpRight = icon("ArrowUpRight", ArrowUpRight01Icon);
 export const Banknote = icon("Banknote", Money03Icon);
+export const Bell = icon("Bell", Notification01Icon);
 export const Bike = icon("Bike", Bicycle01Icon);
 export const Book = icon("Book", Book02Icon);
 export const Briefcase = icon("Briefcase", Briefcase01Icon);

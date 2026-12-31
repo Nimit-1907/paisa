@@ -38,8 +38,8 @@ export default function PrivacyPage() {
         <h2 className="text-lg font-semibold tracking-tight">What is stored</h2>
         <ul className="text-text-secondary mt-2 list-disc space-y-2 pl-5 text-sm">
           <li>
-            Your email address and a hashed password, so you can sign back in.
-            A display name, if you set one.
+            Your email address and a hashed password, so you can sign back in. A
+            display name, if you set one.
           </li>
           <li>
             The records, accounts, categories, budgets and repeating rules you
@@ -75,14 +75,15 @@ export default function PrivacyPage() {
             never asks you to sign in to one.
           </li>
           <li>
-            No analytics, no tracking pixels, no advertising identifiers, and
-            no third-party scripts. The font is served from this site rather
-            than from a font provider, so loading a page tells nobody else that
-            you did.
+            No analytics, no tracking pixels, no advertising identifiers, and no
+            third-party scripts. The font is served from this site rather than
+            from a font provider, so loading a page tells nobody else that you
+            did.
           </li>
           <li>
-            No location, no contacts, no device identifiers. Your records are
-            never sold, shared or used to train anything.
+            No location, no contacts, and no device identifiers, except the
+            notification address of a device where you turn bill reminders on.
+            Your records are never sold, shared or used to train anything.
           </li>
         </ul>
       </section>
@@ -91,8 +92,19 @@ export default function PrivacyPage() {
         <h2 className="text-lg font-semibold tracking-tight">Email</h2>
         <p className="text-text-secondary mt-2 text-sm">
           Your address is used for exactly three messages: confirming the
-          account, resetting a password, and confirming an address change.
-          There is no newsletter to unsubscribe from.
+          account, resetting a password, and confirming an address change. There
+          is no newsletter to unsubscribe from.
+        </p>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="text-lg font-semibold tracking-tight">Bill reminders</h2>
+        <p className="text-text-secondary mt-2 text-sm">
+          Off until you turn them on in Settings, for that device alone. A
+          reminder travels through your browser&rsquo;s own notification
+          service, run by Google, Apple, Mozilla or Microsoft, encrypted so that
+          only your device can read the name and the amount. Turning them off or
+          signing out ends them.
         </p>
       </section>
 

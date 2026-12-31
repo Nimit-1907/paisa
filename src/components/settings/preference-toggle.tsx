@@ -34,6 +34,7 @@ export function PreferenceToggle({
   label,
   description,
   enabled,
+  disabled = false,
   onToggle,
   onOptimistic,
 }: {
@@ -41,6 +42,8 @@ export function PreferenceToggle({
   label: string;
   description: string;
   enabled: boolean;
+  /** Cannot be changed here; the description says why. */
+  disabled?: boolean;
   onToggle: (next: boolean) => Promise<ActionResult<undefined>>;
   /** Fired as the switch moves, for a setting you feel rather than read. */
   onOptimistic?: (next: boolean) => void;
@@ -129,7 +132,7 @@ export function PreferenceToggle({
       <Switch
         id={id}
         checked={on}
-        disabled={saving}
+        disabled={saving || disabled}
         onCheckedChange={() => void toggle()}
         className={cn("shrink-0", saving && "opacity-50")}
       />
