@@ -217,7 +217,9 @@ test.describe("motion", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await signIn(page);
     await page.goto("/budgets");
-    await expect(page.getByRole("heading", { name: "Budgets" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Budgets", exact: true }),
+    ).toBeVisible();
 
     // Nothing left that takes a perceptible amount of time to move.
     const slow = await page.evaluate(() => {

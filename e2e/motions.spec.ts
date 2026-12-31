@@ -28,13 +28,24 @@ async function watch(page: Page, selector: string) {
     page.evaluate(() => (window as unknown as { seen: string[] }).seen);
 }
 
+/** Last month: on its first days, this one has nothing on it to move. */
+async function lastMonth(page: Page) {
+  await page
+    .getByRole("button", { name: /previous/i })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\?/);
+}
+
 const PICTURE = "main [inert][aria-hidden=true]";
 
 test("a deleted record folds away, and Undo opens it again", async ({
   page,
 }) => {
   await signIn(page);
+  await lastMonth(page);
   const rows = page.locator("main section[data-day] li");
+  await expect(rows.first()).toBeVisible();
   const before = await rows.count();
   const text = await rows.first().innerText();
   const seen = await watch(page, PICTURE);
@@ -63,7 +74,10 @@ test("a figure rolls to its new value and is plain text after", async ({
   page,
 }) => {
   await signIn(page, "/analysis");
+  await lastMonth(page);
   const spent = page.locator("main .amount").first();
+  await expect(spent).toBeVisible();
+  await expect(page.locator(".roll")).toHaveCount(0);
   const before = await spent.innerText();
   const seen = await watch(page, ".roll");
   await page
@@ -99,6 +113,8 @@ test("the theme spreads out from the choice, and stays", async ({ page }) => {
 test("less motion: nothing folds, rolls or spreads", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await signIn(page);
+  await lastMonth(page);
+  await expect(page.locator("main section[data-day] li").first()).toBeVisible();
   const rows = page.locator("main section[data-day] li");
   const seen = await watch(page, PICTURE);
   await rows.first().getByRole("button").first().click({ button: "right" });
@@ -139,6 +155,10 @@ test.describe("with a finger", () => {
     page,
   }) => {
     await signIn(page);
+    await lastMonth(page);
+    await expect(
+      page.locator("main section[data-day] li").first(),
+    ).toBeVisible();
     const row = page.locator("main section[data-day] li").first();
     const button = row.locator("[data-behind] button", { hasText: "Delete" });
     const box = (await row.boundingBox())!;
@@ -170,6 +190,10 @@ test.describe("with a finger", () => {
     page,
   }) => {
     await signIn(page);
+    await lastMonth(page);
+    await expect(
+      page.locator("main section[data-day] li").first(),
+    ).toBeVisible();
     const rows = page.locator("main section[data-day] li");
     const client = await page.context().newCDPSession(page);
     const swipe = async (index: number, from: number, to: number) => {
