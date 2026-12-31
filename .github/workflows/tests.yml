@@ -84,17 +84,6 @@ jobs:
         # Only the parts the app talks to.
         run: supabase start -x studio,postgres-meta,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,supavisor
 
-      # On the 1st the demo month is empty, and tests about a month of spending
-      # have nothing to look at. The containers share this machine's clock.
-      - name: Early in a month, go back into the last one
-        run: |
-          if [ "$(date +%-d)" -lt 10 ]; then
-            sudo timedatectl set-ntp false
-            sudo date -s '12 days ago'
-            echo MOVED=1 >> "$GITHUB_ENV"
-            supabase db reset
-          fi
-
       - name: Point the app at it
         run: |
           supabase status -o env \
@@ -106,19 +95,37 @@ jobs:
           echo 'NEXT_PUBLIC_SITE_URL=http://localhost:3000' >> .env.local
           test "$(wc -l < .env.local)" -eq 4
 
+      - run: npm run build
+
+      # Tests about a month of spending need one with most of its days gone, or
+      # they pass and fail by the date. So it is the 28th: this month's, or
+      # last month's until then. The containers share this machine's clock, and
+      # nothing is fetched after this: a new certificate would not be valid yet.
+      - name: Make it the 28th
+        run: |
+          month=$([ "$(date +%-d)" -ge 28 ] && date +%Y-%m || date -d "$(date +%Y-%m-01) -1 day" +%Y-%m)
+          sudo timedatectl set-ntp false
+          sudo date -s "$month-28 $(date +%T)"
+          supabase db reset
+
       # Not visual.spec.ts: its pictures are kept on each computer, not here.
       - name: Test
-        run: npx playwright test --shard=${{ matrix.part }}/4 --grep-invert visual.spec
+        run: |
+          npm start > server.log 2>&1 &
+          timeout 60 sh -c 'until curl -sf -o /dev/null localhost:3000/login; do sleep 1; done'
+          npx playwright test --shard=${{ matrix.part }}/4 --grep-invert visual.spec
 
       - name: Put the clock right
-        if: always() && env.MOVED
-        run: sudo date -s '12 days' && sudo timedatectl set-ntp true
+        if: always()
+        run: sudo timedatectl set-ntp true && timeout 60 sh -c 'until [ "$(timedatectl show -p NTPSynchronized --value)" = yes ]; do sleep 1; done'
 
       - name: Keep what failed
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: failed-${{ matrix.part }}
-          path: test-results
+          path: |
+            test-results
+            server.log
           retention-days: 7
           if-no-files-found: ignore
