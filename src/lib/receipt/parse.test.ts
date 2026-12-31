@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   agreedAmount,
+  dateUnsure,
   parseReceipt,
   readWhen,
   receiptDraft,
@@ -61,6 +62,34 @@ describe("readWhen", () => {
   it("takes midday for a day printed without a time", () => {
     // The phone's own clock, on another line, is not the payment's.
     expect(readWhen("9:41 83\n28 Dec 2026")).toBe("2026-12-28T12:00");
+  });
+
+  it.each([
+    ["28-Dec-2026 07:42 PM", "2026-12-28T19:42"],
+    ["28th Dec 2026, 7:42 pm", "2026-12-28T19:42"],
+    ["28 Dec 26, 7:42 pm", "2026-12-28T19:42"],
+    ["28 Dec '26, 7:42 pm", "2026-12-28T19:42"],
+    ["28/12/26 19:42", "2026-12-28T19:42"],
+    ["28.12.2026 19:42", "2026-12-28T19:42"],
+    ["2026-12-28 19:42:10", "2026-12-28T19:42"],
+  ])("reads %s", (printed, local) => {
+    expect(readWhen(printed)).toBe(local);
+  });
+
+  it("does not take a time or a small number for a year", () => {
+    expect(readWhen("28 Dec 12:30 pm")).toBeNull();
+    expect(readWhen("28 Dec 07.42 pm")).toBeNull();
+    expect(readWhen("Pay 28 Dec 12 items")).toBeNull();
+  });
+
+  it("takes the time beside the day before one anywhere else", () => {
+    expect(readWhen("9:41 AM 83\nPaid\n28 Dec 2026, 7:42 pm")).toBe(
+      "2026-12-28T19:42",
+    );
+    expect(readWhen("9:41 AM 83\nPaid\n28 Dec 2026, 19:42")).toBe(
+      "2026-12-28T19:42",
+    );
+    expect(readWhen("Paid at 7:42 pm\n28 Dec 2026")).toBe("2026-12-28T19:42");
   });
 
   it("refuses a day or a time that does not exist", () => {
@@ -305,6 +334,33 @@ describe("the bank or card on a receipt", () => {
   });
 });
 
+describe("the name on a receipt", () => {
+  const named = (name: string) =>
+    parseReceipt({
+      header: "",
+      body: "",
+      name,
+      amounts: ["450"],
+      redHeader: false,
+    }).name;
+
+  it.each([
+    ["Paid to\nAsha Test", "Asha Test"],
+    ["Paid to Asha Test", "Asha Test"],
+    ["Asha Test\n28 Dec 2026, 7:42 pm", "Asha Test"],
+    ["Asha Test\nCompleted", "Asha Test"],
+    ["Asha Test\nUPI transaction ID", "Asha Test"],
+    ["Asha Test\nDebited from", "Asha Test"],
+    ["Asha Test\n₹450", "Asha Test"],
+    ["Asha Test\nStores", "Asha Test Stores"],
+    ["Completed Projects Ltd", "Completed Projects Ltd"],
+    ["7 Eleven", "7 Eleven"],
+    ["Transaction ID", null],
+  ])("is the name and nothing under it: %s", (read, name) => {
+    expect(named(read)).toBe(name);
+  });
+});
+
 describe("receiptDraft", () => {
   const options = {
     decimals: 2,
@@ -347,6 +403,16 @@ describe("receiptDraft", () => {
         "2026-12-29T10:15",
       );
     }
+  });
+
+  it("knows when that now is a guess, and forgives clocks a little apart", () => {
+    expect(dateUnsure(null, options)).toBe(true);
+    expect(dateUnsure("2026-12-30T09:00", options)).toBe(true);
+    expect(dateUnsure("2026-12-29T10:18", options)).toBe(false);
+    expect(dateUnsure("2026-12-28T21:18", options)).toBe(false);
+    // Today with no time printed, shared in the morning.
+    expect(dateUnsure("2026-12-29T12:00", options)).toBe(false);
+    expect(dateUnsure("2026-12-30T12:00", options)).toBe(true);
   });
 
   it("leaves the amount for the person when it was not read", () => {

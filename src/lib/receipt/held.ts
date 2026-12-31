@@ -5,28 +5,43 @@
  * cannot carry a file any other way.
  */
 const CACHE = "paisa-share";
-const KEY = "/share/held";
+const HELD = "/share/held/";
 const KEEP_MS = 10 * 60 * 1000;
 
-function fresh(held: Response): boolean {
+/** How long it may still be kept; nothing, or less, when it is too old. */
+function timeLeft(held: Response): number {
   const age = Date.now() - Number(held.headers.get("x-held-at"));
-  return age >= 0 && age < KEEP_MS;
+  return age >= 0 ? KEEP_MS - age : 0;
 }
 
-/** The shared picture, once: the held copy is gone as soon as it is read. */
-export async function takeHeldReceipt(): Promise<Blob | null> {
+/**
+ * The picture of one share, once: the held copy is gone as soon as it is
+ * read. By its number, so one shared a moment later is left for its own page.
+ */
+export async function takeHeldReceipt(share: string): Promise<Blob | null> {
   if (!("caches" in window)) return null;
   const cache = await caches.open(CACHE);
-  const held = await cache.match(KEY);
+  const key = HELD + encodeURIComponent(share);
+  const held = await cache.match(key);
   if (!held) return null;
   const picture = await held.blob();
-  await cache.delete(KEY);
-  return fresh(held) ? picture : null;
+  await cache.delete(key);
+  return timeLeft(held) > 0 ? picture : null;
 }
 
-/** One nobody came back for, after signing in or unlocking was abandoned. */
-export async function dropStaleReceipt(): Promise<void> {
+/**
+ * Deletes one nobody came back for, after signing in or unlocking was
+ * abandoned. Gives how long until the next has to go, or null with none.
+ */
+export async function dropStaleReceipts(): Promise<number | null> {
   const cache = await caches.open(CACHE);
-  const held = await cache.match(KEY);
-  if (held && !fresh(held)) await cache.delete(KEY);
+  let next: number | null = null;
+  for (const key of await cache.keys()) {
+    const held = await cache.match(key);
+    if (!held) continue;
+    const left = timeLeft(held);
+    if (left <= 0) await cache.delete(key);
+    else next = Math.min(next ?? left, left);
+  }
+  return next;
 }

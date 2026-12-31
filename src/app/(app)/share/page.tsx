@@ -18,8 +18,8 @@ export default async function SharePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  if (params.receipt) return <ReceiptLanding />;
-  if (params.again) return <ReceiptLanding again />;
+  if (params.receipt) return <ReceiptLanding share={String(params.receipt)} />;
+  if (params.again) return <ReceiptLanding share={null} />;
   // A key can arrive twice (?text=a&text=b), as an array: every part
   // counts. Apps put the payment line in either field, some in both.
   const shared = ["title", "text", "url"]
