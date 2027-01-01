@@ -128,6 +128,13 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   first, then its bills by day. Every balance opens how it adds up. Whatever
   is used once in a while is behind the header's More button. The payments
   are the fewest there can be (`suggestPayments`).
+- A group's bill is added on the screen Add Record is on (`EntryScreen` and its
+  parts), with people where the categories were: everyone is in until tapped
+  out. Above six they are one button. Only amounts that differ are typed, the
+  blanks share the rest (`divideBill`), and an edit opens the split the way it
+  was made. Its line is `billStatus`. Closing keeps the bill, with Resume.
+  On both screens spacing that tightens where there is little height is
+  `short:` (globals.css), which knows a laptop's dialog from its window.
 - A header whose title is a stretch of time is `TitleHeader` (Activity,
   Insights; Budgets keeps its name and has the month under it). A total that is also a button is `TotalChip`, bars to slide along
   are `BarStrip` with `useBarSlide`, and a category with its amount and bar is

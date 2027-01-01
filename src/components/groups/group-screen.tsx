@@ -22,6 +22,7 @@ import {
   leaveGroup,
   renameGroup,
 } from "@/actions/groups";
+import { onResumeBill } from "@/components/groups/bill-form";
 import { BalanceChart } from "@/components/groups/balance-chart";
 import type { MoreChoice } from "@/components/groups/more-sheet";
 import type { SettlePreset } from "@/components/groups/settle-sheet";
@@ -211,6 +212,20 @@ export function GroupScreen({
   // A day says no month of its own, so once one is not from this month they
   // all stand under theirs.
   const months = days.some((day) => day.key.slice(0, 7) !== today.slice(0, 7));
+
+  const billOpen = React.useRef(false);
+  billOpen.current = adding || editingBill !== null;
+  // A bill that was closed unsaved: the screen it was on, again.
+  React.useEffect(
+    () =>
+      onResumeBill(group.id, (kept) => {
+        if (billOpen.current) return false;
+        if (kept.editing) setEditingBill(kept.editing);
+        else setAdding(true);
+        return true;
+      }),
+    [group.id],
+  );
 
   function settle(next?: SettlePreset) {
     setPreset(next);
@@ -549,7 +564,7 @@ export function GroupScreen({
           setAdding(false);
           setEditingBill(null);
         }}
-        groupId={group.id}
+        group={group}
         members={choices}
         today={today}
         posting={posting}
@@ -686,7 +701,11 @@ function ItemSheet({
       description={
         item?.kind === "bill"
           ? `${who(members.get(item.bill.paidBy))} paid on ${dayOf(item.bill.spentOn)}, split ${
-              item.bill.split === "equal" ? "equally" : "by amount"
+              item.bill.split === "equal"
+                ? "equally"
+                : item.bill.shares.some((share) => share.parts !== null)
+                  ? "by shares"
+                  : "by amount"
             }`
           : item
             ? `${who(members.get(item.settlement.fromMember))} paid ${who(
@@ -802,6 +821,8 @@ function BillShares({
               </>
             ) : bill.split === "equal" ? (
               "Equal shares"
+            ) : shares.some((share) => share.parts !== null) ? (
+              "By shares"
             ) : (
               "By amount"
             )}

@@ -14,6 +14,7 @@ import ArrowLeft02Icon from "@hugeicons/core-free-icons/ArrowLeft02Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import ArrowRight02Icon from "@hugeicons/core-free-icons/ArrowRight02Icon";
 import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
+import DivideSignCircleIcon from "@hugeicons/core-free-icons/DivideSignCircleIcon";
 import BalanceScaleIcon from "@hugeicons/core-free-icons/BalanceScaleIcon";
 import BankIcon from "@hugeicons/core-free-icons/BankIcon";
 import Bicycle01Icon from "@hugeicons/core-free-icons/Bicycle01Icon";
@@ -259,6 +260,7 @@ export const RefreshCw = icon("RefreshCw", RefreshIcon);
 export const Repeat = icon("Repeat", RepeatIcon);
 
 export const RotateCcw = icon("RotateCcw", RotateCcwIcon);
+export const Divide = icon("Divide", DivideSignCircleIcon);
 export const Scale = icon("Scale", BalanceScaleIcon);
 export const Search = icon("Search", Search01Icon);
 export const Settings = icon("Settings", Settings01Icon);
