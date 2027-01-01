@@ -22,7 +22,7 @@ const ALLOWED: Record<string, string[]> = {
   // Centres an 11px dot on the first line of its text.
   "src/app/(app)/recurring/[id]/page.tsx": ["mt-[7px]"],
   // Centres a 24px line in the note's 44px field.
-  "src/components/records/record-sheet.tsx": ["py-2.5"],
+  "src/components/shared/entry-screen.tsx": ["py-2.5"],
 };
 
 function toPixels(value: string): number {

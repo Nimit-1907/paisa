@@ -10,6 +10,13 @@
  */
 @custom-variant on-side (@media (orientation: landscape) and (max-height: 500px));
 @custom-variant too-short (@media (orientation: portrait) and (max-height: 629px));
+/* Less room round things. On a laptop the screen is a dialog, shorter than
+   its window, so a taller window counts as short there. */
+@custom-variant short {
+  @media (max-height: 760px), (min-width: 1024px) and (max-height: 940px) {
+    @slot;
+  }
+}
 
 /*
  * `hoverable:`, hover styles, only where there is a pointer to hover with.

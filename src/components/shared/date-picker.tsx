@@ -873,13 +873,16 @@ function WhenPanel({
   id,
   day,
   time,
+  max,
   onDay,
   onTime,
   onDone,
 }: {
   id: string;
   day: string;
-  time: string;
+  /** Null where the day is all there is to choose. */
+  time: string | null;
+  max?: string;
   /** `picked` is false while a date is being typed. */
   onDay: (day: string, picked: boolean) => void;
   onTime: (time: string) => void;
@@ -919,6 +922,7 @@ function WhenPanel({
           id={`${id}-typed`}
           label="Date"
           value={day}
+          max={max}
           focusOnMount
           onDate={(next) => onDay(next, false)}
         />
@@ -954,17 +958,22 @@ function WhenPanel({
         className="mt-1"
         selected={day}
         today={today}
+        max={max}
         onSelect={(next) => onDay(next, true)}
       />
 
       <div className="mt-2 flex items-start gap-2 border-t pt-3">
-        <TimeInput
-          id={`${id}-time`}
-          narrow
-          className="min-w-0 flex-1"
-          value={time}
-          onChange={onTime}
-        />
+        {time === null ? (
+          <span className="flex-1" />
+        ) : (
+          <TimeInput
+            id={`${id}-time`}
+            narrow
+            className="min-w-0 flex-1"
+            value={time}
+            onChange={onTime}
+          />
+        )}
         <Button type="button" size="touch" onClick={onDone}>
           Done
         </Button>
@@ -979,18 +988,23 @@ function WhenPanel({
  * For Add Record. The time is already now, and rarely the question, so it
  * is in the panel under the calendar and in the button's accessible name
  * rather than a second button on the row. Picking a day closes the panel.
+ * With `dayOnly` there is no time at all: a group's bill has only a day.
  */
 export function DateTimeButton({
   id,
   value,
   onChange,
   invalid = false,
+  dayOnly = false,
+  max,
 }: {
   id: string;
-  /** Local `yyyy-mm-ddThh:mm`. */
+  /** Local `yyyy-mm-ddThh:mm`, or `yyyy-mm-dd` with `dayOnly`. */
   value: string;
   onChange: (next: string) => void;
   invalid?: boolean;
+  dayOnly?: boolean;
+  max?: string;
 }) {
   const [open, setOpen] = React.useState(false);
   const today = useToday();
@@ -998,18 +1012,23 @@ export function DateTimeButton({
   const day = rawDay || today;
   const time = rawTime.slice(0, 5) || "00:00";
   const dayLabel = dayButtonLabel(day, today);
+  const name = dayOnly ? "Date" : "Date and time";
 
   return (
     <PickerSurface
       open={open}
       onOpenChange={setOpen}
-      label="Date and time"
+      label={name}
       side="top"
       trigger={
         <button
           type="button"
           id={id}
-          aria-label={`${dayLabel}, ${clockLabel(time)}. Date and time`}
+          aria-label={
+            dayOnly
+              ? `${dayLabel}. ${name}`
+              : `${dayLabel}, ${clockLabel(time)}. ${name}`
+          }
           className={cn(
             "text-text hoverable:bg-surface first:rounded-l-card last:rounded-r-card pressable flex h-12 shrink-0 grow [@media(max-height:700px)]:h-11 items-center justify-center gap-2 px-2 text-sm font-semibold",
             "focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]",
@@ -1025,9 +1044,10 @@ export function DateTimeButton({
       <WhenPanel
         id={id}
         day={day}
-        time={time}
+        time={dayOnly ? null : time}
+        max={max}
         onDay={(next, picked) => {
-          onChange(`${next}T${time}`);
+          onChange(dayOnly ? next : `${next}T${time}`);
           if (picked) setOpen(false);
         }}
         onTime={(next) => onChange(`${day}T${next}`)}

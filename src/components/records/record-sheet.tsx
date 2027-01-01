@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { ArrowLeftRight, Trash2, TriangleAlert, X } from "@/components/icons";
+import { ArrowLeftRight, Trash2, X } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import type { SavedTransaction } from "@/actions/transactions";
@@ -15,8 +15,18 @@ import { DynamicIcon } from "@/components/shared/dynamic-icon";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { AmountKeypad } from "@/components/shared/amount-keypad";
 import { DateTimeButton } from "@/components/shared/date-picker";
-import { FullScreenSheet } from "@/components/shared/full-screen-sheet";
-import { useVioletBar } from "@/components/status-bar";
+import {
+  EntryBody,
+  EntryHead,
+  EntryKeys,
+  EntryLine,
+  EntryMain,
+  EntryNote,
+  EntryRow,
+  EntrySave,
+  EntryScreen,
+  ON_HERO,
+} from "@/components/shared/entry-screen";
 import { AccountPicker } from "@/components/shared/picker-button";
 import {
   type AccountOption,
@@ -53,7 +63,6 @@ import {
   DetailsButton,
   PayeeTagsSheet,
 } from "@/components/records/payee-tags-sheet";
-import { Spinner } from "@/components/ui/spinner";
 
 export type { AccountOption, CategoryOption };
 
@@ -119,10 +128,6 @@ type KeptEntry = {
 
 const KEPT_TOAST = "record-kept";
 const STATUS_ID = "entry-status";
-
-/** A ghost button on the violet: its own hover and focus colours. */
-const ON_HERO =
-  "text-on-hero hover:text-on-hero hover:bg-black/15 focus-visible:outline-on-hero";
 
 export type RecordSubmit = (
   values: {
@@ -204,7 +209,6 @@ export function RecordSheet({
   /** False when the balance lookup failed, so the overdraw check cannot run. */
   balancesKnown?: boolean;
 }) {
-  useVioletBar(open);
   const currency = useCurrency();
   const editing = draft ?? null;
 
@@ -856,437 +860,363 @@ export function RecordSheet({
     }
   }
 
-  // One line that grows with what is in it. Measured rather than left to
-  // `field-sizing: content`, which iOS before 26 does not have: there a
-  // long note would sit in a one-line box with most of it out of sight.
   const noteNode = React.useRef<HTMLTextAreaElement | null>(null);
-  const fitNote = React.useCallback((node: HTMLTextAreaElement | null) => {
-    noteNode.current = node;
-    growToFit(node);
-  }, []);
-  React.useLayoutEffect(() => growToFit(noteNode.current), [note]);
 
   return (
     // rubric:allow COR-BUG the reviewer found no concrete failure in the error routing here (approved by the user)
-    <FullScreenSheet
+    <EntryScreen
       open={open}
       onOpenChange={requestClose}
       title={editingId ? `Edit ${type}` : "Add record"}
       initialFocus={editingId ? undefined : amountRef}
-      // The violet runs to the top edge, notch included.
-      className="on-ground overflow-hidden pt-0 lg:py-0"
-    >
-      {/*
-        In the order a record is told: what kind, how much and for whom, on
-        what, from where and when. The amount is the largest thing here and
-        Save is under the thumb.
+      over={
+        <>
+          <PayeeTagsSheet
+            open={payeeTagsOpen}
+            onOpenChange={setPayeeTagsOpen}
+            payee={payee}
+            tags={tags}
+            payeeHints={payeeHints}
+            tagNames={tagNames}
+            type={type}
+            onDone={(next) => {
+              setPayee(next.payee);
+              setTags(next.tags);
+            }}
+          />
 
-        Upright, both wrappers are `contents` and it is one column where only
-        the middle can scroll. On its side a phone is 360px tall, so there it
-        splits: what the record is on the left, the keypad and Save on the
-        right. Upright but too short for all of it, the whole screen scrolls
-        and Save stays at the bottom.
-      */}
-      <div className="on-side:flex-row too-short:overflow-y-auto flex min-h-0 flex-1 flex-col">
-        <div className="on-side:flex on-side:min-h-0 on-side:flex-1 on-side:flex-col on-side:overflow-y-auto contents">
-          <div className="bg-hero text-on-hero rounded-b-sheet relative z-10 shrink-0 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 text-center [@media(max-height:700px)]:pb-1">
-            <header className="-mx-2 flex min-h-11 items-center justify-between gap-1">
-              <Button
-                variant="ghost"
-                size="icon-touch"
-                className={ON_HERO}
-                aria-label="Cancel"
-                onClick={() => requestClose(false)}
-                disabled={saving}
-              >
-                <X className="size-6" aria-hidden="true" />
-              </Button>
-              {/*
+          <ConfirmDialog
+            open={deleteOpen}
+            onOpenChange={setDeleteOpen}
+            title="Delete this record?"
+            description={
+              amountLabel
+                ? `${amountLabel} will be removed from your records. You can undo this straight away.`
+                : "It will be removed from your records. You can undo this straight away."
+            }
+            confirmLabel="Delete"
+            onConfirm={() => {
+              setDeleteOpen(false);
+              onOpenChange(false);
+              if (editingId && onDelete) void onDelete(editingId);
+            }}
+          />
+        </>
+      }
+    >
+      <EntryMain>
+        <EntryHead>
+          <header className="-mx-2 flex min-h-11 items-center justify-between gap-1">
+            <Button
+              variant="ghost"
+              size="icon-touch"
+              className={ON_HERO}
+              aria-label="Cancel"
+              onClick={() => requestClose(false)}
+              disabled={saving}
+            >
+              <X className="size-6" aria-hidden="true" />
+            </Button>
+            {/*
                 Only a new record picks its type. An edit changes the details
                 of the expense, income or transfer it already is; turning one
                 into another is a delete and a new record, and the database
                 refuses it (transactions_type_fixed).
               */}
-              {editingId ? (
-                <p className="text-lg font-extrabold">Edit {type}</p>
-              ) : (
-                <TypeTabs
-                  tone="hero"
-                  value={type}
-                  onChange={(next) => {
-                    setType(next);
-                    // The category is cleared on any change of type: it
-                    // belongs to one kind, so an expense category left behind
-                    // when switching to Income would be submitted invisibly.
-                    setCategoryId("");
-                    setCategoryGuessed(false);
-                    setError(null);
-                    setErrorField(null);
-                    // The account moves to the one this type last used,
-                    // unless the person chose one, which stays.
-                    const moved = guessAccounts({
-                      type: next,
-                      last: entryDefaults?.lastAccounts ?? NO_LAST_ACCOUNTS,
-                      activeAccountIds: accounts.map((option) => option.id),
-                      current: { accountId, toAccountId: "" },
-                      chosenByHand: accountChosen || card !== null,
-                    });
-                    setAccountId(moved.accountId);
-                    setToAccountId(moved.toAccountId);
-                  }}
-                />
-              )}
-              {editingId && onDelete ? (
-                <Button
-                  variant="ghost"
-                  size="icon-touch"
-                  className={ON_HERO}
-                  aria-label="Delete"
-                  disabled={saving}
-                  // Confirmed, unlike the swipe and the row menu: this is a
-                  // form somebody opened to change a record, and a stray tap
-                  // costs the edit as well as the record.
-                  onClick={() => setDeleteOpen(true)}
-                >
-                  <Trash2 className="size-5" aria-hidden="true" />
-                </Button>
-              ) : editing?.receipt ? (
-                <ReceiptButton picture={editing.receipt} />
-              ) : (
-                // Keeps the pills in the middle, where there is room to.
-                <span aria-hidden="true" className="w-11 max-[345px]:hidden" />
-              )}
-            </header>
-
-            <AmountDisplay
-              value={amount}
-              onChange={changeAmount}
-              replaceNext={amountPrefilled}
-              tone={type}
-              layout="hero"
-              keypad="none"
-              onHero
-              describedBy={STATUS_ID}
-              invalid={errorField === "amount"}
-              shaking={shaking}
-              inputRef={amountRef}
-              onEnter={requestSave}
-            />
-
-            <div className="flex min-h-6 items-center justify-center gap-1 text-sm">
-              <p
-                id={STATUS_ID}
-                role={problem ? "alert" : "status"}
-                className={cn(
-                  "flex min-w-0 items-center gap-1",
-                  !told &&
-                    status.tone === "warning" &&
-                    "bg-background text-expense rounded-control px-2 py-0.5 font-semibold",
-                )}
+            {editingId ? (
+              <p className="text-lg font-extrabold">Edit {type}</p>
+            ) : (
+              <TypeTabs
+                tone="hero"
+                value={type}
+                onChange={(next) => {
+                  setType(next);
+                  // The category is cleared on any change of type: it
+                  // belongs to one kind, so an expense category left behind
+                  // when switching to Income would be submitted invisibly.
+                  setCategoryId("");
+                  setCategoryGuessed(false);
+                  setError(null);
+                  setErrorField(null);
+                  // The account moves to the one this type last used,
+                  // unless the person chose one, which stays.
+                  const moved = guessAccounts({
+                    type: next,
+                    last: entryDefaults?.lastAccounts ?? NO_LAST_ACCOUNTS,
+                    activeAccountIds: accounts.map((option) => option.id),
+                    current: { accountId, toAccountId: "" },
+                    chosenByHand: accountChosen || card !== null,
+                  });
+                  setAccountId(moved.accountId);
+                  setToAccountId(moved.toAccountId);
+                }}
+              />
+            )}
+            {editingId && onDelete ? (
+              <Button
+                variant="ghost"
+                size="icon-touch"
+                className={ON_HERO}
+                aria-label="Delete"
+                disabled={saving}
+                // Confirmed, unlike the swipe and the row menu: this is a
+                // form somebody opened to change a record, and a stray tap
+                // costs the edit as well as the record.
+                onClick={() => setDeleteOpen(true)}
               >
-                {!told && status.tone === "warning" ? (
-                  <TriangleAlert
-                    className="size-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                ) : null}
-                <span className="min-w-0">
-                  {told ? told.text : status.text}
-                </span>
-              </p>
-              {told ? (
+                <Trash2 className="size-5" aria-hidden="true" />
+              </Button>
+            ) : editing?.receipt ? (
+              <ReceiptButton picture={editing.receipt} />
+            ) : (
+              // Keeps the pills in the middle, where there is room to.
+              <span aria-hidden="true" className="w-11 max-[345px]:hidden" />
+            )}
+          </header>
+
+          <AmountDisplay
+            value={amount}
+            onChange={changeAmount}
+            replaceNext={amountPrefilled}
+            tone={type}
+            layout="hero"
+            keypad="none"
+            onHero
+            describedBy={STATUS_ID}
+            invalid={errorField === "amount"}
+            shaking={shaking}
+            inputRef={amountRef}
+            onEnter={requestSave}
+          />
+
+          <EntryLine
+            id={STATUS_ID}
+            text={told ? told.text : status.text}
+            tone={status.tone}
+            alert={Boolean(problem)}
+            undo={
+              told
+                ? { busy: undoing, onUndo: () => void undoSent() }
+                : undefined
+            }
+          />
+
+          <EntryNote
+            id="note"
+            aria-label="Note"
+            inputRef={noteNode}
+            value={note}
+            onChange={changeNote}
+            onFocus={() => setNoteFocused(true)}
+            onBlur={() => setNoteFocused(false)}
+            placeholder="Add a note"
+            maxLength={500}
+          />
+
+          {noteMatches.length > 0 ? (
+            // Over what is below rather than pushing it down: the keyboard
+            // is up, and this is the strip of screen left above it.
+            <div
+              role="group"
+              aria-label="Earlier notes"
+              className="bg-background text-text absolute inset-x-0 top-full flex gap-2 overflow-x-auto border-b px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {noteMatches.map((entry) => (
                 <button
+                  key={entry.note}
                   type="button"
-                  aria-label={`Undo: ${told.text}`}
-                  disabled={undoing}
-                  onClick={() => void undoSent()}
-                  className="focus-visible:outline-on-hero -my-3 h-11 shrink-0 px-2 font-semibold underline underline-offset-2"
+                  // Keeps the note focused, so the chips do not vanish
+                  // between the press and the click.
+                  onPointerDown={(event) => event.preventDefault()}
+                  onClick={() => {
+                    changeNote(entry.note);
+                    noteNode.current?.blur();
+                  }}
+                  className={cn(
+                    PRESSABLE,
+                    "bg-surface-muted hoverable:bg-hairline flex h-11 max-w-[16rem] shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold",
+                  )}
                 >
-                  Undo
+                  {entry.categoryId ? (
+                    <DynamicIcon
+                      name={
+                        categories.find(({ id }) => id === entry.categoryId)
+                          ?.icon ?? null
+                      }
+                      className="size-4 shrink-0"
+                    />
+                  ) : null}
+                  <span className="truncate">{entry.note}</span>
                 </button>
-              ) : null}
+              ))}
             </div>
+          ) : null}
+        </EntryHead>
 
-            {/*
-              One line that grows, so a long note is still all there. It is
-              text, so it is the one field here that raises the device
-              keyboard, and the keyboard's Done puts it away again.
-            */}
-            <textarea
-              ref={fitNote}
-              id="note"
-              aria-label="Note"
-              rows={1}
-              value={note}
-              onChange={(event) => changeNote(event.target.value)}
-              onFocus={() => setNoteFocused(true)}
-              onBlur={() => setNoteFocused(false)}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter" || event.shiftKey) return;
-                event.preventDefault();
-                event.currentTarget.blur();
-              }}
-              enterKeyHint="done"
-              placeholder="Add a note"
-              maxLength={500}
-              autoComplete="off"
-              className="placeholder:text-on-hero/85 focus-visible:outline-on-hero rounded-control block focus-visible:-outline-offset-4 max-h-20 min-h-11 [@media(max-height:700px)]:-mt-1 w-full resize-none bg-transparent px-3 py-2.5 text-center text-base"
-            />
-
-            {noteMatches.length > 0 ? (
-              // Over what is below rather than pushing it down: the keyboard
-              // is up, and this is the strip of screen left above it.
-              <div
-                role="group"
-                aria-label="Earlier notes"
-                className="bg-background text-text absolute inset-x-0 top-full flex gap-2 overflow-x-auto border-b px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-              >
-                {noteMatches.map((entry) => (
-                  <button
-                    key={entry.note}
-                    type="button"
-                    // Keeps the note focused, so the chips do not vanish
-                    // between the press and the click.
-                    onPointerDown={(event) => event.preventDefault()}
-                    onClick={() => {
-                      changeNote(entry.note);
-                      noteNode.current?.blur();
-                    }}
-                    className={cn(
-                      PRESSABLE,
-                      "bg-surface-muted hoverable:bg-hairline flex h-11 max-w-[16rem] shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold",
-                    )}
-                  >
-                    {entry.categoryId ? (
-                      <DynamicIcon
-                        name={
-                          categories.find(({ id }) => id === entry.categoryId)
-                            ?.icon ?? null
-                        }
-                        className="size-4 shrink-0"
-                      />
-                    ) : null}
-                    <span className="truncate">{entry.note}</span>
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-
-          <div className="on-side:flex-none on-side:gap-2 on-side:overflow-visible too-short:flex-none too-short:gap-2 too-short:overflow-visible flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-4 py-2 [@media(max-height:700px)]:gap-1 [@media(max-height:700px)]:py-1">
-            {!editing && quickAdds.length > 0 && type === "expense" ? (
-              /*
+        <EntryBody>
+          {!editing && quickAdds.length > 0 && type === "expense" ? (
+            /*
                 The usual ones, where there is room for them: Home has them
                 too. A tap fills the form, because the amount is the usual
                 one and not necessarily today's; a hold saves it as it is.
               */
-              <div
-                role="group"
-                aria-label="Quick add"
-                className="-mx-4 flex shrink-0 gap-2 overflow-x-auto px-4 [scrollbar-width:none] lg:hidden [@media(max-height:799px)]:hidden [&::-webkit-scrollbar]:hidden"
-              >
-                {quickAdds.map((quick) => (
-                  <QuickAddChip
-                    key={`${quick.categoryId}-${quick.amount}-${quick.accountId}`}
-                    quick={quick}
-                    tint={tints.get(quick.categoryId) ?? quick.tint}
-                    label={formatWith(currency, BigInt(quick.amount), {
-                      signDisplay: "never",
-                      whole: true,
-                    })}
-                    onFill={() => fillFromChip(quick)}
-                    // A hold over a half-typed record fills the form, as a
-                    // tap would, rather than saving the chip and throwing
-                    // the typed amount, note and date away unasked.
-                    onSave={() =>
-                      changed ? fillFromChip(quick) : void quickSave(quick)
-                    }
-                  />
-                ))}
-              </div>
-            ) : null}
+            <div
+              role="group"
+              aria-label="Quick add"
+              className="-mx-4 flex shrink-0 gap-2 overflow-x-auto px-4 [scrollbar-width:none] lg:hidden [@media(max-height:799px)]:hidden [&::-webkit-scrollbar]:hidden"
+            >
+              {quickAdds.map((quick) => (
+                <QuickAddChip
+                  key={`${quick.categoryId}-${quick.amount}-${quick.accountId}`}
+                  quick={quick}
+                  tint={tints.get(quick.categoryId) ?? quick.tint}
+                  label={formatWith(currency, BigInt(quick.amount), {
+                    signDisplay: "never",
+                    whole: true,
+                  })}
+                  onFill={() => fillFromChip(quick)}
+                  // A hold over a half-typed record fills the form, as a
+                  // tap would, rather than saving the chip and throwing
+                  // the typed amount, note and date away unasked.
+                  onSave={() =>
+                    changed ? fillFromChip(quick) : void quickSave(quick)
+                  }
+                />
+              ))}
+            </div>
+          ) : null}
 
-            {type === "transfer" ? (
-              /*
+          {type === "transfer" ? (
+            /*
                 From, swap, To, each with what it holds now and after.
                 Picking the wrong way round is the mistake people make here,
                 and the swap fixes it in one tap.
               */
-              <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2">
-                <AccountPicker
-                  id="from-account"
-                  look="card"
-                  label="From"
-                  accounts={accounts}
-                  value={accountId}
-                  detail={
-                    <BalanceChange
-                      now={balanceOf(accountId)}
-                      by={-minor}
-                      say={say}
-                    />
-                  }
-                  onChange={(id) => {
-                    // Picking the current To as From reverses the transfer.
-                    const next = chooseFrom(
-                      id,
-                      { accountId, toAccountId },
-                      accounts.map((option) => option.id),
-                    );
-                    chooseAccount(next.accountId);
-                    setToAccountId(next.toAccountId);
-                    clearError("accountId");
-                  }}
-                  invalid={errorField === "accountId"}
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-touch"
-                  className="bg-surface rounded-full"
-                  aria-label="Swap the two accounts"
-                  disabled={!accountId || !toAccountId}
-                  onClick={() => {
-                    const from = accountId;
-                    chooseAccount(toAccountId);
-                    setToAccountId(from);
-                  }}
-                >
-                  <ArrowLeftRight className="size-5" aria-hidden="true" />
-                </Button>
-                <AccountPicker
-                  id="to-account"
-                  look="card"
-                  label="To"
-                  accounts={accounts.filter(
-                    (option) => option.id !== accountId,
-                  )}
-                  value={toAccountId}
-                  detail={
-                    <BalanceChange
-                      now={balanceOf(toAccountId)}
-                      by={minor}
-                      say={say}
-                    />
-                  }
-                  onChange={(id) => {
-                    setToAccountId(id);
-                    clearError("toAccountId");
-                  }}
-                  invalid={errorField === "toAccountId"}
-                />
-              </div>
-            ) : (
-              <CategoryChoices
-                id="category"
-                categories={visibleCategories}
-                value={categoryId}
-                onChange={chooseCategory}
-                invalid={errorField === "categoryId"}
-                shaking={shakingCategory}
-              />
-            )}
-
-            <div className="panel rounded-card [&>*+*]:before:bg-hairline flex shrink-0 [&>*+*]:relative [&>*+*]:before:absolute [&>*+*]:before:inset-y-3 [&>*+*]:before:left-0 [&>*+*]:before:w-px">
-              {type === "transfer" ? null : (
-                <AccountPicker
-                  id="account"
-                  look="chip"
-                  label="Account"
-                  accounts={accounts}
-                  value={accountId}
-                  onChange={(id) => {
-                    chooseAccount(id);
-                    clearError("accountId");
-                  }}
-                  invalid={errorField === "accountId"}
-                />
-              )}
-              <DateTimeButton
-                id="occurred-at"
-                value={occurredAt}
-                onChange={(next) => {
-                  setOccurredAt(next);
-                  clearError("occurredAt");
+            <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2">
+              <AccountPicker
+                id="from-account"
+                look="card"
+                label="From"
+                accounts={accounts}
+                value={accountId}
+                detail={
+                  <BalanceChange
+                    now={balanceOf(accountId)}
+                    by={-minor}
+                    say={say}
+                  />
+                }
+                onChange={(id) => {
+                  // Picking the current To as From reverses the transfer.
+                  const next = chooseFrom(
+                    id,
+                    { accountId, toAccountId },
+                    accounts.map((option) => option.id),
+                  );
+                  chooseAccount(next.accountId);
+                  setToAccountId(next.toAccountId);
+                  clearError("accountId");
                 }}
-                invalid={errorField === "occurredAt"}
+                invalid={errorField === "accountId"}
               />
-              <DetailsButton
-                payee={type === "transfer" ? "" : payee}
-                tags={tags}
-                onOpen={() => setPayeeTagsOpen(true)}
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-touch"
+                className="bg-surface rounded-full"
+                aria-label="Swap the two accounts"
+                disabled={!accountId || !toAccountId}
+                onClick={() => {
+                  const from = accountId;
+                  chooseAccount(toAccountId);
+                  setToAccountId(from);
+                }}
+              >
+                <ArrowLeftRight className="size-5" aria-hidden="true" />
+              </Button>
+              <AccountPicker
+                id="to-account"
+                look="card"
+                label="To"
+                accounts={accounts.filter((option) => option.id !== accountId)}
+                value={toAccountId}
+                detail={
+                  <BalanceChange
+                    now={balanceOf(toAccountId)}
+                    by={minor}
+                    say={say}
+                  />
+                }
+                onChange={(id) => {
+                  setToAccountId(id);
+                  clearError("toAccountId");
+                }}
+                invalid={errorField === "toAccountId"}
               />
             </div>
-          </div>
-        </div>
+          ) : (
+            <CategoryChoices
+              id="category"
+              categories={visibleCategories}
+              value={categoryId}
+              onChange={chooseCategory}
+              invalid={errorField === "categoryId"}
+              shaking={shakingCategory}
+            />
+          )}
 
-        <div className="on-side:flex on-side:min-h-0 on-side:w-[min(22rem,48%)] on-side:flex-col on-side:overflow-y-auto contents">
-          <AmountKeypad
-            value={amount}
-            onChange={changeAmount}
-            replace={amountPrefilled}
-            decimals={currency.decimals}
-            className="shrink-0 px-4"
-          />
+          <EntryRow>
+            {type === "transfer" ? null : (
+              <AccountPicker
+                id="account"
+                look="chip"
+                label="Account"
+                accounts={accounts}
+                value={accountId}
+                onChange={(id) => {
+                  chooseAccount(id);
+                  clearError("accountId");
+                }}
+                invalid={errorField === "accountId"}
+              />
+            )}
+            <DateTimeButton
+              id="occurred-at"
+              value={occurredAt}
+              onChange={(next) => {
+                setOccurredAt(next);
+                clearError("occurredAt");
+              }}
+              invalid={errorField === "occurredAt"}
+            />
+            <DetailsButton
+              payee={type === "transfer" ? "" : payee}
+              tags={tags}
+              onOpen={() => setPayeeTagsOpen(true)}
+            />
+          </EntryRow>
+        </EntryBody>
+      </EntryMain>
 
-          <footer className="bg-background sticky bottom-0 z-10 flex shrink-0 gap-2 px-4 pt-1 pb-1">
-            {!editing ? (
-              <Button
-                variant="secondary"
-                className={cn(
-                  "h-13.5 w-[4.25rem] shrink-0 px-0 text-sm leading-tight whitespace-normal",
-                  ready ? "bg-accent-soft text-accent" : "bg-surface",
-                )}
-                onClick={() => void save(true)}
-                disabled={saving}
-                title="Save this record and start another"
-              >
-                Save &amp;&nbsp;new
-              </Button>
-            ) : null}
-            <Button
-              className="bg-cta text-on-cta h-13.5 min-w-0 flex-1 text-base"
-              onClick={requestSave}
-              disabled={saving}
-            >
-              {saving ? <Spinner /> : null}
-              <span className="min-w-0 truncate">{saveLabel}</span>
-            </Button>
-          </footer>
-        </div>
-      </div>
+      <EntryKeys>
+        <AmountKeypad
+          value={amount}
+          onChange={changeAmount}
+          replace={amountPrefilled}
+          decimals={currency.decimals}
+          className="shrink-0 px-4"
+        />
 
-      <PayeeTagsSheet
-        open={payeeTagsOpen}
-        onOpenChange={setPayeeTagsOpen}
-        payee={payee}
-        tags={tags}
-        payeeHints={payeeHints}
-        tagNames={tagNames}
-        type={type}
-        onDone={(next) => {
-          setPayee(next.payee);
-          setTags(next.tags);
-        }}
-      />
-
-      <ConfirmDialog
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
-        title="Delete this record?"
-        description={
-          amountLabel
-            ? `${amountLabel} will be removed from your records. You can undo this straight away.`
-            : "It will be removed from your records. You can undo this straight away."
-        }
-        confirmLabel="Delete"
-        onConfirm={() => {
-          setDeleteOpen(false);
-          onOpenChange(false);
-          if (editingId && onDelete) void onDelete(editingId);
-        }}
-      />
-    </FullScreenSheet>
+        <EntrySave
+          ready={ready}
+          saving={saving}
+          onSave={requestSave}
+          onSaveNew={editing ? undefined : () => void save(true)}
+        >
+          {saveLabel}
+        </EntrySave>
+      </EntryKeys>
+    </EntryScreen>
   );
 }
 
@@ -1391,11 +1321,4 @@ function QuickAddChip({
       </span>
     </button>
   );
-}
-
-/** Sets a textarea to the height of its own text; `max-h` still caps it. */
-function growToFit(node: HTMLTextAreaElement | null) {
-  if (!node) return;
-  node.style.height = "auto";
-  node.style.height = `${node.scrollHeight}px`;
 }
