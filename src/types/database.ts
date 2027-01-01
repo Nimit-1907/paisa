@@ -425,17 +425,23 @@ export type Database = {
         Row: {
           amount: number
           bill_id: string
+          filled: boolean
           member_id: string
+          parts: number | null
         }
         Insert: {
           amount: number
           bill_id: string
+          filled?: boolean
           member_id: string
+          parts?: number | null
         }
         Update: {
           amount?: number
           bill_id?: string
+          filled?: boolean
           member_id?: string
+          parts?: number | null
         }
         Relationships: [
           {

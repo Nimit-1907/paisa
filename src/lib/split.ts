@@ -35,6 +35,64 @@ export function splitOrder(
   return [...sorted.slice(start), ...sorted.slice(0, start)];
 }
 
+/** How a bill is divided: the same each, typed amounts, or parts. */
+export type SplitMode = "equal" | "amounts" | "parts";
+
+/**
+ * What each person's share comes to, and what is left over.
+ *
+ * With amounts, only those who differ are typed and everyone else shares
+ * the rest. `left` is above zero while some of the bill is nobody's, below
+ * it when the typed amounts pass the bill, and zero when it can be saved.
+ * Odd paise go round in `splitOrder`, as in an equal split.
+ */
+export function divideBill({
+  mode,
+  ids,
+  total,
+  day,
+  typed,
+  parts,
+}: {
+  mode: SplitMode;
+  /** Who it is for. */
+  ids: string[];
+  total: bigint;
+  day: string;
+  /** Typed amounts; somebody without one shares the rest. */
+  typed: ReadonlyMap<string, bigint>;
+  /** Parts each; somebody without any has one. */
+  parts: ReadonlyMap<string, number>;
+}): { shares: Map<string, bigint>; left: bigint } {
+  const order = splitOrder(ids, total, day);
+  if (order.length === 0) return { shares: new Map(), left: total };
+
+  if (mode === "parts") {
+    const of = (id: string) => BigInt(parts.get(id) ?? 1);
+    const all = order.reduce((sum, id) => sum + of(id), 0n);
+    const shares = new Map(order.map((id) => [id, (total * of(id)) / all]));
+    let odd = total - [...shares.values()].reduce((a, b) => a + b, 0n);
+    for (const id of order) {
+      if (odd === 0n) break;
+      shares.set(id, shares.get(id)! + 1n);
+      odd -= 1n;
+    }
+    return { shares, left: 0n };
+  }
+
+  const fixed = mode === "amounts" ? order.filter((id) => typed.has(id)) : [];
+  const rest = order.filter((id) => !fixed.includes(id));
+  const over = total - fixed.reduce((sum, id) => sum + typed.get(id)!, 0n);
+  const each = equalShares(over > 0n ? over : 0n, rest.length);
+  return {
+    shares: new Map([
+      ...fixed.map((id) => [id, typed.get(id)!] as const),
+      ...rest.map((id, index) => [id, each[index]!] as const),
+    ]),
+    left: over < 0n || rest.length === 0 ? over : 0n,
+  };
+}
+
 /** What is owed between two people: no more than one owes or the other is due. */
 export function owedBetween(fromNet: bigint, toNet: bigint): bigint {
   const owes = fromNet < 0n ? -fromNet : 0n;

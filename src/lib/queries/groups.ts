@@ -36,7 +36,14 @@ export type GroupBill = {
   spentOn: string;
   paidBy: string;
   split: "equal" | "exact";
-  shares: { memberId: string; amount: string }[];
+  shares: {
+    memberId: string;
+    amount: string;
+    /** Its parts, when the bill was split by shares. */
+    parts: number | null;
+    /** Nobody typed it: a part of what the typed ones left. */
+    filled: boolean;
+  }[];
   /** You added it, so it can go in your own records. */
   mine: boolean;
   /** You may change or delete it. */
@@ -133,7 +140,7 @@ export async function getGroup(id: string): Promise<GroupDetail | null> {
     supabase
       .from("split_bills")
       .select(
-        "id, user_id, paid_by, amount, note, spent_on, split, created_at, expense_id, lent_id, version, changed_by, shares:split_shares(member_id, amount)",
+        "id, user_id, paid_by, amount, note, spent_on, split, created_at, expense_id, lent_id, version, changed_by, shares:split_shares(member_id, amount, parts, filled)",
       )
       .eq("group_id", id)
       .order("spent_on", { ascending: false })
@@ -240,6 +247,8 @@ export async function getGroup(id: string): Promise<GroupDetail | null> {
       shares: (row.shares ?? []).map((share) => ({
         memberId: share.member_id,
         amount: fromDb(share.amount).toString(),
+        parts: share.parts,
+        filled: share.filled,
       })),
       mine: row.user_id === user.id,
       canChange: canChange(

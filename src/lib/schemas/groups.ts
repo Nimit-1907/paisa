@@ -72,6 +72,9 @@ const posting = {
   categoryId: uuid.optional(),
 };
 
+/** As the database has it. */
+export const MOST_PARTS = 99;
+
 const billFields = {
   groupId: uuid,
   note: z
@@ -86,7 +89,16 @@ const billFields = {
   split: z.enum(["equal", "exact"]),
   /** Equal: who shares it. Exact: each person's amount, as decimal text. */
   shares: z
-    .array(z.object({ memberId: uuid, amount: z.string().trim().optional() }))
+    .array(
+      z.object({
+        memberId: uuid,
+        amount: z.string().trim().optional(),
+        /** Its parts, when it was split by shares. */
+        parts: z.number().int().min(1).max(MOST_PARTS).optional(),
+        /** Nobody typed it: a part of what the typed ones left. */
+        filled: z.boolean().optional(),
+      }),
+    )
     .min(1, "Split it between at least one person.")
     .max(GROUP_LIMIT),
   ...posting,

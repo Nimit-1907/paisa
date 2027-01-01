@@ -4,6 +4,7 @@ import {
   equalShares,
   owedBetween,
   splitOrder,
+  divideBill,
   groupsTotal,
   suggestPayments,
 } from "@/lib/split";
@@ -180,5 +181,98 @@ describe("groupsTotal", () => {
       partial: true,
     });
     expect(groupsTotal([inr("500"), usd("0")], "INR").partial).toBe(false);
+  });
+});
+
+describe("divideBill", () => {
+  const day = "2026-12-28";
+  const divide = (
+    mode: "equal" | "amounts" | "parts",
+    total: bigint,
+    {
+      typed = {},
+      parts = {},
+      ids = ["a", "b", "c"],
+    }: {
+      typed?: Record<string, bigint>;
+      parts?: Record<string, number>;
+      ids?: string[];
+    } = {},
+  ) => {
+    const { shares, left } = divideBill({
+      mode,
+      ids,
+      total,
+      day,
+      typed: new Map(Object.entries(typed)),
+      parts: new Map(Object.entries(parts)),
+    });
+    return { ...Object.fromEntries(shares), left };
+  };
+
+  it("gives an equal split the shares the database will", () => {
+    const order = splitOrder(["a", "b", "c"], 1000n, day);
+    const { shares } = divideBill({
+      mode: "equal",
+      ids: ["a", "b", "c"],
+      total: 1000n,
+      day,
+      typed: new Map([["a", 5n]]),
+      parts: new Map(),
+    });
+    expect(order.map((id) => shares.get(id))).toEqual(equalShares(1000n, 3));
+  });
+
+  it("shares what is left between those not typed", () => {
+    expect(divide("amounts", 90000n, { typed: { a: 30000n } })).toEqual({
+      a: 30000n,
+      b: 30000n,
+      c: 30000n,
+      left: 0n,
+    });
+  });
+
+  it("says what is missing, or too much", () => {
+    const all = { a: 100n, b: 100n, c: 50n };
+    expect(divide("amounts", 300n, { typed: all }).left).toBe(50n);
+    expect(divide("amounts", 200n, { typed: all }).left).toBe(-50n);
+    expect(divide("amounts", 200n, { typed: { a: 300n } })).toMatchObject({
+      b: 0n,
+      left: -100n,
+    });
+    expect(divide("amounts", 250n, { typed: all }).left).toBe(0n);
+  });
+
+  it("divides by parts, one each unless told", () => {
+    expect(divide("parts", 40000n, { parts: { a: 2 } })).toEqual({
+      a: 20000n,
+      b: 10000n,
+      c: 10000n,
+      left: 0n,
+    });
+  });
+
+  it("always adds up, to the paisa", () => {
+    for (let total = 1n; total < 400n; total += 7n) {
+      for (const mode of ["equal", "amounts", "parts"] as const) {
+        const { shares, left } = divideBill({
+          mode,
+          ids: ["a", "b", "c", "d", "e", "f", "g"],
+          total,
+          day,
+          typed: new Map([["c", 1n]]),
+          parts: new Map([
+            ["a", 3],
+            ["e", 2],
+          ]),
+        });
+        expect(left).toBe(0n);
+        expect([...shares.values()].reduce((a, b) => a + b, 0n)).toBe(total);
+      }
+    }
+  });
+
+  it("leaves all of it when nobody is in", () => {
+    expect(divide("equal", 500n, { ids: [] })).toEqual({ left: 500n });
   });
 });

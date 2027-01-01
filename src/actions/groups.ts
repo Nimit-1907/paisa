@@ -332,7 +332,12 @@ async function billArgs(
     return fail("An amount has to be more than zero.", "amount");
   }
 
-  const shares: { member_id: string; amount?: number }[] = [];
+  const shares: {
+    member_id: string;
+    amount?: number;
+    parts?: number;
+    filled?: boolean;
+  }[] = [];
   for (const share of value.shares) {
     if (value.split === "equal") {
       shares.push({ member_id: share.memberId });
@@ -342,7 +347,12 @@ async function billArgs(
     if (minor === null || minor < 0n) {
       return fail("Each share is an amount of zero or more.", "shares");
     }
-    shares.push({ member_id: share.memberId, amount: toDb(minor) });
+    shares.push({
+      member_id: share.memberId,
+      amount: toDb(minor),
+      ...(share.parts ? { parts: share.parts } : {}),
+      ...(share.filled ? { filled: true } : {}),
+    });
   }
 
   const profile = await getProfile();
