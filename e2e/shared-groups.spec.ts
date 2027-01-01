@@ -1,10 +1,10 @@
-import AxeBuilder from "@axe-core/playwright";
 import { type Page, expect, test } from "@playwright/test";
 
 import { anonClient, deleteDemoRows, demoClient } from "./cleanup";
 import { emailedCode, uniqueEmail } from "./mailpit";
 import { signIn } from "./sign-in";
 import { expectTheme, showTheme } from "./theme";
+import { violationsOn } from "./violations";
 
 /*
  * A group from both sides. The demo user makes one with two names, pays a
@@ -18,15 +18,6 @@ import { expectTheme, showTheme } from "./theme";
 const GROUP = `E2E Group ${Date.now().toString(36).slice(-5)}`;
 const BEN_EMAIL = uniqueEmail();
 const BEN_PASSWORD = "password123";
-const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-
-async function violationsOn(page: Page) {
-  const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-  return results.violations.map((violation) => ({
-    id: violation.id,
-    nodes: violation.nodes.map((node) => node.target.join(" ")),
-  }));
-}
 
 test.beforeAll(makeBen);
 
@@ -128,17 +119,18 @@ test("a group splits a bill, takes a member by link, and settles up", async ({
   // ₹900, equally, paid from an account: ₹600 owed back.
   await page.getByRole("button", { name: "Add bill" }).first().click();
   const sheet = page.getByRole("dialog", { name: "Add a bill" });
-  await sheet.getByLabel("Amount").click();
+  await expect(sheet.getByLabel("Amount")).toBeFocused();
   await page.keyboard.type("900");
   await sheet.getByLabel("What for").fill("Dinner");
+  await expect(sheet.getByText("₹600 owed to you")).toBeVisible();
+  // Whether or not an earlier "Dinner" has already picked its category.
+  await sheet.getByRole("button", { name: /Your share, from/ }).click();
+  const records = page.getByRole("dialog", { name: "In your records" });
   await expect(
-    sheet.getByText(/Your share, ₹300(\.00)?, goes in as spending/),
+    records.getByText("Your ₹300 is spending, the other ₹600 is money lent"),
   ).toBeVisible();
-  await sheet.getByRole("button", { name: /Category/ }).click();
-  await page
-    .getByRole("dialog", { name: "Choose a category" })
-    .getByText("Food", { exact: true })
-    .click();
+  await records.getByText("Food", { exact: true }).click();
+  await records.getByRole("button", { name: "Done", exact: true }).click();
   await sheet.getByRole("button", { name: "Add bill" }).click();
   await expect(page.getByText("Dinner added")).toBeVisible();
   await expect(page.getByText("owed to you", { exact: true })).toBeVisible();
@@ -203,11 +195,7 @@ test("a group splits a bill, takes a member by link, and settles up", async ({
   const edit = page.getByRole("dialog", { name: "Change the bill" });
   await expect(edit.getByLabel("What for")).toHaveValue("Dinner");
   await edit.getByLabel("Amount").fill("1200");
-  // The docked keypad is up over the footer: Done puts it away, as a thumb would.
-  await page.getByRole("button", { name: "Done", exact: true }).click();
-  await expect(
-    edit.getByText(/Your share, ₹400(\.00)?, goes in as spending/),
-  ).toBeVisible();
+  await expect(edit.getByText("₹800 owed to you")).toBeVisible();
   await edit.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Dinner changed")).toBeVisible();
   await expect(page.getByText(/₹500/).first()).toBeVisible();
@@ -283,12 +271,13 @@ test("a group's figures survive two people using it", async ({ page }) => {
   await page.getByRole("button", { name: "Add bill" }).first().click();
   const sheet = page.getByRole("dialog", { name: "Add a bill" });
   await sheet.getByLabel("Amount").fill("900");
-  await page.getByRole("button", { name: "Done", exact: true }).click();
   await sheet.getByLabel("What for").fill("Food");
-  await sheet.getByLabel("In my records, paid from").click();
+  await sheet.getByRole("button", { name: /^Choose a category Your/ }).click();
+  const records = page.getByRole("dialog", { name: "In your records" });
+  await records.getByLabel("Paid from").click();
   await page.getByRole("option", { name: "Leave out of my records" }).click();
-  await sheet.getByRole("button", { name: "Add bill" }).click();
-  await expect(sheet.getByText(/looks the same as Dinner on/)).toBeInViewport({
+  await records.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(sheet.getByText(/^Same as Dinner, .+\?$/)).toBeInViewport({
     ratio: 0.95,
   });
   const anyway = sheet.getByRole("button", { name: "Add anyway" });
@@ -297,7 +286,21 @@ test("a group's figures survive two people using it", async ({ page }) => {
   // Another amount is another bill: the question goes.
   await sheet.getByLabel("Amount").fill("901");
   await expect(anyway).toHaveCount(0);
-  await page.getByRole("button", { name: "Done", exact: true }).click();
+  // One added since this screen was drawn: the database asks instead.
+  const tea = await ben.rpc("add_split_bill", {
+    p_group: groupId,
+    p_amount: 90100,
+    ...dinner,
+    p_note: "Tea",
+  });
+  if (tea.error) throw new Error(tea.error.message);
+  await sheet.getByRole("button", { name: "Add bill" }).click();
+  await expect(
+    sheet.getByText("Somebody just added the same amount"),
+  ).toBeVisible();
+  await expect(anyway).toBeVisible();
+  const gone = await ben.rpc("delete_split_bill", { p_bill: tea.data! });
+  if (gone.error) throw new Error(gone.error.message);
   await sheet.getByRole("button", { name: "Cancel" }).click();
   await expect(sheet).toBeHidden();
 
