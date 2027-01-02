@@ -1,8 +1,8 @@
 # Groups, done properly
 
 Status: steps 1 (safe figures), 2 (the group screen) and 3 (add a bill) are
-live. Of step 4, confirming and reminding are built; UPI waits for a try on a
-real phone. Section 10 has to be answered before step 5.
+live. So is step 4's confirming and reminding. UPI IDs, Copy and the QR code are
+built; the Pay button waits for a try on a real phone. Section 10 has to be answered before step 5.
 Board: https://claude.ai/artifact/GhvEW7bBMKVZ5CZ6f1jxTN
 
 ## Why
@@ -174,14 +174,14 @@ leaves it out, and the payer's own net worth counts it as paid.
 
 Each person may add their UPI ID to their name in a group; anyone in the
 group may add one for a name-only person. Everyone in the group can see it,
-and the field says so. Pay opens `upi://pay` with the ID, name, amount and
-the group's name. Coming back, Paisa asks "Did it go through?": it cannot
-know by itself. Only for groups in INR.
+and the field says so. It goes when the name changes hands, joining or
+leaving, so an ID somebody else typed never stands under a person who uses
+Paisa. Only for groups in INR.
 
-**Known risk:** some UPI apps refuse links to a personal ID or cap them.
-So the same sheet always offers a QR code and Copy UPI ID. This is tried
-on real phones with GPay, PhonePe and Paytm **before** the rest of the UPI
-work. If links fail, QR and copy become the main way.
+Settle up shows it with Copy and a QR code, drawn on the phone. A reminder
+to pay carries yours. A Pay button that opens `upi://pay` is added only if
+those links work from real phones: some UPI apps refuse links to a personal
+ID or cap them.
 
 ### Remind
 

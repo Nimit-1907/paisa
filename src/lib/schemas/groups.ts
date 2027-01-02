@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { UPI_ID } from "@/lib/upi";
+
 const uuid = z.string().uuid();
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date.");
 
@@ -42,6 +44,16 @@ export const addMemberSchema = z.object({ groupId: uuid, name: memberName });
 export const renameMemberSchema = z.object({
   memberId: uuid,
   name: memberName,
+});
+/** Blank takes it away. */
+export const upiIdSchema = z.object({
+  memberId: uuid,
+  upiId: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || UPI_ID.test(value), {
+      message: "A UPI ID looks like name@bank.",
+    }),
 });
 export const memberIdSchema = z.object({ memberId: uuid });
 

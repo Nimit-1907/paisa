@@ -32,6 +32,7 @@ import ChurchIcon from "@hugeicons/core-free-icons/ChurchIcon";
 import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
 import Coffee01Icon from "@hugeicons/core-free-icons/Coffee01Icon";
 import Coins01Icon from "@hugeicons/core-free-icons/Coins01Icon";
+import QrCodeIcon from "@hugeicons/core-free-icons/QrCodeIcon";
 import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon";
 import CreditCardIcon from "@hugeicons/core-free-icons/CreditCardIcon";
 import CursorPointer01Icon from "@hugeicons/core-free-icons/CursorPointer01Icon";
@@ -202,6 +203,7 @@ export const Clock = icon("Clock", Clock01Icon);
 export const Coffee = icon("Coffee", Coffee01Icon);
 export const Coins = icon("Coins", Coins01Icon);
 export const Copy = icon("Copy", Copy01Icon);
+export const QrCode = icon("QrCode", QrCodeIcon);
 
 export const CreditCard = icon("CreditCard", CreditCardIcon);
 export const Database = icon("Database", Database01Icon);

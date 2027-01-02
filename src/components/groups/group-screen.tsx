@@ -168,6 +168,7 @@ export function GroupScreen({
     name: member.name,
     isMe: member.isMe,
     joined: member.joined,
+    upiId: member.upiId,
   }));
   const byId = new Map(choices.map((member) => [member.id, member]));
   const me = group.members.find((member) => member.isMe);
@@ -312,7 +313,11 @@ export function GroupScreen({
   function remindToPay(payment: Payment) {
     setReminder({
       name: payment.fromName,
-      message: `Hi ${payment.fromName}, you owe me ${format(payment.amount, { paise: "trim" })} for ${group.name}. Could you pay me back when you can?`,
+      message: `Hi ${payment.fromName}, you owe me ${format(payment.amount, { paise: "trim" })} for ${group.name}. Could you pay me back when you can?${
+        me?.upiId && group.currencyCode === "INR"
+          ? ` My UPI ID is ${me.upiId}`
+          : ""
+      }`,
     });
   }
 
@@ -704,6 +709,7 @@ export function GroupScreen({
         open={settleOpen}
         onOpenChange={setSettleOpen}
         groupId={group.id}
+        groupName={group.name}
         members={choices}
         nets={nets}
         waiting={waiting}
@@ -748,6 +754,7 @@ export function GroupScreen({
         groupId={group.id}
         members={group.members}
         isOwner={group.isOwner}
+        takesUpi={group.currencyCode === "INR"}
       />
       <ItemSheet
         item={openItem}

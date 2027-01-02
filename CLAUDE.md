@@ -144,6 +144,9 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   (`WaitingPayments`). Until then no balance moves, and what is suggested to
   pay comes from `netsOnceArrived`, so it is not asked for twice. With nobody
   to ask, a name only, it is confirmed at once.
+- A UPI ID belongs to a name in a group (`set_split_upi`), rupees only, and
+  goes when the name changes hands. `UpiCard` copies it and draws its code
+  (`QrCode`, with uqr), on the phone and always dark on white.
 - A header whose title is a stretch of time is `TitleHeader` (Activity,
   Insights; Budgets keeps its name and has the month under it). A total that is also a button is `TotalChip`, bars to slide along
   are `BarStrip` with `useBarSlide`, and a category with its amount and bar is

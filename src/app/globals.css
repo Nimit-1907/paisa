@@ -83,6 +83,10 @@
   --color-cta: var(--cta);
   --color-on-cta: var(--on-cta);
   --color-dock: var(--dock);
+  /* A QR code is dark on white in both themes, or some scanners miss it. */
+  --color-qr-ink: #000000;
+  --color-qr-paper: #ffffff;
+
   --color-toast: var(--toast);
   --color-toast-line: var(--toast-line);
   --color-toast-action: var(--toast-action);

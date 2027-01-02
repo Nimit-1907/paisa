@@ -355,6 +355,7 @@ export type Database = {
           id: string
           joined_at: string | null
           name: string
+          upi_id: string | null
           user_id: string | null
         }
         Insert: {
@@ -363,6 +364,7 @@ export type Database = {
           id?: string
           joined_at?: string | null
           name: string
+          upi_id?: string | null
           user_id?: string | null
         }
         Update: {
@@ -371,6 +373,7 @@ export type Database = {
           id?: string
           joined_at?: string | null
           name?: string
+          upi_id?: string | null
           user_id?: string | null
         }
         Relationships: [
@@ -1566,6 +1569,10 @@ export type Database = {
       add_split_member: {
         Args: { p_group: string; p_name: string }
         Returns: string
+      }
+      set_split_upi: {
+        Args: { p_member: string; p_upi: string }
+        Returns: undefined
       }
       rename_split_member: {
         Args: { p_name: string; p_member: string }

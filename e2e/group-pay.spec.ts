@@ -389,3 +389,72 @@ test("once whoever got it has left, the group's keeper is asked", async ({
     page.getByRole("dialog", { name: "Remind Ben" }).getByLabel("Message"),
   ).toHaveValue(/^Hi Ben, I paid Chitra ₹300 for /);
 });
+
+test("a UPI ID can be added, copied and scanned", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const { demo, groupId } = await makeGroup("upi", "Ben");
+  await signIn(page, `/groups/${groupId}`);
+
+  // Ben has not added his, and nobody else may.
+  await page.getByRole("button", { name: "Paid: You to Ben" }).click();
+  const settle = page.getByRole("dialog", { name: "Settle up" });
+  await expect(settle.getByLabel("Amount")).toBeVisible();
+  await expect(settle.getByRole("button", { name: /UPI ID/ })).toHaveCount(0);
+
+  // Chitra is a name only, so it can be added here.
+  await settle.getByLabel("Paid to").click();
+  await page.getByRole("option", { name: "Chitra" }).click();
+  await settle.getByRole("button", { name: "Add Chitra's UPI ID" }).click();
+  await settle.getByLabel("Chitra's UPI ID").fill("chitra");
+  await settle.getByRole("button", { name: "Save UPI ID" }).click();
+  await expect(
+    settle.getByText("A UPI ID looks like name@bank."),
+  ).toBeVisible();
+  await settle.getByLabel("Chitra's UPI ID").fill("chitra@ybl");
+  await settle.getByRole("button", { name: "Save UPI ID" }).click();
+  await expect(settle.getByText("chitra@ybl")).toBeVisible();
+  await settle.getByRole("button", { name: "Copy" }).click();
+  await expect(page.getByText("UPI ID copied")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    "chitra@ybl",
+  );
+  await settle.getByRole("button", { name: "QR code" }).click();
+  const code = settle.getByRole("img", { name: "QR code to pay Chitra" });
+  await expect(code).toBeInViewport({ ratio: 0.95 });
+  for (const theme of ["light", "dark"] as const) {
+    await page.evaluate(
+      (dark) => document.documentElement.classList.toggle("dark", dark),
+      theme === "dark",
+    );
+    expect(await violationsOn(page), `the QR code, ${theme}`).toEqual([]);
+  }
+  await noSideScroll(page);
+  if (process.env.SHOTS) {
+    await expect(page.getByText("UPI ID copied")).toHaveCount(0);
+    await page.screenshot({ path: `${process.env.SHOTS}/qr.png` });
+  }
+  await settle.getByRole("button", { name: "Cancel" }).click();
+
+  // Your own, under People; a reminder then carries it.
+  await page.getByRole("button", { name: "More about this group" }).click();
+  await page.getByRole("button", { name: /^People/ }).click();
+  const people = page.getByRole("dialog", { name: "People" });
+  await expect(people.getByRole("button", { name: "Edit Ben" })).toHaveCount(0);
+  await people.getByRole("button", { name: "Edit Asha" }).click();
+  await people.getByLabel("UPI ID").fill("asha@okaxis");
+  if (process.env.SHOTS)
+    await page.screenshot({ path: `${process.env.SHOTS}/people.png` });
+  await people.getByRole("button", { name: "Save" }).click();
+  await expect(people.getByText("asha@okaxis")).toBeVisible();
+  const { data, error } = await demo
+    .from("split_members")
+    .select("name, upi_id")
+    .eq("group_id", groupId)
+    .order("name");
+  if (error) throw new Error(error.message);
+  expect(data).toEqual([
+    { name: "Asha", upi_id: "asha@okaxis" },
+    { name: "Ben", upi_id: null },
+    { name: "Chitra", upi_id: "chitra@ybl" },
+  ]);
+});

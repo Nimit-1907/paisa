@@ -31,6 +31,8 @@ export type GroupMember = {
   joined: boolean;
   isMe: boolean;
   net: string;
+  /** Where they are paid, if it was added. */
+  upiId: string | null;
 };
 
 export type GroupBill = {
@@ -176,11 +178,16 @@ export async function getGroup(id: string): Promise<GroupDetail | null> {
   if (error) throw new Error(error.message);
   if (!group) return null;
 
-  const [members, bills, settlements] = await Promise.all([
+  const [members, upiIds, bills, settlements] = await Promise.all([
     supabase
       .from("split_balances")
       .select("member_id, user_id, name, net")
       .eq("group_id", id),
+    supabase
+      .from("split_members")
+      .select("id, upi_id")
+      .eq("group_id", id)
+      .not("upi_id", "is", null),
     supabase
       .from("split_bills")
       .select(
@@ -199,6 +206,7 @@ export async function getGroup(id: string): Promise<GroupDetail | null> {
       .order("created_at", { ascending: false }),
   ]);
   if (members.error) throw new Error(members.error.message);
+  if (upiIds.error) throw new Error(upiIds.error.message);
   if (bills.error) throw new Error(bills.error.message);
   if (settlements.error) throw new Error(settlements.error.message);
 
@@ -261,6 +269,7 @@ export async function getGroup(id: string): Promise<GroupDetail | null> {
   }
 
   const people = members.data;
+  const upiOf = new Map(upiIds.data.map((row) => [row.id, row.upi_id]));
   const memberOf = new Map(people.map((row) => [row.member_id, row]));
 
   // The same rules as answer_split_settlement and delete_split_settlement.
@@ -321,6 +330,7 @@ export async function getGroup(id: string): Promise<GroupDetail | null> {
         joined: row.user_id !== null,
         isMe: row.user_id === user.id,
         net: fromDb(row.net).toString(),
+        upiId: upiOf.get(row.member_id!) ?? null,
       }))
       // You first, then by name.
       .sort((a, b) =>

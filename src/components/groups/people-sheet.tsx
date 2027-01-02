@@ -3,10 +3,15 @@
 import * as React from "react";
 
 import { useRouter } from "next/navigation";
-import { Check, Pencil, Plus, Trash2, X } from "@/components/icons";
+import { Pencil, Plus, Trash2 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
-import { addMember, removeMember, renameMember } from "@/actions/groups";
+import {
+  addMember,
+  removeMember,
+  renameMember,
+  setUpiId,
+} from "@/actions/groups";
 import {
   ResponsiveSheet,
   SheetBody,
@@ -14,12 +19,13 @@ import {
 import { useLast } from "@/components/groups/use-last";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Button } from "@/components/ui/button";
+import { FormRow } from "@/components/ui/form-row";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import type { GroupMember } from "@/lib/queries/groups";
 
 /**
- * Who is in the group. A name can be added, renamed by anyone, or removed
+ * Who is in the group. A name can be added, edited by anyone, or removed
  * while nothing in the group mentions it. Somebody who joined with the link
  * changes their own name; they leave, or whoever looks after the group
  * removes them, and then they are a name only.
@@ -30,6 +36,7 @@ export function PeopleSheet({
   groupId,
   members,
   isOwner,
+  takesUpi,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -37,11 +44,14 @@ export function PeopleSheet({
   members: GroupMember[];
   /** You look after the group. */
   isOwner: boolean;
+  /** The group is in rupees, so a UPI ID is of use. */
+  takesUpi: boolean;
 }) {
   const router = useRouter();
   const [typed, setTyped] = React.useState("");
   const [editing, setEditing] = React.useState<string | null>(null);
   const [draft, setDraft] = React.useState("");
+  const [upi, setUpi] = React.useState("");
   const [busy, setBusy] = React.useState<string | null>(null);
   const [removing, setRemoving] = React.useState<GroupMember | null>(null);
   const asked = useLast(removing);
@@ -73,6 +83,30 @@ export function PeopleSheet({
     } finally {
       setBusy(null);
     }
+  }
+
+  /** Only what changed is saved, the name first. */
+  async function change(member: GroupMember) {
+    const name = draft.trim();
+    const upiId = upi.trim();
+    const saved = await run(
+      member.id,
+      async () => {
+        if (name !== member.name) {
+          const named = await renameMember({
+            memberId: member.id,
+            name,
+            groupId,
+          });
+          if (!named.ok) return named;
+        }
+        return upiId === (member.upiId ?? "")
+          ? { ok: true }
+          : setUpiId({ memberId: member.id, upiId, groupId });
+      },
+      `${name} saved`,
+    );
+    if (saved) setEditing(null);
   }
 
   const remove = (member: GroupMember) =>
@@ -138,56 +172,73 @@ export function PeopleSheet({
               return (
                 <li key={member.id}>
                   <form
-                    className="flex min-h-14 items-center gap-2"
-                    onSubmit={async (event) => {
+                    className="space-y-3 py-3"
+                    onSubmit={(event) => {
                       event.preventDefault();
-                      const name = draft.trim();
-                      if (!name) return;
-                      if (
-                        await run(
-                          member.id,
-                          () =>
-                            renameMember({
-                              memberId: member.id,
-                              name,
-                              groupId,
-                            }),
-                          "Name changed",
-                        )
-                      ) {
-                        setEditing(null);
-                      }
+                      if (draft.trim()) void change(member);
                     }}
                   >
-                    <Input
-                      aria-label={`New name for ${member.name}`}
-                      value={draft}
-                      onChange={(event) => setDraft(event.target.value)}
-                      maxLength={40}
-                    />
-                    <Button
-                      type="submit"
-                      size="icon-touch"
-                      aria-label="Save the name"
-                      disabled={!draft.trim() || busy !== null}
-                    >
-                      <Check className="size-4" aria-hidden="true" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-touch"
-                      aria-label="Keep the name"
-                      onClick={() => setEditing(null)}
-                    >
-                      <X className="size-4" aria-hidden="true" />
-                    </Button>
+                    <FormRow id="member-name" label="Name" required>
+                      {(props) => (
+                        <Input
+                          {...props}
+                          value={draft}
+                          onChange={(event) => setDraft(event.target.value)}
+                          autoComplete="off"
+                          maxLength={40}
+                        />
+                      )}
+                    </FormRow>
+                    {takesUpi ? (
+                      <FormRow
+                        id="member-upi"
+                        label="UPI ID"
+                        hint="Everyone in the group can see it"
+                      >
+                        {(props) => (
+                          <Input
+                            {...props}
+                            value={upi}
+                            onChange={(event) => setUpi(event.target.value)}
+                            placeholder="name@bank"
+                            inputMode="email"
+                            autoCapitalize="none"
+                            autoComplete="off"
+                            spellCheck={false}
+                            maxLength={129}
+                          />
+                        )}
+                      </FormRow>
+                    ) : null}
+                    <div className="flex gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="touch"
+                        className="flex-1"
+                        onClick={() => setEditing(null)}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="submit"
+                        size="touch"
+                        className="flex-1"
+                        disabled={!draft.trim() || busy !== null}
+                      >
+                        {busy === member.id ? <Spinner /> : null}
+                        Save
+                      </Button>
+                    </div>
                   </form>
                 </li>
               );
             }
             return (
-              <li key={member.id} className="flex min-h-14 items-center gap-2">
+              <li
+                key={member.id}
+                className="flex min-h-14 items-center gap-2 py-2"
+              >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold">
                     {member.name}
@@ -195,15 +246,19 @@ export function PeopleSheet({
                   </span>
                   <span className="text-text-secondary block text-sm">
                     {member.joined ? "Uses Paisa" : "A name only"}
+                    {takesUpi && member.upiId ? (
+                      <span className="block break-all">{member.upiId}</span>
+                    ) : null}
                   </span>
                 </span>
                 {canRename ? (
                   <Button
                     variant="ghost"
                     size="icon-touch"
-                    aria-label={`Rename ${member.name}`}
+                    aria-label={`Edit ${member.name}`}
                     onClick={() => {
                       setDraft(member.name);
+                      setUpi(member.upiId ?? "");
                       setEditing(member.id);
                     }}
                   >

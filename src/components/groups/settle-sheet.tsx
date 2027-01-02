@@ -11,6 +11,7 @@ import {
   type Posting,
   who,
 } from "@/components/groups/types";
+import { UpiCard } from "@/components/groups/upi-card";
 import { useOneSave } from "@/components/groups/use-one-save";
 import { useCurrency, useFormatMoney } from "@/components/profile-provider";
 import { AccountSelect } from "@/components/shared/account-select";
@@ -48,6 +49,7 @@ export function SettleSheet({
   open,
   onOpenChange,
   groupId,
+  groupName,
   members,
   nets,
   waiting,
@@ -58,6 +60,7 @@ export function SettleSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   groupId: string;
+  groupName: string;
   members: MemberChoice[];
   /**
    * What the group owes each member, once the payments still waiting
@@ -258,6 +261,17 @@ export function SettleSheet({
           <p className="text-text-secondary text-sm">
             {`It counts once ${receiver.name} says it arrived.`}
           </p>
+        ) : null}
+
+        {/* UPI is rupees only. */}
+        {currency.code === "INR" && receiver && from !== to ? (
+          <UpiCard
+            key={receiver.id}
+            groupId={groupId}
+            groupName={groupName}
+            person={receiver}
+            amount={paying}
+          />
         ) : null}
 
         <DatePicker

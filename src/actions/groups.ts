@@ -37,6 +37,7 @@ import {
   renameMemberSchema,
   settleSchema,
   settlementIdSchema,
+  upiIdSchema,
 } from "@/lib/schemas/groups";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
@@ -63,6 +64,7 @@ const READABLE = [
   "only the person who looks after the group can remove them",
   "leave the group instead",
   "only they can change their own name",
+  "only they can change their own upi id",
   "only the people in it or whoever looks after the group can change it",
   "it is in the records of the person who added it, so only they can change it",
   "it is in somebody else's records, so they take it out first",
@@ -260,6 +262,26 @@ export async function renameMember(input: {
     p_name: parsed.data.name,
   });
   if (error) return groupError(error, "Could not rename them.");
+
+  revalidateGroups(input.groupId);
+  return ok();
+}
+
+/** Theirs to copy or scan when somebody pays them. Blank takes it away. */
+export async function setUpiId(input: {
+  memberId: string;
+  upiId: string;
+  groupId: string;
+}): Promise<ActionResult> {
+  const parsed = parseInput(upiIdSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_split_upi", {
+    p_member: parsed.data.memberId,
+    p_upi: parsed.data.upiId,
+  });
+  if (error) return groupError(error, "Could not save the UPI ID.");
 
   revalidateGroups(input.groupId);
   return ok();

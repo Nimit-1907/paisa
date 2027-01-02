@@ -9,6 +9,7 @@ export type MemberChoice = {
   isMe: boolean;
   /** Uses Paisa, so can say whether a payment arrived. */
   joined: boolean;
+  upiId: string | null;
 };
 
 /** What posting to your own records needs, when the group is in your currency. */
