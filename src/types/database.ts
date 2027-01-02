@@ -332,6 +332,7 @@ export type Database = {
       split_settlements: {
         Row: {
           amount: number
+          answer_client_id: string | null
           client_id: string | null
           created_at: string
           expense_id: string | null
@@ -339,12 +340,15 @@ export type Database = {
           got_back_id: string | null
           group_id: string
           id: string
+          lent_id: string | null
           settled_on: string
+          state: string
           to_member: string
           user_id: string | null
         }
         Insert: {
           amount: number
+          answer_client_id?: string | null
           client_id?: string | null
           created_at?: string
           expense_id?: string | null
@@ -352,12 +356,15 @@ export type Database = {
           got_back_id?: string | null
           group_id: string
           id?: string
+          lent_id?: string | null
           settled_on: string
+          state?: string
           to_member: string
           user_id?: string | null
         }
         Update: {
           amount?: number
+          answer_client_id?: string | null
           client_id?: string | null
           created_at?: string
           expense_id?: string | null
@@ -365,7 +372,9 @@ export type Database = {
           got_back_id?: string | null
           group_id?: string
           id?: string
+          lent_id?: string | null
           settled_on?: string
+          state?: string
           to_member?: string
           user_id?: string | null
         }
@@ -403,6 +412,13 @@ export type Database = {
             columns: ["group_id"]
             isOneToOne: false
             referencedRelation: "split_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "split_settlements_lent_id_fkey"
+            columns: ["lent_id"]
+            isOneToOne: false
+            referencedRelation: "debt_movements"
             referencedColumns: ["id"]
           },
           {
@@ -1564,6 +1580,23 @@ export type Database = {
         Returns: string
       }
       delete_split_settlement: {
+        Args: { p_settlement: string }
+        Returns: undefined
+      }
+      answer_split_settlement: {
+        Args: {
+          p_settlement: string
+          p_got: boolean
+          p_account_id?: string
+          p_occurred_at?: string
+        }
+        Returns: undefined
+      }
+      resend_split_settlement: {
+        Args: { p_settlement: string }
+        Returns: undefined
+      }
+      unpost_split_settlement: {
         Args: { p_settlement: string }
         Returns: undefined
       }

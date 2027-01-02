@@ -116,10 +116,10 @@ insert into ids select 'paid', public.settle_split(
   pg_temp.id('group'), pg_temp.id('chitra'), pg_temp.id('ben'), 30000, '2026-12-24',
   p_client_id => 'af000000-0000-4000-8000-0000000000f2', p_check => true);
 select pg_temp.act_as('b');
-select throws_ok(
-  $$ select public.settle_split(pg_temp.id('group'), pg_temp.id('chitra'), pg_temp.id('ben'),
-       30000, '2026-12-24', p_check => true) $$,
-  'PDUPE', null, 'the other person recording it is asked first'
+select is(
+  public.settle_split(pg_temp.id('group'), pg_temp.id('chitra'), pg_temp.id('ben'),
+    30000, '2026-12-24', p_check => true),
+  pg_temp.id('paid'), 'the other person recording it confirms it, and adds no second'
 );
 select lives_ok(
   $$ select public.settle_split(pg_temp.id('group'), pg_temp.id('ben'), pg_temp.id('chitra'),
