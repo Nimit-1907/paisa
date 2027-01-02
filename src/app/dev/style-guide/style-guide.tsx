@@ -6,7 +6,6 @@ import { Calendar, Repeat, Wallet } from "@/components/icons";
 
 import { FieldCard } from "@/components/shared/field-card";
 import { HeroSplit, HeroStat } from "@/components/shared/hero-stat";
-import { InsightStrip } from "@/components/shared/insight-strip";
 import { Pill } from "@/components/shared/pill";
 import { ProgressBar } from "@/components/shared/progress-bar";
 import { SectionHeader } from "@/components/shared/section-header";
@@ -107,9 +106,7 @@ function Colours({ theme }: { theme: "light" | "dark" }) {
               className="block h-8 rounded-[9px] border"
               style={{ backgroundColor: hex }}
             />
-            <span className="mt-2 block text-[11px] font-semibold">
-              {name}
-            </span>
+            <span className="mt-2 block text-[11px] font-semibold">{name}</span>
             <span className="text-text-secondary block font-mono text-[10px]">
               {hex}
               {against ? ` · ${contrast(hex, against).toFixed(1)}:1` : ""}
@@ -210,8 +207,6 @@ function Heroes() {
           ))}
         </div>
       </HeroStat>
-
-      <InsightStrip>Food is 18% lower than last week. Nice.</InsightStrip>
     </Group>
   );
 }

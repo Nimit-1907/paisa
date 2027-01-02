@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import { CheckSquare, Search } from "@/components/icons";
+import { CheckSquare } from "@/components/icons";
 
 import { useCurrency } from "@/components/profile-provider";
 import { DateRangeField } from "@/components/shared/date-picker";
@@ -23,7 +23,7 @@ import {
 } from "@/components/shared/responsive-sheet";
 import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/shared/search-input";
 import { AmountInput } from "@/components/shared/amount-input";
 import { Label } from "@/components/ui/label";
 import { useClearFilters } from "@/components/records/use-clear-filters";
@@ -175,25 +175,18 @@ export function FiltersSheet({
 
         <FormRow id="filter-search" label="Note contains">
           {(props) => (
-            <div className="relative">
-              <Search
-                className="text-text-secondary pointer-events-none absolute inset-y-0 left-3 my-auto size-4"
-                aria-hidden="true"
-              />
-              <Input
-                {...props}
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="swiggy, petrol, rent…"
-                className="pl-9"
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    apply();
-                  }
-                }}
-              />
-            </div>
+            <SearchInput
+              {...props}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="swiggy, petrol, rent…"
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  apply();
+                }
+              }}
+            />
           )}
         </FormRow>
 

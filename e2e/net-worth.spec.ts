@@ -26,7 +26,7 @@ async function addAccount(
     .getByRole("button", { name: /Save|Add/ })
     .last()
     .click();
-  await expect(page.getByText("Account added")).toBeVisible();
+  await expect(page.getByText(`${name} added`)).toBeVisible();
 }
 
 /** `tap`: with less motion asked for, there is nothing to hold. */

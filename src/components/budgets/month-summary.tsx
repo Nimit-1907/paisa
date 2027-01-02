@@ -1,3 +1,4 @@
+import { Card } from "@/components/shared/surface";
 import { ChevronRight, Gauge } from "@/components/icons";
 import { Amount } from "@/components/shared/amount";
 import { ProgressBar } from "@/components/shared/progress-bar";
@@ -44,10 +45,7 @@ export function MonthSummary({
       ? "under budget"
       : label.charAt(0).toLowerCase() + label.slice(1);
   return (
-    <section
-      aria-label={words}
-      className="amount-lead panel rounded-card px-4 pt-3"
-    >
+    <Card as="section" aria-label={words} className="amount-lead px-4 pt-3">
       {/* On a wide screen the month so far, and beside it where it is going. */}
       <div className="lg:grid lg:grid-cols-2 lg:gap-10">
         <div>
@@ -113,7 +111,7 @@ export function MonthSummary({
           "Set a limit for the whole month"
         )}
       </LimitRow>
-    </section>
+    </Card>
   );
 }
 

@@ -2,7 +2,8 @@
 
 import * as React from "react";
 
-import { ArrowLeft, Check, Plus, Search } from "@/components/icons";
+import { Card } from "@/components/shared/surface";
+import { ArrowLeft, Check, Plus } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 import { completeOnboarding, startTracking } from "@/actions/profile";
@@ -10,6 +11,7 @@ import { StickyActionBar } from "@/components/shared/sticky-action-bar";
 import { Tile } from "@/components/shared/tile";
 import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
+import { SearchInput } from "@/components/shared/search-input";
 import { Input } from "@/components/ui/input";
 import { AmountInput } from "@/components/shared/amount-input";
 import { Spinner } from "@/components/ui/spinner";
@@ -184,7 +186,7 @@ export function OnboardingFlow({
               </p>
             </header>
 
-            <div className="panel rounded-card p-4">
+            <Card className="p-4">
               <FormRow
                 id="displayName"
                 label="Your name"
@@ -213,7 +215,7 @@ export function OnboardingFlow({
                   />
                 )}
               </FormRow>
-            </div>
+            </Card>
           </section>
         ) : null}
 
@@ -289,7 +291,7 @@ export function OnboardingFlow({
             that makes setup feel longer than it is.
           */}
             {wantsBank ? (
-              <div className="panel rounded-card space-y-4 p-4">
+              <Card className="space-y-4 p-4">
                 <div className="flex items-center gap-3">
                   <Tile icon="Landmark" />
                   <div className="min-w-0 flex-1">
@@ -350,7 +352,7 @@ export function OnboardingFlow({
                     />
                   )}
                 </FormRow>
-              </div>
+              </Card>
             ) : (
               <Button
                 type="button"
@@ -474,20 +476,13 @@ function CurrencyStep({
         hiding the thing the step is for in order to offer a search nobody
         asked for yet.
       */}
-      <div className="panel rounded-card space-y-2 p-2">
-        <div className="relative">
-          <Search
-            className="text-text-secondary pointer-events-none absolute inset-y-0 left-3 my-auto size-4"
-            aria-hidden="true"
-          />
-          <Input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Rupee, USD, €…"
-            aria-label="Search currencies"
-            className="pl-9"
-          />
-        </div>
+      <Card className="space-y-2 p-2">
+        <SearchInput
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Rupee, USD, €…"
+          aria-label="Search currencies"
+        />
 
         <div
           className="max-h-[45dvh] overflow-y-auto overscroll-contain"
@@ -537,7 +532,7 @@ function CurrencyStep({
             </p>
           ) : null}
         </div>
-      </div>
+      </Card>
     </section>
   );
 }

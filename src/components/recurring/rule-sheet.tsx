@@ -221,15 +221,17 @@ export function RuleSheet({
         return;
       }
 
+      // Without a note it has no name of its own.
+      const called = note.trim() || "Recurring";
       if (rule) {
-        toast.success("Changes saved");
+        toast.success(`${called} saved`);
       } else {
         const posted =
           "created" in result.data ? Number(result.data.created) : 0;
         toast.success(
           posted > 0
-            ? `Recurring added, with ${posted} due ${posted === 1 ? "record" : "records"}`
-            : "Recurring added",
+            ? `${called} added, with ${posted} due ${posted === 1 ? "record" : "records"}`
+            : `${called} added`,
         );
       }
       onOpenChange(false);

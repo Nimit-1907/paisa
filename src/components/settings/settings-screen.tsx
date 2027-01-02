@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Check, ChevronRight, Globe2, Search } from "@/components/icons";
+import { Check, ChevronRight, Globe2 } from "@/components/icons";
 import { useTheme } from "next-themes";
 import { wipeTheme } from "@/lib/theme-wipe";
 import { toast } from "@/lib/toast";
@@ -23,6 +23,7 @@ import { StickyActionBar } from "@/components/shared/sticky-action-bar";
 import { Card } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
 import { FormRow } from "@/components/ui/form-row";
+import { SearchInput } from "@/components/shared/search-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -529,19 +530,12 @@ function TimeZoneSheet({
       description="Records are filed under the day it is here"
     >
       <SheetBody>
-        <div className="relative">
-          <Search
-            className="text-text-secondary pointer-events-none absolute inset-y-0 left-3 my-auto size-4"
-            aria-hidden="true"
-          />
-          <Input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="City, country or GMT+4"
-            className="pl-9"
-            aria-label="Search time zones"
-          />
-        </div>
+        <SearchInput
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="City, country or GMT+4"
+          aria-label="Search time zones"
+        />
 
         <ul className="divide-hairline divide-y">
           {shown.map((zone) => {
@@ -626,19 +620,12 @@ function CurrencySheet({
       description="The symbol and decimal places used everywhere"
     >
       <SheetBody>
-        <div className="relative">
-          <Search
-            className="text-text-secondary pointer-events-none absolute inset-y-0 left-3 my-auto size-4"
-            aria-hidden="true"
-          />
-          <Input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Rupee, USD, €…"
-            className="pl-9"
-            aria-label="Search currencies"
-          />
-        </div>
+        <SearchInput
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Rupee, USD, €…"
+          aria-label="Search currencies"
+        />
 
         <ul className="divide-hairline divide-y">
           {results.map((currency) => {

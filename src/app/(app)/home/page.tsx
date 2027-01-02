@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { Card } from "@/components/shared/surface";
 import { AddAgain } from "@/components/home/add-again";
 import { ComingUp } from "@/components/home/coming-up";
 import { FirstRecord } from "@/components/home/first-record";
+import { HomeLink } from "@/components/home/home-link";
 import { HomeRecords } from "@/components/home/home-records";
 import { Landing } from "@/components/home/landing";
 import { MonthCard } from "@/components/home/month-card";
@@ -322,64 +324,38 @@ export default async function HomePage({
             />
 
             {hasBudget ? (
-              <Link
-                href="/accounts"
-                className="panel rounded-card mt-2 flex min-h-14 items-center gap-3 px-4"
-              >
-                <Wallet className="size-[22px] shrink-0" aria-hidden="true" />
-                <span className="min-w-0 flex-1">
-                  <span data-home-balance="" className="font-semibold">
-                    <RollingAmount value={available.toString()} />
-                  </span>{" "}
-                  <span className="text-text-secondary">
-                    {running ? "available" : "available today"}
-                  </span>
+              <HomeLink href="/accounts" icon={Wallet}>
+                <span data-home-balance="" className="font-semibold">
+                  <RollingAmount value={available.toString()} />
+                </span>{" "}
+                <span className="text-text-secondary">
+                  {running ? "available" : "available today"}
                 </span>
-                <ChevronRight
-                  className="text-text-secondary size-[18px] shrink-0"
-                  aria-hidden="true"
-                />
-              </Link>
+              </HomeLink>
             ) : firstRun ? null : (
-              <Link
+              <HomeLink
                 href={running ? "/budgets" : `/budgets?m=${key(year, number)}`}
-                className="panel rounded-card mt-2 flex min-h-14 items-center gap-3 px-4"
+                icon={Target}
               >
-                <Target className="size-[22px] shrink-0" aria-hidden="true" />
-                <span className="min-w-0 flex-1 font-semibold">
-                  Set a budget for {name}
-                </span>
-                <ChevronRight
-                  className="text-text-secondary size-[18px] shrink-0"
-                  aria-hidden="true"
-                />
-              </Link>
+                <b className="font-semibold">Set a budget for {name}</b>
+              </HomeLink>
             )}
 
             {shortfall !== null ? (
-              <Link
+              <HomeLink
                 href={
                   running
                     ? "/analysis"
                     : `/analysis?p=month&d=${bounds.startsOn}`
                 }
-                className="panel rounded-card mt-2 flex min-h-14 items-center gap-3 px-4 py-2"
+                icon={TriangleAlert}
+                warning
               >
-                <TriangleAlert
-                  className="text-warning size-[22px] shrink-0"
-                  aria-hidden="true"
-                />
-                <span className="min-w-0 flex-1 leading-snug">
-                  <b className="font-semibold">
-                    <Amount value={shortfall} whole /> more
-                  </b>{" "}
-                  out than in
-                </span>
-                <ChevronRight
-                  className="text-text-secondary size-[18px] shrink-0"
-                  aria-hidden="true"
-                />
-              </Link>
+                <b className="font-semibold">
+                  <Amount value={shortfall} whole /> more
+                </b>{" "}
+                out than in
+              </HomeLink>
             ) : null}
 
             {firstRun ? <FirstRecord /> : null}
@@ -407,7 +383,7 @@ export default async function HomePage({
             <div className="min-w-0">
               <section aria-label="Where it went" className="mt-4 lg:mt-0">
                 <SectionHeader title="Where it went" />
-                <div className="panel rounded-card px-4 pt-3 pb-1">
+                <Card className="px-4 pt-3 pb-1">
                   {previous > 0n ? (
                     <p className="text-text-secondary text-sm">
                       {change === 0n ? (
@@ -477,7 +453,7 @@ export default async function HomePage({
                       </p>
                     )}
                   </div>
-                </div>
+                </Card>
               </section>
 
               <section aria-label="Recent records" className="mt-4">

@@ -146,7 +146,8 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   a mouse gets the menu. Deleting is `useRemoveRecords`, with Undo.
 - Say it in a toast when it can be undone or only needs reading; ask in a
   `ConfirmDialog` only for what cannot be undone. A toast is one line with no
-  full stop and at most one button. `toast` in `lib/toast.ts` sets how long it
+  full stop and at most one button. After a form it is the name and what
+  happened: "Dinner added", "Dinner saved", "Dinner deleted". `toast` in `lib/toast.ts` sets how long it
   stays. It is white in the light theme and dark in the dark one. While Add
   Record or a sheet with number keys is open a toast is never over the keys:
   one with a button waits behind it, any other shows at the top (globals.css).
@@ -277,7 +278,8 @@ Primary device: phones (360–430px wide). Must also look good on tablet/desktop
   share written out. Not a donut: it needs a colour per slice and a key.
 - Reuse the shared components for controls and ordinary lists:
   `PageHeader`, `PageShell`, `HeroStat`, `Section`, `ListRow`, `LinkRow`,
-  `Card`, `ListCard`, `ActionRow`, `Facts`, `Fold`, `Initials`, `Tile`, `TilePicker`, `FieldCard`,
+  `Card`, `ListCard` (`CARD` and `LIST_CARD` for a link or a sorted list),
+  `SearchInput`, `ActionRow`, `Facts`, `Fold`, `Initials`, `Tile`, `TilePicker`, `FieldCard`,
   `SegmentedControl`, `ProgressBar`, `DayCard`, `DatePicker`, `DateRangeField`,
   `Stepper`, `Pill`, `StickyActionBar`, `EmptyState`, `EmptyNote`,
   `ErrorState`,

@@ -19,7 +19,7 @@ import { ListRow, type RowAction } from "@/components/shared/list-row";
 import { Section } from "@/components/shared/section";
 import { FoldRow } from "@/components/shared/fold-row";
 import { DragHandle, SortableList } from "@/components/shared/sortable-list";
-import { ListCard } from "@/components/shared/surface";
+import { LIST_CARD, ListCard } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
 import { ACCOUNT_TYPE_LABELS } from "@/lib/schemas/accounts";
 import { nextDueDate } from "@/lib/card-due";
@@ -189,7 +189,7 @@ export function AccountsScreen({
               );
               router.refresh();
             }}
-            className="panel rounded-card divide-hairline divide-y px-4"
+            className={LIST_CARD}
             renderItem={(account, { handleProps, isDragging }) => (
               <div
                 className={cn(

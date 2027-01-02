@@ -5,6 +5,7 @@ import * as React from "react";
 import { TriangleAlert } from "@/components/icons";
 import { FullScreenSheet } from "@/components/shared/full-screen-sheet";
 import { useVioletBar } from "@/components/status-bar";
+import { Card } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
@@ -93,9 +94,9 @@ export function EntryBody({ children }: { children: React.ReactNode }) {
 /** The card of two or three buttons, a hairline between each. */
 export function EntryRow({ children }: { children: React.ReactNode }) {
   return (
-    <div className="panel rounded-card [&>*+*]:before:bg-hairline flex shrink-0 [&>*+*]:relative [&>*+*]:before:absolute [&>*+*]:before:inset-y-3 [&>*+*]:before:left-0 [&>*+*]:before:w-px">
+    <Card className="[&>*+*]:before:bg-hairline flex shrink-0 [&>*+*]:relative [&>*+*]:before:absolute [&>*+*]:before:inset-y-3 [&>*+*]:before:left-0 [&>*+*]:before:w-px">
       {children}
-    </div>
+    </Card>
   );
 }
 

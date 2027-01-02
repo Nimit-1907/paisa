@@ -194,7 +194,7 @@ export function CategoryFormSheet({
                         archived: !category.archived,
                       }),
                     category.archived
-                      ? "Category restored"
+                      ? `${category.name} restored`
                       : `${category.name} archived`,
                   )
                 }
@@ -258,7 +258,7 @@ export function CategoryFormSheet({
                 category
                   ? updateCategory({ id: category.id, name, icon, tint })
                   : createCategory({ kind, name, icon, tint }),
-              category ? "Category updated" : "Category added",
+              `${name.trim()} ${category ? "saved" : "added"}`,
             )
           }
           saving={saving}
@@ -289,7 +289,7 @@ export function CategoryFormSheet({
           setConfirmingDelete(false);
           void run(
             () => deleteCategory({ id: category.id }),
-            "Category deleted",
+            `${category.name} deleted`,
           );
         }}
       />

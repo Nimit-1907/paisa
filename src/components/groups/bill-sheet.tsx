@@ -472,7 +472,7 @@ export function BillSheet({
         setSaving(false);
         return;
       }
-      toast.success(editing ? `${note} changed` : `${note} added`);
+      toast.success(editing ? `${note} saved` : `${note} added`);
       leave();
     } catch {
       fail("Not saved. Check your connection");

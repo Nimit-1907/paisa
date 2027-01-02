@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { Card } from "@/components/shared/surface";
 import {
   ChevronLeft,
   ChevronRight,
@@ -109,7 +110,7 @@ export function BudgetList({
         }
       />
 
-      <div className="panel rounded-card relative isolate px-4 pb-1">
+      <Card className="relative isolate px-4 pb-1">
         {days ? (
           <DayRail
             days={days}
@@ -151,7 +152,7 @@ export function BudgetList({
                     : "Slide the day to look back"}
           </p>
         ) : null}
-      </div>
+      </Card>
     </section>
   );
 }
