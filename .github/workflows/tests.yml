@@ -1,0 +1,131 @@
+# Every push is checked here. It only says so: a push to main goes live
+# whatever the answer is, because Vercel does not wait for it.
+#
+# The repository is public, so nothing in here may need a secret. The database
+# is a local one that starts empty, with the demo data of supabase/seed.sql.
+name: Tests
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  # Every push to main keeps its own answer: it is what went live.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  # The day and the month the app is in, as where it is used.
+  TZ: Asia/Kolkata
+  NEXT_TELEMETRY_DISABLED: 1
+  SUPABASE_CLI: 2.26.9
+
+jobs:
+  code:
+    name: Types, lint and unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+        if: ${{ !cancelled() }}
+      - run: npm test
+        if: ${{ !cancelled() }}
+
+  database:
+    name: Database tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: ${{ env.SUPABASE_CLI }}
+      - run: supabase db start
+      - run: supabase test db
+
+  browser:
+    name: Browser tests (${{ matrix.part }} of 4)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      # One part failing says nothing about the others.
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: ${{ env.SUPABASE_CLI }}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: Start the database
+        # Only the parts the app talks to.
+        run: supabase start -x studio,postgres-meta,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,supavisor
+
+      - name: Point the app at it
+        run: |
+          supabase status -o env \
+            --override-name api.url=NEXT_PUBLIC_SUPABASE_URL \
+            --override-name auth.anon_key=NEXT_PUBLIC_SUPABASE_ANON_KEY \
+            --override-name auth.jwt_secret=SUPABASE_JWT_SECRET \
+            | grep -E '^(NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_ANON_KEY|SUPABASE_JWT_SECRET)=' \
+            | tr -d '"' > .env.local
+          echo 'NEXT_PUBLIC_SITE_URL=http://localhost:3000' >> .env.local
+          test "$(wc -l < .env.local)" -eq 4
+
+      - run: npm run build
+
+      # Tests about a month of spending need one with most of its days gone, or
+      # they pass and fail by the date. So it is the 28th: this month's, or
+      # last month's until then. The containers share this machine's clock, and
+      # nothing is fetched after this: a new certificate would not be valid yet.
+      - name: Make it the 28th
+        run: |
+          month=$([ "$(date +%-d)" -ge 28 ] && date +%Y-%m || date -d "$(date +%Y-%m-01) -1 day" +%Y-%m)
+          sudo timedatectl set-ntp false
+          sudo date -s "$month-28 $(date +%T)"
+          supabase db reset
+
+      # Not visual.spec.ts: its pictures are kept on each computer, not here.
+      - name: Test
+        run: |
+          npm start > server.log 2>&1 &
+          timeout 60 sh -c 'until curl -sf -o /dev/null localhost:3000/login; do sleep 1; done'
+          npx playwright test --shard=${{ matrix.part }}/4 --grep-invert visual.spec
+
+      - name: Put the clock right
+        if: always()
+        run: sudo timedatectl set-ntp true && timeout 60 sh -c 'until [ "$(timedatectl show -p NTPSynchronized --value)" = yes ]; do sleep 1; done'
+
+      - name: Keep what failed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: failed-${{ matrix.part }}
+          path: |
+            test-results
+            server.log
+          retention-days: 7
+          if-no-files-found: ignore
