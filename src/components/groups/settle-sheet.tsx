@@ -11,7 +11,8 @@ import {
   type Posting,
   who,
 } from "@/components/groups/types";
-import { useCurrency } from "@/components/profile-provider";
+import { useOneSave } from "@/components/groups/use-one-save";
+import { useCurrency, useFormatMoney } from "@/components/profile-provider";
 import { AccountSelect } from "@/components/shared/account-select";
 import { AmountInput } from "@/components/shared/amount-input";
 import { DatePicker } from "@/components/shared/date-picker";
@@ -30,6 +31,8 @@ import {
   SelectTrigger,
 } from "@/components/ui/select";
 import { FormError } from "@/components/ui/form-error";
+import { tryToMinor } from "@/lib/money";
+import { owedBetween } from "@/lib/split";
 
 export type SettlePreset = { from: string; to: string; amount: string };
 
@@ -45,6 +48,7 @@ export function SettleSheet({
   onOpenChange,
   groupId,
   members,
+  nets,
   today,
   posting,
   preset,
@@ -53,12 +57,15 @@ export function SettleSheet({
   onOpenChange: (open: boolean) => void;
   groupId: string;
   members: MemberChoice[];
+  /** What the group owes each member; below zero, what they owe it. */
+  nets: Map<string, bigint>;
   today: string;
   posting: Posting;
   preset?: SettlePreset;
 }) {
   const router = useRouter();
   const currency = useCurrency();
+  const format = useFormatMoney();
   const me = members.find((member) => member.isMe);
   const others = members.filter((member) => !member.isMe);
 
@@ -89,11 +96,23 @@ export function SettleSheet({
   const mine = from === me?.id ? "paid" : to === me?.id ? "got" : null;
   const posts = mine !== null && posting.allowed && accountId !== "";
 
+  const { saveId, anyway, question, footError } = useOneSave({
+    open,
+    error,
+    setError,
+    about: [amount, settledOn, from, to],
+  });
+
+  // More than is owed is allowed, an advance; it is said, not refused.
+  const owed = owedBetween(nets.get(from) ?? 0n, nets.get(to) ?? 0n);
+  const paying = tryToMinor(amount || "0", currency.decimals) ?? 0n;
+  const over = from !== to && paying > owed ? paying - owed : 0n;
+
   async function save() {
     setSaving(true);
     setError(null);
     try {
-      const result = await settleUp({
+      const payment = {
         groupId,
         fromMember: from,
         toMember: to,
@@ -101,10 +120,16 @@ export function SettleSheet({
         settledOn,
         accountId: posts ? accountId : undefined,
         categoryId: posts && mine === "paid" ? categoryId : undefined,
+      };
+      const result = await settleUp({
+        ...payment,
+        saveId: saveId(payment),
+        anyway,
       });
       if (!result.ok) {
         setError({ message: result.error, field: result.field });
-        toast.error(result.error);
+        // The question is by the button; a toast would only say it twice.
+        if (result.field !== "duplicate") toast.error(result.error);
         return;
       }
       toast.success("Payment recorded");
@@ -182,6 +207,13 @@ export function SettleSheet({
             />
           )}
         </FormRow>
+        {over > 0n ? (
+          <p className="text-text-secondary text-sm" role="status">
+            {owed > 0n
+              ? `${format(over)} more than is owed. It counts as paid ahead.`
+              : "Nothing is owed this way now. It counts as paid ahead."}
+          </p>
+        ) : null}
 
         <DatePicker
           id="settle-on"
@@ -230,7 +262,9 @@ export function SettleSheet({
           </p>
         ) : null}
 
-        <FormError>{error && !error.field ? error.message : null}</FormError>
+        <div ref={question}>
+          <FormError>{footError}</FormError>
+        </div>
       </SheetBody>
 
       <SheetActions
@@ -239,7 +273,7 @@ export function SettleSheet({
         saving={saving}
         disabled={!canSave}
       >
-        Save payment
+        {anyway ? "Save anyway" : "Save payment"}
       </SheetActions>
     </ResponsiveSheet>
   );

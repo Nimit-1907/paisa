@@ -217,6 +217,8 @@ export type Database = {
       split_bills: {
         Row: {
           amount: number
+          changed_by: string | null
+          client_id: string | null
           created_at: string
           expense_id: string | null
           group_id: string
@@ -227,9 +229,12 @@ export type Database = {
           spent_on: string
           split: string
           user_id: string | null
+          version: number
         }
         Insert: {
           amount: number
+          changed_by?: string | null
+          client_id?: string | null
           created_at?: string
           expense_id?: string | null
           group_id: string
@@ -240,9 +245,12 @@ export type Database = {
           spent_on: string
           split: string
           user_id?: string | null
+          version?: number
         }
         Update: {
           amount?: number
+          changed_by?: string | null
+          client_id?: string | null
           created_at?: string
           expense_id?: string | null
           group_id?: string
@@ -253,8 +261,23 @@ export type Database = {
           spent_on?: string
           split?: string
           user_id?: string | null
+          version?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "split_bills_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "split_balances"
+            referencedColumns: ["member_id"]
+          },
+          {
+            foreignKeyName: "split_bills_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "split_members"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "split_bills_expense_id_fkey"
             columns: ["expense_id"]
@@ -301,7 +324,7 @@ export type Database = {
           invite_token: string
           name: string
           updated_at: string
-          user_id: string
+          user_id: string | null
         }
         Insert: {
           created_at?: string
@@ -311,7 +334,7 @@ export type Database = {
           invite_token?: string
           name: string
           updated_at?: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           created_at?: string
@@ -321,7 +344,7 @@ export type Database = {
           invite_token?: string
           name?: string
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -330,6 +353,7 @@ export type Database = {
           created_at: string
           group_id: string
           id: string
+          joined_at: string | null
           name: string
           user_id: string | null
         }
@@ -337,6 +361,7 @@ export type Database = {
           created_at?: string
           group_id: string
           id?: string
+          joined_at?: string | null
           name: string
           user_id?: string | null
         }
@@ -344,6 +369,7 @@ export type Database = {
           created_at?: string
           group_id?: string
           id?: string
+          joined_at?: string | null
           name?: string
           user_id?: string | null
         }
@@ -360,6 +386,7 @@ export type Database = {
       split_settlements: {
         Row: {
           amount: number
+          client_id: string | null
           created_at: string
           expense_id: string | null
           from_member: string
@@ -372,6 +399,7 @@ export type Database = {
         }
         Insert: {
           amount: number
+          client_id?: string | null
           created_at?: string
           expense_id?: string | null
           from_member: string
@@ -384,6 +412,7 @@ export type Database = {
         }
         Update: {
           amount?: number
+          client_id?: string | null
           created_at?: string
           expense_id?: string | null
           from_member?: string
@@ -450,17 +479,23 @@ export type Database = {
         Row: {
           amount: number
           bill_id: string
+          filled: boolean
           member_id: string
+          parts: number | null
         }
         Insert: {
           amount: number
           bill_id: string
+          filled?: boolean
           member_id: string
+          parts?: number | null
         }
         Update: {
           amount?: number
           bill_id?: string
+          filled?: boolean
           member_id?: string
+          parts?: number | null
         }
         Relationships: [
           {
@@ -1538,6 +1573,8 @@ export type Database = {
       }
       add_split_bill: {
         Args: {
+          p_check?: boolean
+          p_client_id?: string
           p_split: string
           p_group: string
           p_note: string
@@ -1553,6 +1590,7 @@ export type Database = {
       }
       edit_split_bill: {
         Args: {
+          p_version?: number
           p_account_id?: string
           p_amount: number
           p_bill: string
@@ -1603,6 +1641,8 @@ export type Database = {
       }
       settle_split: {
         Args: {
+          p_check?: boolean
+          p_client_id?: string
           p_occurred_at?: string
           p_to: string
           p_from: string

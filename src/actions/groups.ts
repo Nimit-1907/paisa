@@ -11,6 +11,7 @@ import {
   parseInput,
 } from "@/lib/action-result";
 import { requireUser } from "@/lib/auth-guard";
+import { dateFormat } from "@/lib/date-format";
 import { localToInstant } from "@/lib/dates";
 import { DEFAULT_TIME_ZONE } from "@/lib/month-param";
 import { toDb, tryToMinor } from "@/lib/money";
@@ -56,21 +57,32 @@ const READABLE = [
   "only the person who made the group can rename it",
   "only the person who made the group can delete it",
   "only the person who made the group can renew its link",
-  "the person who made a group deletes it rather than leaving",
-  "a member who uses paisa leaves by themselves",
+  "nobody else here uses paisa, so delete the group instead",
+  "only the person who looks after the group can remove them",
+  "leave the group instead",
   "only they can change their own name",
-  "only the person who added a bill can delete it",
-  "only the person who added a bill can change it",
-  "only the person who recorded it can delete it",
+  "only the people in it or whoever looks after the group can change it",
+  "it is in the records of the person who added it, so only they can change it",
   "this group is in another currency",
   "the shares add up to",
   "not a member of this group",
 ];
 
 function groupError(
-  error: { message: string; code?: string },
+  error: { message: string; code?: string; details?: string | null },
   fallback: string,
 ): ActionResult<never> {
+  // Looks like one already there: the sheet offers to save it anyway.
+  if (error.code === "PDUPE") {
+    const day = error.details ? ` on ${dayInWords(error.details)}` : "";
+    return fail(
+      `This ${error.message}${day}. Save it only if it is another one.`,
+      "duplicate",
+    );
+  }
+  if (error.code === "PSTAL") {
+    return fail("Somebody changed this bill first", "stale");
+  }
   if (error.code === "23505") {
     return fail("Somebody in the group already has that name.", "name");
   }
@@ -86,6 +98,13 @@ function groupError(
     return fail(`${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}.`);
   }
   return failFromDb(error, fallback);
+}
+
+const DAY = dateFormat({ timeZone: "UTC", day: "numeric", month: "short" });
+
+function dayInWords(iso: string): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  return Number.isNaN(date.getTime()) ? "that day" : DAY.format(date);
 }
 
 function revalidateGroups(groupId?: string) {
@@ -313,7 +332,12 @@ async function billArgs(
     return fail("An amount has to be more than zero.", "amount");
   }
 
-  const shares: { member_id: string; amount?: number }[] = [];
+  const shares: {
+    member_id: string;
+    amount?: number;
+    parts?: number;
+    filled?: boolean;
+  }[] = [];
   for (const share of value.shares) {
     if (value.split === "equal") {
       shares.push({ member_id: share.memberId });
@@ -323,7 +347,12 @@ async function billArgs(
     if (minor === null || minor < 0n) {
       return fail("Each share is an amount of zero or more.", "shares");
     }
-    shares.push({ member_id: share.memberId, amount: toDb(minor) });
+    shares.push({
+      member_id: share.memberId,
+      amount: toDb(minor),
+      ...(share.parts ? { parts: share.parts } : {}),
+      ...(share.filled ? { filled: true } : {}),
+    });
   }
 
   const profile = await getProfile();
@@ -361,6 +390,8 @@ export async function addBill(
   const { data, error } = await supabase.rpc("add_split_bill", {
     p_group: value.groupId,
     ...built.data,
+    p_check: !value.anyway,
+    ...(value.saveId ? { p_client_id: value.saveId } : {}),
   });
   if (error) return groupError(error, "Could not save the bill. Try again.");
 
@@ -370,8 +401,8 @@ export async function addBill(
 }
 
 /**
- * Changes a bill you added. What it put in your records before is taken
- * back and posted again as it now is, so every balance stays right.
+ * Changes a bill you may change. If you added it, what it put in your
+ * records before is taken back and posted again as it now is.
  */
 export async function editBill(input: EditBillInput): Promise<ActionResult> {
   const parsed = parseInput(editBillSchema, input);
@@ -385,6 +416,7 @@ export async function editBill(input: EditBillInput): Promise<ActionResult> {
   const { error } = await supabase.rpc("edit_split_bill", {
     p_bill: value.billId,
     ...built.data,
+    p_version: value.version,
   });
   if (error) return groupError(error, "Could not save the bill. Try again.");
 
@@ -443,6 +475,8 @@ export async function settleUp(
     p_to: value.toMember,
     p_amount: toDb(amount),
     p_settled_on: value.settledOn,
+    p_check: !value.anyway,
+    ...(value.saveId ? { p_client_id: value.saveId } : {}),
     ...(value.accountId
       ? {
           p_account_id: value.accountId,

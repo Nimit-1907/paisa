@@ -36,9 +36,22 @@ export type GroupBill = {
   spentOn: string;
   paidBy: string;
   split: "equal" | "exact";
-  shares: { memberId: string; amount: string }[];
-  /** You added it, so you may change or delete it. */
+  shares: {
+    memberId: string;
+    amount: string;
+    /** Its parts, when the bill was split by shares. */
+    parts: number | null;
+    /** Nobody typed it: a part of what the typed ones left. */
+    filled: boolean;
+  }[];
+  /** You added it, so it can go in your own records. */
   mine: boolean;
+  /** You may change or delete it. */
+  canChange: boolean;
+  /** Moves on with every edit, so a stale one is refused. */
+  version: number;
+  /** Who last edited it. */
+  changedBy: string | null;
   /** Where it went in your own records, if you added it to them. */
   posted: { accountId: string; categoryId: string | null } | null;
   createdAt: string;
@@ -50,7 +63,8 @@ export type GroupSettlement = {
   toMember: string;
   amount: string;
   settledOn: string;
-  mine: boolean;
+  /** You may delete it. */
+  canChange: boolean;
   createdAt: string;
 };
 
@@ -60,7 +74,7 @@ export type GroupDetail = {
   currencyCode: string;
   decimals: number;
   inviteToken: string;
-  /** You made it: rename, renew the link, delete. */
+  /** You look after it: rename, renew the link, remove people, delete. */
   isOwner: boolean;
   myMemberId: string;
   members: GroupMember[];
@@ -126,7 +140,7 @@ export async function getGroup(id: string): Promise<GroupDetail | null> {
     supabase
       .from("split_bills")
       .select(
-        "id, user_id, paid_by, amount, note, spent_on, split, created_at, expense_id, lent_id, shares:split_shares(member_id, amount)",
+        "id, user_id, paid_by, amount, note, spent_on, split, created_at, expense_id, lent_id, version, changed_by, shares:split_shares(member_id, amount, parts, filled)",
       )
       .eq("group_id", id)
       .order("spent_on", { ascending: false })
@@ -134,7 +148,7 @@ export async function getGroup(id: string): Promise<GroupDetail | null> {
     supabase
       .from("split_settlements")
       .select(
-        "id, user_id, from_member, to_member, amount, settled_on, created_at",
+        "id, user_id, from_member, to_member, amount, settled_on, created_at, expense_id, got_back_id",
       )
       .eq("group_id", id)
       .order("settled_on", { ascending: false })
@@ -146,6 +160,21 @@ export async function getGroup(id: string): Promise<GroupDetail | null> {
 
   const me = members.data.find((row) => row.user_id === user.id);
   if (!me?.member_id) return null;
+
+  // The same rule as split_may_change, so a button is only drawn where it
+  // works: yours, or one you are in or look after, unless whoever added it
+  // is still here and has it in their own records.
+  const isOwner = group.user_id === user.id;
+  const here = new Set(members.data.map((row) => row.user_id));
+  function canChange(
+    addedBy: string | null,
+    people: string[],
+    posted: boolean,
+  ) {
+    if (addedBy === user!.id) return true;
+    if (!isOwner && !people.includes(me!.member_id!)) return false;
+    return !(posted && addedBy !== null && here.has(addedBy));
+  }
 
   // Your own bills' postings, which only you can read: the account (and
   // category, for your share) an edit starts from.
@@ -193,7 +222,7 @@ export async function getGroup(id: string): Promise<GroupDetail | null> {
     currencyCode: group.currency_code,
     decimals: group.decimal_places,
     inviteToken: group.invite_token,
-    isOwner: group.user_id === user.id,
+    isOwner,
     myMemberId: me.member_id,
     members: members.data
       .filter((row) => row.member_id && row.name)
@@ -218,8 +247,17 @@ export async function getGroup(id: string): Promise<GroupDetail | null> {
       shares: (row.shares ?? []).map((share) => ({
         memberId: share.member_id,
         amount: fromDb(share.amount).toString(),
+        parts: share.parts,
+        filled: share.filled,
       })),
       mine: row.user_id === user.id,
+      canChange: canChange(
+        row.user_id,
+        [row.paid_by],
+        row.expense_id !== null || row.lent_id !== null,
+      ),
+      version: row.version,
+      changedBy: row.changed_by,
       posted: row.user_id === user.id ? postedOf(row) : null,
       createdAt: row.created_at,
     })),
@@ -229,7 +267,11 @@ export async function getGroup(id: string): Promise<GroupDetail | null> {
       toMember: row.to_member,
       amount: fromDb(row.amount).toString(),
       settledOn: row.settled_on,
-      mine: row.user_id === user.id,
+      canChange: canChange(
+        row.user_id,
+        [row.from_member, row.to_member],
+        row.expense_id !== null || row.got_back_id !== null,
+      ),
       createdAt: row.created_at,
     })),
   };

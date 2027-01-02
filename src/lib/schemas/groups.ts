@@ -59,11 +59,21 @@ export const joinGroupSchema = z
     path: ["name"],
   });
 
+/** Sent again after a lost answer, the same id is saved once. */
+const saving = {
+  saveId: uuid.optional(),
+  /** They have seen that it looks like another, and mean it. */
+  anyway: z.boolean().optional(),
+};
+
 /** Where it goes in your own records, when it is your money. */
 const posting = {
   accountId: uuid.optional(),
   categoryId: uuid.optional(),
 };
+
+/** As the database has it. */
+export const MOST_PARTS = 99;
 
 const billFields = {
   groupId: uuid,
@@ -79,7 +89,16 @@ const billFields = {
   split: z.enum(["equal", "exact"]),
   /** Equal: who shares it. Exact: each person's amount, as decimal text. */
   shares: z
-    .array(z.object({ memberId: uuid, amount: z.string().trim().optional() }))
+    .array(
+      z.object({
+        memberId: uuid,
+        amount: z.string().trim().optional(),
+        /** Its parts, when it was split by shares. */
+        parts: z.number().int().min(1).max(MOST_PARTS).optional(),
+        /** Nobody typed it: a part of what the typed ones left. */
+        filled: z.boolean().optional(),
+      }),
+    )
     .min(1, "Split it between at least one person.")
     .max(GROUP_LIMIT),
   ...posting,
@@ -92,12 +111,12 @@ const shareNeedsCategory = {
 };
 
 export const addBillSchema = z
-  .object(billFields)
+  .object({ ...billFields, ...saving })
   .refine(shareNeedsCategory.check, shareNeedsCategory.message);
 
 /** The same bill, again: everything it says can change. */
 export const editBillSchema = z
-  .object({ ...billFields, billId: uuid })
+  .object({ ...billFields, billId: uuid, version: z.number().int() })
   .refine(shareNeedsCategory.check, shareNeedsCategory.message);
 
 export const settleSchema = z
@@ -108,6 +127,7 @@ export const settleSchema = z
     amount: z.string().trim().min(1, "Enter an amount."),
     settledOn: day,
     ...posting,
+    ...saving,
   })
   .refine((value) => value.fromMember !== value.toMember, {
     message: "Settling up is between two people.",

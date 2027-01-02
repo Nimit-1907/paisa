@@ -8,7 +8,6 @@ import { toast } from "@/lib/toast";
 
 import { renewInvite } from "@/actions/groups";
 import { Section } from "@/components/shared/section";
-import { Card } from "@/components/shared/surface";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -82,7 +81,7 @@ export function InviteCard({
 
   return (
     <Section title="Invite with a link">
-      <Card className="space-y-3 p-4">
+      <div className="space-y-3">
         <p className="text-text-secondary text-sm">
           Whoever opens it signs in and joins. They can take one of the names
           here, so the bills already added are theirs.
@@ -124,7 +123,7 @@ export function InviteCard({
             </Button>
           ) : null}
         </div>
-      </Card>
+      </div>
     </Section>
   );
 }
