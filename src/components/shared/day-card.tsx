@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { FoldRow } from "@/components/shared/fold-row";
+import { CARD } from "@/components/shared/surface";
 import { dateFormat } from "@/lib/date-format";
 import { railDate } from "@/lib/ledger";
 import { cn } from "@/lib/utils";
@@ -45,7 +46,10 @@ export function DayCard({
       ids={ids}
       data-day={day}
       aria-label={label}
-      className="panel rounded-card row-edges-dated mb-2 grid grid-cols-[44px_minmax(0,1fr)] pr-4 pl-1"
+      className={cn(
+        CARD,
+        "row-edges-dated mb-2 grid grid-cols-[44px_minmax(0,1fr)] pr-4 pl-1",
+      )}
     >
       <h2
         className={cn(

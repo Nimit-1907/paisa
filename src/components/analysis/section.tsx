@@ -1,3 +1,4 @@
+import { Card } from "@/components/shared/surface";
 import { SectionHeader } from "@/components/shared/section-header";
 import { cn } from "@/lib/utils";
 
@@ -23,9 +24,7 @@ export function Section({
       className={cn("mt-4 min-w-0 scroll-mt-2", wide && "lg:col-span-2")}
     >
       <SectionHeader title={title} trailing={trailing} />
-      <div className={cn("panel rounded-card px-4 py-1", className)}>
-        {children}
-      </div>
+      <Card className={cn("px-4 py-1", className)}>{children}</Card>
     </section>
   );
 }

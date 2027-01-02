@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { useRouter } from "next/navigation";
 
+import { Card } from "@/components/shared/surface";
 import { copyLastMonthBudgets } from "@/actions/budgets";
 import { BudgetList } from "@/components/budgets/budget-list";
 import {
@@ -134,7 +135,7 @@ export function BudgetsScreen({
               )
             }
           />
-          <div className="panel rounded-card divide-hairline divide-y px-4">
+          <Card className="divide-hairline divide-y px-4">
             {data.previousHasBudgets ? (
               <LimitRow icon={Plus} onClick={() => openSheet(null)}>
                 Set a category budget instead
@@ -143,7 +144,7 @@ export function BudgetsScreen({
             <LimitRow onClick={() => setLimitOpen(true)}>
               Set a limit for the whole month
             </LimitRow>
-          </div>
+          </Card>
         </>
       ) : (
         <div className="pt-2">
@@ -168,11 +169,11 @@ export function BudgetsScreen({
             ) : (
               <section aria-label="By category">
                 <SectionHeader title="By category" />
-                <div className="panel rounded-card px-4">
+                <Card className="px-4">
                   <LimitRow icon={Plus} onClick={() => openSheet(null)}>
                     Set a budget to see where the limit goes
                   </LimitRow>
-                </div>
+                </Card>
               </section>
             )}
           </div>

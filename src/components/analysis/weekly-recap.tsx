@@ -4,6 +4,7 @@ import * as React from "react";
 
 import Link from "next/link";
 
+import { Card } from "@/components/shared/surface";
 import { CalendarDays, X } from "@/components/icons";
 
 import { Amount } from "@/components/shared/amount";
@@ -48,9 +49,10 @@ export function WeeklyRecapCard({ recap }: { recap: WeeklyRecap }) {
   const week = { kind: "week" as const, from: recap.from, to: recap.to };
 
   return (
-    <section
+    <Card
+      as="section"
       aria-label="Last week"
-      className="panel rounded-card mt-2 flex items-center gap-1 py-1 pr-1 pl-4"
+      className="mt-2 flex items-center gap-1 py-1 pr-1 pl-4"
     >
       <Link
         href={`/analysis?${new URLSearchParams(periodParams(week)).toString()}`}
@@ -79,6 +81,6 @@ export function WeeklyRecapCard({ recap }: { recap: WeeklyRecap }) {
       >
         <X className="size-5" aria-hidden="true" />
       </Button>
-    </section>
+    </Card>
   );
 }

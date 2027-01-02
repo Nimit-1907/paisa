@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@/components/shared/surface";
 import { Amount } from "@/components/shared/amount";
 import { RollingAmount } from "@/components/shared/rolling-amount";
 import { TotalChip } from "@/components/shared/total-chip";
@@ -48,7 +49,7 @@ export function PeriodTotals({
   );
 
   return (
-    <div className="panel rounded-card px-4 py-2">
+    <Card className="px-4 py-2">
       <div
         role="group"
         aria-label="Show"
@@ -128,6 +129,6 @@ export function PeriodTotals({
           </div>
         </dl>
       ) : null}
-    </div>
+    </Card>
   );
 }

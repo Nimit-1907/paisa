@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { useRouter } from "next/navigation";
+import { Card } from "@/components/shared/surface";
 import { Check } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
@@ -61,12 +62,12 @@ export function JoinGroup({
 
   return (
     <div className="space-y-6">
-      <section className="panel rounded-card space-y-2 p-4">
+      <Card as="section" className="space-y-2 p-4">
         <h2 className="text-lg font-semibold">{invite.name}</h2>
         <p className="text-text-secondary text-sm">
           {invite.members.map((member) => member.name).join(", ")}
         </p>
-      </section>
+      </Card>
 
       {open.length > 0 ? (
         <fieldset className="space-y-2">

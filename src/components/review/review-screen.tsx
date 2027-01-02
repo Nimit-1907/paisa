@@ -4,7 +4,9 @@ import * as React from "react";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { CARD } from "@/components/shared/surface";
 import { Check, Copy, MessageSquare, Pencil, X } from "@/components/icons";
+import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
 
 import {
@@ -293,7 +295,7 @@ export function ReviewScreen({
                   <ContextMenuTrigger asChild>
                     <article
                       aria-label={item.payee ?? "Payment to fill in"}
-                      className="panel rounded-card space-y-3 p-4"
+                      className={cn(CARD, "space-y-3 p-4")}
                     >
                       <button
                         type="button"

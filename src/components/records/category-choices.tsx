@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@/components/shared/surface";
 import { DynamicIcon } from "@/components/shared/dynamic-icon";
 import type { CategoryOption } from "@/components/shared/entry-pickers";
 import { CategoryPicker } from "@/components/shared/picker-button";
@@ -38,11 +39,11 @@ export function CategoryChoices({
   const tints = shownTints(categories);
 
   return (
-    <div
+    <Card
       role="group"
       aria-label="Category"
       className={cn(
-        "panel rounded-card on-side:flex-none grid shrink-0 grow grid-cols-4 content-evenly gap-x-1 gap-y-2 px-1 py-2 [@media(max-height:700px)]:gap-y-0.5 [@media(max-height:700px)]:py-1",
+        "on-side:flex-none grid shrink-0 grow grid-cols-4 content-evenly gap-x-1 gap-y-2 px-1 py-2 [@media(max-height:700px)]:gap-y-0.5 [@media(max-height:700px)]:py-1",
         shaking && "shake",
       )}
     >
@@ -93,6 +94,6 @@ export function CategoryChoices({
           shownElsewhere={shown.some((category) => category.id === value)}
         />
       ) : null}
-    </div>
+    </Card>
   );
 }

@@ -77,7 +77,7 @@ export function NewGroupSheet({
         toast.error(result.error);
         return;
       }
-      toast.success(`${name.trim()} is ready`);
+      toast.success(`${name.trim()} added`);
       onOpenChange(false);
       router.push(`/groups/${result.data.groupId}`);
     } catch {
@@ -170,10 +170,7 @@ export function NewGroupSheet({
                 </Button>
               </div>
               {people.length > 0 ? (
-                <ul
-                  className="flex flex-wrap gap-2"
-                  aria-label="People added"
-                >
+                <ul className="flex flex-wrap gap-2" aria-label="People added">
                   {people.map((person) => (
                     <li key={person}>
                       <span className="bg-surface-muted rounded-segment flex h-11 items-center gap-1 pr-1 pl-3 text-sm font-semibold">

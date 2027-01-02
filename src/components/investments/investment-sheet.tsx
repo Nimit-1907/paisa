@@ -282,7 +282,7 @@ export function InvestmentSheet({
       }
 
       if (investment) {
-        toast.success("Saved. Past entries are unchanged.");
+        toast.success(`${name.trim()} saved. Past entries are unchanged`);
         onOpenChange(false);
         router.refresh();
         return;

@@ -197,7 +197,7 @@ test("a group splits a bill, takes a member by link, and settles up", async ({
   await edit.getByLabel("Amount").fill("1200");
   await expect(edit.getByText("₹800 owed to you")).toBeVisible();
   await edit.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("Dinner changed")).toBeVisible();
+  await expect(page.getByText("Dinner saved")).toBeVisible();
   await expect(page.getByText(/₹500/).first()).toBeVisible();
 
   // The screen, in both themes, and the bill sheet open.

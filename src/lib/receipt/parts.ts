@@ -99,11 +99,12 @@ export async function readParts(
   // Every figure has to read, and to agree: one that does not may be the
   // payment, and the one that does a cashback or part of an account number.
   const amounts: (string | null)[] = [];
-  let unsigned = 0;
+  const unsigned: (string | null)[] = [];
   for (const box of centred ? [tall, ...beside] : beside) {
     const found = digitsAfterSign(gray, box);
+    const seen = figureSeenIn(lines, box);
     if (!found && box !== tall) {
-      unsigned += 1;
+      unsigned.push(seen);
       continue;
     }
     const amount =
@@ -115,7 +116,6 @@ export async function readParts(
       );
     // And what the whole picture showed there, when it showed a figure: it
     // is not always seen, but what was seen has to match.
-    const seen = figureSeenIn(lines, box);
     amounts.push(amount && (!seen || backs(seen, amount)) ? amount : null);
   }
 
@@ -214,15 +214,21 @@ export function amountsAtTheRight(
  * The amounts, with figures that had no ₹ weighed in. Those are mostly a
  * bank account's last digits or a button's icon, but one could be the payment
  * with its sign unread. So they are passed over only when the amount is sure
- * without them: printed large on its own, or found in two places.
+ * without them: printed large on its own, or found in two places. One that
+ * shows the very same figure is the second place. Exactly the same, unlike
+ * `backs`: 210 may be a payment beside a cashback of 10.
  */
 export function withUnsigned(
   amounts: (string | null)[],
-  unsigned: number,
+  unsigned: (string | null)[],
   centred: boolean,
 ): (string | null)[] {
-  const sure = centred || amounts.length >= 2;
-  return unsigned > 0 && !sure ? [...amounts, null] : amounts;
+  if (centred || unsigned.length === 0) return amounts;
+  const again = unsigned
+    .map((seen) => seen?.replace(/^\D+/, "") ?? null)
+    .filter((figure) => figure !== null && amounts.includes(figure));
+  const all = [...amounts, ...again];
+  return all.length >= 2 ? all : [...amounts, null];
 }
 
 /** Whether a tall line is the amount itself, and not the row it is in. */
