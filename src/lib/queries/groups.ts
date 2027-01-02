@@ -18,6 +18,10 @@ export type GroupSummary = {
   people: number;
   /** What the group owes you; below zero, what you owe it. */
   myNet: string;
+  /** What you say you paid and nobody has confirmed yet. */
+  myWaiting: string;
+  /** Payments waiting for you to say they arrived. */
+  toConfirm: number;
 };
 
 export type GroupMember = {
@@ -57,14 +61,33 @@ export type GroupBill = {
   createdAt: string;
 };
 
+export type PaymentState = "waiting" | "confirmed" | "refused";
+
 export type GroupSettlement = {
   id: string;
   fromMember: string;
   toMember: string;
   amount: string;
   settledOn: string;
+  /** Only a confirmed one counts in the balances. */
+  state: PaymentState;
+  /** The member who recorded it, null once they have left. */
+  addedBy: string | null;
+  /** You paid it or recorded it, so you can ask again or remind. */
+  mine: boolean;
+  /**
+   * Who says whether it arrived: whoever got it, or whoever looks after the
+   * group once they have left.
+   */
+  askedOf: string;
+  /** That is you. */
+  canAnswer: boolean;
   /** You may delete it. */
   canChange: boolean;
+  /** It is in your own records. */
+  posted: boolean;
+  /** It is in somebody else's, who takes it out before it can be deleted. */
+  postedBy: string | null;
   createdAt: string;
 };
 
@@ -88,20 +111,31 @@ export async function getGroups(): Promise<GroupSummary[]> {
   if (!user) return [];
   const supabase = await createClient();
 
-  const [groups, balances] = await Promise.all([
+  const [groups, balances, waiting] = await Promise.all([
     supabase
       .from("split_groups")
-      .select("id, name, currency_code, decimal_places, created_at")
+      .select("id, user_id, name, currency_code, decimal_places, created_at")
       .order("created_at", { ascending: false }),
-    supabase.from("split_balances").select("group_id, user_id, net"),
+    supabase.from("split_balances").select("group_id, member_id, user_id, net"),
+    supabase
+      .from("split_settlements")
+      .select("group_id, from_member, to_member, amount")
+      .eq("state", "waiting"),
   ]);
   if (groups.error) throw new Error(groups.error.message);
   if (balances.error) throw new Error(balances.error.message);
+  if (waiting.error) throw new Error(waiting.error.message);
 
   return groups.data
     .map((group) => {
       const rows = balances.data.filter((row) => row.group_id === group.id);
       const mine = rows.find((row) => row.user_id === user.id);
+      const unanswered = waiting.data.filter(
+        (row) => row.group_id === group.id,
+      );
+      const gone = new Set(
+        rows.filter((row) => row.user_id === null).map((row) => row.member_id),
+      );
       return {
         id: group.id,
         name: group.name,
@@ -109,6 +143,16 @@ export async function getGroups(): Promise<GroupSummary[]> {
         decimals: group.decimal_places,
         people: rows.length,
         myNet: fromDb(mine?.net ?? 0).toString(),
+        myWaiting: unanswered
+          .filter((row) => row.from_member === mine?.member_id)
+          .reduce((sum, row) => sum + fromDb(row.amount), 0n)
+          .toString(),
+        // Whoever looks after the group answers for somebody who has left.
+        toConfirm: unanswered.filter(
+          (row) =>
+            row.to_member === mine?.member_id ||
+            (group.user_id === user.id && gone.has(row.to_member)),
+        ).length,
       };
     })
     .sort((a, b) => {
@@ -148,7 +192,7 @@ export async function getGroup(id: string): Promise<GroupDetail | null> {
     supabase
       .from("split_settlements")
       .select(
-        "id, user_id, from_member, to_member, amount, settled_on, created_at, expense_id, got_back_id",
+        "id, user_id, from_member, to_member, amount, settled_on, created_at, expense_id, lent_id, got_back_id, state",
       )
       .eq("group_id", id)
       .order("settled_on", { ascending: false })
@@ -216,6 +260,51 @@ export async function getGroup(id: string): Promise<GroupDetail | null> {
     return moved ? { accountId: moved.account_id, categoryId: null } : null;
   }
 
+  const people = members.data;
+  const memberOf = new Map(people.map((row) => [row.member_id, row]));
+
+  // The same rules as answer_split_settlement and delete_split_settlement.
+  // What the payer posted is an expense or money lent; the receiver, money
+  // got back.
+  function paymentRights(
+    row: NonNullable<(typeof settlements)["data"]>[number],
+  ) {
+    const from = memberOf.get(row.from_member);
+    const to = memberOf.get(row.to_member);
+    const byPayer = row.expense_id !== null || row.lent_id !== null;
+    const byReceiver = row.got_back_id !== null;
+    const other =
+      byPayer && from && from !== me && from.user_id !== null
+        ? from
+        : byReceiver && to && to !== me && to.user_id !== null
+          ? to
+          : null;
+    const mine = row.user_id === user!.id || from === me;
+    const asked =
+      to?.user_id === null
+        ? (people.find(
+            (each) => each.user_id !== null && each.user_id === group!.user_id,
+          ) ?? to)
+        : to;
+    const state: PaymentState =
+      row.state === "waiting" || row.state === "refused"
+        ? row.state
+        : "confirmed";
+    return {
+      state,
+      addedBy:
+        people.find(
+          (each) => each.user_id !== null && each.user_id === row.user_id,
+        )?.member_id ?? null,
+      mine,
+      askedOf: asked?.member_id ?? row.to_member,
+      canAnswer: state !== "confirmed" && asked === me,
+      canChange: (mine || to === me || isOwner) && other === null,
+      posted: (byPayer && from === me) || (byReceiver && to === me),
+      postedBy: other?.name ?? null,
+    };
+  }
+
   return {
     id: group.id,
     name: group.name,
@@ -267,11 +356,7 @@ export async function getGroup(id: string): Promise<GroupDetail | null> {
       toMember: row.to_member,
       amount: fromDb(row.amount).toString(),
       settledOn: row.settled_on,
-      canChange: canChange(
-        row.user_id,
-        [row.from_member, row.to_member],
-        row.expense_id !== null || row.got_back_id !== null,
-      ),
+      ...paymentRights(row),
       createdAt: row.created_at,
     })),
   };
@@ -318,5 +403,10 @@ export async function getGroupsNet(currencyCode: string): Promise<bigint> {
   const groups = await getGroups();
   return groups
     .filter((group) => group.currencyCode === currencyCode)
-    .reduce((sum, group) => sum + BigInt(group.myNet), 0n);
+    .reduce(
+      // What you paid has left your account, so it counts as paid here even
+      // before it is confirmed. Otherwise you would seem poorer by it.
+      (sum, group) => sum + BigInt(group.myNet) + BigInt(group.myWaiting),
+      0n,
+    );
 }

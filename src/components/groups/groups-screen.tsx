@@ -115,9 +115,17 @@ export function GroupsScreen({
                   leading={<Initials name={group.name} />}
                   wrap
                   title={group.name}
-                  subtitle={`${group.people} ${group.people === 1 ? "person" : "people"}, ${
-                    net > 0n ? "you are owed" : net < 0n ? "you owe" : "settled"
-                  }`}
+                  subtitle={
+                    group.toConfirm > 0
+                      ? `${group.toConfirm} ${group.toConfirm === 1 ? "payment" : "payments"} to confirm`
+                      : `${group.people} ${group.people === 1 ? "person" : "people"}, ${
+                          net > 0n
+                            ? "you are owed"
+                            : net < 0n
+                              ? "you owe"
+                              : "settled"
+                        }`
+                  }
                   trailing={
                     net === 0n ? null : (
                       <CurrencyScope

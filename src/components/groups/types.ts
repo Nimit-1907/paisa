@@ -3,7 +3,13 @@ import type { CategoryOption } from "@/components/shared/entry-pickers";
 import { dateFormat } from "@/lib/date-format";
 import type { Payment } from "@/lib/split";
 
-export type MemberChoice = { id: string; name: string; isMe: boolean };
+export type MemberChoice = {
+  id: string;
+  name: string;
+  isMe: boolean;
+  /** Uses Paisa, so can say whether a payment arrived. */
+  joined: boolean;
+};
 
 /** What posting to your own records needs, when the group is in your currency. */
 export type Posting = {

@@ -6,6 +6,7 @@ import {
   splitOrder,
   divideBill,
   groupsTotal,
+  netsOnceArrived,
   suggestPayments,
 } from "@/lib/split";
 
@@ -274,5 +275,32 @@ describe("divideBill", () => {
 
   it("leaves all of it when nobody is in", () => {
     expect(divide("equal", 500n, { ids: [] })).toEqual({ left: 500n });
+  });
+});
+
+describe("netsOnceArrived", () => {
+  const nets = new Map([
+    ["asha", 50000n],
+    ["ben", -50000n],
+  ]);
+
+  it("counts what is on its way, and leaves the balances alone", () => {
+    const after = netsOnceArrived(nets, [
+      { fromMember: "ben", toMember: "asha", amount: "30000" },
+    ]);
+    expect([...after]).toEqual([
+      ["asha", 20000n],
+      ["ben", -20000n],
+    ]);
+    expect(nets.get("ben")).toBe(-50000n);
+  });
+
+  it("suggests nothing for a debt already paid", () => {
+    const after = netsOnceArrived(nets, [
+      { fromMember: "ben", toMember: "asha", amount: "50000" },
+    ]);
+    expect(
+      suggestPayments([...after].map(([id, net]) => ({ id, name: id, net }))),
+    ).toEqual([]);
   });
 });

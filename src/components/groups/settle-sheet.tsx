@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/select";
 import { FormError } from "@/components/ui/form-error";
 import { tryToMinor } from "@/lib/money";
+import type { GroupSettlement } from "@/lib/queries/groups";
 import { owedBetween } from "@/lib/split";
 
 export type SettlePreset = { from: string; to: string; amount: string };
@@ -49,6 +50,7 @@ export function SettleSheet({
   groupId,
   members,
   nets,
+  waiting,
   today,
   posting,
   preset,
@@ -57,15 +59,21 @@ export function SettleSheet({
   onOpenChange: (open: boolean) => void;
   groupId: string;
   members: MemberChoice[];
-  /** What the group owes each member; below zero, what they owe it. */
+  /**
+   * What the group owes each member, once the payments still waiting
+   * arrive; below zero, what they owe it.
+   */
   nets: Map<string, bigint>;
+  /** Payments nobody has confirmed yet. */
+  waiting: GroupSettlement[];
   today: string;
   posting: Posting;
   preset?: SettlePreset;
 }) {
   const router = useRouter();
   const currency = useCurrency();
-  const format = useFormatMoney();
+  const money = useFormatMoney();
+  const format = (minor: bigint) => money(minor, { paise: "trim" });
   const me = members.find((member) => member.isMe);
   const others = members.filter((member) => !member.isMe);
 
@@ -103,10 +111,32 @@ export function SettleSheet({
     about: [amount, settledOn, from, to],
   });
 
+  const paying = tryToMinor(amount || "0", currency.decimals) ?? 0n;
+  // They said so first, and saving this is the answer to it.
+  const answers =
+    mine === "got" &&
+    !anyway &&
+    waiting.some(
+      (payment) =>
+        payment.state === "waiting" &&
+        payment.fromMember === from &&
+        payment.toMember === to &&
+        BigInt(payment.amount) === paying,
+    );
+
   // More than is owed is allowed, an advance; it is said, not refused.
   const owed = owedBetween(nets.get(from) ?? 0n, nets.get(to) ?? 0n);
-  const paying = tryToMinor(amount || "0", currency.decimals) ?? 0n;
-  const over = from !== to && paying > owed ? paying - owed : 0n;
+  // One they already said they paid is counted in `nets`, so it is not extra.
+  const over = from !== to && !answers && paying > owed ? paying - owed : 0n;
+  // What you owed is spending; more than that is lent, as settle_split has it.
+  const myNet = nets.get(me?.id ?? "") ?? 0n;
+  const myDebt = myNet < 0n ? -myNet : 0n;
+  const ahead = paying > myDebt ? paying - myDebt : 0n;
+  const spends = mine === "paid" && ahead < paying;
+
+  const receiver = members.find((member) => member.id === to);
+  const payer = members.find((member) => member.id === from);
+  const waits = receiver !== undefined && receiver.joined && !receiver.isMe;
 
   async function save() {
     setSaving(true);
@@ -119,7 +149,7 @@ export function SettleSheet({
         amount,
         settledOn,
         accountId: posts ? accountId : undefined,
-        categoryId: posts && mine === "paid" ? categoryId : undefined,
+        categoryId: posts && spends ? categoryId : undefined,
       };
       const result = await settleUp({
         ...payment,
@@ -132,7 +162,13 @@ export function SettleSheet({
         if (result.field !== "duplicate") toast.error(result.error);
         return;
       }
-      toast.success("Payment recorded");
+      toast.success(
+        answers
+          ? "Payment confirmed"
+          : waits
+            ? `Saved, waiting for ${receiver.name}`
+            : "Payment recorded",
+      );
       onOpenChange(false);
       router.refresh();
     } catch {
@@ -149,7 +185,7 @@ export function SettleSheet({
     to !== "" &&
     from !== to &&
     amount.trim() !== "" &&
-    (!posts || mine === "got" || categoryId !== "");
+    (!posts || !spends || categoryId !== "");
 
   function picker(
     id: string,
@@ -214,6 +250,15 @@ export function SettleSheet({
               : "Nothing is owed this way now. It counts as paid ahead."}
           </p>
         ) : null}
+        {answers ? (
+          <p className="text-text-secondary text-sm" role="status">
+            {`${payer?.name} already said they paid this. Saving confirms it.`}
+          </p>
+        ) : waits ? (
+          <p className="text-text-secondary text-sm">
+            {`It counts once ${receiver.name} says it arrived.`}
+          </p>
+        ) : null}
 
         <DatePicker
           id="settle-on"
@@ -238,7 +283,7 @@ export function SettleSheet({
               onChange={setAccountId}
               none="Leave out of my records"
             />
-            {posts && mine === "paid" ? (
+            {posts && spends ? (
               <CategoryPicker
                 id="settle-category"
                 categories={posting.categories}
@@ -251,7 +296,11 @@ export function SettleSheet({
               <p className="text-text-secondary text-sm">
                 {mine === "got"
                   ? "It comes into the account as money paid back, not as income."
-                  : "It goes in as spending: your share of what they paid for."}
+                  : ahead === 0n
+                    ? "It goes in as spending: your share of what they paid for."
+                    : spends
+                      ? `${format(paying - ahead)} goes in as spending and ${format(ahead)} as money lent.`
+                      : "It goes in as money lent, not as spending."}
               </p>
             ) : null}
           </div>

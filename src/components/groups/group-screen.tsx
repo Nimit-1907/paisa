@@ -8,6 +8,7 @@ import {
   Check,
   ChevronRight,
   HandCoins,
+  MessageSquare,
   Pencil,
   Plus,
   Receipt,
@@ -16,15 +17,19 @@ import {
 import { toast } from "@/lib/toast";
 
 import {
+  answerPayment,
+  askPaymentAgain,
   deleteBill,
   deleteGroup,
   deleteSettlement,
   leaveGroup,
   renameGroup,
+  takePaymentOut,
 } from "@/actions/groups";
 import { onResumeBill } from "@/components/groups/bill-form";
 import { BalanceChart } from "@/components/groups/balance-chart";
 import type { MoreChoice } from "@/components/groups/more-sheet";
+import type { Reminder } from "@/components/groups/remind-sheet";
 import type { SettlePreset } from "@/components/groups/settle-sheet";
 import {
   type MemberChoice,
@@ -36,6 +41,7 @@ import {
   who,
 } from "@/components/groups/types";
 import { useLast } from "@/components/groups/use-last";
+import { WaitingPayments } from "@/components/groups/waiting-payments";
 import { useCurrency, useFormatMoney } from "@/components/profile-provider";
 import { Amount } from "@/components/shared/amount";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -69,7 +75,7 @@ import type {
   GroupMember,
   GroupSettlement,
 } from "@/lib/queries/groups";
-import { type Payment, suggestPayments } from "@/lib/split";
+import { type Payment, netsOnceArrived, suggestPayments } from "@/lib/split";
 import { lazySheet } from "@/components/shared/lazy-sheet";
 
 const BillSheet = lazySheet(() =>
@@ -93,6 +99,12 @@ const MoreSheet = lazySheet(() =>
 );
 const PeopleSheet = lazySheet(() =>
   import("@/components/groups/people-sheet").then((file) => file.PeopleSheet),
+);
+const GotItSheet = lazySheet(() =>
+  import("@/components/groups/got-it-sheet").then((file) => file.GotItSheet),
+);
+const RemindSheet = lazySheet(() =>
+  import("@/components/groups/remind-sheet").then((file) => file.RemindSheet),
 );
 const SettleSheet = lazySheet(() =>
   import("@/components/groups/settle-sheet").then((file) => file.SettleSheet),
@@ -146,17 +158,31 @@ export function GroupScreen({
   const [ending, setEnding] = React.useState<"leave" | "delete" | null>(null);
   const leaving = useLast(ending) === "leave";
   const [endingPending, startEnding] = React.useTransition();
+  const [gotIt, setGotIt] = React.useState<GroupSettlement | null>(null);
+  const [reminder, setReminder] = React.useState<Reminder | null>(null);
+  /** The payment being answered, asked about again or taken out. */
+  const [busy, setBusy] = React.useState<string | null>(null);
 
   const choices: MemberChoice[] = group.members.map((member) => ({
     id: member.id,
     name: member.name,
     isMe: member.isMe,
+    joined: member.joined,
   }));
   const byId = new Map(choices.map((member) => [member.id, member]));
   const me = group.members.find((member) => member.isMe);
   const myNet = BigInt(me?.net ?? "0");
-  const nets = new Map(
-    group.members.map((member) => [member.id, BigInt(member.net)]),
+  const waiting = group.settlements.filter(
+    (payment) => payment.state === "waiting",
+  );
+  // What is left to pay once those arrive, for the suggestions and the sheet.
+  const nets = React.useMemo(
+    () =>
+      netsOnceArrived(
+        new Map(group.members.map((member) => [member.id, BigInt(member.net)])),
+        group.settlements.filter((payment) => payment.state === "waiting"),
+      ),
+    [group.members, group.settlements],
   );
   const owing = group.members.filter(
     (member) => BigInt(member.net) < 0n,
@@ -171,10 +197,10 @@ export function GroupScreen({
       group.members.map((member) => ({
         id: member.id,
         name: member.name,
-        net: BigInt(member.net),
+        net: nets.get(member.id) ?? 0n,
       })),
     ).sort((a, b) => place(a) - place(b));
-  }, [group.members, group.myMemberId]);
+  }, [group.members, group.myMemberId, nets]);
   const withYou = payments.filter((payment) =>
     isMine(payment, group.myMemberId),
   ).length;
@@ -183,7 +209,8 @@ export function GroupScreen({
     payments.length <= SHOWN
       ? payments
       : payments.slice(0, Math.min(SHOWN, withYou || SHOWN));
-  const square = payments.length === 0 && group.bills.length > 0;
+  const level = group.members.every((member) => BigInt(member.net) === 0n);
+  const square = level && waiting.length === 0 && group.bills.length > 0;
 
   const items: Item[] = [
     ...group.bills.map((bill) => ({
@@ -238,6 +265,68 @@ export function GroupScreen({
       from: payment.fromId,
       to: payment.toId,
       amount: fromMinor(payment.amount, currency.decimals),
+    });
+  }
+
+  async function saveAnswer(
+    payment: GroupSettlement,
+    save: () => Promise<{ ok: true } | { ok: false; error: string }>,
+    done: string,
+  ) {
+    setBusy(payment.id);
+    try {
+      const result = await save();
+      if (!result.ok) {
+        toast.error(result.error);
+        // Most often it was answered or deleted meanwhile: show how it is.
+        router.refresh();
+        return;
+      }
+      toast.success(done);
+      setGotIt(null);
+      setOpenItem(null);
+      router.refresh();
+    } catch {
+      toast.error("Could not save that. Check your connection.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  function answer(payment: GroupSettlement, got: boolean) {
+    const from = who(byId.get(payment.fromMember));
+    // Only your own money, in your own currency, has an account to go to.
+    if (got && posting.allowed && payment.toMember === group.myMemberId) {
+      setOpenItem(null);
+      setGotIt(payment);
+      return;
+    }
+    void saveAnswer(
+      payment,
+      () => answerPayment({ settlementId: payment.id, groupId: group.id, got }),
+      got ? "Payment confirmed" : `${from} will see it has not arrived`,
+    );
+  }
+
+  /** A nudge about what somebody owes you, or has not confirmed. */
+  function remindToPay(payment: Payment) {
+    setReminder({
+      name: payment.fromName,
+      message: `Hi ${payment.fromName}, you owe me ${format(payment.amount, { paise: "trim" })} for ${group.name}. Could you pay me back when you can?`,
+    });
+  }
+
+  function remindToConfirm(payment: GroupSettlement) {
+    const asked = who(byId.get(payment.askedOf));
+    const from = byId.get(payment.fromMember);
+    const whom =
+      payment.askedOf === payment.toMember
+        ? "you"
+        : who(byId.get(payment.toMember));
+    const amount = format(BigInt(payment.amount), { paise: "trim" });
+    setReminder({
+      name: asked,
+      message: `Hi ${asked}, ${from?.isMe ? "I" : who(from)} paid ${whom} ${amount} for ${group.name} on ${dayOf(payment.settledOn)}. Could you open the group in Paisa and tap Got it?`,
     });
   }
 
@@ -365,7 +454,7 @@ export function GroupScreen({
               ? "you"
               : who(byId.get(payment.toMember))
           }`}
-          subtitle="Settling up"
+          subtitle={stateOf(payment, byId)}
           trailing={
             <span>
               <Amount value={BigInt(payment.amount)} />
@@ -400,7 +489,7 @@ export function GroupScreen({
           value={<Amount value={size(myNet)} />}
           tone={myNet > 0n ? "income" : myNet < 0n ? "expense" : "default"}
         >
-          {payments.length > 0 ? (
+          {!level ? (
             <BalanceChart
               members={group.members}
               onEveryone={() => setEveryoneOpen(true)}
@@ -419,6 +508,35 @@ export function GroupScreen({
         </HeroStat>
       )}
 
+      <WaitingPayments
+        payments={group.settlements}
+        members={byId}
+        busy={busy}
+        onAnswer={answer}
+        onAgain={(payment) =>
+          void saveAnswer(
+            payment,
+            () =>
+              askPaymentAgain({
+                settlementId: payment.id,
+                groupId: group.id,
+              }),
+            payment.canAnswer
+              ? "Waiting to be confirmed again"
+              : `Asked ${who(byId.get(payment.askedOf))} again`,
+          )
+        }
+        onRemind={remindToConfirm}
+        onOpen={(settlement) =>
+          setOpenItem({
+            kind: "settlement",
+            at: settlement.settledOn,
+            created: settlement.createdAt,
+            settlement,
+          })
+        }
+      />
+
       {payments.length > 0 ? (
         <Section
           title="Settle up"
@@ -435,7 +553,7 @@ export function GroupScreen({
               return (
                 <li
                   key={`${payment.fromId}-${payment.toId}`}
-                  className="flex min-h-16 items-center gap-3"
+                  className="flex min-h-16 items-center gap-3 py-2"
                 >
                   <Initials name={(from?.isMe ? to?.name : from?.name) ?? ""} />
                   <span className="min-w-0 flex-1">
@@ -446,16 +564,28 @@ export function GroupScreen({
                       <Amount value={payment.amount} />
                     </span>
                   </span>
-                  <Button
-                    variant="outline"
-                    size="touch"
-                    // Starts with what the button says, for voice control.
-                    aria-label={`Paid: ${who(from)} to ${to?.isMe ? "you" : who(to)}`}
-                    onClick={() => record(payment)}
-                  >
-                    <Check className="size-4" aria-hidden="true" />
-                    Paid
-                  </Button>
+                  <span className="-ml-2 flex shrink-0 items-center gap-1">
+                    {to?.isMe ? (
+                      <Button
+                        variant="ghost"
+                        size="icon-touch"
+                        aria-label={`Remind ${who(from)}`}
+                        onClick={() => remindToPay(payment)}
+                      >
+                        <MessageSquare className="size-5" aria-hidden="true" />
+                      </Button>
+                    ) : null}
+                    <Button
+                      variant="outline"
+                      size="touch"
+                      // Starts with what the button says, for voice control.
+                      aria-label={`Paid: ${who(from)} to ${to?.isMe ? "you" : who(to)}`}
+                      onClick={() => record(payment)}
+                    >
+                      <Check className="size-4" aria-hidden="true" />
+                      Paid
+                    </Button>
+                  </span>
                 </li>
               );
             })}
@@ -576,9 +706,41 @@ export function GroupScreen({
         groupId={group.id}
         members={choices}
         nets={nets}
+        waiting={waiting}
         today={today}
         posting={posting}
         preset={preset}
+      />
+      <GotItSheet
+        open={gotIt !== null}
+        payment={gotIt}
+        from={who(byId.get(gotIt?.fromMember ?? ""))}
+        posting={posting}
+        saving={gotIt !== null && busy === gotIt.id}
+        onOpenChange={(next) => {
+          if (!next) setGotIt(null);
+        }}
+        onConfirm={(accountId) => {
+          if (!gotIt) return;
+          void saveAnswer(
+            gotIt,
+            () =>
+              answerPayment({
+                settlementId: gotIt.id,
+                groupId: group.id,
+                got: true,
+                accountId,
+              }),
+            "Payment confirmed",
+          );
+        }}
+      />
+      <RemindSheet
+        open={reminder !== null}
+        reminder={reminder}
+        onOpenChange={(next) => {
+          if (!next) setReminder(null);
+        }}
       />
       <PeopleSheet
         open={peopleOpen}
@@ -591,6 +753,19 @@ export function GroupScreen({
         item={openItem}
         onClose={() => setOpenItem(null)}
         members={byId}
+        busy={busy !== null}
+        onAnswer={answer}
+        onTakeOut={(payment) =>
+          void saveAnswer(
+            payment,
+            () =>
+              takePaymentOut({
+                settlementId: payment.id,
+                groupId: group.id,
+              }),
+            "Taken out of your records",
+          )
+        }
         onDelete={(item) => setRemoving(item)}
         onEdit={(bill) => {
           setOpenItem(null);
@@ -616,7 +791,11 @@ export function GroupScreen({
         description={
           removing?.kind === "bill"
             ? "Everybody's share of it goes, and anything it put in your own records is taken out."
-            : "The balances go back to before it, and anything it put in your own records is taken out."
+            : `${
+                removing?.settlement.state === "confirmed"
+                  ? "The balances go back to before it"
+                  : "It is not in the balances yet"
+              }, and anything it put in your own records is taken out.`
         }
         pending={deletingItem}
         onConfirm={() => {
@@ -667,8 +846,23 @@ function idOf(item: Item) {
   return item.kind === "bill" ? item.bill.id : item.settlement.id;
 }
 
+/** One you are asked about is answered, not deleted, unless you said it. */
 function canChange(item: Item) {
-  return item.kind === "bill" ? item.bill.canChange : item.settlement.canChange;
+  return item.kind === "bill"
+    ? item.bill.canChange
+    : item.settlement.canChange &&
+        (item.settlement.mine || !item.settlement.canAnswer);
+}
+
+/** Where a payment stands, under its name. */
+function stateOf(
+  payment: GroupSettlement,
+  members: Map<string, MemberChoice>,
+): string {
+  if (payment.state === "confirmed") return "Settling up";
+  if (payment.state === "refused") return "Not arrived yet";
+  const to = members.get(payment.askedOf);
+  return `Waiting for ${to?.isMe ? "you" : who(to)}`;
 }
 
 /** A bill or payment in full: who paid, each share, and what you may do. */
@@ -676,16 +870,25 @@ function ItemSheet({
   item,
   onClose,
   members,
+  busy,
+  onAnswer,
+  onTakeOut,
   onDelete,
   onEdit,
 }: {
   item: Item | null;
   onClose: () => void;
   members: Map<string, MemberChoice>;
+  /** Something about it is being saved. */
+  busy: boolean;
+  onAnswer: (payment: GroupSettlement, got: boolean) => void;
+  onTakeOut: (payment: GroupSettlement) => void;
   onDelete: (item: Item) => void;
   onEdit: (bill: GroupBill) => void;
 }) {
   const allowed = item !== null && canChange(item);
+  const payment = item?.kind === "settlement" ? item.settlement : null;
+  const answering = payment?.canAnswer ?? false;
   const changedBy =
     item?.kind === "bill" && item.bill.changedBy
       ? members.get(item.bill.changedBy)
@@ -717,9 +920,16 @@ function ItemSheet({
       <SheetBody>
         {item?.kind === "bill" ? (
           <BillShares bill={item.bill} members={members} />
-        ) : item ? (
-          <p className="text-base font-semibold">
-            <Amount value={BigInt(item.settlement.amount)} />
+        ) : payment ? (
+          <p>
+            <span className="block text-base font-semibold">
+              <Amount value={BigInt(payment.amount)} />
+            </span>
+            {payment.state === "confirmed" ? null : (
+              <span className="text-text-secondary block text-sm">
+                {`${stateOf(payment, members)}, so it is not in the balances`}
+              </span>
+            )}
           </p>
         ) : null}
         {changedBy ? (
@@ -727,23 +937,64 @@ function ItemSheet({
             Last changed by {changedBy.isMe ? "you" : changedBy.name}
           </p>
         ) : null}
-        {item && !allowed ? (
+        {payment?.postedBy && !answering ? (
+          <p className="text-text-secondary text-sm">
+            {`It is in ${payment.postedBy}'s own records. They take it out of them before it can be deleted.`}
+          </p>
+        ) : item && !allowed && !answering ? (
           <p className="text-text-secondary text-sm">
             {item.kind === "bill"
               ? "The person who added it can change or delete it. So can whoever paid or looks after the group, unless it is in that person's own records."
-              : "The person who recorded it can delete it. So can the two people in it or whoever looks after the group, unless it is in that person's own records."}
+              : "The two people in it, whoever recorded it and whoever looks after the group can delete it."}
           </p>
         ) : null}
       </SheetBody>
       <SheetFooter>
-        <Button
-          variant="outline"
-          size="main"
-          className="flex-1"
-          onClick={onClose}
-        >
-          Close
-        </Button>
+        {answering && payment?.state === "waiting" ? null : (
+          <Button
+            variant="outline"
+            size="main"
+            className="flex-1"
+            onClick={onClose}
+          >
+            Close
+          </Button>
+        )}
+        {payment && answering ? (
+          <>
+            {payment.state === "waiting" ? (
+              <Button
+                variant="outline"
+                size="main"
+                className="flex-1"
+                disabled={busy}
+                onClick={() => onAnswer(payment, false)}
+              >
+                Not yet
+              </Button>
+            ) : null}
+            <Button
+              size="main"
+              className="flex-1"
+              disabled={busy}
+              onClick={() => onAnswer(payment, true)}
+            >
+              <Check className="size-4" aria-hidden="true" />
+              Got it
+            </Button>
+          </>
+        ) : null}
+        {payment && payment.posted && !allowed ? (
+          <Button
+            variant="outline"
+            size="main"
+            className="flex-1"
+            disabled={busy}
+            onClick={() => onTakeOut(payment)}
+          >
+            Take out of mine
+          </Button>
+        ) : null}
         {item?.kind === "bill" && allowed ? (
           <Button
             variant="outline"

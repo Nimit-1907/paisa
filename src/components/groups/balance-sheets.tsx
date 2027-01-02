@@ -34,6 +34,10 @@ function sumsOf(group: GroupDetail, memberId: string) {
       ? [{ bill, share: BigInt(share.amount) }]
       : [];
   });
+  // One that nobody has confirmed is in no balance, so it is in no sum.
+  const payments = group.settlements.filter(
+    (payment) => payment.state === "confirmed",
+  );
   return {
     bills,
     paid: add(
@@ -43,12 +47,12 @@ function sumsOf(group: GroupDetail, memberId: string) {
     ),
     share: bills.reduce((sum, { share }) => sum + share, 0n),
     sent: add(
-      group.settlements
+      payments
         .filter((payment) => payment.fromMember === memberId)
         .map((payment) => payment.amount),
     ),
     got: add(
-      group.settlements
+      payments
         .filter((payment) => payment.toMember === memberId)
         .map((payment) => payment.amount),
     ),

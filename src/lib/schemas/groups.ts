@@ -137,8 +137,17 @@ export const settleSchema = z
 export const billIdSchema = z.object({ billId: uuid });
 export const settlementIdSchema = z.object({ settlementId: uuid });
 
+/** Whether a payment arrived, and where it went in your own records. */
+export const answerPaymentSchema = z.object({
+  settlementId: uuid,
+  groupId: uuid,
+  got: z.boolean(),
+  accountId: uuid.optional(),
+});
+
 export type CreateGroupInput = z.input<typeof createGroupSchema>;
 export type JoinGroupInput = z.input<typeof joinGroupSchema>;
 export type AddBillInput = z.input<typeof addBillSchema>;
 export type EditBillInput = z.input<typeof editBillSchema>;
 export type SettleInput = z.input<typeof settleSchema>;
+export type AnswerPaymentInput = z.input<typeof answerPaymentSchema>;

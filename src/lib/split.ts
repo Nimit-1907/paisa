@@ -100,6 +100,25 @@ export function owedBetween(fromNet: bigint, toNet: bigint): bigint {
   return owes < due ? owes : due;
 }
 
+/**
+ * Each balance once the payments still waiting for an answer arrive. What is
+ * suggested to pay is worked out from these, or a payment already made would
+ * be asked for again.
+ */
+export function netsOnceArrived(
+  nets: ReadonlyMap<string, bigint>,
+  waiting: { fromMember: string; toMember: string; amount: string }[],
+): Map<string, bigint> {
+  const after = new Map(nets);
+  const move = (id: string, by: bigint) =>
+    after.set(id, (after.get(id) ?? 0n) + by);
+  for (const payment of waiting) {
+    move(payment.fromMember, BigInt(payment.amount));
+    move(payment.toMember, -BigInt(payment.amount));
+  }
+  return after;
+}
+
 export type MemberNet = { id: string; name: string; net: bigint };
 export type Payment = {
   fromId: string;

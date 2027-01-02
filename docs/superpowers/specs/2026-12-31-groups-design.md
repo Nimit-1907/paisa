@@ -1,9 +1,8 @@
 # Groups, done properly
 
-Status: steps 1 (safe figures), 2 (the group screen) and 3 (add a bill)
-approved and built.
-The rest is not built, and
-section 10 has to be answered before steps 4 and 5.
+Status: steps 1 (safe figures), 2 (the group screen) and 3 (add a bill) are
+live. Of step 4, confirming and reminding are built; UPI waits for a try on a
+real phone. Section 10 has to be answered before step 5.
 Board: https://claude.ai/artifact/GhvEW7bBMKVZ5CZ6f1jxTN
 
 ## Why
@@ -148,9 +147,11 @@ payments count in balances.**
 - You record money you received: confirmed at once.
 - You record money you paid to someone who uses Paisa: waiting. They see
   "Kabir says they paid you" with Got it and Not yet.
-- Either side is a name only, or you record it for two others: confirmed at
-  once, since there is nobody to ask. If exactly one of those two uses
-  Paisa, and is the receiver, it waits for them.
+- The receiver is a name only: confirmed at once, since there is nobody to
+  ask. Anyone else's word, the payer's or a third person's, waits for them.
+- The receiver leaves while it waits: whoever looks after the group answers.
+- The receiver records what the payer already said: that is the answer to
+  it, not a second payment.
 - Not yet makes it refused. It stops asking the receiver, and the payer sees
   it and can send it again or delete it. A refused payment never counts.
 - Waiting never confirms by itself. The payer can remind.
@@ -159,7 +160,15 @@ payments count in balances.**
 What goes in your own records goes in when you say you paid, because the
 money did leave your account. Deleting the payment takes it out. A refusal
 never touches it: only you change your records. The receiver chooses an
-account, or none, when they tap Got it.
+account, or none, when they tap Got it. What was owed is spending; more than
+that is money lent.
+
+A payment in somebody else's records is not deleted until they take it out
+of them, and each may take it out of their own. A confirmed payment is not
+edited: it is deleted and recorded again.
+
+While one waits, the balance stays as it was, what is suggested to pay
+leaves it out, and the payer's own net worth counts it as paid.
 
 ### UPI
 
@@ -301,22 +310,7 @@ follows the board, animation within the motion rules.
 
 None of these touches step 1.
 
-**Before step 4 (confirming a payment)**
-
-- What the payer sees while a payment waits. Their account is already lower
-  and the debt is still there, so net worth would dip by the amount.
-  Proposal: show it as "₹700 waiting for Ravi", count it for the payer's own
-  net worth, and leave it out of what is suggested to pay.
-- Both record the same payment: the receiver's own entry should confirm the
-  waiting one, not add a second.
-- A payment recorded by a third person between two who use Paisa waits for
-  the receiver, always. This replaces "you record it for two others:
-  confirmed at once".
-- The receiver goes while a payment waits: whoever looks after the group
-  may confirm it.
-- A confirmed payment is not edited. It is deleted and recorded again.
-- An overpayment in your own records: the part owed is spending, the rest is
-  money lent.
+Those before step 4 were settled on 2027-01-02 and are in section 4.
 
 **Before step 5 (trip fund)**
 

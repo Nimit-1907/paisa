@@ -19,12 +19,14 @@ import { getProfile } from "@/lib/profile";
 import { localToday } from "@/lib/recurring-check";
 import {
   type AddBillInput,
+  type AnswerPaymentInput,
   type CreateGroupInput,
   type EditBillInput,
   type JoinGroupInput,
   type SettleInput,
   addBillSchema,
   addMemberSchema,
+  answerPaymentSchema,
   billIdSchema,
   createGroupSchema,
   editBillSchema,
@@ -63,6 +65,11 @@ const READABLE = [
   "only they can change their own name",
   "only the people in it or whoever looks after the group can change it",
   "it is in the records of the person who added it, so only they can change it",
+  "it is in somebody else's records, so they take it out first",
+  "only the person it was paid to can confirm it",
+  "only the person who paid can ask again",
+  "this payment is already confirmed",
+  "that payment is gone",
   "this group is in another currency",
   "the shares add up to",
   "not a member of this group",
@@ -493,8 +500,81 @@ export async function settleUp(
   }
 
   revalidateGroups(value.groupId);
-  if (value.accountId) revalidateMoney();
+  revalidateMoney();
   return ok({ settlementId: data });
+}
+
+/** "Got it" or "Not yet", to somebody who says they paid. */
+export async function answerPayment(
+  input: AnswerPaymentInput,
+): Promise<ActionResult> {
+  const parsed = parseInput(answerPaymentSchema, input);
+  if (!parsed.ok) return parsed;
+  const { settlementId, groupId, got, accountId } = parsed.data;
+
+  const supabase = await createClient();
+  let at: string | null = null;
+  if (accountId) {
+    const { data, error } = await supabase
+      .from("split_settlements")
+      .select("settled_on")
+      .eq("id", settlementId)
+      .maybeSingle();
+    if (error) return failFromDb(error, "Could not save that.");
+    if (!data) return fail("That payment is gone.");
+    const profile = await getProfile();
+    at = instantFor(data.settled_on, profile?.timezone ?? DEFAULT_TIME_ZONE);
+  }
+
+  const { error } = await supabase.rpc("answer_split_settlement", {
+    p_settlement: settlementId,
+    p_got: got,
+    ...(accountId ? { p_account_id: accountId } : {}),
+    ...(at ? { p_occurred_at: at } : {}),
+  });
+  if (error) return groupError(error, "Could not save that. Try again.");
+
+  revalidateGroups(groupId);
+  revalidateMoney();
+  return ok();
+}
+
+/** Asks again, after "Not yet". */
+export async function askPaymentAgain(input: {
+  settlementId: string;
+  groupId: string;
+}): Promise<ActionResult> {
+  const parsed = parseInput(settlementIdSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("resend_split_settlement", {
+    p_settlement: parsed.data.settlementId,
+  });
+  if (error) return groupError(error, "Could not ask again.");
+
+  revalidateGroups(input.groupId);
+  revalidateMoney();
+  return ok();
+}
+
+/** Out of your own records; the payment stays in the group. */
+export async function takePaymentOut(input: {
+  settlementId: string;
+  groupId: string;
+}): Promise<ActionResult> {
+  const parsed = parseInput(settlementIdSchema, input);
+  if (!parsed.ok) return parsed;
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("unpost_split_settlement", {
+    p_settlement: parsed.data.settlementId,
+  });
+  if (error) return groupError(error, "Could not take it out.");
+
+  revalidateGroups(input.groupId);
+  revalidateMoney();
+  return ok();
 }
 
 export async function deleteSettlement(input: {
