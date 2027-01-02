@@ -229,7 +229,7 @@ test("an uneven split opens again the way it was made", async ({ page }) => {
   await expect(split.getByText("₹500")).toBeVisible();
   await split.getByRole("button", { name: "Done", exact: true }).click();
   await edit.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("Boat changed")).toBeVisible();
+  await expect(page.getByText("Boat saved")).toBeVisible();
   expect((await sharesOf(demo, groupId, "Boat")).shares).toEqual({
     Asha: [50000, 2, false],
     Ben: [25000, 1, false],
