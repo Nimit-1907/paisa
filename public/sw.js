@@ -1,5 +1,5 @@
 /*
- * Receives what the phone's share sheet sends, and nothing else.
+ * Receives what the phone's share sheet sends, and shows bill reminders.
  *
  * Paisa is online only: this answers one request, the share target's POST,
  * and never keeps a page or a file of the app. A shared picture is held in
@@ -82,3 +82,36 @@ async function receive(request) {
   }
   return Response.redirect(new URL(next, self.location.origin).href, 303);
 }
+
+/** A bill reminder, written by src/lib/reminders/message.ts. */
+self.addEventListener("push", (event) => {
+  let message = {};
+  try {
+    message = event.data.json();
+  } catch (thrown) {
+    console.error("[reminders]", thrown);
+  }
+  // Always shows something: a browser takes the permission away from a site
+  // that receives a message and says nothing.
+  event.waitUntil(
+    self.registration.showNotification(
+      message.title || "You have a bill due tomorrow",
+      {
+        body: message.body || "",
+        tag: message.tag || "bills",
+        icon: "/brand/icon-192.png",
+        lang: "en-IN",
+        data: { path: message.path || "/home" },
+      }
+    )
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const home = self.location.origin;
+  let target = new URL(event.notification.data?.path || "/home", home);
+  if (target.origin !== home) target = new URL("/home", home);
+  // Not `navigate` on an open window: that one may hold a half-typed record.
+  event.waitUntil(self.clients.openWindow(target.href));
+});

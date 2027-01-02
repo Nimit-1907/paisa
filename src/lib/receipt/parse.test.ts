@@ -410,6 +410,9 @@ describe("receiptDraft", () => {
     expect(dateUnsure("2026-12-30T09:00", options)).toBe(true);
     expect(dateUnsure("2026-12-29T10:18", options)).toBe(false);
     expect(dateUnsure("2026-12-28T21:18", options)).toBe(false);
+    // Today with no time printed, shared in the morning.
+    expect(dateUnsure("2026-12-29T12:00", options)).toBe(false);
+    expect(dateUnsure("2026-12-30T12:00", options)).toBe(true);
   });
 
   it("leaves the amount for the person when it was not read", () => {

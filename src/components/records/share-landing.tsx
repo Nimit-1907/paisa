@@ -8,8 +8,11 @@ import { queueSharedSms } from "@/actions/sms";
 import { useUnlocked } from "@/components/app-lock/use-unlocked";
 import { useCurrency, useTimeZone } from "@/components/profile-provider";
 import { useRecordSheet } from "@/components/records/record-sheet-provider";
+import { Receipt as ReceiptIcon } from "@/components/icons";
 import { PageShell } from "@/components/layout/page-shell";
 import { NoAccount } from "@/components/records/no-account";
+import { EmptyState } from "@/components/shared/empty-state";
+import { Button } from "@/components/ui/button";
 import { sharedDraft } from "@/lib/share";
 import { isBankSms } from "@/lib/sms-parse";
 import { toast } from "@/lib/toast";
@@ -31,9 +34,33 @@ export function ShareLanding({ text }: { text: string }) {
   const timeZone = useTimeZone();
   const router = useRouter();
   const opened = React.useRef(false);
+  /** Add Record was open already: it waits here for a tap. */
+  const [waiting, setWaiting] = React.useState(false);
   const unlocked = useUnlocked();
 
   const bank = isBankSms(text);
+
+  function openAddRecord() {
+    // Neither entry may take the other's place.
+    if (sheet.isOpen()) {
+      setWaiting(true);
+      toast.info("Payment ready. Close this to add it");
+      return;
+    }
+    router.replace("/records");
+    sheet.openFilled(
+      sharedDraft(text, {
+        decimals: currency.decimals,
+        timeZone,
+        now: new Date(),
+      }),
+    );
+  }
+  // An SMS that could not be queued gets here renders later.
+  const openLatest = React.useRef(openAddRecord);
+  React.useEffect(() => {
+    openLatest.current = openAddRecord;
+  });
 
   React.useEffect(() => {
     // Once the accounts are here: with none, the sheet would only shut again.
@@ -42,19 +69,8 @@ export function ShareLanding({ text }: { text: string }) {
     }
     opened.current = true;
 
-    const openAddRecord = () => {
-      router.replace("/records");
-      sheet.openFilled(
-        sharedDraft(text, {
-          decimals: currency.decimals,
-          timeZone,
-          now: new Date(),
-        }),
-      );
-    };
-
     if (!bank) {
-      openAddRecord();
+      openLatest.current();
       return;
     }
 
@@ -62,7 +78,7 @@ export function ShareLanding({ text }: { text: string }) {
       .then((result) => {
         if (!result.ok) {
           toast.error(result.error);
-          openAddRecord();
+          openLatest.current();
           return;
         }
         toast.success(
@@ -74,15 +90,32 @@ export function ShareLanding({ text }: { text: string }) {
       })
       .catch((thrown: unknown) => {
         console.error("[share]", thrown);
-        openAddRecord();
+        openLatest.current();
       });
-  }, [sheet, unlocked, text, bank, currency.decimals, timeZone, router]);
+  }, [sheet, unlocked, text, bank, router]);
 
   // Not when they only failed to load: that has its own message and Retry.
   if (!sheet.ready && !sheet.sheetData?.failed && !opened.current) {
     return (
       <PageShell>
         <NoAccount />
+      </PageShell>
+    );
+  }
+
+  if (waiting) {
+    return (
+      <PageShell>
+        <EmptyState
+          icon={ReceiptIcon}
+          title="Your payment is ready"
+          description="It came in while you were adding another record."
+          action={
+            <Button size="main" onClick={openAddRecord}>
+              Add it
+            </Button>
+          }
+        />
       </PageShell>
     );
   }

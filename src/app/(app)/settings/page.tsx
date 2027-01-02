@@ -6,10 +6,12 @@ import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
 import { AppLockCard } from "@/components/settings/app-lock-card";
 import { PreferencesCard } from "@/components/settings/preferences-card";
+import { RemindersCard } from "@/components/settings/reminders-card";
 import { SettingsScreen } from "@/components/settings/settings-screen";
 import { getAppLockState } from "@/lib/app-lock";
 import { getProfile, getSessionUser } from "@/lib/profile";
 import { DEFAULT_TIME_ZONE } from "@/lib/month-param";
+import { reminderKeys } from "@/lib/reminders/keys";
 import { LOGIN_PATH } from "@/lib/routes";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -24,6 +26,7 @@ export default async function SettingsPage() {
   // The layout already guards this, but the form needs a user to be about.
   if (!user) redirect(LOGIN_PATH);
 
+  const keys = reminderKeys();
   const theme =
     profile?.theme === "light" || profile?.theme === "dark"
       ? profile.theme
@@ -45,10 +48,15 @@ export default async function SettingsPage() {
           monthStartDay: profile?.month_start_day ?? 1,
         }}
         preferences={
-          <PreferencesCard
-            haptics={profile?.haptics ?? true}
-            showPaise={profile?.show_paise ?? false}
-          />
+          <div className="space-y-4">
+            {keys ? (
+              <RemindersCard userId={user.id} publicKey={keys.publicKey} />
+            ) : null}
+            <PreferencesCard
+              haptics={profile?.haptics ?? true}
+              showPaise={profile?.show_paise ?? false}
+            />
+          </div>
         }
         appLock={
           <AppLockCard

@@ -325,6 +325,10 @@ export function dateUnsure(
 ): boolean {
   const instant = at && localToInstant(at, timeZone);
   if (!instant) return true;
+  // Midday is what a day with no time on it is given, so before noon today's
+  // receipt looks late. The day was read, and the time becomes now.
+  const today = instantToLocal(now, timeZone).slice(0, 10);
+  if (at === `${today}T12:00`) return false;
   return instant.getTime() - now.getTime() > CLOCKS_APART_MS;
 }
 

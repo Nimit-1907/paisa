@@ -80,3 +80,34 @@ test("a repeated field in the share is read, not an error", async ({
   await expect(page.getByLabel("Amount")).toHaveValue("120");
   await page.getByRole("button", { name: "Cancel" }).click();
 });
+
+test("a record already open does not lose a shared payment", async ({
+  page,
+}) => {
+  await signIn(page);
+  // A bank's SMS is sent for review first. Held until Add Record is open,
+  // and then lost, it comes back as a payment to add.
+  let drop = () => {};
+  const held = new Promise<void>((resolve) => (drop = resolve));
+  await page.route(/\/share\?/, async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    await held;
+    await route.abort();
+  });
+  const sms = "Rs.731.00 debited from HDFC Bank A/c XX4321 to E2E SHARE";
+  await page.goto(`/share?text=${encodeURIComponent(sms)}`);
+  await expect(page.getByText("Adding the SMS for review…")).toBeVisible();
+  await page.getByRole("button", { name: "Add record" }).click();
+  await page.getByLabel("Amount").fill("7");
+  drop();
+  await expect(
+    page.getByText("Payment ready. Close this to add it"),
+  ).toBeVisible();
+  await expect(page.getByLabel("Amount")).toHaveValue("7");
+
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByText("Your payment is ready")).toBeVisible();
+  await page.getByRole("button", { name: "Add it" }).click();
+  await expect(page.getByLabel("Amount")).toHaveValue("731");
+});

@@ -441,6 +441,10 @@ test.describe("with no account to save to", () => {
     await signIn(page, "/home", EMAIL);
     await sharePicture(page, await drawReceipt(browser));
     await expect(page.getByText("Add an account first")).toBeVisible();
+    // Still, once the picture has been read behind it.
+    await page.waitForTimeout(12_000);
+    await expect(page).toHaveURL(/\/share/);
+    await expect(page.getByText("Add an account first")).toBeVisible();
     await page.goto("/share?text=Paid%20Rs%20120%20to%20E2E");
     await expect(page.getByText("Add an account first")).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(0);

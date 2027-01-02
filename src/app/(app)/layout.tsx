@@ -12,6 +12,7 @@ import { ThemeSync, type ThemeChoice } from "@/components/theme-sync";
 import { RefreshWake } from "@/components/layout/refresh-wake";
 import { SkipLink } from "@/components/layout/skip-link";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
+import { ReminderKeeper } from "@/components/pwa/reminder-keeper";
 import { ProfileProvider } from "@/components/profile-provider";
 import { RecordSheetProvider } from "@/components/records/record-sheet-provider";
 import { InvestmentsDueToast } from "@/components/investments/investments-due-toast";
@@ -39,6 +40,7 @@ import { getMonthLeft } from "@/lib/queries/budgets";
 import { getActiveCategories } from "@/lib/queries/categories";
 import { runDueRecurring } from "@/lib/recurring-check";
 import { EMPTY_SHEET_DATA, type SheetData } from "@/lib/sheet-data";
+import { reminderKeys } from "@/lib/reminders/keys";
 import { LOGIN_PATH, ONBOARDING_PATH } from "@/lib/routes";
 
 /**
@@ -136,6 +138,7 @@ export default async function AppLayout({
   // (2ms) on any page but the first of a new day, and its toast says what
   // it posted.
   const due = await runDueRecurring();
+  const keys = reminderKeys();
   const guarded = lock.state === "open" || lock.state === "fresh";
 
   return (
@@ -156,6 +159,9 @@ export default async function AppLayout({
       >
         <ThemeSync saved={themeOf(profile?.theme)} />
         <RefreshWake />
+        {keys ? (
+          <ReminderKeeper userId={user.id} publicKey={keys.publicKey} />
+        ) : null}
         {/* Inert from the first paint when there is a lock; the guard below
             opens it. */}
         <div id={APP_SHELL_ID} className="min-h-dvh" inert={guarded}>

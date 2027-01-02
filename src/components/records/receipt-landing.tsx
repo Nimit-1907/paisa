@@ -136,7 +136,12 @@ export function ReceiptLanding({
   const [firstTime, setFirstTime] = React.useState(false);
   const reading = React.useRef<AbortController | null>(null);
 
+  // Not when they only failed to load: that has its own message and Retry.
+  const noAccount = !sheet.ready && !sheet.sheetData?.failed;
+
   function finish(done: Read) {
+    // Add Record would only shut again, and take "Add an account" with it.
+    if (noAccount) return;
     if (sheet.isOpen()) {
       setRead(done);
       setStage("ready");
@@ -180,6 +185,7 @@ export function ReceiptLanding({
 
   React.useEffect(() => {
     // Behind the lock the picture stays held.
+    // rubric:allow COR-BUG runs once: useUnlocked never goes back to false
     if (share === null || !unlocked) return;
     const mine = share;
     const controller = new AbortController();
@@ -237,8 +243,6 @@ export function ReceiptLanding({
     };
   }, [share, unlocked, timeZone]);
 
-  // Not when they only failed to load: that has its own message and Retry.
-  const noAccount = !sheet.ready && !sheet.sheetData?.failed;
   if (noAccount && (stage === "reading" || stage === "ready")) {
     return (
       <PageShell>

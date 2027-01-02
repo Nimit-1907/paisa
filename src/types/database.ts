@@ -34,6 +34,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      reminder_devices: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          session_id: string
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      reminders_sent: {
+        Row: {
+          due_on: string
+          sent_at: string | null
+          taken_at: string
+          tries: number
+          user_id: string
+        }
+        Insert: {
+          due_on: string
+          sent_at?: string | null
+          taken_at?: string
+          tries?: number
+          user_id: string
+        }
+        Update: {
+          due_on?: string
+          sent_at?: string | null
+          taken_at?: string
+          tries?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       sms_account_hints: {
         Row: {
           account_id: string
@@ -1456,6 +1510,43 @@ export type Database = {
       }
     }
     Functions: {
+      check_reminder_secret: {
+        Args: { p_secret: string }
+        Returns: undefined
+      }
+      ping_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      reminders_due: {
+        Args: { p_now?: string }
+        Returns: {
+          due_on: string
+          bills: Json
+          user_id: string
+          seconds_left: number
+        }[]
+      }
+      save_reminder_device: {
+        Args: { p_endpoint: string; p_p256dh: string; p_auth: string }
+        Returns: undefined
+      }
+      settle_reminders: {
+        Args: { p_sent: Json; p_secret: string; p_gone: string[] }
+        Returns: undefined
+      }
+      take_reminders: {
+        Args: { p_secret: string }
+        Returns: {
+          bills: Json
+          devices: Json
+          currency_symbol: string
+          due_on: string
+          seconds_left: number
+          decimal_places: number
+          user_id: string
+        }[]
+      }
       create_split_group: {
         Args: { p_my_name: string; p_names?: string[]; p_name: string }
         Returns: string

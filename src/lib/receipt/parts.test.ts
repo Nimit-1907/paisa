@@ -123,7 +123,15 @@ describe("theirLine", () => {
   it("is never advice", () => {
     expect(read("To avoid fraud, never share your PIN")).toBe("");
     expect(read("To avoid fraud, never share it", "To rahul")).toBe("To rahul");
+    expect(read("To avoid fraud never share your PIN")).toBe("");
     expect(read("Completed")).toBe("");
+  });
+
+  it("is a name in small letters", () => {
+    expect(read("To rahul kumar sharma")).toBe("To rahul kumar sharma");
+    expect(read("To shri ganesh kirana store")).toBe(
+      "To shri ganesh kirana store",
+    );
   });
 });
 
