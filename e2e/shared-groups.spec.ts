@@ -1,7 +1,8 @@
 import { type Page, expect, test } from "@playwright/test";
 
 import { anonClient, deleteDemoRows, demoClient } from "./cleanup";
-import { emailedCode, uniqueEmail } from "./mailpit";
+import { uniqueEmail } from "./mailpit";
+import { makePerson } from "./person";
 import { signIn } from "./sign-in";
 import { expectTheme, showTheme } from "./theme";
 import { violationsOn } from "./violations";
@@ -10,7 +11,7 @@ import { violationsOn } from "./violations";
  * A group from both sides. The demo user makes one with two names, pays a
  * ₹900 dinner from an account, and is owed ₹600. A second person signs up,
  * opens the invite link, takes the name Ben, sees that he owes ₹300 and
- * records paying it. The demo user is then owed ₹300.
+ * records paying it. The demo user says it arrived, and is then owed ₹300.
  *
  * The group, and what the bill put in the demo user's own records, are
  * removed afterwards whatever happened.
@@ -19,7 +20,7 @@ const GROUP = `E2E Group ${Date.now().toString(36).slice(-5)}`;
 const BEN_EMAIL = uniqueEmail();
 const BEN_PASSWORD = "password123";
 
-test.beforeAll(makeBen);
+test.beforeAll(() => makePerson(BEN_EMAIL, BEN_PASSWORD, "Ben"));
 
 test.afterAll(async () => {
   const supabase = await demoClient();
@@ -38,36 +39,6 @@ test.afterAll(async () => {
     { table: "debt_movements", column: "note", pattern: "%E2E Group%" },
   ]);
 });
-
-/** Ben: signed up, confirmed and named, ready to sign in. */
-async function makeBen() {
-  const ben = anonClient();
-  const { error } = await ben.auth.signUp({
-    email: BEN_EMAIL,
-    password: BEN_PASSWORD,
-  });
-  if (error) throw new Error(`Ben's signup: ${error.message}`);
-  const confirmed = await ben.auth.verifyOtp({
-    email: BEN_EMAIL,
-    token: await emailedCode(BEN_EMAIL),
-    type: "email",
-  });
-  if (confirmed.error)
-    throw new Error(`Ben's code: ${confirmed.error.message}`);
-
-  const signedIn = await ben.auth.signInWithPassword({
-    email: BEN_EMAIL,
-    password: BEN_PASSWORD,
-  });
-  if (signedIn.error)
-    throw new Error(`Ben's sign-in: ${signedIn.error.message}`);
-  // Past onboarding, which only asks for a name.
-  const named = await ben
-    .from("profiles")
-    .update({ display_name: "Ben" })
-    .eq("id", signedIn.data.user.id);
-  if (named.error) throw new Error(`Ben's name: ${named.error.message}`);
-}
 
 async function signInAs(
   page: Page,
@@ -166,12 +137,22 @@ test("a group splits a bill, takes a member by link, and settles up", async ({
     .getByRole("dialog", { name: "Settle up" })
     .getByRole("button", { name: "Save payment" })
     .click();
-  await expect(benPage.getByText("Payment recorded")).toBeVisible();
-  await expect(benPage.getByText("owed either way")).toBeVisible();
+  // It waits for the demo user, and is not suggested again.
+  await expect(benPage.getByText("Saved, waiting for")).toBeVisible();
+  await expect(
+    benPage.getByRole("button", { name: /^Paid: You to/ }),
+  ).toHaveCount(0);
+  await expect(benPage.getByText("you owe", { exact: true })).toBeVisible();
   await benContext.close();
 
-  // The demo user is now owed only Chitra's ₹300.
+  // Once it has arrived, the demo user is owed only Chitra's ₹300.
   await page.reload();
+  await page.getByRole("button", { name: /^Got it: Ben says/ }).click();
+  await page
+    .getByRole("dialog", { name: "Got it" })
+    .getByRole("button", { name: "Got it" })
+    .click();
+  await expect(page.getByText("Payment confirmed")).toBeVisible();
   await expect(page.getByText("owed to you", { exact: true })).toBeVisible();
   await expect(
     page.getByRole("listitem").filter({ hasText: "Chitra pays you" }),
@@ -328,7 +309,8 @@ test("a group's figures survive two people using it", async ({ page }) => {
   await expect(edit).toBeHidden();
   await expect(row).toContainText("1,000");
 
-  // Ben says he paid his ₹500. Asha records it too, and is asked.
+  // Ben says he paid his ₹500 while Asha is recording it: hers is the
+  // answer to his, and there is one payment.
   await page.getByRole("button", { name: /^Paid: Ben to you/ }).click();
   const settle = page.getByRole("dialog", { name: "Settle up" });
   await expect(settle.getByLabel("Amount")).toHaveValue(/^500(\.00)?$/);
@@ -345,12 +327,13 @@ test("a group's figures survive two people using it", async ({ page }) => {
   });
   if (paid.error) throw new Error(paid.error.message);
   await settle.getByRole("button", { name: "Save payment" }).click();
-  await expect(
-    settle.getByText(/looks the same as a payment on/),
-  ).toBeInViewport({ ratio: 0.95 });
-  await settle.getByRole("button", { name: "Cancel" }).click();
-  await page.reload();
+  await expect(settle).toBeHidden();
   await expect(page.getByText("All square")).toBeVisible();
+  const both = await ben
+    .from("split_settlements")
+    .select("state")
+    .eq("group_id", groupId);
+  expect(both.data).toEqual([{ state: "confirmed" }]);
 
   // Leaving says who takes over; removing Ben makes him a name again.
   const more = page.getByRole("button", { name: "More about this group" });
